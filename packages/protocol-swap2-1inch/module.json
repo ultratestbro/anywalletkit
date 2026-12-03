@@ -1,0 +1,20 @@
+{
+  "name": "@anywalletkit/protocol-swap2-1inch",
+  "type": "swap2",
+  "chains": [
+    "eip155:1",
+    "eip155:56",
+    "eip155:137",
+    "eip155:4663",
+    "eip155:8453"
+  ],
+  "tier": "core",
+  "maintainers": [
+    "@vladislavpakhomov03"
+  ],
+  "conformance": "0.x",
+  "repo": "https://github.com/ultratestbro/anywalletkit",
+  "path": "packages/protocol-swap2-1inch",
+  "description": "1inch same-chain swaps: Classic Swap through the pinned Aggregation Router V6 (swap() held to the request; unoswap* accepted only once every pool is proven on-chain a CREATE2 child of a pinned Uniswap V2/V3-style factory; clipperSwap and Curve refused; 1inch's fee itemized; simulated before signing) and Fusion gasless Dutch-auction orders (Limit Order Protocol v4 orders built on the device as 1inch's SDK builds them, through a pinned SimpleSettlement, held to the request before signing: receiver, minimum, no extra call). Needs a 1inch API key (on a backend, or supplied by the integrator).",
+  "addedAt": "2026-12-02"
+}
