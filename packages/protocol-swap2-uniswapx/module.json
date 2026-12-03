@@ -1,0 +1,20 @@
+{
+  "name": "@anywalletkit/protocol-swap2-uniswapx",
+  "type": "swap2",
+  "chains": [
+    "eip155:1",
+    "eip155:56",
+    "eip155:137",
+    "eip155:4663",
+    "eip155:8453"
+  ],
+  "tier": "core",
+  "maintainers": [
+    "@vladislavpakhomov03"
+  ],
+  "conformance": "0.x",
+  "repo": "https://github.com/ultratestbro/anywalletkit",
+  "path": "packages/protocol-swap2-uniswapx",
+  "description": "UniswapX same-chain gasless orders through the Uniswap Trading API: Dutch V2 (Ethereum), Dutch V3 (Ethereum, Base, BNB Chain, Polygon, Robinhood Chain) and Priority (Base). The API's encoded order is decoded on the device and held to the request before the swapper signs one Permit2 witness transfer: a pinned reactor, exactly the input (no gas adjustment or decay above it), one output of the requested token to the recipient, a floor at or above the minimum, a near deadline. Needs a Trading API key (on a backend, or supplied by the integrator).",
+  "addedAt": "2026-12-03"
+}

@@ -1,0 +1,34 @@
+{
+  "recordedAt": "2026-12-03T23:01:25.687Z",
+  "params": {
+    "sourceChain": "eip155:137",
+    "destChain": "eip155:137",
+    "sourceToken": "USDC",
+    "destToken": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
+    "amountIn": "1000000000",
+    "destAddress": "0x4444444444444444444444444444444444444444",
+    "sender": "0x4444444444444444444444444444444444444444",
+    "slippageBps": 50,
+    "dry": false
+  },
+  "request": {
+    "type": "EXACT_INPUT",
+    "amount": "1000000000",
+    "tokenInChainId": 137,
+    "tokenOutChainId": 137,
+    "tokenIn": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+    "tokenOut": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
+    "swapper": "0x4444444444444444444444444444444444444444",
+    "slippageTolerance": 0.5,
+    "routingPreference": "BEST_PRICE",
+    "protocols": [
+      "UNISWAPX_LATEST"
+    ]
+  },
+  "status": 404,
+  "response": {
+    "errorCode": "UniswapXNotSupportedOnChainError",
+    "detail": "The requested UniswapX protocol is not available on this chain.",
+    "requestId": "4ac9698e13c2e91e2f9b380380e8c3f0"
+  }
+}

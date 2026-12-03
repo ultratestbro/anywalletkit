@@ -41,7 +41,7 @@ import {
 import type {CrossChainProvider, IntentStatus, QuoteParams, Quote, UnsignedTx, RecoveryQuote} from "../types.js";
 import {validRouteId} from "../validate.js";
 import {tonRawAddress} from "../util.js";
-import {PERMIT2_ADDRESS, appendPermit2Signature, readPermit2Transfer, type Permit2Transfer} from "../permit2.js";
+import {PERMIT2_ADDRESS, appendPermit2Signature, isPermit2WitnessOrder, readPermit2Transfer, readPermit2WitnessOrder, type Permit2Transfer, type Permit2WitnessOrder} from "../permit2.js";
 import {GPV2_ORDER_FIELDS, assertGpv2Cancellation, assertGpv2Order, assertGpv2Permit, isGpv2Order, type Gpv2OrderExpectation} from "./gpv2.js";
 import {SLIPPAGE_ROUNDING_BPS} from "../validate.js";
 import {Swap2OperationJournal, loadSwap2Operation, type Swap2OperationStore, type Swap2Operation} from "../operation.js";
@@ -1724,6 +1724,7 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
     }
     let gpv2: ReturnType<typeof assertGpv2Order> | undefined;
     let gpv2Expect: Gpv2OrderExpectation | undefined;
+    let witnessOrder: Permit2WitnessOrder | undefined;
     if (unsigned.typedData !== undefined) {
       // The engine binds the domain, the maker and the input; the price, the receiver, the traits and the extension
       // are the provider's to check. A remote stub's order is signed only after the app's own validator ran on it
@@ -1739,6 +1740,17 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
         gpv2 = assertGpv2Order(unsigned.typedData, unsigned.approvalAddress, gpv2Expect);
         // Known before any approval is sent: an order nobody can sign must not cost an allowance transaction.
         if (typeof signer.signTypedData !== "function") throw new Swap2ExecutionError("swap2: a CoW order needs an account with signTypedData");
+      } else if (isPermit2WitnessOrder(unsigned.typedData)) {
+        // A UniswapX-style order: one Permit2 signature that lets the reactor (`unsigned.to`) pull exactly the input
+        // and commits to the order as its witness. The allowance goes to Permit2 and to nothing else; the engine
+        // binds the money side and signs a payload rebuilt from the checked values; the order's outputs, recipient
+        // and floor are the provider's to check.
+        if (!source.contract) throw new Swap2ValidationError("swap2: Permit2 witness order refused — a native-coin input cannot be permitted", {reason: "policy_refused"});
+        if (!unsigned.approvalAddress || unsigned.approvalAddress.toLowerCase() !== PERMIT2_ADDRESS.toLowerCase()) {
+          throw new Swap2ValidationError("swap2: Permit2 witness order refused — the allowance it needs is not Permit2's", {reason: "vault_mismatch"});
+        }
+        witnessOrder = readPermit2WitnessOrder(unsigned.typedData, {chainId: chainId ?? 0, token: source.contract, amount: BigInt(q.sourceAmount), spender: unsigned.to, self: selfAddress});
+        if (typeof signer.signTypedData !== "function") throw new Swap2ExecutionError("swap2: a Permit2 order needs an account with signTypedData");
       } else {
         assertTypedOrder(unsigned.typedData, unsigned.approvalAddress, {self: selfAddress, token: source.contract ?? undefined, amount: q.sourceAmount, chainId});
       }
@@ -1963,7 +1975,7 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
         source: serialized
           ? {kind: "serialized", serializedTx: unsigned.serializedTx!}
           : unsigned.typedData
-            ? {kind: "typed-order", typedData: unsigned.typedData}
+            ? {kind: "typed-order", typedData: witnessOrder ? JSON.stringify({domain: witnessOrder.domain, types: witnessOrder.types, primaryType: witnessOrder.primaryType, message: witnessOrder.message}) : unsigned.typedData}
             : tokenId
               ? {kind: "token-transfer", token: tokenId, recipient: unsigned.to, amount: BigInt(q.sourceAmount), ...(unsigned.memo ? {memo: unsigned.memo, ...(unsigned.memoEncoding ? {memoEncoding: unsigned.memoEncoding} : {})} : {})}
               : {
@@ -2141,7 +2153,8 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
         if (!provider.registerSignedOrder) {
           throw new Error(`swap2: provider '${q.provider}' cannot register signed orders`);
         }
-        let orderTypedData = unsigned.typedData;
+        // A witness order is signed as rebuilt from its checked values, never as the provider sent it.
+        let orderTypedData = witnessOrder ? JSON.stringify({domain: witnessOrder.domain, types: witnessOrder.types, primaryType: witnessOrder.primaryType, message: witnessOrder.message}) : unsigned.typedData;
         if (permit) {
           const p = JSON.parse(permit.typedData) as {domain: unknown; types: Record<string, unknown>; message: unknown};
           const {EIP712Domain: _permitDomain, ...permitTypes} = p.types;
