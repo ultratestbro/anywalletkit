@@ -43,6 +43,13 @@ import { KyberswapSwap2Protocol } from '@anywalletkit/protocol-swap2-kyberswap/p
 import { KYBER_EXECUTOR, KYBER_NATIVE, KYBER_ROUTER_ABI, KYBER_ROUTER_V2, KYBER_ROUTER_V3, checkKyberTransaction, kyberMinimum } from '@anywalletkit/protocol-swap2-kyberswap/router'
 import { zeroExProvider } from '@anywalletkit/protocol-swap2-0x/provider'
 import { ZeroExSwap2Protocol } from '@anywalletkit/protocol-swap2-0x/protocol'
+import { oneInchFee, oneInchProvider } from '@anywalletkit/protocol-swap2-1inch/provider'
+import { OneInchSwap2Protocol } from '@anywalletkit/protocol-swap2-1inch/protocol'
+import { ONEINCH_CHAINS, ONEINCH_ROUTER_ABI, ONEINCH_ROUTER_V6, checkOneInchTransaction, type DecodedOneInchUnoswap } from '@anywalletkit/protocol-swap2-1inch/router'
+import { verifyOneInchPools } from '@anywalletkit/protocol-swap2-1inch/pools'
+import { checkFusionOrder, encodeFusionExtension, fusionMakerTraits, fusionSalt } from '@anywalletkit/protocol-swap2-1inch/fusion'
+import { oneInchFusionProvider } from '@anywalletkit/protocol-swap2-1inch/fusion-provider'
+import { encodeAbiParameters, getCreate2Address, keccak256 } from 'viem'
 import { SETTLER_NATIVE_CHECK_SELECTOR, checkZeroExTransaction, decodeSettlerExecute, zeroExSettlerAddress, zeroExSettlerNonce } from '@anywalletkit/protocol-swap2-0x/settler'
 import { zeroExPins, zeroExRemoteProvider, zeroExVerifyQuote } from '@anywalletkit/protocol-swap2-0x/remote'
 import { ZEROEX_CHAINS } from '@anywalletkit/protocol-swap2-0x/chains'
@@ -159,7 +166,7 @@ export async function smokeProtocols(check: Check): Promise<void> {
   // TON is a hand-suspended 1Click corridor (HOT bridge dark since 2026-10-16) and LI.FI has no Bitcoin, so
   // Bitcoin can only have come from the near-intents provider.
   check('router: capabilities come from the passed providers', chains.includes('eip155:1') && chains.includes('bitcoin:mainnet'), chains.join(','))
-  for (const [name, P] of [['near-intents', NearIntentsSwap2Protocol], ['lifi', LifiSwap2Protocol], ['thorchain', ThorchainSwap2Protocol], ['omniston', OmnistonSwap2Protocol], ['cctp', CctpSwap2Protocol], ['usdt0', Usdt0Swap2Protocol], ['chainflip', ChainflipSwap2Protocol], ['symbiosis', SymbiosisSwap2Protocol], ['jupiter', JupiterSwap2Protocol], ['fynd', FyndSwap2Protocol], ['kyberswap', KyberswapSwap2Protocol], ['zeroex', ZeroExSwap2Protocol]] as const) {
+  for (const [name, P] of [['near-intents', NearIntentsSwap2Protocol], ['lifi', LifiSwap2Protocol], ['thorchain', ThorchainSwap2Protocol], ['omniston', OmnistonSwap2Protocol], ['cctp', CctpSwap2Protocol], ['usdt0', Usdt0Swap2Protocol], ['chainflip', ChainflipSwap2Protocol], ['symbiosis', SymbiosisSwap2Protocol], ['jupiter', JupiterSwap2Protocol], ['fynd', FyndSwap2Protocol], ['kyberswap', KyberswapSwap2Protocol], ['zeroex', ZeroExSwap2Protocol], ['oneinch', OneInchSwap2Protocol]] as const) {
     const p = new (P as never as new (a: unknown, c: unknown) => { getSupportedChains(): Promise<unknown>; quoteSwap2(o: unknown): Promise<unknown> })(evm, swap2Cfg)
     check(`${name}: constructs`, typeof p.quoteSwap2 === 'function')
     await tolerates(check, `${name}: getSupportedChains`, () => p.getSupportedChains())
@@ -511,6 +518,55 @@ export async function smokeProtocols(check: Check): Promise<void> {
     check('kyberswap: refuses router V3 and swapGeneric', /V3 not supported/.test(refusedBy(enc(desc), KYBER_ROUTER_V3)) && /swapGeneric/.test(refusedBy(`0x59e50fed${enc(desc).slice(10)}`)))
     check('kyberswap: native input needs an empty split and value = amount; Arc native refused', /must not split/.test(refusedBy(enc({ ...desc, srcToken: KYBER_NATIVE }), KYBER_ROUTER_V2, { tokenIn: '0x0000000000000000000000000000000000000000' }, 10n ** 9n))
       && /native coin on Arc/.test(refusedBy(enc(desc), KYBER_ROUTER_V2, { chainId: 5042, tokenOut: '0x0000000000000000000000000000000000000000' })))
+  }
+  {
+    // 1inch Aggregation Router V6: the key refused under Hermes, swap() decoded and re-encoded with the API's 4-byte tag,
+    // the fee read from /quote, and an unoswap pool proven by its CREATE2 address (keccak, bigint words) under Hermes.
+    let keyRefused = false
+    try { oneInchProvider({ apiKey: 'smoke' }) } catch (e) { keyRefused = /belongs on a server/.test(e instanceof Error ? e.message : '') }
+    const app = oneInchProvider({})
+    const usdc = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', weth = '0x4200000000000000000000000000000000000006', me = '0x4444444444444444444444444444444444444444'
+    check('oneinch: a key is refused under Hermes; without one the provider serves nothing; same-chain only, never native ↔ wrapped', keyRefused && !app.enabled() && app.ownGasEstimate === true
+      && app.supportsRoute({ chain: 'eip155:8453', token: 'USDC' }, { chain: 'eip155:8453', token: weth }) && !app.supportsRoute({ chain: 'eip155:8453', token: 'USDC' }, { chain: 'eip155:1', token: weth })
+      && !app.supportsRoute({ chain: 'eip155:8453', token: 'ETH' }, { chain: 'eip155:8453', token: weth }))
+    const desc = { srcToken: usdc, dstToken: weth, srcReceiver: '0x990636ecb3ff04d33d92e970d3d588bf5cdbc3e4', dstReceiver: me, amount: 10n ** 9n, minReturnAmount: 398n * 10n ** 15n, flags: 0n }
+    const enc = (d: typeof desc) => `${encodeFunctionData({ abi: ONEINCH_ROUTER_ABI, functionName: 'swap', args: ['0x990636ecb3ff04d33d92e970d3d588bf5cdbc3e4', d as never, '0xdeadbeef'] })}c6d1a0e9`
+    const expected = { chainId: 8453, tokenIn: usdc, tokenOut: weth, amountIn: 10n ** 9n, sender: me, receiver: me, minAmountOut: desc.minReturnAmount }
+    const refusedBy = (data: string, over: Partial<typeof expected> = {}) => { try { checkOneInchTransaction({ to: ONEINCH_ROUTER_V6, value: 0n, data }, { ...expected, ...over }); return '' } catch (e) { return e instanceof Error ? e.message : 'x' } }
+    check('oneinch: decodes swap() with the 4-byte tag (canonical re-encode)', refusedBy(enc(desc)) === '' && checkOneInchTransaction({ to: ONEINCH_ROUTER_V6, value: 0n, data: enc(desc) }, expected).tag === '0xc6d1a0e9')
+    check('oneinch: refuses another receiver, router flags, a longer tail and clipperSwap', /pays/.test(refusedBy(enc({ ...desc, dstReceiver: '0x1111111111111111111111111111111111111111' })))
+      && /flags/.test(refusedBy(enc({ ...desc, flags: 1n }))) && /canonical/.test(refusedBy(`${enc(desc)}00`)) && /clipperSwap/.test(refusedBy(`0xd2d374e5${enc(desc).slice(10)}`)))
+    const fee = oneInchFee({ feeAmount: '3000000', feeToken: usdc.toLowerCase(), feePercent: '0.30' }, usdc, 10n ** 9n)
+    check('oneinch: reads 1inch\'s fee to the unit and refuses one in another token', typeof fee === 'object' && fee.amount === 3_000_000n && typeof oneInchFee({ feeAmount: '3000000', feeToken: weth, feePercent: '0.30' }, usdc, 10n ** 9n) === 'string')
+    // A genuine Base UniswapV3 USDC/WETH 0.05 % pool: its address is the factory's CREATE2 child of (WETH, USDC, 500).
+    const v3 = ONEINCH_CHAINS[8453]!.uniswapV3!
+    const salt = keccak256(encodeAbiParameters([{ type: 'address' }, { type: 'address' }, { type: 'uint24' }], [weth, usdc, 500]))
+    const pool = getCreate2Address({ from: v3.factory as `0x${string}`, salt, bytecodeHash: v3.initCodeHash as `0x${string}` })
+    const words = [BigInt(me), BigInt(usdc), 10n ** 9n, desc.minReturnAmount, BigInt(pool) | (1n << 253n)]
+    const unoswapTo = `0xe2c95c82${words.map((w) => w.toString(16).padStart(64, '0')).join('')}`
+    const decoded = checkOneInchTransaction({ to: ONEINCH_ROUTER_V6, value: 0n, data: unoswapTo }, expected) as DecodedOneInchUnoswap
+    const answer = (a: string) => `0x${BigInt(a).toString(16).padStart(64, '0')}`
+    const pools = await verifyOneInchPools(async (_to, data) => (data === '0x0dfe1681' ? answer(weth) : data === '0xd21220a7' ? answer(usdc) : answer('0x1f4')), 8453, decoded, usdc, weth)
+    let fakeRefused = false
+    try { await verifyOneInchPools(async (_to, data) => (data === '0x0dfe1681' ? answer(weth) : data === '0xd21220a7' ? answer(usdc) : answer('0xbb8')), 8453, decoded, usdc, weth) } catch (e) { fakeRefused = /not a pool of a pinned/.test(e instanceof Error ? e.message : '') }
+    check('oneinch: proves an unoswap pool by its CREATE2 address and refuses one that is not the factory\'s', decoded.kind === 'unoswap' && pools[0]?.factoryName === 'Uniswap V3' && fakeRefused)
+    // Fusion: 1inch's SDK reference vector (its salt carries the extension's keccak) and the pre-signing check, under Hermes.
+    let fusionKeyRefused = false
+    try { oneInchFusionProvider({ apiKey: 'smoke' }) } catch (e) { fusionKeyRefused = /belongs on a server/.test(e instanceof Error ? e.message : '') }
+    const zero = '0x0000000000000000000000000000000000000000', maker = '0x00000000219ab540356cbb839cbe05303d7705fa', settlement = '0x8273f37417da37c4a6c3995e82cf442f87a25d9c'
+    const vector = (startTime: bigint, start: bigint) => encodeFusionExtension({ settlement, auction: { gasBumpEstimate: 0n, gasPriceEstimate: 0n, startTime, duration: 180n, initialRateBump: 50000n, points: [{ coefficient: 20000n, delay: 12n }] },
+      fees: { integratorFee: 0n, integratorShare: 0n, resolverFee: 0n, whitelistDiscountNumerator: 100n }, integratorFeeRecipient: zero, protocolFeeRecipient: zero, resolvingStartTime: start,
+      whitelist: [{ addressHalf: maker.slice(-20), delay: 0n }], surplus: { estimatedTakingAmount: (1n << 256n) - 1n, protocolFeePercent: 0n } })
+    check('oneinch fusion: the key is refused under Hermes; the SDK reference order is rebuilt byte for byte (salt, maker traits)', fusionKeyRefused
+      && fusionSalt(vector(1673548149n, 1673548139n), 10n).toString() === '14806972048616591160256394064723634084331321369214'
+      && fusionMakerTraits({ expiration: 1673548341n, allowPartialFills: true, allowMultipleFills: true, unwrapWeth: false }).toString() === '33471150795161712739625987854073848363835856965607525350783622537007396290560')
+    const now = Math.floor(Date.now() / 1000)
+    const ext = vector(BigInt(now), BigInt(now))
+    const order = { salt: fusionSalt(ext, 7n), maker, receiver: zero, makerAsset: usdc, takerAsset: weth, makingAmount: 10n ** 9n, takingAmount: 400n, makerTraits: fusionMakerTraits({ expiration: BigInt(now + 192), allowPartialFills: true, allowMultipleFills: true, unwrapWeth: false }) }
+    const fusionExpected = { chainId: 8453, router: ONEINCH_ROUTER_V6, settlements: [settlement], wrappedNative: weth, maker, tokenIn: usdc, tokenOut: weth, amountIn: 10n ** 9n, receiver: maker, minAmountOut: 400n, now, maxLifetime: 3600 }
+    let foreignRefused = false
+    try { checkFusionOrder({ ...order, receiver: '0x1111111111111111111111111111111111111111' }, ext, fusionExpected) } catch (e) { foreignRefused = /pays/.test(e instanceof Error ? e.message : '') }
+    check('oneinch fusion: accepts the order the user asked for and refuses one that pays someone else', /^0x[0-9a-f]{64}$/.test(checkFusionOrder(order, ext, fusionExpected).orderHash) && foreignRefused)
   }
   {
     // 0x Settler: the word-level execute decoder and the pre-signing check run under Hermes (bigint words, checksums).

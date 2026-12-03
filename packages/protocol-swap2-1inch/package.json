@@ -1,0 +1,110 @@
+{
+  "name": "@anywalletkit/protocol-swap2-1inch",
+  "version": "0.0.0",
+  "private": true,
+  "description": "1inch Classic Swap (Aggregation Router V6) same-chain swaps for Any Wallet Kit: exact-input routes on Ethereum, Base, BNB Chain, Polygon and Robinhood Chain, with the router calldata decoded strictly and checked against the request before signing.",
+  "license": "Apache-2.0",
+  "homepage": "https://docs.anywallet.tech",
+  "bugs": {
+    "url": "https://github.com/ultratestbro/anywalletkit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ultratestbro/anywalletkit.git",
+    "directory": "packages/protocol-swap2-1inch"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./provider": {
+      "types": "./dist/provider.d.ts",
+      "import": "./dist/provider.js",
+      "require": "./dist/provider.cjs"
+    },
+    "./router": {
+      "types": "./dist/router.d.ts",
+      "import": "./dist/router.js",
+      "require": "./dist/router.cjs"
+    },
+    "./activity": {
+      "types": "./dist/activity.d.ts",
+      "import": "./dist/activity.js",
+      "require": "./dist/activity.cjs"
+    },
+    "./protocol": {
+      "types": "./dist/protocol.d.ts",
+      "import": "./dist/protocol.js",
+      "require": "./dist/protocol.cjs"
+    },
+    "./pools": {
+      "types": "./dist/pools.d.ts",
+      "import": "./dist/pools.js",
+      "require": "./dist/pools.cjs"
+    },
+    "./fusion": {
+      "types": "./dist/fusion.d.ts",
+      "import": "./dist/fusion.js",
+      "require": "./dist/fusion.cjs"
+    },
+    "./fusion-provider": {
+      "types": "./dist/fusion-provider.d.ts",
+      "import": "./dist/fusion-provider.js",
+      "require": "./dist/fusion-provider.cjs"
+    },
+    "./fusion-protocol": {
+      "types": "./dist/fusion-protocol.d.ts",
+      "import": "./dist/fusion-protocol.js",
+      "require": "./dist/fusion-protocol.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "module.json"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@anywalletkit/protocol-swap2-core": "workspace:*",
+    "@anywalletkit/protocol-swap2-wrap": "workspace:*",
+    "@anywalletkit/swap2-assets": "workspace:*",
+    "viem": "^2.57.2"
+  },
+  "peerDependencies": {
+    "@anywalletkit/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@anywalletkit/conformance": "workspace:*",
+    "@anywalletkit/core": "workspace:*",
+    "@types/node": "^22",
+    "vitest": "^5.1.0"
+  },
+  "keywords": [
+    "swap2",
+    "swap",
+    "dex-aggregator",
+    "1inch",
+    "evm",
+    "anywalletkit"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
