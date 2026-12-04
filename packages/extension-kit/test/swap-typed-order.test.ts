@@ -90,3 +90,49 @@ describe('swap typed order: shown on the sheet, matched by its hash, bound to th
     expect(gate.consume({ ...call, account: A })).toBe(true)
   })
 })
+
+describe('swap Permit2 witness order (UniswapX): shown as a swap, matched by its hash', () => {
+  const PERMIT2 = '0x000000000022D473030F116dDEE9F6B43aC78BA3'
+  const REACTOR = '0x000000008a8330b5d1f43a62bf4c673a49f27ba0'
+  const deadline = String(Math.floor(Date.now() / 1000) + 300)
+  const witnessOrder = {
+    domain: { name: 'Permit2', chainId: 8453, verifyingContract: PERMIT2 },
+    types: {
+      PermitWitnessTransferFrom: [{ name: 'permitted', type: 'TokenPermissions' }, { name: 'spender', type: 'address' }, { name: 'nonce', type: 'uint256' }, { name: 'deadline', type: 'uint256' }, { name: 'witness', type: 'Order' }],
+      TokenPermissions: [{ name: 'token', type: 'address' }, { name: 'amount', type: 'uint256' }],
+      Order: [{ name: 'swapper', type: 'address' }, { name: 'minOut', type: 'uint256' }],
+    },
+    primaryType: 'PermitWitnessTransferFrom',
+    message: { permitted: { token: USDC, amount: '1000000' }, spender: REACTOR, nonce: '7', deadline, witness: { swapper: A.toLowerCase(), minOut: '396000000000000' } },
+  }
+  const witnessPlan: Swap2ExecutionPlan = {
+    ...plan, provider: 'uniswapx', fromChain: 'eip155:8453', destChain: 'eip155:8453', destToken: '0x4200000000000000000000000000000000000006', recipient: A,
+    approvals: [{ token: USDC, spender: PERMIT2, amount: 1_000_000n }], source: { kind: 'typed-order', typedData: JSON.stringify(witnessOrder) },
+  }
+  const witnessMeta = { ...meta, providerLabel: 'UniswapX', toSymbol: 'WETH', toDecimals: 18, fromChainName: 'Base', toChainName: 'Base', permit2OrderSpenders: [REACTOR] }
+
+  it('the sheet reads out the token, the exact amount, the reactor and the deadline', () => {
+    const payload = swapApprovalPayload(witnessPlan, witnessMeta)
+    expect(payload.source).toMatchObject({ kind: 'typed-order', permit2Order: { token: USDC, amount: '1000000', spender: REACTOR, deadline: Number(deadline) } })
+    expect(payload.receive.min).toBe(witnessPlan.minDestAmount.toString())
+    expect(payload.checks).toContainEqual(expect.objectContaining({ status: 'ok', label: expect.stringMatching(/^Permit2 order: exactly the amount sold/) }))
+    expect(payload.checks).toContainEqual(expect.objectContaining({ status: 'ok', label: expect.stringMatching(/^Filled only through the UniswapX contract/) }))
+  })
+
+  it('warns when the spender is not a pinned reactor, or the amount is not the swap\'s', () => {
+    const other = swapApprovalPayload(witnessPlan, { ...witnessMeta, permit2OrderSpenders: [] })
+    expect(other.checks).toContainEqual(expect.objectContaining({ status: 'warn', label: expect.stringMatching(/may be redeemed by .* not a contract the wallet knows/) }))
+    const more = swapApprovalPayload({ ...witnessPlan, sourceAmount: 999_999n }, witnessMeta)
+    expect(more.checks).toContainEqual(expect.objectContaining({ status: 'warn', label: 'Permit2 order does not match this swap (amount)' }))
+  })
+
+  it('the gate passes the approval and exactly this order, once', () => {
+    const gate = new ReviewGate()
+    gate.preApprove(planMatchers(witnessPlan))
+    const { EIP712Domain: _x, ...types } = { EIP712Domain: undefined, ...witnessOrder.types }
+    const sign = (message = witnessOrder.message) => ({ kind: 'evm-typed-data' as const, caip2: 'eip155:8453', account: A, typedDataHash: typedDataHash({ ...witnessOrder, types, message } as never) })
+    expect(gate.consume(sign({ ...witnessOrder.message, spender: '0x9999999999999999999999999999999999999999' }))).toBe(false)
+    expect(gate.consume(sign())).toBe(true)
+    expect(gate.consume(sign())).toBe(false)
+  })
+})

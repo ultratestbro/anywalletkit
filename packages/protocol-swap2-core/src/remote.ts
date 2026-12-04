@@ -1,4 +1,5 @@
-import type {Asset, CrossChainProvider, IntentRef, IntentStatus, Quote, QuoteParams, UnsignedTx, RecoveryQuote} from "./types.js";
+import type {Asset, CrossChainProvider, IntentRef, IntentStatus, Permit2OrderExpectation, Quote, QuoteParams, UnsignedTx, RecoveryQuote} from "./types.js";
+import type {Permit2OrderWitness, Permit2WitnessOrder} from "./permit2.js";
 import {anySignal, timeoutSignal} from "./util.js";
 import {httpRefusal, refusalInfo, refusalOf, withReason, type Swap2RefusalInfo} from "./errors.js";
 import {validQuote, validRouteId} from "./validate.js";
@@ -20,6 +21,7 @@ import {validQuote, validRouteId} from "./validate.js";
  *   notify {provider, intentId, txHash}           → {}
  *   register {provider, intentId, signature}      → {}
  *   claim  {provider, ref: IntentRef}             → UnsignedTx | null
+ *   cancel {provider, ref: IntentRef, owner, onchain} → UnsignedTx | null (stubs given `cancelTargets`)
  *   supports {provider, from, to}                 → {supported: boolean}
  *
  * `supportsRoute`/`enabled` need a SYNC answer, so they are config: pass the
@@ -97,6 +99,14 @@ export interface RemoteProviderOptions {
    * revoked-when-unspent allowance whatever its approval options say.
    */
   exactAllowanceOnly?: (chain: string) => boolean;
+  /**
+   * Permit2 witness orders (UniswapX): the provider's own check of the order and the reactors it may name as spender,
+   * shipped with the pins (`uniswapXPins`). Without both the engine refuses this stub's witness orders.
+   */
+  verifyPermit2Order?: (order: Permit2WitnessOrder, expect: Permit2OrderExpectation) => Permit2OrderWitness | Promise<Permit2OrderWitness>;
+  permit2OrderSpenders?: (chain: string) => readonly string[];
+  /** The contracts this stub's on-chain cancellations may call (`uniswapXPins`: Permit2). The app's list. */
+  cancelTargets?: (chain: string) => readonly string[];
   /**
    * Allow a non-https absolute `baseUrl` (local development only). Quotes, builds and typed orders travel this
    * channel; over plain http anyone on the path can rewrite them (scan 2026-10-27 modules, F4).
@@ -303,6 +313,15 @@ export function remoteProvider(opts: RemoteProviderOptions): CrossChainProvider 
     ...(opts.callTargets ? {callTargets: opts.callTargets} : {}),
     ...(opts.spenders ? {spenders: opts.spenders} : {}),
     ...(opts.exactAllowanceOnly ? {exactAllowanceOnly: opts.exactAllowanceOnly} : {}),
+    ...(opts.verifyPermit2Order ? {verifyPermit2Order: opts.verifyPermit2Order} : {}),
+    ...(opts.permit2OrderSpenders ? {permit2OrderSpenders: opts.permit2OrderSpenders} : {}),
+    ...(opts.cancelTargets ? {
+      cancelTargets: opts.cancelTargets,
+      async buildCancel(ref: IntentRef, options: {owner: string; onchain: boolean}): Promise<UnsignedTx | null> {
+        const out = await call<UnsignedTx | null | Record<string, never>>("cancel", {ref, owner: options.owner, onchain: options.onchain});
+        return out && typeof out === "object" && "to" in out ? out as UnsignedTx : null;
+      },
+    } : {}),
   };
 }
 

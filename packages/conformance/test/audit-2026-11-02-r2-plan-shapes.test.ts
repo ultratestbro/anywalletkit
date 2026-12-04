@@ -42,6 +42,15 @@ describe('describeProtocolBehaviour: plan shapes beyond EVM router calls', () =>
     expect(r.passed).toBe(false)
     expect(r.output).toMatch(/0x0+e0e01, which is neither own nor declared/)
   })
+  it('a Permit2 witness order redeemable by an undeclared spender fails', () => {
+    const r = run('Permit2OrderStranger.suite.ts', '-t', 'pays only own')
+    expect(r.passed).toBe(false)
+    expect(r.output).toMatch(/the order's spender 0x0+e0e01 is not declared/)
+  })
+  it('control: a Permit2 witness order for the input, to the declared reactor, passes the review check', () => {
+    const r = run('Permit2OrderHonest.suite.ts', '-t', 'pays only own')
+    expect(r.passed, r.output).toBe(true)
+  })
   it('control: a typed order paying the account passes the review check (the mock has no order submission to compare)', () => {
     const r = run('TypedHonest.suite.ts', '-t', 'pays only own')
     expect(r.passed, r.output).toBe(true)

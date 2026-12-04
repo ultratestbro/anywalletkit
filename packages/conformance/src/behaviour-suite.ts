@@ -178,6 +178,14 @@ export function describeProtocolBehaviour<P extends object>(name: string, o: Pro
           expect(f.serialized, 'a serialized plan needs the fixture\'s `serialized` decoder').toBeTypeOf('function')
           await f.serialized!(s.serializedTx, own)
         } else if (s.kind === 'typed-order') {
+          const t = JSON.parse(s.typedData) as { primaryType?: unknown; domain?: { name?: unknown; verifyingContract?: unknown }; message?: { permitted?: { token?: unknown; amount?: unknown }; spender?: unknown } }
+          if (t.primaryType === 'PermitWitnessTransferFrom') {
+            // A Permit2 witness order (UniswapX): Permit2 lets the spender pull exactly the input of the source token, and
+            // the spender (the reactor) can redeem the signature without filling the order — it must be declared.
+            expect({ name: t.domain?.name, verifyingContract: lc(String(t.domain?.verifyingContract)) }, 'the order is not in canonical Permit2\'s domain').toEqual({ name: 'Permit2', verifyingContract: lc(PERMIT2) })
+            expect({ token: lc(String(t.message?.permitted?.token)), amount: String(t.message?.permitted?.amount) }, 'the order permits another token or amount').toEqual({ token: src, amount: plan!.sourceAmount.toString() })
+            expect((f.callTargets ?? []).map(lc), `the order's spender ${String(t.message?.spender)} is not declared (callTargets)`).toContain(lc(String(t.message?.spender)))
+          }
           await decoded(s, declared)
         } else {
           // A call on a chain tx-preview does not read (Tron, TON…): the contract it calls, with or without
