@@ -1,0 +1,36 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'tech.anywallet'
+version = '0.0.0'
+
+android {
+  namespace "tech.anywallet.pqhash"
+  if (rootProject.hasProperty("ndkPath")) {
+    ndkPath rootProject.ext.ndkPath
+  }
+  if (rootProject.hasProperty("ndkVersion")) {
+    ndkVersion rootProject.ext.ndkVersion
+  }
+  defaultConfig {
+    versionCode 1
+    versionName '0.0.0'
+    externalNativeBuild {
+      cmake {
+        // Plain C: no C++ runtime to link or ship.
+        arguments "-DANDROID_STL=none"
+      }
+    }
+  }
+  externalNativeBuild {
+    cmake {
+      path "CMakeLists.txt"
+    }
+  }
+}
+
+dependencies {
+  implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+}
