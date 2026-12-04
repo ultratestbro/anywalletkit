@@ -1,0 +1,228 @@
+{
+  "recordedAt": "2026-12-03T23:01:19.129Z",
+  "params": {
+    "sourceChain": "eip155:1",
+    "destChain": "eip155:1",
+    "sourceToken": "USDC",
+    "destToken": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "amountIn": "2000000000",
+    "destAddress": "0x4444444444444444444444444444444444444444",
+    "sender": "0x4444444444444444444444444444444444444444",
+    "slippageBps": 50,
+    "dry": false
+  },
+  "request": {
+    "type": "EXACT_INPUT",
+    "amount": "2000000000",
+    "tokenInChainId": 1,
+    "tokenOutChainId": 1,
+    "tokenIn": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "tokenOut": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "swapper": "0x4444444444444444444444444444444444444444",
+    "slippageTolerance": 0.5,
+    "routingPreference": "BEST_PRICE",
+    "protocols": [
+      "UNISWAPX_LATEST"
+    ]
+  },
+  "status": 200,
+  "response": {
+    "requestId": "90007ad5f84706be23378f1c5256eb99",
+    "routing": "DUTCH_V2",
+    "isTokenApprovalApplicable": true,
+    "permitData": {
+      "domain": {
+        "name": "Permit2",
+        "chainId": 1,
+        "verifyingContract": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+      },
+      "types": {
+        "PermitWitnessTransferFrom": [
+          {
+            "name": "permitted",
+            "type": "TokenPermissions"
+          },
+          {
+            "name": "spender",
+            "type": "address"
+          },
+          {
+            "name": "nonce",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "name": "witness",
+            "type": "V2DutchOrder"
+          }
+        ],
+        "TokenPermissions": [
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "V2DutchOrder": [
+          {
+            "name": "info",
+            "type": "OrderInfo"
+          },
+          {
+            "name": "cosigner",
+            "type": "address"
+          },
+          {
+            "name": "baseInputToken",
+            "type": "address"
+          },
+          {
+            "name": "baseInputStartAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "baseInputEndAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "baseOutputs",
+            "type": "DutchOutput[]"
+          }
+        ],
+        "OrderInfo": [
+          {
+            "name": "reactor",
+            "type": "address"
+          },
+          {
+            "name": "swapper",
+            "type": "address"
+          },
+          {
+            "name": "nonce",
+            "type": "uint256"
+          },
+          {
+            "name": "deadline",
+            "type": "uint256"
+          },
+          {
+            "name": "additionalValidationContract",
+            "type": "address"
+          },
+          {
+            "name": "additionalValidationData",
+            "type": "bytes"
+          }
+        ],
+        "DutchOutput": [
+          {
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "name": "startAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "endAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "recipient",
+            "type": "address"
+          }
+        ]
+      },
+      "values": {
+        "permitted": {
+          "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "amount": "2000000000"
+        },
+        "spender": "0x00000011F84B9aa48e5f8aA8B9897600006289Be",
+        "nonce": "1993348579680820693493859767629936398165010325378784544289764491112396036609",
+        "deadline": 1796339179,
+        "witness": {
+          "info": {
+            "reactor": "0x00000011F84B9aa48e5f8aA8B9897600006289Be",
+            "swapper": "0x4444444444444444444444444444444444444444",
+            "nonce": "1993348579680820693493859767629936398165010325378784544289764491112396036609",
+            "deadline": 1796339179,
+            "additionalValidationContract": "0x0000000000000000000000000000000000000000",
+            "additionalValidationData": "0x"
+          },
+          "cosigner": "0x4449Cd34d1eb1FEDCF02A1Be3834FfDe8E6A6180",
+          "baseInputToken": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "baseInputStartAmount": "2000000000",
+          "baseInputEndAmount": "2000000000",
+          "baseOutputs": [
+            {
+              "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+              "startAmount": "2001886050",
+              "endAmount": "1991876619",
+              "recipient": "0x4444444444444444444444444444444444444444"
+            }
+          ]
+        }
+      }
+    },
+    "quote": {
+      "orderId": "0x60c4d0a449184c0611a0f3fbf33999a38cb14b2f8a2dffbb71595c88b9f6227d",
+      "encodedOrder": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000004449cd34d1eb1fedcf02a1be3834ffde8e6a6180000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000077359400000000000000000000000000000000000000000000000000000000007735940000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000280000000000000000000000000000000000000000000000000000000000000038000000000000000000000000000000011f84b9aa48e5f8aa8b9897600006289be0000000000000000000000004444444444444444444444444444444444444444046832001f45f774b19984e4b8ec31b6f8098553d18d6a401b89d4a9b0331a01000000000000000000000000000000000000000000000000000000006b11f5eb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000077525b620000000000000000000000000000000000000000000000000000000076b9a00b00000000000000000000000044444444444444444444444444444444444444440000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "orderInfo": {
+        "reactor": "0x00000011F84B9aa48e5f8aA8B9897600006289Be",
+        "swapper": "0x4444444444444444444444444444444444444444",
+        "nonce": "1993348579680820693493859767629936398165010325378784544289764491112396036609",
+        "deadline": 1796339179,
+        "additionalValidationContract": "0x0000000000000000000000000000000000000000",
+        "additionalValidationData": "0x",
+        "cosigner": "0x4449Cd34d1eb1FEDCF02A1Be3834FfDe8E6A6180",
+        "outputs": [
+          {
+            "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+            "startAmount": "2001886050",
+            "endAmount": "1991876619",
+            "recipient": "0x4444444444444444444444444444444444444444"
+          }
+        ],
+        "chainId": 1,
+        "input": {
+          "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "startAmount": "2000000000",
+          "endAmount": "2000000000"
+        }
+      },
+      "slippageTolerance": 0.5,
+      "quoteId": "fe880043-834a-467d-a84d-1de61720bdd7",
+      "classicGasUseEstimateUSD": "0.08177848322781796",
+      "deadlineBufferSecs": 300,
+      "priceDifference": 0.002512,
+      "aggregatedOutputs": [
+        {
+          "amount": "2001886050",
+          "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+          "recipient": "0x4444444444444444444444444444444444444444",
+          "bps": 10000,
+          "minAmount": "1991876619"
+        }
+      ],
+      "input": {
+        "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+        "amount": "2000000000",
+        "maximumAmount": "2000000000"
+      },
+      "output": {
+        "token": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+        "amount": "2002687125",
+        "recipient": "0x4444444444444444444444444444444444444444",
+        "minimumAmount": "1991876619"
+      }
+    }
+  }
+}

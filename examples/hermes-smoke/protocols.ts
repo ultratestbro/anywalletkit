@@ -43,6 +43,9 @@ import { KyberswapSwap2Protocol } from '@anywalletkit/protocol-swap2-kyberswap/p
 import { KYBER_EXECUTOR, KYBER_NATIVE, KYBER_ROUTER_ABI, KYBER_ROUTER_V2, KYBER_ROUTER_V3, checkKyberTransaction, kyberMinimum } from '@anywalletkit/protocol-swap2-kyberswap/router'
 import { zeroExProvider } from '@anywalletkit/protocol-swap2-0x/provider'
 import { ZeroExSwap2Protocol } from '@anywalletkit/protocol-swap2-0x/protocol'
+import { UNISWAPX_REACTORS, uniswapXOrderHash, uniswapXProvider } from '@anywalletkit/protocol-swap2-uniswapx/provider'
+import { checkUniswapXOrder, decodeUniswapXOrder, uniswapXSigningHash } from '@anywalletkit/protocol-swap2-uniswapx/orders'
+import uniswapXVectors from '../../packages/protocol-swap2-uniswapx/tests/vectors/sdk-orders.json'
 import { SETTLER_NATIVE_CHECK_SELECTOR, checkZeroExTransaction, decodeSettlerExecute, zeroExSettlerAddress, zeroExSettlerNonce } from '@anywalletkit/protocol-swap2-0x/settler'
 import { zeroExPins, zeroExRemoteProvider, zeroExVerifyQuote } from '@anywalletkit/protocol-swap2-0x/remote'
 import { ZEROEX_CHAINS } from '@anywalletkit/protocol-swap2-0x/chains'
@@ -511,6 +514,24 @@ export async function smokeProtocols(check: Check): Promise<void> {
     check('kyberswap: refuses router V3 and swapGeneric', /V3 not supported/.test(refusedBy(enc(desc), KYBER_ROUTER_V3)) && /swapGeneric/.test(refusedBy(`0x59e50fed${enc(desc).slice(10)}`)))
     check('kyberswap: native input needs an empty split and value = amount; Arc native refused', /must not split/.test(refusedBy(enc({ ...desc, srcToken: KYBER_NATIVE }), KYBER_ROUTER_V2, { tokenIn: '0x0000000000000000000000000000000000000000' }, 10n ** 9n))
       && /native coin on Arc/.test(refusedBy(enc(desc), KYBER_ROUTER_V2, { chainId: 5042, tokenOut: '0x0000000000000000000000000000000000000000' })))
+  }
+  {
+    // UniswapX: the key refused under Hermes; the SDK's V2 / V3 / Priority orders decoded, re-hashed (order hash and the
+    // Permit2 witness digest: keccak, int256 curves, bigint words) and held to the request under Hermes.
+    let keyRefused = false
+    try { uniswapXProvider({ apiKey: 'smoke' }) } catch (e) { keyRefused = /belongs on a server/.test(e instanceof Error ? e.message : '') }
+    const vectors = uniswapXVectors as Record<'Dutch_V2' | 'Dutch_V3' | 'Priority', { chainId: number; encoded: string; hash: string; digest: string }>
+    const hashed = (['Dutch_V2', 'Dutch_V3', 'Priority'] as const).every((t) => {
+      const o = decodeUniswapXOrder(t, vectors[t].encoded)
+      return uniswapXOrderHash(o, vectors[t].chainId) === vectors[t].hash && uniswapXSigningHash(o, vectors[t].chainId) === vectors[t].digest
+    })
+    check('uniswapx: the key is refused under Hermes; the SDK\'s V2, V3 and Priority orders hash byte for byte', keyRefused && hashed)
+    const v3 = decodeUniswapXOrder('Dutch_V3', vectors.Dutch_V3.encoded)
+    const want = { chainId: 8453, reactor: UNISWAPX_REACTORS[8453]!.Dutch_V3!, swapper: '0x4444444444444444444444444444444444444444', tokenIn: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', amountIn: 1_000_000n,
+      tokenOut: '0x4200000000000000000000000000000000000006', recipient: '0x4444444444444444444444444444444444444444', minAmountOut: 396_000_000_000_000n, now: Number(v3.info.deadline) - 100, maxLifetime: 600 }
+    let foreignRefused = false
+    try { checkUniswapXOrder(v3, { ...want, recipient: '0x1111111111111111111111111111111111111111' }) } catch (e) { foreignRefused = /another recipient/.test(e instanceof Error ? e.message : '') }
+    check('uniswapx: accepts the order the user asked for (floor = minAmount) and refuses one that pays someone else', checkUniswapXOrder(v3, want).floor === 396_000_000_000_000n && foreignRefused)
   }
   {
     // 0x Settler: the word-level execute decoder and the pre-signing check run under Hermes (bigint words, checksums).
