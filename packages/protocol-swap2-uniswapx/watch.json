@@ -1,0 +1,94 @@
+{
+  "module": "@anywalletkit/protocol-swap2-uniswapx",
+  "sources": [
+    {
+      "id": "api-spec",
+      "type": "http-text",
+      "url": "https://trade-api.gateway.uniswap.org/v1/api.json",
+      "label": "Uniswap Trading API OpenAPI (POST /quote, POST /order, GET /orders; the DUTCH_V2 / DUTCH_V3 quote shapes)"
+    },
+    {
+      "id": "sdk-reactors",
+      "type": "http-text",
+      "url": "https://raw.githubusercontent.com/Uniswap/sdks/main/sdks/uniswapx-sdk/src/constants.ts",
+      "label": "uniswapx-sdk REACTOR_ADDRESS_MAPPING (a reactor moving touches UNISWAPX_REACTORS)"
+    },
+    {
+      "id": "reactor-dutchv2-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x00000011F84B9aa48e5f8aA8B9897600006289Be",
+      "label": "UniswapX Dutch_V2 reactor \u00b7 Ethereum"
+    },
+    {
+      "id": "reactor-dutchv3-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x0000000015757c461808EA25Eb309638B62681cf",
+      "label": "UniswapX Dutch_V3 reactor \u00b7 Ethereum"
+    },
+    {
+      "id": "permit2-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "label": "Permit2 \u00b7 Ethereum"
+    },
+    {
+      "id": "reactor-dutchv3-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x000000008a8330B5d1F43A62Bf4C673A49f27ba0",
+      "label": "UniswapX Dutch_V3 reactor \u00b7 Base"
+    },
+    {
+      "id": "permit2-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "label": "Permit2 \u00b7 Base"
+    },
+    {
+      "id": "reactor-dutchv3-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0xB274d5F4b833b61B340b654d600A864fB604a87c",
+      "label": "UniswapX Dutch_V3 reactor \u00b7 Arbitrum"
+    },
+    {
+      "id": "permit2-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "label": "Permit2 \u00b7 Arbitrum"
+    },
+    {
+      "id": "reactor-dutchv3-bnb-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0x00000000a55e50C71b70Db3C8B58749cd1E18eB2",
+      "label": "UniswapX Dutch_V3 reactor \u00b7 BNB Chain"
+    },
+    {
+      "id": "permit2-bnb-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "label": "Permit2 \u00b7 BNB Chain"
+    },
+    {
+      "id": "reactor-dutchv3-robinhood-chain",
+      "type": "evm-code",
+      "chainId": 4663,
+      "address": "0x000000007A1C8e570011EeDF86A2A35593013cBA",
+      "label": "UniswapX Dutch_V3 reactor \u00b7 Robinhood Chain"
+    },
+    {
+      "id": "permit2-robinhood-chain",
+      "type": "evm-code",
+      "chainId": 4663,
+      "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "label": "Permit2 \u00b7 Robinhood Chain"
+    }
+  ]
+}
