@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-staking-spl-stake-pool-solana
 
+## 0.2.16
+
+### Patch Changes
+
+- Updated dependencies [4f81475]
+  - @anywalletkit/core@0.11.0
+
 ## 0.2.15
 
 ### Patch Changes

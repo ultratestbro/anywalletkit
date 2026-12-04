@@ -1,5 +1,13 @@
 # @anywalletkit/protocol-swap2-cow
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [4f81475]
+  - @anywalletkit/core@0.11.0
+  - @anywalletkit/protocol-swap2-core@0.19.1
+
 ## 0.2.1
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-lending-mellow-evm
 
+## 0.4.5
+
+### Patch Changes
+
+- Updated dependencies [4f81475]
+  - @anywalletkit/core@0.11.0
+
 ## 0.4.4
 
 ### Patch Changes

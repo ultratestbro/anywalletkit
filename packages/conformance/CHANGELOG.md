@@ -1,5 +1,28 @@
 # @anywalletkit/conformance
 
+## 0.8.0
+
+### Minor Changes
+
+- c7c7bd0: Add a `pq` section to the derivation vectors (`vectors/derivation.json`, `derivationVectors.pq`): the post-quantum keys of RFC 0001 for the `abandon … about` phrase, accounts 0 to 4, in each of the seven chain families. Each of the 35 rows has the secret seed (ERC-8499, `HBKD/v1`, under the family's draft key type) and the leanSPHINCS public key. The secret seeds agree between two implementations and the public keys between two. The key types are drafts, so these are testnet keys.
+- 4f81475: Add `describePqSigner`: the suite every post-quantum `PqSigner` runs (RFC 0001). It checks:
+  
+  - the scheme, version and signature limit a signer states;
+  - a public key that is the same before and after every signature, handed out as a copy;
+  - signatures that verify under that key and fail for any flipped bit, the third as well as the first, each a new array;
+  - that the caller's message and options are left as they were;
+  - that the signer signs the bytes a `Uint8Array` holds, whatever the array's own methods answer, and refuses anything that is not a `Uint8Array`;
+  - the refusal of a signature without a context;
+  - that 16 bytes in a row of a secret cannot be read from the object, from what it returns (with the buffers behind it) or from the errors it throws, as bytes, hex, base64, decimal lists, one-character-per-byte strings or large integers;
+  - that `dispose()` ends the signer for good, and that a call in flight gives a right signature or a refusal.
+  
+  Known answers and the requests a signer must refuse are passed in. The doc comment lists what the suite cannot see.
+
+### Patch Changes
+
+- Updated dependencies [4f81475]
+  - @anywalletkit/core@0.11.0
+
 ## 0.7.0
 
 ### Minor Changes

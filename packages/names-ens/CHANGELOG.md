@@ -1,5 +1,12 @@
 # @anywalletkit/names-ens
 
+## 0.5.8
+
+### Patch Changes
+
+- Updated dependencies [4f81475]
+  - @anywalletkit/core@0.11.0
+
 ## 0.5.7
 
 ### Patch Changes

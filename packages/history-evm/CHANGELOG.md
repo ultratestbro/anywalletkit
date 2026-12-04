@@ -1,5 +1,13 @@
 # @anywalletkit/history-evm
 
+## 0.2.3
+
+### Patch Changes
+
+- Updated dependencies [4f81475]
+  - @anywalletkit/core@0.11.0
+  - @anywalletkit/swap2-assets@0.3.0
+
 ## 0.2.2
 
 ### Patch Changes

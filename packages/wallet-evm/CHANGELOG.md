@@ -1,5 +1,12 @@
 # @anywalletkit/wallet-evm
 
+## 0.9.1
+
+### Patch Changes
+
+- Updated dependencies [4f81475]
+  - @anywalletkit/core@0.11.0
+
 ## 0.9.0
 
 ### Minor Changes
