@@ -198,6 +198,10 @@ export class CrossChainRouter {
       // "An allowance to this spender must not outlive the swap" (KyberSwap's generic-build routers): dropped here, the
       // engine would apply the app's allowanceReuse / revokeUnspentApproval to such a route.
       ...(provider.exactAllowanceOnly ? {exactAllowanceOnly: provider.exactAllowanceOnly.bind(provider)} : {}),
+      // Permit2 witness orders (UniswapX): the provider's own order check and its pinned reactors. Dropped here, the
+      // engine refused every routed witness order as from a provider that does not check its orders.
+      ...(provider.verifyPermit2Order ? {verifyPermit2Order: provider.verifyPermit2Order.bind(provider)} : {}),
+      ...(provider.permit2OrderSpenders ? {permit2OrderSpenders: provider.permit2OrderSpenders.bind(provider)} : {}),
       ...(provider.close ? {close: provider.close.bind(provider)} : {}),
       ...(provider.supportsChain ? {supportsChain: provider.supportsChain.bind(provider)} : {}),
       ...(provider.supportsChainPair ? {supportsChainPair: provider.supportsChainPair.bind(provider)} : {}),

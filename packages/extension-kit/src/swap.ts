@@ -230,6 +230,11 @@ export interface SwapReviewMeta {
    * and the recipient check does not pass on `plan.recipient` alone — the transaction does not carry it.
    */
   depositAddressAssignedByProvider?: boolean
+  /**
+   * The contracts a Permit2 witness order (UniswapX) may name as spender on the plan's chain — the provider's pins
+   * (`uniswapXPins.permit2OrderSpenders(chain)`). A spender outside them is warned on the sheet.
+   */
+  permit2OrderSpenders?: readonly string[]
 }
 
 /** What the swap sheet renders. Amounts are base-unit strings. */
@@ -261,8 +266,13 @@ export interface SwapApproval {
       }
     | { kind: 'token-transfer'; token: string; recipient: string; amount: string; memo?: string }
     | { kind: 'serialized' }
-    /** The EIP-712 order the account signs (gasless routes): `typedData` to render, `text` pretty JSON. */
-    | { kind: 'typed-order'; typedData: TypedData; text: string }
+    /**
+     * The EIP-712 order the account signs (gasless routes): `typedData` to render, `text` pretty JSON. A Permit2
+     * witness order (UniswapX) also has `permit2Order` read out: the token and exact amount Permit2 lets the spender
+     * (the reactor) pull, and the deadline in unix seconds; the order's floor and recipient are the plan's own
+     * (`receive.min`, `recipient`), which the provider's check held the order to.
+     */
+    | { kind: 'typed-order'; typedData: TypedData; text: string; permit2Order?: { token: string; amount: string; spender: string; deadline: number } }
   checks: { status: 'ok' | 'warn' | 'unknown'; label: string }[]
   /** With `meta.slippageBps`: how far the minimum sits under the output, and whether that is more than the slippage. */
   slippage?: { bps: number; minGapBps: number; below: boolean }
@@ -316,8 +326,19 @@ export function swapApprovalPayload(plan: Swap2ExecutionPlan, meta: SwapReviewMe
     checks.push({ status: 'ok', label: 'Balance changes are proven before signing (SDK guard)' })
   } else {
     const typedData = parseTypedOrder(s.typedData)
-    source = { kind: 'typed-order', typedData, text: JSON.stringify(typedData, null, 2) }
+    const order = typedData.primaryType === 'PermitWitnessTransferFrom' ? parsePermit2Order(typedData) : undefined
+    source = { kind: 'typed-order', typedData, text: JSON.stringify(typedData, null, 2), ...(order ? { permit2Order: order } : {}) }
     checks.push({ status: 'ok', label: 'Signed order — no transaction is sent from your wallet' })
+    if (order) {
+      const pinned = (meta.permit2OrderSpenders ?? []).some((a) => lc(a) === lc(order.spender))
+      const minutes = Math.max(0, Math.ceil((order.deadline * 1000 - Date.now()) / 60_000))
+      checks.push(BigInt(order.amount) === plan.sourceAmount
+        ? { status: 'ok', label: `Permit2 order: exactly the amount sold, paid out at no less than the minimum, expires in ${minutes} min` }
+        : { status: 'warn', label: 'Permit2 order does not match this swap (amount)' })
+      checks.push(pinned
+        ? { status: 'ok', label: `Filled only through the ${meta.providerLabel} contract ${order.spender.slice(0, 6)}…${order.spender.slice(-4)}` }
+        : { status: 'warn', label: `The order may be redeemed by ${order.spender.slice(0, 6)}…${order.spender.slice(-4)}, which is not a contract the wallet knows for ${meta.providerLabel}` })
+    }
   }
   for (const a of plan.approvals) checks.push(a.amount > plan.sourceAmount ? { status: 'warn', label: 'Approval is larger than this swap needs' } : { status: 'ok', label: 'Approval is exactly the amount needed' })
   if (plan.approvals.some((a) => a.amount > 0n && lc(a.spender) === lc(PERMIT2_ADDRESS))) checks.push({ status: 'ok', label: 'Approval goes to Permit2 (shared by many apps): only the signed permit decides who can use it' })
@@ -361,6 +382,16 @@ function parsePermit2Transfer(json: string): NonNullable<Extract<SwapApproval['s
     throw new Error('The swap\'s Permit2 transfer is not a PermitTransferFrom.')
   }
   return { typedData, text: JSON.stringify(typedData, null, 2), token, amount, spender: m.spender, deadline: Number(deadline) }
+}
+
+/** A Permit2 witness order's permit, read for the sheet. Throws on a payload that does not carry one. */
+function parsePermit2Order(typedData: TypedData): NonNullable<Extract<SwapApproval['source'], { kind: 'typed-order' }>['permit2Order']> {
+  const m = typedData.message as { permitted?: { token?: unknown; amount?: unknown }; spender?: unknown; deadline?: unknown }
+  const { token, amount } = m.permitted ?? {}
+  if (typeof token !== 'string' || typeof amount !== 'string' || !/^[0-9]{1,78}$/.test(amount) || typeof m.spender !== 'string' || typeof m.deadline !== 'string' || !/^[0-9]{1,12}$/.test(m.deadline)) {
+    throw new Error('The swap\'s Permit2 order is not a PermitWitnessTransferFrom.')
+  }
+  return { token, amount, spender: m.spender, deadline: Number(m.deadline) }
 }
 
 function parseTypedOrder(json: string): TypedData {

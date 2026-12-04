@@ -10,6 +10,30 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-04: Permit2 witness orders (UniswapX)
+
+Nothing to change unless your own provider returns Permit2 orders. protocol-swap2-core now signs a
+`PermitWitnessTransferFrom` (`UnsignedTx.typedData`), but only for a provider that checks it.
+
+- **A provider that returns one** must implement `verifyPermit2Order(order, expect)` and `permit2OrderSpenders(chain)`.
+  The first throws unless the order pays what the swap asks for, and returns the witness rebuilt from its own types
+  (that is what the account signs). The second lists the reactors pinned in the package. Without both, or with a
+  spender outside the list, the swap is refused before any approval. Behind a backend, pass both through the pins:
+  `remoteProvider({name, baseUrl, ...uniswapXPins})`.
+- **The Permit2 allowance is shared.** 0x swaps, other open orders and other apps use the same Permit2 allowance. A
+  provider may set `UnsignedTx.approvalAmount` to the input plus what the account's open orders still need. The engine
+  leaves an allowance that covers it alone, and if the order is not placed it restores the previous value, not 0.
+- **The account must read allowances.** A Permit2 order from an account without `getAllowance`, or whose read fails,
+  is refused before the review.
+- **A lost order registration** throws `Swap2MaybeSentError` with the order's id; nothing is revoked. Behind a backend
+  this needs the backend on this release (its `register` answers 502 `maybeSent`). Track the order
+  with that id instead of signing again.
+- **Cancel behind a backend.** A `remoteProvider` given `cancelTargets` asks the backend's new `cancel` action for the
+  transaction and sends it only to those contracts. Deploy the backend handler from this release before you ship
+  such an app.
+- **Extension wallets:** pass the provider's reactors as `meta.permit2OrderSpenders` to `reviewSwapPlan`. The sheet
+  shows the order (`source.permit2Order`) and warns when its spender is not one of them.
+
 ## 2026-12-04: post-quantum signatures, experimental and for testnets only
 
 Nothing to change in an existing app. This release adds the first step of

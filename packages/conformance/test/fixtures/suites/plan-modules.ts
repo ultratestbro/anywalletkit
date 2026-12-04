@@ -37,6 +37,19 @@ export const tronTokenCall = (data: (amount: bigint) => string) => (amount: bigi
 export const tronWord = w
 export const typedOrder = (): Source => ({ kind: 'typed-order', typedData: JSON.stringify({ domain: { name: 'Order', chainId: 1 }, types: { Order: [{ name: 'receiver', type: 'address' }] }, primaryType: 'Order', message: { receiver: ME } }) })
 
+/** A Permit2 witness order (UniswapX) for `token`, the input, redeemable by `spender`. */
+export const SOURCE_TOKEN = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'
+export const permit2Order = (spender: string) => (amount: bigint): Source => ({ kind: 'typed-order', typedData: JSON.stringify({
+  domain: { name: 'Permit2', chainId: 1, verifyingContract: '0x000000000022D473030F116dDEE9F6B43aC78BA3' },
+  types: {
+    PermitWitnessTransferFrom: [{ name: 'permitted', type: 'TokenPermissions' }, { name: 'spender', type: 'address' }, { name: 'nonce', type: 'uint256' }, { name: 'deadline', type: 'uint256' }, { name: 'witness', type: 'Order' }],
+    TokenPermissions: [{ name: 'token', type: 'address' }, { name: 'amount', type: 'uint256' }],
+    Order: [{ name: 'recipient', type: 'address' }],
+  },
+  primaryType: 'PermitWitnessTransferFrom',
+  message: { permitted: { token: SOURCE_TOKEN, amount: amount.toString() }, spender, nonce: '1', deadline: '9999999999', witness: { recipient: ME } },
+}) })
+
 export const planFixture = (name: string, extra: Record<string, unknown> = {}) => ({
   name, options: { fromTokenAmount: 1_000_000n, minAmountOut: 1n }, fetch: (async () => new Response('{}')) as typeof fetch,
   account: { address: ME, chain: 'eip155:1' }, callTargets: [ROUTER], decode: () => [ME], ...extra,
