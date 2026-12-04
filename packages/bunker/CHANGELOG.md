@@ -1,5 +1,16 @@
 # @anywalletkit/bunker
 
+## 0.1.1
+
+### Patch Changes
+
+- db00647: `sealability` knows two more spellings of an address that hides its key. Both read as `unknown-address-type` before, which was safe but wrong:
+  
+  - a SegWit v0 address in uppercase (`BC1Q…`, `TB1Q…`), as a QR code carries it;
+  - a Zcash testnet script address (`t2…`).
+  
+  Base58 prefixes stay case-sensitive. Reported by lalilulel0x on pull request 82.
+
 ## 0.1.0
 
 ### Minor Changes
