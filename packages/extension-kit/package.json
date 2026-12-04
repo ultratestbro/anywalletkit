@@ -57,7 +57,7 @@
   },
   "peerDependencies": {
     "@anywalletkit/bunker": "workspace:^",
-    "@anywalletkit/kit": ">=0.9.4 <1.0.0"
+    "@anywalletkit/kit": ">=0.9.0 <1.0.0"
   },
   "peerDependenciesMeta": {
     "@anywalletkit/bunker": { "optional": true },
