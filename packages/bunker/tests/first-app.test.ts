@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { applyPolicies } from '@anywalletkit/kit'
 import { createMockAccount } from '@anywalletkit/conformance'
 import {
-  BunkerViolationError, ExposureLedger, SealedIndexError, bunkerGate, bunkerPolicies, evmNonceProbe, judgeBunker, nextSealedIndex, scanExposure, sealability,
+  BunkerViolationError, ExposureLedger, SealedIndexError, bunkerGate, bunkerPolicies, evmNonceProbe, exposureKey, judgeBunker, nextSealedIndex, scanExposure, sealability,
   type BunkerRule, type ExposureCode, type ExposureProbe, type ScanAccount,
 } from '../src/index.js'
 
@@ -34,6 +34,30 @@ describe('sealability: the reason as a code', () => {
     expect(code('bip122:000000000019d6689c085ae165831e93', 'zzz')).toBe('unknown-address-type')
     expect(code('cosmos:cosmoshub-4', 'cosmos1…')).toBe('unknown-chain')
     expect(sealability('eip155:1', VAULT).why).toMatch(/hash of the public key/) // the sentence stays, as the default text
+  })
+
+  // Reported on pull request 82: both read as `unknown-address-type` in 0.1.0 (safe, but wrong).
+  it('knows a SegWit address in uppercase, as a QR code carries it, and a Zcash testnet script address', () => {
+    const code = (chain: string, address: string) => sealability(chain, address).code
+    const BTC = 'bip122:000000000019d6689c085ae165831e93'
+    const TESTNET4 = 'bip122:00000000da84f2bafbbc53dee25a72ae'
+    expect(code(BTC, 'BC1QCR8TE4KR609GCAWUTMRZA0J4XV80JY8Z306FYU')).toBe('key-or-script-hash')
+    expect(code(TESTNET4, 'TB1Q6RZ28MCFAXTMD6V789L9RRLRUSDPRR9PQCPVKL')).toBe('key-or-script-hash')
+    expect(code(BTC, 'BC1P5CYXNUXMEUWUVKWFEM96LQZSZD02N6XDCJRS20CAC6YQJJWUDPXQKEDRCR')).toBe('taproot-output-key')
+    // One key for both spellings, so an exposure recorded under one is found under the other.
+    expect(exposureKey(BTC, 'BC1QCR8TE4KR609GCAWUTMRZA0J4XV80JY8Z306FYU')).toBe(exposureKey(BTC, 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu'))
+    // Zcash transparent: P2PKH and P2SH, mainnet (`t1`, `t3`) and testnet (`tm`, `t2`).
+    for (const [chain, address] of [
+      ['zcash:mainnet', 't1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs'],
+      ['zcash:mainnet', 't3Vz22vK5z2LcKEdg16Yv4FFneEL1zg9ojd'],
+      ['zcash:testnet', 'tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU'],
+      ['zcash:testnet', 't2UNzUUx8mWBCRYPRezvA363EYXyEpHokyi'],
+    ] as const) {
+      expect(code(chain, address), address).toBe('key-or-script-hash')
+    }
+    // Base58 prefixes are case-sensitive: an uppercase letter there is another kind of address, or none.
+    expect(code(BTC, 'M9zzz')).toBe('unknown-address-type')
+    expect(code('zcash:mainnet', 'T1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs')).toBe('unknown-address-type')
   })
 })
 

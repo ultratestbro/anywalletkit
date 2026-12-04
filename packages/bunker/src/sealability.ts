@@ -106,7 +106,11 @@ export function sealability(chain: string, address: string): SealabilityInfo {
     case 'bip122':
     case 'zcash':
       if (/^(bc1p|tb1p|bcrt1p)/i.test(address)) return { sealability: 'unsealable', code: 'taproot-output-key', why: 'A Taproot address is the output key itself: it is public as soon as funds arrive.' }
-      if (/^(bc1q|tb1q|bcrt1q|[13mn2]|t1|t3|tm)/.test(address)) return { sealability: 'sealable', code: 'key-or-script-hash', why: 'The address is a hash of the public key or script. It stays hidden until the address is spent from.' }
+      // SegWit v0 in either case (a QR code carries `BC1Q…`); base58 prefixes keep their case. Zcash: `t1` / `t3` on
+      // mainnet, `tm` / `t2` on testnet.
+      if (/^(bc1q|tb1q|bcrt1q)/i.test(address) || /^([13mn2]|t1|t2|t3|tm)/.test(address)) {
+        return { sealability: 'sealable', code: 'key-or-script-hash', why: 'The address is a hash of the public key or script. It stays hidden until the address is spent from.' }
+      }
       return { sealability: 'unknown', code: 'unknown-address-type', why: 'Unknown address type.' }
     case 'solana':
       return { sealability: 'unsealable', code: 'address-is-key', why: 'A Solana address is the Ed25519 public key.' }
