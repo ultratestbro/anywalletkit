@@ -72,8 +72,8 @@
     "@anywalletkit/wallet-solana": "workspace:*",
     "@anywalletkit/wallet-tron": "workspace:*",
     "@anywalletkit/wallet-zcash": "workspace:*",
-    "vitest": "^5.1.0",
-    "viem": "^2.57.16"
+    "vitest": "^5.1.2",
+    "viem": "^2.58.8"
   },
   "publishConfig": { "access": "public", "provenance": true }
 }
