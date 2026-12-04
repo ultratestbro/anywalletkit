@@ -6,7 +6,7 @@ import {ccAssetByToken} from "@anywalletkit/swap2-assets";
 import {WRAPPED_NATIVE} from "@anywalletkit/protocol-swap2-wrap/provider";
 import {describeOneInchActivity} from "./activity.js";
 import {
-  ONEINCH_NATIVE, ONEINCH_RETURN_NOT_ENOUGH,
+  ONEINCH_DEFAULT_SLIPPAGE_BPS as DEFAULT_SLIPPAGE_BPS, ONEINCH_MAX_SLIPPAGE_BPS as MAX_SLIPPAGE_BPS, ONEINCH_NATIVE, ONEINCH_RETURN_NOT_ENOUGH,
   checkOneInchTransaction, oneInchChain, oneInchRouter, oneInchExactAllowanceOnly, oneInchMinimumFloor, oneInchNativeSwaps,
 } from "./router.js";
 import {oneInchEthCall, verifyOneInchPools} from "./pools.js";
@@ -32,13 +32,10 @@ export {ONEINCH_DEFAULT_BASE_URL};
 
 export const ONEINCH_PROVIDER = "oneinch";
 const ZERO = "0x0000000000000000000000000000000000000000";
-const DEFAULT_SLIPPAGE_BPS = 50;
 /** How long a quote stays executable for the engine: the user's review fits, an approval mined meanwhile gets one re-quote. */
 const DEFAULT_TTL_MS = 30_000;
 /** A dry quote is reused this long for the same request. */
 const DRY_CACHE_MS = 5_000;
-/** 1inch caps slippage at 50 %; this module at 20 %, as the other aggregators. */
-const MAX_SLIPPAGE_BPS = 2_000;
 
 export interface OneInchProviderConfig {
   enabled?: boolean;

@@ -188,6 +188,33 @@ describe("oneInchFusionProvider", () => {
     expect(oneInchFusionPins.exactAllowanceOnly!("eip155:8453")).toBe(true);
   });
 
+  it("remote: a surplus fee may only share what a fill pays above the amount shown", async () => {
+    const end = BigInt(base.quote.presets[base.quote.recommended_preset]!.auctionEndAmount);
+    const built = async (marketAmount: bigint) => {
+      const {p, q} = await quote(base, {}, world(base, (x) => ({...x, surplusFee: 50, marketAmount: marketAmount.toString()})));
+      return {q: q!, tx: await p.buildDeposit(q!)};
+    };
+    const low = await built(end + 1n);
+    expect(oneInchFusionPins.verifyBuild!(low.q, low.tx, paramsOf(base) as never)).toMatch(/surplus fee starts under the amount shown/);
+    const high = await built(BigInt(base.quote.toTokenAmount as string) * 2n);
+    expect(oneInchFusionPins.verifyBuild!(high.q, high.tx, paramsOf(base) as never)).toBeNull();
+  });
+
+  it("bounds the slippage: the config's default and the request's, under 20 % as Classic", async () => {
+    expect(() => oneInchFusionProvider({apiKey: KEY, defaultSlippageBps: 10_000})).toThrow(/defaultSlippageBps/);
+    expect(() => oneInchFusionProvider({apiKey: KEY, defaultSlippageBps: 0.5})).toThrow(/defaultSlippageBps/);
+    expect((await quote(base, {slippageBps: 2_000})).why).toMatch(/invalid slippage/);
+  });
+
+  it("remote: verifyQuote drops a quote whose spread is wider than the app allows, before it is shown", async () => {
+    const {q} = await quote(base);
+    expect(oneInchFusionPins.verifyQuote!(paramsOf(base) as never, q!)).toBeNull();
+    const wide = {...q!, minDestAmount: ((BigInt(q!.destAmount) * 95n) / 100n).toString()};
+    expect(oneInchFusionPins.verifyQuote!(paramsOf(base, {slippageBps: undefined}) as never, wide)).toMatch(/more slippage than requested/);
+    expect(oneInchFusionPins.verifyQuote!(paramsOf(base, {slippageBps: 600}) as never, wide)).toBeNull();
+    expect(oneInchFusionPins.verifyQuote!(paramsOf(base, {amountIn: "1"}) as never, q!)).toMatch(/another amount/);
+  });
+
   it("holds the auction's end to the default slippage when the request names none", async () => {
     const end = BigInt(base.quote.presets[base.quote.recommended_preset]!.auctionEndAmount);
     const wide = world(base, (q) => {

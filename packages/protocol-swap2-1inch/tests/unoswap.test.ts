@@ -188,5 +188,8 @@ describe("pins — behind a backend", () => {
     vi.stubGlobal("fetch", stub({pools: [fake]}));
     expect(await pins.verifyBuild(execQuote(bad) as never, tx(bad) as never, p as never)).toMatch(/not a pool of a pinned/);
     expect(await oneInchRemotePins({rpcUrls: {}}).verifyBuild(execQuote(data) as never, tx(data) as never, p as never)).toMatch(/no RPC/);
+    // The sender is the app's own, never the backend's providerData.
+    const withSender = {...execQuote(data), providerData: {sender: ME}};
+    expect(await pins.verifyBuild(withSender as never, tx(data) as never, {...p, sender: undefined} as never)).toMatch(/signing account is not known/);
   });
 });

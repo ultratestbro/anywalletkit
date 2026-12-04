@@ -20,7 +20,8 @@ export const ONEINCH_SWAP_SELECTORS: readonly string[] = Object.freeze([
 
 export function describeOneInchActivity(tx: ChainTx, ctx: DescribeActivityContext): ActivityItem | null {
   if (!isEvm(tx.chain) || !oneInchChain(evmRef(tx.chain))) return null;
-  // Only the chain's pinned router: the canonical address may hold another contract on a chain this module does not pin.
+  // Only the chain's pinned router: on Robinhood Chain, which this module pins, the canonical address holds another
+  // owner's contract.
   if (!matchesCall(tx, [oneInchRouter(evmRef(tx.chain))!], ONEINCH_SWAP_SELECTORS)) return null;
   return describeSwapLike(tx, ctx, {protocol: ONEINCH_MODULE, subtitle: `1inch · ${chainLabel(tx.chain)}`, kind: "swap"});
 }

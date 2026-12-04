@@ -91,13 +91,16 @@ Standalone (Node, key in the process): `new OneInchSwap2Protocol(account, {fromC
   refused, never shown as free. Behind a backend, `oneInchVerifyQuote` requires the fee itemized the same way (its
   amount is the backend's word: only the key can read `/quote`).
 - No partner fee is charged (`fee` / `referrer` are never sent).
+- Behind a backend, a quote's minimum is held to the app's slippage, or to `ONEINCH_DEFAULT_SLIPPAGE_BPS` (0.5 %, the
+  provider's own default) when the request names none. A backend that runs another default needs the app to pass its
+  own slippage, or `oneInchRemotePins({rpcUrls, defaultSlippageBps})`.
 
 ## Routers
 
 | Chain | Router | |
 |---|---|---|
 | Ethereum, Base, BNB Chain, Polygon | `0x111111125421cA6dc452d289314280a0f8842A65` | canonical V6, verified source (Sourcify) |
-| Robinhood Chain | `0x5A705DE8982235a7fa45bB83dCaCf03a211389C7` | chain-specific V6 deployment: the API encodes swaps there and names it in `/approve/spender`; 1inch's help center lists it as the 1inch Router for chain 4663. Its own source is not published, but its code is **proven** to be the verified `AggregationRouterV6.robinhood.sol` (Sourcify, the canonical address on 4663, solc 0.8.30) with both `_PERMIT2` constants zeroed: compiled so, it matches byte for byte apart from the immutables (chain id, itself, the EIP-712 name and version, WETH) and the metadata hash (`scripts/verify-robinhood-router.mjs`). Same `swap()` minimum check and `dex` layout as the other chains; every Permit2 path reverts there. The canonical address also has code on Robinhood Chain (another owner) and is refused there, also in the history |
+| Robinhood Chain | `0x5A705DE8982235a7fa45bB83dCaCf03a211389C7` | chain-specific V6 deployment: the API encodes swaps there and names it in `/approve/spender`; 1inch's help center lists it as the 1inch Router for chain 4663. Its own source is not published, but its code is **proven** to be the verified `AggregationRouterV6.robinhood.sol` (Sourcify, the canonical address on 4663, solc 0.8.30) with both `_PERMIT2` constants zeroed: compiled so, it matches byte for byte apart from the immutables (chain id, itself, the EIP-712 name and version, WETH) and the metadata hash. `scripts/verify-robinhood-router.mjs` reproduces it and asserts every immutable occurrence: chain id 4663, its own address, `ONEINCH_CHAINS[4663].wrappedNative`, and the EIP-712 domain "1inch Aggregation Router" / "6" for that address. Same `swap()` minimum check and `dex` layout as the other chains; every Permit2 path reverts there. The canonical address also has code on Robinhood Chain (another owner) and is refused there, also in the history |
 
 `watch.json` follows each router's code and owner, the docs pages and the Robinhood address page.
 
@@ -150,7 +153,19 @@ once; a whitelisted resolver fills it in a Dutch auction and pays the gas. Behin
 `oneInchFusionVerifyBuild` accepted: its own account as the maker (never the backend's `providerData`), and the
 minimum within its own slippage under the amount shown (`FUSION_DEFAULT_SLIPPAGE_BPS`, 1 %, when it names none). Like
 Classic, Fusion approves exactly the input to the router whatever the app's allowance settings (`exactAllowanceOnly`):
-the router is the Limit Order Protocol.
+the router is the Limit Order Protocol. `oneInchFusionVerifyQuote` (the stub's `verifyQuote`) drops a quote whose spread
+is wider than the app allows before it is shown.
+
+What a backend still chooses in a Fusion order: the resolver whitelist, the protocol fee recipient and the surplus
+estimate. The app binds the minimum, so the user never gets less than it, but a compromised backend could keep what a
+fill pays above it, by whitelisting only its own resolver or by taking the surplus itself. The loss is bounded by the
+slippage. The surplus case is narrowed: an order with a surplus fee must estimate at least the amount shown (live quotes
+carry no surplus fee, 2026-12-04).
+
+An exact allowance on a gasless order stays on the router until a resolver fills it. Any later approval of the same
+token to the router replaces it: a second Fusion order, or a Classic swap, which approves and spends exactly its own
+amount. An earlier open order may then no longer fill (`not-enough-balance-or-allowance` → `failed`). An order that
+expires unfilled leaves its allowance in place.
 
 - `GET /fusion/quoter/v2.0/{chain}/quote/receive` prices it (presets, settlement, resolver whitelist, fees). The order
   and its extension are built **on the device** exactly as 1inch's SDK builds them (`fusion.ts`; its reference vectors
