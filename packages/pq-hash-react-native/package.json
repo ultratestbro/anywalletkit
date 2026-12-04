@@ -1,0 +1,67 @@
+{
+  "name": "@anywalletkit/pq-hash-react-native",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Native leanSPHINCS key generation and signing for React Native wallets on Any Wallet Kit: one portable C file (Keccak-f[1600] and the scheme) behind an Expo module, because the pure-TypeScript signer takes tens of seconds on Hermes. A PqSigner whose every native signature is verified in TypeScript by @anywalletkit/pq-hash before it is released. EXPERIMENTAL and unaudited: testnets only.",
+  "license": "Apache-2.0",
+  "homepage": "https://docs.anywallet.tech",
+  "bugs": { "url": "https://github.com/ultratestbro/anywalletkit/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/ultratestbro/anywalletkit.git", "directory": "packages/pq-hash-react-native" },
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "cpp/*.c",
+    "cpp/*.h",
+    "ios/*.swift",
+    "AnyWalletKitPqHash.podspec",
+    "android/build.gradle",
+    "android/CMakeLists.txt",
+    "android/src/main",
+    "expo-module.config.json",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:host": "node tests/host/run.mjs",
+    "test:host:conformance": "vitest run --config vitest.host.config.ts",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@anywalletkit/core": "workspace:*",
+    "@anywalletkit/pq-hash": "workspace:*"
+  },
+  "peerDependencies": {
+    "expo-modules-core": "^58.0.0"
+  },
+  "devDependencies": {
+    "@anywalletkit/conformance": "workspace:*",
+    "@types/node": "^22",
+    "vitest": "^5.1.0"
+  },
+  "keywords": [
+    "post-quantum",
+    "hash-based-signatures",
+    "leansphincs",
+    "sphincs",
+    "keccak",
+    "react-native",
+    "expo",
+    "anywalletkit"
+  ],
+  "publishConfig": { "access": "public", "provenance": true }
+}
