@@ -38,7 +38,7 @@
     "@anywalletkit/conformance": "workspace:*",
     "@anywalletkit/networks": "workspace:*",
     "@types/node": "^22",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "post-quantum",
