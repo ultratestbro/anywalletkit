@@ -411,6 +411,11 @@ function checkUnoswap(tx: EncodedTx, expected: ExpectedOneInchSwap, chain: OneIn
   return {kind: "unoswap", entry, receiver, amount, minReturnAmount, hops, ...(tag ? {tag} : {})};
 }
 
+/** The slippage a quote is asked for and held to when the request names none. */
+export const ONEINCH_DEFAULT_SLIPPAGE_BPS = 50;
+/** 1inch caps slippage at 50 %; this module at 20 %, as the other aggregators. */
+export const ONEINCH_MAX_SLIPPAGE_BPS = 2_000;
+
 /**
  * The least minimum a quote may carry for `amountOut` at `bps` slippage: the swap2 engine's own floor
  * (`slippageFloor`, which leaves one basis point for rounding), so a minimum this module accepts is never one the
@@ -433,7 +438,7 @@ export function oneInchVerifyQuote(params: QuoteParams, quote: Quote): string | 
   return verifyOneInchQuote(params, quote, {unoswap: false});
 }
 
-export function verifyOneInchQuote(params: QuoteParams, quote: Quote, opts: {unoswap: boolean}): string | null {
+export function verifyOneInchQuote(params: QuoteParams, quote: Quote, opts: {unoswap: boolean; defaultSlippageBps?: number}): string | null {
   if (params.sourceChain !== params.destChain) return notes.note("same-chain swaps only", "unsupported_pair");
   try {
     const chainId = chainIdOf(params.sourceChain);
@@ -444,10 +449,11 @@ export function verifyOneInchQuote(params: QuoteParams, quote: Quote, opts: {uno
     const min = BigInt(quote.minDestAmount), out = BigInt(quote.destAmount);
     if (min <= 0n || min > out) return notes.note("invalid quote amounts", "price_check_failed");
     if (params.minAmountOut !== undefined && min < BigInt(params.minAmountOut)) return notes.note("the quote's minimum is under the floor", "price_check_failed");
-    const bps = params.slippageBps;
-    if (bps !== undefined && Number.isInteger(bps) && bps >= 0 && bps < 10_000 && min < oneInchMinimumFloor(out, bps)) {
-      return notes.note("the quote's minimum allows more slippage than requested", "price_check_failed");
-    }
+    // Always held to a slippage: the request's, else the default (the engine names one only when the caller sets it),
+    // so the backend's own minimum is never taken as is.
+    const bps = params.slippageBps ?? opts.defaultSlippageBps ?? ONEINCH_DEFAULT_SLIPPAGE_BPS;
+    if (!Number.isInteger(bps) || bps < 0 || bps >= 10_000) return notes.note("invalid slippage", "price_check_failed");
+    if (min < oneInchMinimumFloor(out, bps)) return notes.note("the quote's minimum allows more slippage than requested", "price_check_failed");
     // 1inch's fee must be itemized (the app's fee caps read it): protocol fees in the input token, already out of the
     // output, never above the input. The amount is the backend's word: only a backend with the key can read /quote.
     if (!Array.isArray(quote.fees)) return notes.note("the quote does not itemize 1inch's fee", "policy_refused");

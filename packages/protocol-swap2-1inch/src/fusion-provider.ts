@@ -23,7 +23,7 @@ import {
   checkFusionOrder, encodeFusionExtension, fusionMakerTraits, fusionOrderStruct, fusionSalt, fusionTypedData,
   type FusionExtensionData, type FusionWhitelistEntry, type LopOrder,
 } from "./fusion.js";
-import {ONEINCH_NATIVE, oneInchChain, oneInchExactAllowanceOnly} from "./router.js";
+import {ONEINCH_MAX_SLIPPAGE_BPS, ONEINCH_NATIVE, oneInchChain, oneInchExactAllowanceOnly} from "./router.js";
 import {apiOrigin, onReactNative, readKey, type OneInchApiKey} from "./api-key.js";
 
 export const ONEINCH_FUSION_PROVIDER = "oneinch_fusion";
@@ -228,6 +228,9 @@ export function oneInchFusionProvider(config: OneInchFusionProviderConfig = {}):
   const timeoutMs = config.timeoutMs ?? 10_000;
   const enabledChains = config.enabledChains ? new Set(config.enabledChains) : null;
   const maxResolverFee = BigInt(config.maxResolverFeeBps ?? 100) * 10n;
+  if (config.defaultSlippageBps !== undefined && !validSlippage(config.defaultSlippageBps)) {
+    throw new Error(`1inch fusion: defaultSlippageBps must be an integer from 1 to ${ONEINCH_MAX_SLIPPAGE_BPS - 1}`);
+  }
   const contexts = new Map<string, FusionContext>();
 
   const chainIdOf = (caip2: string): number | null => {
@@ -318,6 +321,7 @@ export function oneInchFusionProvider(config: OneInchFusionProviderConfig = {}):
       if (!readKey(config.apiKey)) return refuse("no API key configured (1inch needs one; keep it on a server)", "policy_refused");
       // Always held to a slippage: the request's, else the default (the quoter's end amount is never taken as is).
       const bps = params.slippageBps ?? config.defaultSlippageBps ?? FUSION_DEFAULT_SLIPPAGE_BPS;
+      if (!validSlippage(bps)) return refuse(`invalid slippage (this module accepts under ${ONEINCH_MAX_SLIPPAGE_BPS / 100}%)`, "price_check_failed");
       const dry = params.dry !== false;
       // The maker signs: the engine's account on an execution quote; on a dry quote the refund address or the recipient.
       const makerRaw = isAddr(params.sender) ? params.sender : isAddr(params.refundAddress) ? params.refundAddress : params.destAddress;
@@ -439,6 +443,32 @@ export function oneInchFusionProvider(config: OneInchFusionProviderConfig = {}):
 }
 
 const fusionNotes = refusalNotes();
+/** A slippage this module holds an auction to: a whole number of basis points, above 0 and under 20 %, as Classic. */
+function validSlippage(bps: number): boolean {
+  return Number.isInteger(bps) && bps > 0 && bps < ONEINCH_MAX_SLIPPAGE_BPS;
+}
+
+/**
+ * The app's own check of a Fusion quote a backend returned (`remoteProvider` `verifyQuote`), before it is shown: the
+ * exact input, and a minimum within the app's own slippage under the amount shown, so a quote that would fail at build
+ * time never wins the route list. The reason it fails, or null.
+ */
+export function oneInchFusionVerifyQuote(params: QuoteParams, quote: Quote): string | null {
+  if (quote.sourceAmount !== params.amountIn) return fusionNotes.note("the quote prices another amount", "price_check_failed");
+  const bps = params.slippageBps ?? FUSION_DEFAULT_SLIPPAGE_BPS;
+  if (!validSlippage(bps)) return fusionNotes.note("invalid slippage", "price_check_failed");
+  let min: bigint, out: bigint;
+  try {
+    min = BigInt(quote.minDestAmount);
+    out = BigInt(quote.destAmount);
+  } catch {
+    return fusionNotes.note("invalid quote amounts", "price_check_failed");
+  }
+  if (min <= 0n || min > out) return fusionNotes.note("invalid quote amounts", "price_check_failed");
+  if (params.minAmountOut !== undefined && min < BigInt(params.minAmountOut)) return fusionNotes.note("the quote's minimum is under the floor", "price_check_failed");
+  if (min < slippageFloor(out, bps)) return fusionNotes.note("the quote's minimum allows more slippage than requested", "price_check_failed");
+  return null;
+}
 const chainIdOfCaip = (caip2: string): number => (/^eip155:[0-9]+$/.test(caip2) ? Number(caip2.slice(7)) : NaN);
 const routerOf = (chain: string): readonly string[] => {
   const id = chainIdOfCaip(chain);
@@ -483,14 +513,23 @@ export function oneInchFusionVerifyBuild(quote: Quote, tx: UnsignedTx, params?: 
     const min = BigInt(quote.minDestAmount), out = BigInt(quote.destAmount);
     if (params.minAmountOut !== undefined && min < BigInt(params.minAmountOut)) return fusionNotes.note("the order's minimum is under the floor", "price_check_failed");
     // The backend's minimum is held to the app's slippage under the amount it shows, as for Classic.
-    if (min <= 0n || min > out || min < slippageFloor(out, params.slippageBps ?? FUSION_DEFAULT_SLIPPAGE_BPS)) {
+    const bps = params.slippageBps ?? FUSION_DEFAULT_SLIPPAGE_BPS;
+    if (!validSlippage(bps)) return fusionNotes.note("invalid slippage", "price_check_failed");
+    if (min <= 0n || min > out || min < slippageFloor(out, bps)) {
       return fusionNotes.note("the order's minimum allows more slippage than requested", "price_check_failed");
     }
     if (order.takingAmount !== min) return fusionNotes.note("the order's minimum is not the quote's", "price_check_failed");
-    checkFusionOrder(order, tx.orderExtension, {
+    const checked = checkFusionOrder(order, tx.orderExtension, {
       chainId, router: chain.router, settlements, wrappedNative: chain.wrappedNative, maker: sender, tokenIn: getAddress(src.contract), tokenOut: nativeOut ? ZERO : getAddress(params.destToken),
       amountIn: BigInt(params.amountIn), receiver: getAddress(params.destAddress), minAmountOut: min, now: Math.floor(Date.now() / 1000), maxLifetime: MAX_LIFETIME_S,
     });
+    // A surplus fee may only share what a fill pays above the amount shown: an estimate under it would hand the fee
+    // recipient (the backend's choice) everything above the minimum. This module's builder sets the estimate to 1inch's
+    // market amount, at or above the amount shown on every live quote (2026-12-04, all five chains, surplus fee 0).
+    const surplus = checked.extension.surplus;
+    if (surplus.protocolFeePercent > 0n && surplus.estimatedTakingAmount < out) {
+      return fusionNotes.note("the order's surplus fee starts under the amount shown", "price_check_failed");
+    }
     return null;
   } catch (e) {
     const text = e instanceof Error ? e.message.replace(/^1inch fusion: /, "") : String(e);
@@ -508,6 +547,7 @@ export const oneInchFusionPins: RemotePins = Object.freeze({
   callTargets: (_chain: string): readonly string[] => [],
   spenders: routerOf,
   exactAllowanceOnly: oneInchExactAllowanceOnly,
+  verifyQuote: oneInchFusionVerifyQuote,
   verifyBuild: oneInchFusionVerifyBuild,
   reasonOf: (refusalText: string) => fusionNotes.reasonOf(refusalText),
 });

@@ -8,6 +8,7 @@ import {
   ONEINCH_CHAINS, ONEINCH_FLAGS, ONEINCH_UNOSWAP_SELECTORS, ONEINCH_NATIVE, ONEINCH_REFUSED_SELECTORS, ONEINCH_RETURN_NOT_ENOUGH, ONEINCH_ROUTER_ROBINHOOD, ONEINCH_ROUTER_V6, ONEINCH_SWAP_SELECTOR,
   checkOneInchTransaction, oneInchExactAllowanceOnly, oneInchMinimumFloor, oneInchPins, oneInchVerifyQuote, type ExpectedOneInchSwap,
 } from "../src/router.js";
+import {oneInchRemotePins} from "../src/pools.js";
 import {ATTACKER, EXECUTOR, ME, USDC, WETH, ZERO, params, swapData, type SwapArgs} from "./helpers.js";
 
 const IN = 1_000_000_000n, MIN = 398_000_000_000_000_000n;
@@ -164,6 +165,24 @@ describe("oneInchVerifyQuote / oneInchPins", () => {
     expect(oneInchVerifyQuote(params() as never, q({minDestAmount: (OUT / 2n).toString()}))).toMatch(/more slippage/);
     expect(oneInchVerifyQuote({...params(), dry: false} as never, q({txRequest: undefined}))).toMatch(/no router transaction/);
     expect(oneInchVerifyQuote(params({destChain: "eip155:1"}) as never, q())).toMatch(/same-chain/);
+  });
+
+  it("holds the minimum to the default slippage when the request names none (both stubs)", () => {
+    // A backend's normal expected amount with a minimum of one unit: the router would guarantee nothing.
+    const open = {...params(), slippageBps: undefined};
+    expect(oneInchPins.verifyQuote!(open as never, q({minDestAmount: "1"}))).toMatch(/more slippage/);
+    expect(oneInchRemotePins({rpcUrls: {}}).verifyQuote!(open as never, q({minDestAmount: "1"}))).toMatch(/more slippage/);
+    expect(oneInchPins.verifyQuote!(open as never, q())).toBeNull();
+    // A backend with a wider default: the app says so (or passes its own slippage).
+    const half = q({minDestAmount: (OUT / 2n).toString(), txRequest: undefined});
+    expect(oneInchRemotePins({rpcUrls: {}}).verifyQuote!(open as never, half)).toMatch(/more slippage/);
+    expect(oneInchRemotePins({rpcUrls: {}, defaultSlippageBps: 5_000}).verifyQuote!(open as never, half)).toBeNull();
+    expect(oneInchVerifyQuote({...params(), slippageBps: 12.5} as never, q())).toMatch(/invalid slippage/);
+    expect(oneInchVerifyQuote({...params(), slippageBps: 10_000} as never, q())).toMatch(/invalid slippage/);
+  });
+
+  it("refuses an execution quote without the app's own sender (never the backend's providerData)", () => {
+    expect(oneInchVerifyQuote({...params(), dry: false} as never, q({providerData: {sender: ME}}))).toMatch(/signing account is not known/);
   });
 
   it("pins the router as the only call target and spender, with an exact allowance everywhere", () => {

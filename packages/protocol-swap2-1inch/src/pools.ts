@@ -121,6 +121,11 @@ function routerFor(chain: string): readonly string[] {
 export interface OneInchRemotePinsOptions {
   /** The app's own JSON-RPC endpoints per chain id, to prove an `unoswap*` route's pools on the device. */
   rpcUrls: Readonly<Record<number, readonly string[]>>;
+  /**
+   * The slippage a quote's minimum is held to when the request names none (default `ONEINCH_DEFAULT_SLIPPAGE_BPS`, the
+   * provider's own default). Set it to the backend's `defaultSlippageBps` when that differs, or pass a slippage.
+   */
+  defaultSlippageBps?: number;
 }
 
 /**
@@ -134,7 +139,7 @@ export function oneInchRemotePins(opts: OneInchRemotePinsOptions): RemotePins & 
     callTargets: routerFor,
     spenders: routerFor,
     exactAllowanceOnly: oneInchExactAllowanceOnly,
-    verifyQuote: (params: QuoteParams, quote: Quote) => verifyOneInchQuote(params, quote, {unoswap: true}),
+    verifyQuote: (params: QuoteParams, quote: Quote) => verifyOneInchQuote(params, quote, {unoswap: true, ...(opts.defaultSlippageBps !== undefined ? {defaultSlippageBps: opts.defaultSlippageBps} : {})}),
     reasonOf: (refusal: string) => notes.reasonOf(refusal),
     async verifyBuild(quote: Quote, tx: UnsignedTx, params?: QuoteParams): Promise<string | null> {
       if (!params) return notes.note("the build cannot be matched to this app's request", "policy_refused");
