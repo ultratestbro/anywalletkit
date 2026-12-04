@@ -44,6 +44,7 @@ import { smokeUtf8 } from './utf8.js'
 import { smokeTxPreviewSolana } from './tx-preview-solana.js'
 import { smokeShutterApi } from './shutter.js'
 import { smokePqHash } from './pq-hash.js'
+import { smokeKeyring } from './keyring.js'
 import fastPbkdf2 from '@anywalletkit/runtime-hermes/fast-pbkdf2'
 import { sealBackup, openBackup, encodeBackup, decodeBackup, isBackupError } from '@anywalletkit/seed-vault'
 import { avatarUrl, ensCcipRequest, ensCcipViaProxy, ensResolver, warningsFor, coinTypeFor, decodeBtcScript } from '@anywalletkit/names-ens'
@@ -408,6 +409,10 @@ async function main() {
     if (!ok) throw new Error(`pq-hash check failed: ${what}${detail ? ` :: ${detail}` : ''}`)
     checks++
   }, out)
+  await smokeKeyring((what, ok, detail) => {
+    if (!ok) throw new Error(`keyring check failed: ${what}${detail ? ` :: ${detail}` : ''}`)
+    checks++
+  })
   out(`HERMES_SMOKE_OK ${checks}`)
 }
 

@@ -15,6 +15,37 @@ export interface VectorAccount {
   signTypedData?: string
 }
 
+/** One post-quantum key of the `pq` section: the key of seed account `index` in one chain family. */
+export interface PqVectorAccount {
+  /** The account's BIP-44 index, which is the key's ERC-8499 account. */
+  index: number
+  /** Hex, 32 bytes: the key's secret, derived from the BIP-39 seed as ERC-8499 does under the family's key type. */
+  secretSeed: string
+  /** Hex, 32 bytes: leanSPHINCS key generation of `secretSeed`. */
+  publicKey: string
+}
+
+/**
+ * Post-quantum keys from the BIP-39 seed (RFC 0001, section 5.3): one leanSPHINCS key per account
+ * and chain family. The key types are drafts, so these are testnet keys.
+ */
+export interface PqDerivationVectors {
+  /** The day the vectors were recorded. */
+  recordedAt: string
+  /** The derivation in words, and the implementations the values were recorded from. */
+  source: string
+  /** The signature scheme: `lean-sphincs`. */
+  algorithm: string
+  /** The pinned parameter set, e.g. `lean-sphincs/v0+c4474ed`. */
+  version: string
+  /** The derivation's version: `HBKD/v1` (ERC-8499). */
+  derivation: string
+  /** The ERC-8499 key type of each chain family. */
+  keyTypes: Record<ChainKey, string>
+  /** Per chain family and seed name (a key of `seeds`, empty passphrase): the keys of accounts 0 to 4. */
+  vectors: Record<ChainKey, Record<string, { accounts: PqVectorAccount[] }>>
+}
+
 export interface DerivationVectors {
   generatedAt: string
   message: string
@@ -22,6 +53,8 @@ export interface DerivationVectors {
   evmTypedData: Record<string, unknown>
   seeds: Record<string, string>
   vectors: Record<ChainKey, Record<string, { accounts: VectorAccount[] }>>
+  /** Post-quantum keys of the same seeds (RFC 0001). */
+  pq: PqDerivationVectors
 }
 
 /** Pinned derivation vectors: addresses, public keys and signatures per chain for three test seeds. */

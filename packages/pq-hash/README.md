@@ -1,6 +1,6 @@
 # @anywalletkit/pq-hash
 
-> **Experimental, unaudited, not published.** Part of [RFC 0001](../../rfcs/0001-pqai-hash-signatures.md). **Locked to testnets in code**: the signers and the commitment refuse any chain that is not a listed testnet (see [The testnet lock](#the-testnet-lock)). The leanSPHINCS parameter set and its ERC-8499 key type are not final; each is named by a string, so a change is never silent.
+> **Experimental and unaudited.** Published so that wallets can try it on testnets; the API can change in any release. Part of [RFC 0001](../../rfcs/0001-pqai-hash-signatures.md). **Locked to testnets in code**: the signers and the commitment refuse any chain that is not a listed testnet (see [The testnet lock](#the-testnet-lock)). The leanSPHINCS parameter set and its ERC-8499 key type are not final; each is named by a string, so a change is never silent.
 
 Hash-based post-quantum signatures for Any Wallet Kit.
 
@@ -9,6 +9,7 @@ Hash-based post-quantum signatures for Any Wallet Kit.
 - **Keys from the seed you already have**: `derivePqSecretSeed`, derived as ERC-8499 does (HKDF-SHA512, no BIP-32). Nothing new to back up. leanSPHINCS uses one draft key type per chain family, for testnet keys.
 - **`pqDigest`**: the 32 bytes to sign when they are not a transaction hash, bound to a chain, an account and a nonce.
 - **`commitBindings`**: one Merkle root per chain family that binds every legacy address of that family to its leanSPHINCS key.
+- **`leanSphincsKeyringProvider`**: what `Keyring` of `@anywalletkit/keyring` is given as `pq`, so that the keyring makes, stores and hands out these keys (see [With the keyring](#with-the-keyring)).
 
 | | |
 |---|---|
@@ -44,6 +45,24 @@ await signer.sign(digest, { context: 'vault' })                             // t
 
 signer.dispose()
 ```
+
+## With the keyring
+
+`@anywalletkit/keyring` keeps one leanSPHINCS key per account and chain family, and does not import this package: the app hands it a provider.
+
+```ts
+import { Keyring } from '@anywalletkit/keyring'
+import { leanSphincsKeyringProvider } from '@anywalletkit/pq-hash'
+
+const keyring = await Keyring.load({ storage, secrets, chains, pq: leanSphincsKeyringProvider() })
+const key = await keyring.addPqKey(account.id, 'evm')                       // the key of the seed; its public record is stored
+await keyring.withPqSigner(account.id, 'evm', (signer) => signer.sign(txHash, { context: 'evm-frame', chain: 'eip155:11155111' }))
+```
+
+- The keyring derives each key's 32-byte secret from the BIP-39 seed itself, under the key type the provider names (`leanSphincsKeyType(family)`), and hands the provider that secret only: the bytes `derivePqSecretSeed(seed, 'lean-sphincs', account, family)` gives. The `pq` section of the conformance vectors (`packages/conformance/vectors/derivation.json`, 35 keys) holds both derivations, the key generation here and the C core of `pq-hash-react-native` to the same values (`tests/derivation-vectors.test.ts`).
+- `provider.publicKey(secretSeed)` is `leanSphincsKeygen`. `provider.signer({ secretSeed, family, expectedPublicKey })` is `LeanSphincsSigner.fromSecretSeed`, with the key the keyring has stored as the expected one: a stored key that is not the key of the secret gives no signer.
+- A signer made this way is made from the secret alone, so its own `derivation`, `keyType` and `account` say `none` and `null`. The keyring's record of the key names them.
+- On a phone use `nativeLeanSphincsKeyringProvider()` of `@anywalletkit/pq-hash-react-native`: key generation here takes about 18 s on Hermes.
 
 ## Speed
 

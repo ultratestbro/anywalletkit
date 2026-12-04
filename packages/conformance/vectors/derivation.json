@@ -519,5 +519,240 @@
         ]
       }
     }
+  },
+  "pq": {
+    "recordedAt": "2026-12-04",
+    "source": "Post-quantum keys from the BIP-39 seed (RFC 0001, section 5.3). ERC-8499, HBKD/v1: R = HKDF-Extract(salt = \"HBKD/v1\", IKM = bip39Seed), secretSeed = HKDF-Expand(R, 0x01 || be32(index) || be16(32) || len8(keyType) || keyType, 32), SHA-512. The public key is leanSPHINCS key generation of the secret seed. Secret seeds recorded from two implementations (Python hmac/hashlib, @anywalletkit/pq-hash), public keys from two (the TypeScript key generation of @anywalletkit/pq-hash, the C core of @anywalletkit/pq-hash-react-native). The key types are drafts: these are testnet keys, and a final key type is another string with other vectors.",
+    "algorithm": "lean-sphincs",
+    "version": "lean-sphincs/v0+c4474ed",
+    "derivation": "HBKD/v1",
+    "keyTypes": {
+      "evm": "anywallet.tech/lean-sphincs/draft-0-testnet/evm",
+      "btc": "anywallet.tech/lean-sphincs/draft-0-testnet/btc",
+      "ton": "anywallet.tech/lean-sphincs/draft-0-testnet/ton",
+      "tron": "anywallet.tech/lean-sphincs/draft-0-testnet/tron",
+      "solana": "anywallet.tech/lean-sphincs/draft-0-testnet/solana",
+      "near": "anywallet.tech/lean-sphincs/draft-0-testnet/near",
+      "zcash": "anywallet.tech/lean-sphincs/draft-0-testnet/zcash"
+    },
+    "vectors": {
+      "evm": {
+        "bip39-abandon-12": {
+          "accounts": [
+            {
+              "index": 0,
+              "secretSeed": "e712ca37522c86b99bab4bbfda2851d9443c786eab25b460bde31ec45239752d",
+              "publicKey": "4edf2036350a91a424df1b77ee84708d4a55aa05156edb8aa89072aa66acd4a7"
+            },
+            {
+              "index": 1,
+              "secretSeed": "49996929cadb354fbc55108ffd01a242625645480374d136c396e2ebdf4e85b0",
+              "publicKey": "eaee6b7806fbd80eedf3562d30d574ecae0b5ed7d7b35d9ec3e1b761ec17d067"
+            },
+            {
+              "index": 2,
+              "secretSeed": "73dd3214fd92ee7b11c17a95e92750923ee4d4ec2e30b828309c8465f943e869",
+              "publicKey": "c416b51c210167c23152be94c0ab59f7854686ab0461b1d7b03b03e3cabfb258"
+            },
+            {
+              "index": 3,
+              "secretSeed": "0eaef5d802f61f60103d75f5f2493914861ff294a0a9e1fe9102eec30c1a7416",
+              "publicKey": "1512e208a798e838552adaa9beef58e352b672c424d5a894fc4e10dae39ca7a7"
+            },
+            {
+              "index": 4,
+              "secretSeed": "237f0f42440f4acad64641b17427df4cc091ce8189a894b44c9cc8444ac6f6e4",
+              "publicKey": "3a1a2911ea83d110d4e8fcd3640fd0fb56401f2c4aaeebce09113f4d4f4d92be"
+            }
+          ]
+        }
+      },
+      "btc": {
+        "bip39-abandon-12": {
+          "accounts": [
+            {
+              "index": 0,
+              "secretSeed": "641f5e08c2f4a5ab0637d7b9b958ffb7303dbcf196112537a89df56e9d95c87e",
+              "publicKey": "4315e078468c5ae2daad2a1132afed6d104053638b77871b8fba113f4aba68c7"
+            },
+            {
+              "index": 1,
+              "secretSeed": "b2626f9d2ed5e7ffcf2dbfe46d14d86f485e54128695885409cda673888b467c",
+              "publicKey": "3a34bdd7abe9101de39c90ea3a856c063eca77f78c126144e5c49d3ca6f27eef"
+            },
+            {
+              "index": 2,
+              "secretSeed": "b3cedffa8f538779f2cd7ea2bc949fac1d582eb9bc381b073db1e75ea6f7e480",
+              "publicKey": "1388ed3910f0c5eb64f086301ba449ad6eea8b53b7f3e88028884c687ef58dfa"
+            },
+            {
+              "index": 3,
+              "secretSeed": "878f698fedc696bccbfe353d7e418c08dc62681d08d50c4525f0bfcd982e3c9a",
+              "publicKey": "a66e3df22c7e0506963c0d1ec7142f6c29302aaae12510ad398c31dc7a91d1bd"
+            },
+            {
+              "index": 4,
+              "secretSeed": "61073f1fbff8a08c98d30a7a10b1f73b63b294f5c9f5b5eb803cdc507c7d3995",
+              "publicKey": "f1a66fc7780eae5908c23feea0edb4abefe91fb1a3fbcda15e9022344051256e"
+            }
+          ]
+        }
+      },
+      "ton": {
+        "bip39-abandon-12": {
+          "accounts": [
+            {
+              "index": 0,
+              "secretSeed": "bf4c61608b821ae73ce2458102d17412e48c0a137797000f02adf265e01a4c34",
+              "publicKey": "47a65c55032f832c5c26fced6efcc4f8f2989414c39acb386d1c3bdd51cbc8dd"
+            },
+            {
+              "index": 1,
+              "secretSeed": "05dc9b5efe8c335a485f33ac0c5f29d32cee405f5645416bcf90e14416e61574",
+              "publicKey": "f5bdc043d4771186060d414da17f1053a1727233597b83fd60a49b37b169e43a"
+            },
+            {
+              "index": 2,
+              "secretSeed": "ab9224b444e89a63cbc186f86a3d48defe520ceab7aa0a231f90f3364081da43",
+              "publicKey": "4d676495782ccf5912338cfd40ca6da8f476ea2cca9e88a885e3bdd9a03b02f5"
+            },
+            {
+              "index": 3,
+              "secretSeed": "a645eb64c7e56d4f7821af0270ef8fc7ede87c61c2832b2dfa7f8f9e675b0391",
+              "publicKey": "90d87dd6dd775e3a9cc00178bea07f0debae346d358fc2367f368451c0e5d1e9"
+            },
+            {
+              "index": 4,
+              "secretSeed": "2a0ad5696ec60b8faf95533292674595df5a6bedfc7f7c8b6d893d2d1960f313",
+              "publicKey": "b94d908d441e8627c76e7d4028965e1f4a08637939ff7b4ea52490b67dbb8e1f"
+            }
+          ]
+        }
+      },
+      "tron": {
+        "bip39-abandon-12": {
+          "accounts": [
+            {
+              "index": 0,
+              "secretSeed": "fc3b9d937470d9e83ec4941e4515a8431330eb3d6d06fbf23bb9fde95bd4c7f0",
+              "publicKey": "1131aae980488cca9564971bff4e75c2ccd9cb8944628d50ffe7cfa6b77f86ce"
+            },
+            {
+              "index": 1,
+              "secretSeed": "8c0af8a558c3f94a512498584beffd3b1e550c289d3ad87c1e3f428947b92743",
+              "publicKey": "ba14fef30258e7513437eb82b1501577507c07c649668e3aadf62ef587889f89"
+            },
+            {
+              "index": 2,
+              "secretSeed": "e176111da6872abc8a30a0d995dc4b886839b60658b44bb0d04053b18f4c0230",
+              "publicKey": "acbdff4b72f95bcc6879034b3a37ee1f3c20b8a15d39dbee6e36f76016b0cde3"
+            },
+            {
+              "index": 3,
+              "secretSeed": "389a1a3c836c4bf1917931563a7a54f2405c3aee7bd63010fd8ba84cbeff121b",
+              "publicKey": "a5c706bb4d759f34c74c3d7693718ca3089197967d6d8f3a0bffb22185885eb3"
+            },
+            {
+              "index": 4,
+              "secretSeed": "973510f87a0b0298186a05df3a4d8776a68d0244d2966bced29e04954d871d0d",
+              "publicKey": "424e4fc7910e22f98845b5b880e57cde07f52aa68e1c14f33da07fb454771b13"
+            }
+          ]
+        }
+      },
+      "solana": {
+        "bip39-abandon-12": {
+          "accounts": [
+            {
+              "index": 0,
+              "secretSeed": "27a105ac5f48a03727c4939cb06d241819c03ce2c1111d4e5ddab217348f7067",
+              "publicKey": "084ad662ef86506f6eb29ae5ba1d58a3ca7db8166a4ec1e9697a2146ed235864"
+            },
+            {
+              "index": 1,
+              "secretSeed": "02c9805b164bbd6cacc4edd69ca904c457df7dd7408ac6cb9f485976fd68073c",
+              "publicKey": "18373371db5e088905a84573c2b8938a14fbc30471b223914b222c099e9bfdaf"
+            },
+            {
+              "index": 2,
+              "secretSeed": "3fd2a449022640f4fc303c1e1afbfc1b1381ae9382bb0a02dc71d8f080f3d3c7",
+              "publicKey": "c8d9064552315c05e93ba2d74106920e5a8088e9ac2521a35aeefa608f8f0d42"
+            },
+            {
+              "index": 3,
+              "secretSeed": "e7a0d28b5eb77441dcbc56a172728bf5da0fe8c1d4a42ca72e0c8ce4df96a15f",
+              "publicKey": "ee2a06f3ee1741b74d519bb4621f9595dc01b4d65d5e6f8c94ad7987137a94f1"
+            },
+            {
+              "index": 4,
+              "secretSeed": "ac9976ce839d473986629671db4d93f2f166bc14cb65919f9de7375110cc1b04",
+              "publicKey": "e48dd54be0ab1db8c6fc3c01eec57b74f755d1d2d6b5f4059dc7730fc5196332"
+            }
+          ]
+        }
+      },
+      "near": {
+        "bip39-abandon-12": {
+          "accounts": [
+            {
+              "index": 0,
+              "secretSeed": "3caf45f53dbec7df59259ce2eca58445599367046a92631c64ebb8bcdad1b048",
+              "publicKey": "a18b70f82331fce14af794d9b26157c99eb5a5990604f5fa061830fe7b1d5ee7"
+            },
+            {
+              "index": 1,
+              "secretSeed": "5e768280aecb0d460d8c3ae18fcb82f8a0cc7e5b5a8544131c50f711dc16fc15",
+              "publicKey": "2ae3b11bb0f42174b4164588fc8ba6a606f22492be481eaa62c19973bb1934dc"
+            },
+            {
+              "index": 2,
+              "secretSeed": "2a3533e2d52cafa903331aa1c33e6bf8c7223c41bde210c8c0f50ff4f2148daf",
+              "publicKey": "1aebe87bd9d1a74f08ef812bb9f303637bcf81dd925a9f47e0e5702711a7e1ed"
+            },
+            {
+              "index": 3,
+              "secretSeed": "94e82920d9c6427b1c789cd3379c559b7c10b6c9a5729195333c269a7acf1743",
+              "publicKey": "065a82a1345ccf3e3d7c8dff37cef0e5197b73ac3d3c68b9580fa4d63c7de1c5"
+            },
+            {
+              "index": 4,
+              "secretSeed": "65ef4ff7cbd26a3d94f9d7073189531c5df20a5e3331dd60cf1b5017eabfb508",
+              "publicKey": "13d1b7d2450621edb7421365d03ad034c70ccb3174c871e53733e90615cc6967"
+            }
+          ]
+        }
+      },
+      "zcash": {
+        "bip39-abandon-12": {
+          "accounts": [
+            {
+              "index": 0,
+              "secretSeed": "29caf6c0b30eee40a3f8c84b2a8e9e86dd4fa2afb49de43ad1be9e29c823343d",
+              "publicKey": "1c241f9662e390e7b4eaaf40d8bff76acbc6b44b61ab2132be628a2c2c9be146"
+            },
+            {
+              "index": 1,
+              "secretSeed": "c1e8addae60cb72d935839f474272e5b5fc687f27d50a69cb31294707e3616d5",
+              "publicKey": "0bd127a0336cf237e3977531c02103f73aafb47ec4edcde5e293639aefc42f7d"
+            },
+            {
+              "index": 2,
+              "secretSeed": "41ffd2cd47afe151caa6f6652713fdda69285bc47411ad765b2e460744db72ed",
+              "publicKey": "ae6ff5b7bc36d0ea2c9fda7ef11a6ecaddd226222b2cb079de2f426eefcc814c"
+            },
+            {
+              "index": 3,
+              "secretSeed": "069b47200a304317119123d810ab6f82463a4c3e1f380b0319454a363902b5d2",
+              "publicKey": "5de006398bcb69df0f584edfe40179c8070bf648dbedc8e4313592b563564af8"
+            },
+            {
+              "index": 4,
+              "secretSeed": "a06e58a6128f8061de2725ab2efb30a1e5f815d53abf937427696aa9a8568206",
+              "publicKey": "b20f1699726bb97430a480f7debd62a159e851bb244d047f87121ed4416fd483"
+            }
+          ]
+        }
+      }
+    }
   }
 }

@@ -12,12 +12,14 @@ import {
   seedFromMnemonic,
   zeroize,
   type IWalletAccount,
+  type PqSigner,
   type Signer,
   type WalletManager,
 } from '@anywalletkit/core'
-import { CHAIN_SPECS, type ChainKey } from './chains.js'
+import { CHAIN_KEYS, CHAIN_SPECS, isChainKey, type ChainKey } from './chains.js'
 import { KeyringError } from './errors.js'
 import { formatPrivateKey, keyFingerprint, parsePrivateKey, publicKeyOf, type PrivateKeyFormat } from './keys.js'
+import { equalBytes, pqKeyFacts, pqPublicKeyBytes, pqSecretSeed, requirePqProvider, validPqKeys, type KeyringPqBinding, type KeyringPqProvider, type PqKeyMeta, type PqSignerHandle } from './pq.js'
 
 // ---- Storage adapters (the app implements both) ----
 
@@ -88,6 +90,14 @@ export interface AccountMeta {
   hidden: boolean
   /** Public addresses per registered chain, computed once at creation. */
   addresses: Partial<Record<ChainKey, string>>
+  /**
+   * The account's post-quantum keys, one per chain family, each made by an explicit
+   * {@link Keyring.addPqKey} (experimental, testnets only). Seed accounts only. Public values for
+   * listing a key while the keyring is locked: a signer or a binding is always computed from the
+   * seed, and these are only compared with it. The field is optional and the state stays version 1:
+   * a build that does not know it leaves it alone, and losing it costs one key generation.
+   */
+  pq?: Partial<Record<ChainKey, PqKeyMeta>>
 }
 
 /**
@@ -132,6 +142,12 @@ export interface KeyringOptions {
   secrets: SecretStorage
   /** Chains every seed account spans, e.g. `{ evm: { Manager: WalletManagerEvm, config } }`. */
   chains: Partial<Record<ChainKey, KeyringChain>>
+  /**
+   * The post-quantum implementation, for {@link Keyring.addPqKey}, {@link Keyring.getPqSigner} and
+   * {@link Keyring.pqBindings} (experimental, testnets only). Without one those methods throw
+   * `unsupported` and everything else works as before. Nothing calls it until one of them is called.
+   */
+  pq?: KeyringPqProvider
 }
 
 /** An account on one chain, live until `dispose()` — which zeroizes the key material it holds. */
@@ -142,8 +158,9 @@ export interface AccountHandle<A extends IWalletAccount = IWalletAccount> {
   dispose(): void
 }
 
+type MnemonicSecret = { type: 'mnemonic'; mnemonic: string; passphrase?: string }
 type Secret =
-  | { type: 'mnemonic'; mnemonic: string; passphrase?: string }
+  | MnemonicSecret
   | { type: 'privateKey'; chain: ChainKey; key: string }
   | { type: 'tonMnemonic'; words: string }
 
@@ -185,17 +202,23 @@ export class Keyring {
   private readonly _storage: KeyringStorage
   private readonly _secrets: SecretStorage
   private readonly _chains: Partial<Record<ChainKey, KeyringChain>>
+  private readonly _pq: KeyringPqProvider | undefined
   private _queue: Promise<unknown> = Promise.resolve()
 
   private constructor(options: KeyringOptions, state: KeyringState) {
     this._storage = options.storage
     this._secrets = options.secrets
     this._chains = options.chains
+    this._pq = options.pq
     this._state = state
   }
 
   /**
    * Open the keyring: read the stored state (or start empty) and remember the chains.
+   *
+   * Post-quantum records ({@link AccountMeta.pq}) are read as untrusted data: one that is not
+   * well-formed is left out, and never stops the keyring from opening. Nothing post-quantum is
+   * derived or generated here.
    *
    * @throws {@link KeyringError} `invalid-input` when no chain is registered, `unsupported` for a
    * stored state of an unknown version.
@@ -204,7 +227,7 @@ export class Keyring {
     if (Object.keys(options.chains).length === 0) throw new KeyringError('Register at least one chain.')
     const stored = await options.storage.load()
     if (stored && stored.version !== 1) throw new KeyringError(`Unknown keyring state version ${String(stored.version)}.`, 'unsupported')
-    const keyring = new Keyring(options, stored ? clone(stored) : clone(EMPTY))
+    const keyring = new Keyring(options, keepValidPqKeys(stored ? clone(stored) : clone(EMPTY)))
     await keyring.purgeSecrets() // finish deletes a removeSource left behind
     return keyring
   }
@@ -628,6 +651,218 @@ export class Keyring {
     }
   }
 
+  // ---- Post-quantum keys (experimental, testnets only) ----
+
+  /**
+   * Make the post-quantum key of one account in one chain family, and store its public record in
+   * {@link AccountMeta.pq}. The key is derived from the account's BIP-39 seed as ERC-8499 does, with
+   * the account's BIP-44 index as the ERC's account, so it needs no backup of its own.
+   *
+   * Nothing makes a key but this call: not `load`, not `addAccount`. Reads the source's secret once
+   * and runs one key generation (0.3–0.5 s in TypeScript on V8; native code on a phone). Calling it
+   * again computes the key again and replaces the record, which is how a record that was lost or
+   * changed in storage is put right.
+   *
+   * @throws {@link KeyringError} `unsupported` without a post-quantum provider
+   * ({@link KeyringOptions.pq}), and for an account of an imported private key or of TON-native
+   * words, which have no BIP-39 seed; `not-found` for an unknown account; `invalid-input` for a
+   * chain family the keyring does not have.
+   */
+  async addPqKey(accountId: string, family: ChainKey): Promise<PqKeyMeta> {
+    const provider = requirePqProvider(this._pq)
+    const { meta, source } = this.pqSeedAccount(accountId, family)
+    const facts = pqKeyFacts(provider, family, meta.index)
+    const secret = this.pqSeedSecret(await this.secret(source.id)) // the prompt, outside the queue
+    let key: PqKeyMeta
+    const seed = await seedFromMnemonic(secret.mnemonic, secret.passphrase ?? '')
+    try {
+      key = { ...facts, publicKey: hex.encode(await this.pqPublicKey(provider, seed, facts)) }
+    } finally {
+      zeroize(seed)
+    }
+    await this.mutate(async (state) => {
+      requireLiveSource(state, source.id)
+      const account = state.accounts.find((a) => a.id === meta.id)
+      if (!account) throw new KeyringError(`The account ${meta.id} was removed meanwhile; nothing was stored.`, 'not-found')
+      account.pq = { ...account.pq, [family]: key }
+    })
+    return clone(key)
+  }
+
+  /**
+   * Forget the stored record of one post-quantum key. No secret is read. The key itself is not
+   * gone: {@link addPqKey} derives the same one from the seed again.
+   *
+   * @throws {@link KeyringError} `not-found` for an unknown account.
+   */
+  async removePqKey(accountId: string, family: ChainKey): Promise<void> {
+    if (!this.account(accountId).pq?.[family]) return
+    await this.mutate(async (state) => {
+      const account = state.accounts.find((a) => a.id === accountId)
+      if (!account?.pq) return
+      delete account.pq[family]
+      if (Object.keys(account.pq).length === 0) delete account.pq
+    })
+  }
+
+  /**
+   * The live post-quantum signer of one account in one chain family. Reads the source's secret
+   * once, derives the key's secret from the seed, and has the provider make the signer from it;
+   * `dispose()` zeroizes it. Prefer {@link withPqSigner}, which disposes for you.
+   *
+   * The signer is always made from the seed. The stored public key is only compared with the one
+   * the seed gives: when they differ there is no signer, and the error says how to put the record
+   * right. The signer signs for testnets of its own chain family and refuses everything else.
+   *
+   * @throws {@link KeyringError} `unsupported` without a provider, for an account that has no
+   * BIP-39 seed, for a record made under another version or key type than the provider's, and when
+   * the stored public key is not the key of the seed; `not-found` for an unknown account and for a
+   * family whose key was never made ({@link addPqKey}).
+   */
+  async getPqSigner(accountId: string, family: ChainKey): Promise<PqSignerHandle> {
+    const provider = requirePqProvider(this._pq)
+    const { meta, source } = this.pqSeedAccount(accountId, family)
+    const key = this.pqStoredKey(meta, family, provider)
+    const expected = hex.decode(key.publicKey)
+    const secret = this.pqSeedSecret(await this.secret(source.id))
+    let secretSeed: Uint8Array
+    const seed = await seedFromMnemonic(secret.mnemonic, secret.passphrase ?? '')
+    try {
+      secretSeed = pqSecretSeed(seed, key.account, key.keyType)
+    } finally {
+      zeroize(seed)
+    }
+    let signer: PqSigner | undefined
+    try {
+      try {
+        signer = await provider.signer({ secretSeed, family, expectedPublicKey: new Uint8Array(expected) })
+      } catch (err) {
+        // Was it the stored key? Ask the seed: only then is the advice to replace the record right.
+        let computed: Uint8Array | undefined
+        try {
+          computed = pqPublicKeyBytes(await provider.publicKey(secretSeed))
+        } catch { /* the provider's own failure stands */ }
+        if (computed && !equalBytes(computed, expected)) throw pqMismatch(meta.id, family)
+        throw err
+      }
+      // The signer's own word for its key, too: one that answers with another key is not handed out.
+      if (!equalBytes(pqPublicKeyBytes(await signer.getPublicKey()), expected)) throw pqMismatch(meta.id, family)
+    } catch (err) {
+      signer?.dispose()
+      throw err
+    } finally {
+      zeroize(secretSeed)
+    }
+    const live = signer
+    return { signer: live, key: clone(key), dispose: () => live.dispose() }
+  }
+
+  /** Run `fn` with the live post-quantum signer and dispose it afterwards, whatever happens. */
+  async withPqSigner<T>(accountId: string, family: ChainKey, fn: (signer: PqSigner, key: PqKeyMeta) => Promise<T>): Promise<T> {
+    const handle = await this.getPqSigner(accountId, family)
+    try {
+      return await fn(handle.signer, handle.key)
+    } finally {
+      handle.dispose()
+    }
+  }
+
+  /**
+   * The bindings of one seed's accounts in one chain family: for every account of `sourceId` that
+   * has a post-quantum key of `family` (hidden ones included, in creation order) and every chain in
+   * `chains`, the account's legacy address and the key that takes it over. They are what
+   * `commitBindings` of `@anywalletkit/pq-hash` builds a commitment from; it refuses a chain that
+   * is not a testnet or not of this family. A binding's place in the list is its leaf in the tree.
+   *
+   * Nothing in a binding is read from storage. In this call the legacy address is derived again by
+   * the chain's manager and the public key is generated again from the seed; the stored values are
+   * only compared, and one that differs ends the call with no bindings at all. Reads the source's
+   * secret once; costs one key generation per account.
+   *
+   * @throws {@link KeyringError} `unsupported` without a provider, for a source that has no BIP-39
+   * seed, when `family` is not registered with the keyring, for an account that has no address of
+   * `family` yet, and when a stored address or public key is not what the seed gives; `not-found`
+   * for an unknown source; `invalid-input` for a chain id that is empty or named twice.
+   */
+  async pqBindings(sourceId: string, family: ChainKey, chains: readonly string[]): Promise<KeyringPqBinding[]> {
+    const provider = requirePqProvider(this._pq)
+    requireFamily(family)
+    const source = this.source(sourceId)
+    if (source.type !== 'mnemonic') throw noSeed(source.type)
+    this.chain(family)
+    const ids = [...chains]
+    if (ids.some((id) => typeof id !== 'string' || id === '') || new Set(ids).size !== ids.length) throw new KeyringError('Name each chain of a binding once, by its CAIP-2 id.')
+    const accounts = this._state.accounts.filter((a) => a.sourceId === sourceId && a.index !== null && a.pq?.[family] !== undefined)
+    if (accounts.length === 0 || ids.length === 0) return []
+    // Every record is checked before the secret is read: a refusal that needs no prompt comes first.
+    const keys = accounts.map((meta) => {
+      if (!meta.addresses[family]) throw new KeyringError(`Account ${meta.id} has no ${family} address yet, so there is nothing to bind; no binding was made. Call completeAddresses('${sourceId}') first.`, 'unsupported')
+      return { meta, key: this.pqStoredKey(meta, family, provider) }
+    })
+    const secret = this.pqSeedSecret(await this.secret(sourceId))
+    const out: KeyringPqBinding[] = []
+    const seed = await seedFromMnemonic(secret.mnemonic, secret.passphrase ?? '')
+    try {
+      for (const { meta, key } of keys) {
+        const address = (await this.addressesFromSeed(seed, meta.index!, [family]))[family]
+        if (!address || address !== meta.addresses[family]) {
+          throw new KeyringError(`The stored ${family} address of account ${meta.id} is not the one its seed gives; no binding was made. Run verifyAddresses({ repair: true }), then ask again.`, 'unsupported')
+        }
+        const publicKey = await this.pqPublicKey(provider, seed, key)
+        if (!equalBytes(publicKey, hex.decode(key.publicKey))) throw pqMismatch(meta.id, family)
+        for (const chain of ids) out.push({ chain, address, version: key.version, publicKey: new Uint8Array(publicKey) })
+      }
+    } finally {
+      zeroize(seed)
+    }
+    return out
+  }
+
+  /** The seed account a post-quantum call is for, with its source; the refusal for any other. */
+  private pqSeedAccount(accountId: string, family: ChainKey): { meta: AccountMeta & { index: number }; source: SourceMeta } {
+    requireFamily(family)
+    const meta = this.account(accountId)
+    const source = this.source(meta.sourceId)
+    if (source.type !== 'mnemonic' || meta.index === null) throw noSeed(source.type)
+    return { meta: meta as AccountMeta & { index: number }, source }
+  }
+
+  /** The secret of a seed source as a mnemonic; the refusal when secure storage holds something else under its id. */
+  private pqSeedSecret(secret: Secret): MnemonicSecret {
+    if (secret.type !== 'mnemonic') throw noSeed(secret.type)
+    return secret
+  }
+
+  /**
+   * The stored record of the key of `family`, when it is one the provider can make a signer for:
+   * the same scheme version and key type. Another version is another key, so its record is refused.
+   */
+  private pqStoredKey(meta: AccountMeta, family: ChainKey, provider: KeyringPqProvider): PqKeyMeta {
+    const key = meta.pq?.[family]
+    if (!key || meta.index === null) throw new KeyringError(`This account has no post-quantum key for the ${family} family yet: call addPqKey('${meta.id}', '${family}') first.`, 'not-found')
+    const facts = pqKeyFacts(provider, family, meta.index)
+    if (key.version !== facts.version || key.keyType !== facts.keyType) {
+      throw new KeyringError(
+        `The stored ${family} post-quantum key of this account was made as '${key.version}' under the key type '${key.keyType}'; the provider makes '${facts.version}' under '${facts.keyType}'. That is another key: call addPqKey('${meta.id}', '${family}') to make it.`,
+        'unsupported',
+      )
+    }
+    return key
+  }
+
+  /**
+   * The public key of one post-quantum key, computed from the BIP-39 seed: the keyring derives the
+   * key's secret, the provider generates the key from it, and the secret is zeroized whatever happens.
+   */
+  private async pqPublicKey(provider: KeyringPqProvider, seed: Uint8Array, key: { account: number; keyType: string }): Promise<Uint8Array> {
+    const secretSeed = pqSecretSeed(seed, key.account, key.keyType)
+    try {
+      return pqPublicKeyBytes(await provider.publicKey(secretSeed))
+    } finally {
+      zeroize(secretSeed)
+    }
+  }
+
   // ---- Internals ----
 
   /**
@@ -708,20 +943,25 @@ export class Keyring {
   /** Addresses of seed account `index` on every registered chain (or just `chains`). */
   private async deriveAddresses(secret: Secret, index: number, chains: ChainKey[] = this.chains): Promise<Partial<Record<ChainKey, string>>> {
     if (secret.type !== 'mnemonic') throw new KeyringError('Only a seed phrase derives indexed accounts.', 'unsupported')
-    const out: Partial<Record<ChainKey, string>> = {}
     const seed = await seedFromMnemonic(secret.mnemonic, secret.passphrase ?? '')
     try {
-      for (const chain of chains) {
-        const { Manager, config } = this.chain(chain)
-        const manager = new Manager(LocalSigner.fromSeed(seed, CHAIN_SPECS[chain].curve, CHAIN_SPECS[chain].root), config ?? {})
-        try {
-          out[chain] = await (await manager.getAccount(index)).getAddress()
-        } finally {
-          manager.dispose()
-        }
-      }
+      return await this.addressesFromSeed(seed, index, chains)
     } finally {
       zeroize(seed)
+    }
+  }
+
+  /** Addresses of seed account `index` on `chains`, from the 64-byte BIP-39 seed. The caller zeroizes the seed. */
+  private async addressesFromSeed(seed: Uint8Array, index: number, chains: ChainKey[]): Promise<Partial<Record<ChainKey, string>>> {
+    const out: Partial<Record<ChainKey, string>> = {}
+    for (const chain of chains) {
+      const { Manager, config } = this.chain(chain)
+      const manager = new Manager(LocalSigner.fromSeed(seed, CHAIN_SPECS[chain].curve, CHAIN_SPECS[chain].root), config ?? {})
+      try {
+        out[chain] = await (await manager.getAccount(index)).getAddress()
+      } finally {
+        manager.dispose()
+      }
     }
     return out
   }
@@ -839,6 +1079,45 @@ export interface DiscoverOptions {
 /** Deep copy of JSON-safe state (Hermes has no structuredClone). */
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
+}
+
+/**
+ * A loaded state with only the well-formed post-quantum records left in it (see `validPqKeys`).
+ * An account without a `pq` field is not touched, and nothing here throws: whatever is wrong with
+ * a record, the wallet opens.
+ */
+function keepValidPqKeys(state: KeyringState): KeyringState {
+  const sources: unknown = state.sources
+  const accounts: unknown = state.accounts
+  const seeds = new Set<unknown>()
+  if (Array.isArray(sources)) for (const s of sources as Partial<SourceMeta>[]) if (s !== null && typeof s === 'object' && s.type === 'mnemonic') seeds.add(s.id)
+  if (!Array.isArray(accounts)) return state
+  for (const account of accounts as (AccountMeta | null)[]) {
+    if (account === null || typeof account !== 'object' || !('pq' in account)) continue
+    const keys = validPqKeys(account, seeds.has(account.sourceId))
+    if (keys) account.pq = keys
+    else delete account.pq
+  }
+  return state
+}
+
+/** @throws {@link KeyringError} `invalid-input` unless `family` is one of the keyring's chain families. */
+function requireFamily(family: ChainKey): void {
+  if (typeof family !== 'string' || !isChainKey(family)) throw new KeyringError(`A post-quantum key belongs to one chain family (${CHAIN_KEYS.join(', ')}); got '${String(family)}'.`)
+}
+
+/** The refusal for a source that has no BIP-39 seed: a post-quantum key is derived from one. */
+function noSeed(type: SourceType): KeyringError {
+  const why = type === 'tonMnemonic' ? 'This wallet holds TON-native 24 words, which are not a BIP-39 seed' : type === 'privateKey' ? 'This account is one imported private key, with no seed behind it' : 'This source holds no seed phrase'
+  return new KeyringError(`A post-quantum key is derived from a BIP-39 seed (ERC-8499). ${why}. Import or create a seed phrase to get post-quantum keys.`, 'unsupported')
+}
+
+/** The refusal when a stored post-quantum public key is not the key of the seed. */
+function pqMismatch(accountId: string, family: ChainKey): KeyringError {
+  return new KeyringError(
+    `The stored ${family} post-quantum public key of account ${accountId} is not the key of its seed: the record was changed in storage, or it was made for another seed. Nothing was signed or bound. Do not use the stored key, or an address or a commitment built from it; call addPqKey('${accountId}', '${family}') to compute the key from the seed again and replace the record.`,
+    'unsupported',
+  )
 }
 
 /** Add a source's prepared accounts to `state` (ids already there are skipped); the ones it made. */

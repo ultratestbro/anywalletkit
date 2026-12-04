@@ -64,35 +64,58 @@ Done here: the scheme, the signer, the derivation with one key per chain family,
 | `packages/pq-hash-react-native/` (new, **the maintainers'**) | The native signer: one C file (Keccak-f and the scheme) behind an Expo module. Its first milestone matches this package's vectors byte for byte and cross-checks with it in both directions ([issue 83](https://github.com/ultratestbro/anywalletkit/issues/83)); they open it against `feat/pqai`. It plugs in as `externalLeanSphincsSigner({ publicKey, family, sign })` over the native call, so TypeScript verifies every native signature, and the testnet lock and the family check apply before the module is asked. It runs `describePqSigner` too. Not built here. |
 | `packages/pq-hash/src/lean-sphincs.ts` | `leanSphincsSignAsync(seed, message, { topTree, yieldEvery })` for the extension's service worker: the same loop, yielding to the event loop every N permutations. |
 | `packages/pq-hash/src/slh-dsa.ts` (new) | SLH-DSA-SHA2-128s through `@noble/post-quantum`, pinned exactly: the second lock on Solana (RFC 8.2). |
-| `packages/keyring/src/keyring.ts` | `AccountMeta.pq` and `KeyringState.version: 2` with a migration (below). |
-| `packages/conformance/vectors/derivation.json` | A `pq` section: seed → secret seed → public key for `abandon … about`, indexes 0–4, every chain family. |
+| `packages/keyring/src/pq.ts`, `packages/keyring/src/keyring.ts` | **Built** (below). `AccountMeta.pq`, an optional field: `KeyringState` stays `version: 1`, with no migration. `KeyringOptions.pq` takes the provider the app injects; the keyring imports neither `pq-hash` nor a scheme. `addPqKey`, `getPqSigner` / `withPqSigner`, `removePqKey`. Tests: `packages/keyring/test/pq.test.ts` (21), `pq-state.test.ts` (54), `pq-wipe.test.ts` (2), `pq-conformance.test.ts` (`describePqSigner` on a signer the keyring made, 18). |
+| `packages/pq-hash/src/keyring.ts`, `packages/pq-hash-react-native/src/keyring.ts` | **Built.** The two providers: `leanSphincsKeyringProvider()` (TypeScript) and `nativeLeanSphincsKeyringProvider()` (native key generation and signing). Tests: `packages/pq-hash/tests/keyring-provider.test.ts` (4), `packages/pq-hash-react-native/tests/keyring-provider.test.ts` (7, with a keyring over the TypeScript stand-in), `tests/host/keyring.test.ts` (3, with a keyring over the C core). |
+| `packages/conformance/vectors/derivation.json` | **Built.** A `pq` section: seed → secret seed → public key for `abandon … about`, indexes 0–4, every chain family (35 rows). The secret seeds agree between Python's `hmac`/`hashlib` and `pq-hash`; the public keys between the TypeScript key generation and the C core. Held to the code by `packages/pq-hash/tests/derivation-vectors.test.ts` (TypeScript), `packages/pq-hash-react-native/tests/host/keyring.test.ts` (C), and `packages/keyring/test/pq.test.ts` (the keyring's own derivation). |
+| `examples/hermes-smoke/keyring.ts` | **Built.** In the Hermes VM: a state with `pq` records loads and lists, a record that is not well-formed is left out, and the keyring derives the pinned secrets. No key generation and no signature there. |
 | `packages/conformance/src/pq-signer-suite.ts` | Add SLH-DSA known answers (NIST ACVP) when `slh-dsa.ts` exists. |
 | `packages/pq-hash-react-native/` tests (**the maintainers'**) | What `describePqSigner` cannot see, a native signer tests itself: that `dispose()` wiped the key in native memory, that no method hands the key out, that a refused request never reached the module, and that a returned array is not a view into the module's memory (the suite searches the buffer behind every array it gets, so a view that holds the key fails it). |
 | CI | Cross-check against the Rust reference (`@kevaundray/lean-pq`) on random messages. |
 
-Keyring metadata (public values only):
+The keyring, as built (public values only in what is stored):
 
 ```ts
-// packages/keyring/src/keyring.ts
+// packages/keyring/src/pq.ts
 export interface PqKeyMeta {
   algorithm: PqAlgorithm            // 'lean-sphincs'
   version: string                   // 'lean-sphincs/v0+c4474ed'
   derivation: 'HBKD/v1'             // ERC-8499's version
   keyType: string                   // 'anywallet.tech/lean-sphincs/draft-0-testnet/<family>' until a proposal defines the final ones
-  account: number                   // the ERC-8499 account of the key
-  publicKey: string                 // hex, 32 bytes: for listing accounts while locked. Never the signer's source (below)
-  /** The account or vault this key controls on each chain of its family, once one exists (Steps 2 and 3). */
-  addresses?: Partial<Record<ChainKey, string>>
+  account: number                   // the ERC-8499 account of the key: the account's BIP-44 index
+  publicKey: string                 // hex, 32 bytes: for listing a key while locked. Never the source of a signer or a binding
 }
+export interface KeyringPqProvider {
+  readonly algorithm: PqAlgorithm
+  readonly version: string
+  readonly derivation: string       // 'HBKD/v1': the keyring runs this derivation itself
+  keyType(family: ChainKey): string
+  publicKey(secretSeed: Uint8Array): Promise<Uint8Array>   // key generation
+  signer(key: { secretSeed: Uint8Array; family: ChainKey; expectedPublicKey: Uint8Array }): Promise<PqSigner>
+}
+// packages/keyring/src/keyring.ts
 export interface AccountMeta {
   // …existing fields
-  /** One key per chain family in use. A family's key is generated when the account first needs it. */
-  pq?: Partial<Record<PqChainFamily, PqKeyMeta>>
+  /** One key per chain family, each made by an explicit addPqKey. Optional. */
+  pq?: Partial<Record<ChainKey, PqKeyMeta>>
 }
-export interface KeyringState { version: 2 /* was 1; load() upgrades 1 → 2 by adding nothing */ }
+export interface KeyringState { version: 1 /* unchanged */ }
+export interface KeyringOptions { /* …existing fields */ pq?: KeyringPqProvider }
+
+keyring.addPqKey(accountId, family): Promise<PqKeyMeta>
+keyring.getPqSigner(accountId, family): Promise<{ signer: PqSigner; key: PqKeyMeta; dispose(): void }>
+keyring.withPqSigner(accountId, family, (signer, key) => …)
+keyring.pqBindings(sourceId, family, chains): Promise<{ chain; address; version; publicKey }[]>
+keyring.removePqKey(accountId, family): Promise<void>
 ```
 
-The metadata is public, so it is also writable without the seed. At unlock the keyring builds each signer with `LeanSphincsSigner.fromSeed(seed, family, pq.account, pq.publicKey)`, which computes the key from the seed and throws when the stored one differs (another seed, account or family); it shows no receive address of a `pq` key before that check has passed in the session. The top tree is never part of the metadata: a signer keeps the one it built itself. Key generation is per family, so the keyring makes a family's signer when that family is first used in the session, not all seven at unlock.
+- **The state stays `version: 1`.** An earlier revision of this brief planned `version: 2` with a migration. `Keyring.load` refuses any version it does not know, so a new version would stop every user from going back to an older build of the app, for a feature that is testnets only. `AccountMeta.pq` is an optional, additive field instead. A build that does not know it keeps it as it found it and ignores it (checked by running the keyring as it was before this change on a state the new one wrote). A state without the field is loaded without a change and without a write. Losing a record costs one key generation: it is public, and the seed gives it again.
+- **Stored records are untrusted.** The metadata is public, so it is also writable without the seed. `Keyring.load` keeps only well-formed records: one of the wrong shape, for an unknown family, with a bad or short public key, or naming another account than the one it is stored on, is treated as absent, and never makes the load throw. The storage is not rewritten by the load; the next write of the state leaves such a record out. A field this build does not know is ignored and the record is kept without it, so a later build that adds a field (`addresses`, below) loses only that field on the way back to this build, never the key.
+- **The keyring imports no scheme.** The app injects a provider (`KeyringOptions.pq`): `leanSphincsKeyringProvider()` of `pq-hash`, or `nativeLeanSphincsKeyringProvider()` of `pq-hash-react-native`. Without one the post-quantum methods throw `unsupported` and nothing else changes. `packages/keyring/package.json` has no new run-time dependency.
+- **The seed stays in the keyring.** The keyring derives the 32-byte secret of one key itself (`pqSecretSeed` in `pq.ts`: the HKDF of ERC-8499 over `@noble/hashes`, which it already had) and hands the provider that secret only. The provider, and the native module behind it, never see the mnemonic or the 64-byte seed, which control every other key of the wallet. The vectors hold the keyring's derivation and `derivePqSecretSeed` to the same 35 values. The price: a signer made from the secret alone (`LeanSphincsSigner.fromSecretSeed`) states `derivation: 'none'` and no account of its own; the keyring's record names them.
+- **Lazy.** Nothing post-quantum is derived or generated in `load`, in `addAccount`, in listing or in any method that existed before. A key is made by `addPqKey`, a signer by `getPqSigner`: one read of the secret each (one prompt), the seed and the secret zeroized when the call settles and on every error path, the signer's own copy on `dispose()`.
+- **Seed sources only.** A `mnemonic` source has a BIP-39 seed (with its passphrase). `privateKey` and `tonMnemonic` sources are refused as `unsupported`, with the reason. The ERC-8499 account of a key is the account's BIP-44 index.
+- **The stored public key is only compared.** `getPqSigner` hands the provider the secret and the stored key as the expected one; the provider computes the key from the secret and makes no signer for another. When the stored key is not the seed's, the keyring's error says so and says what to do (`addPqKey` again computes the key from the seed and replaces the record). The top tree is never part of the metadata: a signer keeps the one it built itself.
+- **Not stored yet: `addresses`.** The account or vault a key controls on each chain of its family exists from Steps 2 and 3. The field comes with them, with its own check against the seed before an address is shown.
 
 ### 1c. One key per account and chain family, and the commitment
 
@@ -100,7 +123,7 @@ Done here: `commitBindings` / `verifyBinding` (one chain family per commitment),
 
 | File | Change |
 |---|---|
-| `packages/keyring/src/keyring.ts` | `pqBindings(family): PqBinding[]` over every account and chain of one family, read from `AccountMeta.pq`. |
+| `packages/keyring/src/keyring.ts` | **Built.** `pqBindings(sourceId, family, chains)`: for every account of one seed that has a key of `family`, and every chain given, `{ chain, address, version, publicKey }`, the shape `commitBindings` takes. `AccountMeta.pq` only says which accounts have a key. In that call the legacy address is derived again by the chain's manager and the public key is generated again from the seed; a stored value that differs ends the call with no bindings, so a public key or an address swapped in storage cannot reach a commitment. One seed per call: a root over two seeds would link them the day two leaves are opened. |
 | `packages/wallet-evm/src/account.ts` | No change. Publishing a root is an ordinary transaction with 32 bytes of calldata, sent from an account that is already exposed. The docs show it, and say that roots of several families sent from one address are linked by that address. |
 
 ## 3. Step 2: Ethereum's leanSPHINCS account

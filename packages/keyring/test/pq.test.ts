@@ -1,0 +1,508 @@
+import { describe, expect, it } from 'vitest'
+import { mnemonicNew } from '@ton/crypto'
+import { SignerError, seedFromMnemonicSync, type PqSigner } from '@anywalletkit/core'
+import { LeanSphincsSigner, commitBindings, derivePqSecretSeed, leanSphincsVerify, pqDigest, verifyBinding } from '@anywalletkit/pq-hash'
+import { Keyring, KeyringError, type ChainKey, type KeyringPqProvider } from '../src/index.js'
+import { pqSecretSeed } from '../src/pq.js'
+import { ABANDON, CHAINS } from './helpers.js'
+import { FAMILIES, PQ, bytes, evmOnly, freshPq, hex, pinned, real, record, vector, watched, zero } from './pq-helpers.js'
+
+// RFC 0001, Step 1: the keyring makes, stores and hands out one leanSPHINCS key per account and
+// chain family. The state stays version 1 and `AccountMeta.pq` is optional; the keyring derives
+// each key's secret from the seed itself and hands a provider that secret only.
+
+const OTHER = 'legal winner thank year wave sausage worth useful legal winner thank yellow'
+const PK = '0x4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318'
+const TX = new Uint8Array(32).fill(0xab)
+const FRAME = { context: 'evm-frame', chain: 'eip155:11155111' }
+const SEPOLIA = 'eip155:11155111'
+
+describe('a post-quantum key is made by an explicit call, from the seed', () => {
+  it('addPqKey makes the key of the seed, stores its public record, and a reload reads it back', async () => {
+    const { keyring, storage, secrets, open } = await freshPq()
+    const { source, accounts } = await keyring.importMnemonic(ABANDON)
+    const first = accounts[0]!
+    const second = await keyring.addAccount(source.id)
+    const reads = secrets.reads
+    const evm = await keyring.addPqKey(first.id, 'evm')
+    expect(secrets.reads - reads, 'one read of the secret: one prompt').toBe(1)
+    expect(evm).toEqual(record('evm', 0))
+    // The ERC-8499 account of a key is the account's BIP-44 index.
+    const tron = await keyring.addPqKey(second.id, 'tron')
+    expect(tron).toEqual(record('tron', 1))
+    expect(keyring.getAccountMeta(first.id).pq).toEqual({ evm })
+    expect(keyring.listAccounts().map((a) => a.pq)).toEqual([{ evm }, { tron }])
+    expect(storage.state!.version).toBe(1)
+    expect(storage.state!.accounts.map((a) => a.pq)).toEqual([{ evm: record('evm', 0) }, { tron: record('tron', 1) }])
+
+    const again = await open()
+    expect(again.listAccounts().map((a) => a.pq)).toEqual([{ evm }, { tron }])
+    // What a list hands out is a copy.
+    again.getAccountMeta(first.id).pq!.evm!.publicKey = 'ff'.repeat(32)
+    expect(again.getAccountMeta(first.id).pq).toEqual({ evm })
+  })
+
+  it('a second family on the same account is a second key, and both stay', async () => {
+    const { keyring } = await freshPq(pinned())
+    const { accounts } = await keyring.importMnemonic(ABANDON)
+    const id = accounts[0]!.id
+    // At once: each change is applied to the state the one before it left.
+    await Promise.all(FAMILIES.map((family) => keyring.addPqKey(id, family)))
+    expect(keyring.getAccountMeta(id).pq).toEqual(Object.fromEntries(FAMILIES.map((family) => [family, record(family, 0)])))
+    expect(new Set(FAMILIES.map((family) => keyring.getAccountMeta(id).pq![family]!.publicKey)).size).toBe(7)
+  })
+
+  it('the keyring derives the 35 pinned secret seeds itself (7 families × accounts 0–4), and hands the provider nothing but the one of the key it asks for', async () => {
+    const seed = seedFromMnemonicSync(ABANDON)
+    for (const family of FAMILIES) {
+      for (let index = 0; index < 5; index++) {
+        // The keyring's own derivation and the one of @anywalletkit/pq-hash, both held to the vectors.
+        expect(hex(pqSecretSeed(seed, index, PQ.keyTypes[family])), `${family} ${index}`).toBe(vector(family, index).secretSeed)
+        expect(hex(derivePqSecretSeed(seed, 'lean-sphincs', index, family)), `${family} ${index}`).toBe(vector(family, index).secretSeed)
+        expect(real().keyType(family)).toBe(PQ.keyTypes[family])
+      }
+    }
+    const watch = watched(pinned())
+    const { keyring } = await freshPq(watch.provider)
+    const { source } = await keyring.importMnemonic(ABANDON)
+    for (let index = 1; index < 5; index++) await keyring.addAccount(source.id)
+    const accounts = keyring.listAccounts()
+    for (const account of accounts) for (const family of FAMILIES) expect(await keyring.addPqKey(account.id, family)).toEqual(record(family, account.index!))
+    expect(watch.seen).toEqual(accounts.flatMap((account) => FAMILIES.map((family) => vector(family, account.index!).secretSeed)))
+    // 32 bytes each, never the 64-byte seed, and wiped once the call has settled.
+    expect(watch.handed).toHaveLength(35)
+    expect(watch.handed.every((array) => array.length === 32 && zero(array))).toBe(true)
+    expect(real().version).toBe(PQ.version)
+    expect(real().derivation).toBe(PQ.derivation)
+  })
+
+  it('nothing post-quantum is derived or generated by load, by listing or by any other method', async () => {
+    const watch = watched()
+    const chains = { evm: CHAINS.evm, solana: CHAINS.solana }
+    const { keyring, secrets, open } = await freshPq(watch.provider, chains)
+    const { source, accounts } = await keyring.importMnemonic(ABANDON, { discover: { isUsed: async (_, index) => index < 2 } })
+    const first = accounts[0]!
+    const added = await keyring.addAccount(source.id)
+    const imported = await keyring.importPrivateKey('evm', PK)
+    const exercise = async (k: Keyring): Promise<void> => {
+      k.listAccounts({ includeHidden: true })
+      k.listSources()
+      k.getAccountMeta(added.id)
+      k.missingChains(added.id)
+      expect(k.state.version).toBe(1)
+      expect(k.activeAccount).not.toBeNull()
+      await k.renameAccount(added.id, 'Savings')
+      await k.setHidden(added.id, true)
+      await k.setHidden(added.id, false)
+      await k.setActiveAccount(added.id)
+      await k.withAccount(first.id, 'evm', (account) => account.getAddress())
+      await k.verifyAddresses({ repair: true })
+      await k.completeAddresses(source.id)
+      await k.discoverAccounts(source.id, { isUsed: async () => false })
+      await k.exportSecret(source.id)
+      await k.exportPrivateKey(first.id, 'evm')
+      await k.previewPrivateKey('evm', PK)
+    }
+    await exercise(keyring)
+    expect(watch.total(), 'before any key exists').toBe(0)
+
+    await keyring.addPqKey(first.id, 'evm')
+    expect(watch.calls).toEqual({ keyType: 1, publicKey: 1, signer: 0 })
+
+    // With a record in storage it is the same: a load and everything that was there before derive nothing.
+    const again = await open()
+    await exercise(again)
+    await again.addAccount(source.id)
+    expect(watch.calls).toEqual({ keyType: 1, publicKey: 1, signer: 0 })
+
+    // A signer is one read of the secret and one key generation, inside the signer.
+    const reads = secrets.reads
+    const handle = await again.getPqSigner(first.id, 'evm')
+    expect(secrets.reads - reads, 'one read of the secret: one prompt').toBe(1)
+    expect(watch.calls).toEqual({ keyType: 2, publicKey: 1, signer: 1 })
+    handle.dispose()
+    await again.removePqKey(first.id, 'evm')
+    await again.removeSource(imported.source.id)
+    expect(watch.calls).toEqual({ keyType: 2, publicKey: 1, signer: 1 })
+  })
+
+  it('a passphrase is part of the seed: another wallet, another key', async () => {
+    const watch = watched()
+    const { keyring } = await freshPq(watch.provider)
+    const plain = await keyring.importMnemonic(ABANDON)
+    const guarded = await keyring.importMnemonic(ABANDON, { passphrase: 'TREZOR' })
+    const key = await keyring.addPqKey(guarded.accounts[0]!.id, 'evm')
+    expect(watch.seen).toEqual([hex(derivePqSecretSeed(seedFromMnemonicSync(ABANDON, 'TREZOR'), 'lean-sphincs', 0, 'evm'))])
+    expect(key.publicKey).not.toBe(vector('evm', 0).publicKey)
+    expect({ ...key, publicKey: '' }).toEqual({ ...record('evm', 0), publicKey: '' })
+    // Its signer is made from the seed with the passphrase too: the signature verifies under the stored key.
+    const signature = await keyring.withPqSigner(guarded.accounts[0]!.id, 'evm', (signer) => signer.sign(TX, FRAME))
+    expect(leanSphincsVerify(bytes(key.publicKey), TX, signature)).toBe(true)
+    expect(leanSphincsVerify(bytes(vector('evm', 0).publicKey), TX, signature)).toBe(false)
+    // The source without the passphrase keeps the pinned key.
+    expect(await keyring.addPqKey(plain.accounts[0]!.id, 'evm')).toEqual(record('evm', 0))
+  })
+})
+
+describe('the signer the keyring hands out', () => {
+  it('signs for a testnet of its family, and the signature verifies under the pinned key; it refuses a mainnet and a chain of another family', async () => {
+    const { keyring } = await freshPq()
+    const { accounts } = await keyring.importMnemonic(ABANDON)
+    const id = accounts[0]!.id
+    await keyring.addPqKey(id, 'evm')
+    await keyring.addPqKey(id, 'tron')
+
+    const evm = await keyring.getPqSigner(id, 'evm')
+    expect(evm.key).toEqual(record('evm', 0))
+    expect(evm.signer.algorithm).toBe('lean-sphincs')
+    expect(evm.signer.version).toBe(PQ.version)
+    expect(hex(await evm.signer.getPublicKey())).toBe(vector('evm', 0).publicKey)
+    const signature = await evm.signer.sign(TX, FRAME)
+    expect(signature).toHaveLength(7740)
+    expect(leanSphincsVerify(bytes(vector('evm', 0).publicKey), TX, signature)).toBe(true)
+    expect(leanSphincsVerify(bytes(vector('tron', 0).publicKey), TX, signature)).toBe(false)
+    await expect(evm.signer.sign(TX, { context: 'evm-frame', chain: 'eip155:1' })).rejects.toThrow(/locked to testnets/)
+    await expect(evm.signer.sign(TX, { context: 'evm-frame', chain: 'tron:nile' })).rejects.toThrow(/Each chain family has its own key/)
+    await expect(evm.signer.sign(TX, { context: 'evm-frame' })).rejects.toBeInstanceOf(SignerError)
+    evm.dispose()
+
+    // The Tron key of the same account: another key, for Tron's testnet only.
+    const vault = pqDigest({ domain: 'vault', chain: 'tron:nile', account: 'TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH', nonce: 1n, payload: Uint8Array.of(1, 2, 3) })
+    const mainnet = pqDigest({ domain: 'vault', chain: 'tron:mainnet', account: 'TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH', nonce: 1n, payload: Uint8Array.of(1, 2, 3) })
+    const message = pqDigest({ domain: 'pq-message', chain: SEPOLIA, account: accounts[0]!.addresses.evm!, nonce: 1n, payload: Uint8Array.of(1) })
+    await keyring.withPqSigner(id, 'tron', async (signer, key) => {
+      expect(key).toEqual(record('tron', 0))
+      expect(leanSphincsVerify(bytes(vector('tron', 0).publicKey), vault, await signer.sign(vault, { context: 'vault' }))).toBe(true)
+      await expect(signer.sign(mainnet, { context: 'vault' })).rejects.toThrow(/locked to testnets/)
+      await expect(signer.sign(message, { context: 'pq-message' })).rejects.toThrow(/Each chain family has its own key/)
+    })
+  })
+
+  it('dispose() ends the signer; withPqSigner disposes whatever happens; nothing the keyring derived is left behind', async () => {
+    const watch = watched(pinned())
+    const { keyring, storage } = await freshPq(watch.provider)
+    const { accounts } = await keyring.importMnemonic(ABANDON)
+    const id = accounts[0]!.id
+    await keyring.addPqKey(id, 'evm')
+
+    const handle = await keyring.getPqSigner(id, 'evm')
+    expect(leanSphincsVerify(bytes(vector('evm', 0).publicKey), TX, await handle.signer.sign(TX, FRAME))).toBe(true)
+    handle.dispose()
+    await expect(handle.signer.sign(TX, FRAME)).rejects.toThrow(/disposed/)
+    await expect(handle.signer.getPublicKey()).rejects.toThrow(/disposed/)
+    expect(() => handle.dispose()).not.toThrow()
+
+    let kept: PqSigner | undefined
+    await expect(keyring.withPqSigner(id, 'evm', async (signer) => { kept = signer; throw new Error('the app failed') })).rejects.toThrow(/the app failed/)
+    await expect(kept!.sign(TX, FRAME)).rejects.toThrow(/disposed/)
+
+    // Every array of secret bytes the keyring handed over was the 32-byte secret of that key, and is wiped.
+    expect(watch.seen).toEqual([vector('evm', 0).secretSeed, vector('evm', 0).secretSeed, vector('evm', 0).secretSeed])
+    expect(watch.handed.every((array) => array.length === 32 && zero(array))).toBe(true)
+    // No secret reaches the stored state, and the signer shows none.
+    expect(JSON.stringify(storage.state)).not.toContain(vector('evm', 0).secretSeed)
+    expect(JSON.stringify(handle)).not.toContain(vector('evm', 0).secretSeed)
+  })
+
+  it('the secret handed to a provider is wiped when the provider fails, too', async () => {
+    const failing = watched({ ...pinned(), publicKey: async () => { throw new Error('key generation failed') }, signer: async () => { throw new Error('the native module is missing') } })
+    const { keyring, storage, open } = await freshPq(failing.provider)
+    const { accounts } = await keyring.importMnemonic(ABANDON)
+    const id = accounts[0]!.id
+    await expect(keyring.addPqKey(id, 'evm')).rejects.toThrow(/key generation failed/)
+    expect(keyring.getAccountMeta(id).pq).toBeUndefined()
+    expect(storage.state!.accounts[0]!.pq).toBeUndefined()
+
+    storage.state!.accounts[0]!.pq = { evm: record('evm', 0) }
+    const again = await open()
+    // The signer fails; the keyring then asks the seed for its key, and that fails as well: the first failure stands.
+    await expect(again.getPqSigner(id, 'evm')).rejects.toThrow(/the native module is missing/)
+    expect(failing.calls).toMatchObject({ publicKey: 2, signer: 1 })
+    expect(failing.seen).toEqual([vector('evm', 0).secretSeed, vector('evm', 0).secretSeed, vector('evm', 0).secretSeed])
+    expect(failing.handed.every((array) => zero(array))).toBe(true)
+  })
+
+  it('a failure of the provider that is not about the stored key is passed on as it is', async () => {
+    const failing = watched({ ...pinned(), signer: async () => { throw new Error('the native module is missing') } })
+    const { keyring, storage, open } = await freshPq(failing.provider)
+    const { accounts } = await keyring.importMnemonic(ABANDON)
+    storage.state!.accounts[0]!.pq = { evm: record('evm', 0) }
+    const again = await open()
+    const error = await again.getPqSigner(accounts[0]!.id, 'evm').catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(Error)
+    expect(error).not.toBeInstanceOf(KeyringError)
+    expect((error as Error).message).toBe('the native module is missing')
+    expect(failing.handed.every((array) => zero(array))).toBe(true)
+  })
+})
+
+describe('the stored public key is never the source of a signer or a binding', () => {
+  /** Accounts 0 and 1 of the abandon seed with their EVM keys on record, without a key generation. */
+  async function wallet(provider: KeyringPqProvider = real()) {
+    const made = await freshPq(provider)
+    const { source, accounts } = await made.keyring.importMnemonic(ABANDON)
+    const second = await made.keyring.addAccount(source.id)
+    made.storage.state!.accounts[0]!.pq = { evm: record('evm', 0) }
+    made.storage.state!.accounts[1]!.pq = { evm: record('evm', 1) }
+    return { ...made, source, first: accounts[0]!, second }
+  }
+
+  it('a stored public key swapped for another well-formed one gives no signer and no binding, and addPqKey puts it right', async () => {
+    const watch = watched()
+    const w = await wallet(watch.provider)
+    // The key of account 1, written into account 0: a real leanSPHINCS key, only not this account's.
+    w.storage.state!.accounts[0]!.pq!.evm!.publicKey = vector('evm', 1).publicKey
+    const keyring = await w.open()
+    expect(keyring.getAccountMeta(w.first.id).pq!.evm!.publicKey).toBe(vector('evm', 1).publicKey) // listed as stored: it is well-formed
+
+    const refused = await keyring.getPqSigner(w.first.id, 'evm').catch((e: unknown) => e)
+    expect(refused).toBeInstanceOf(KeyringError)
+    expect(refused).toMatchObject({ code: 'unsupported' })
+    expect((refused as Error).message).toMatch(/not the key of its seed/)
+    expect((refused as Error).message).toContain(`addPqKey('${w.first.id}', 'evm')`)
+    expect((refused as Error).message).not.toContain(vector('evm', 0).secretSeed)
+    expect(watch.asked).toEqual([{ family: 'evm', expected: vector('evm', 1).publicKey }])
+    await expect(keyring.withPqSigner(w.first.id, 'evm', async () => 'signed')).rejects.toMatchObject({ code: 'unsupported' })
+
+    // No binding either: not for the swapped account, and not for the one beside it.
+    await expect(keyring.pqBindings(w.source.id, 'evm', [SEPOLIA])).rejects.toThrow(/not the key of its seed/)
+    expect(watch.handed.every((array) => zero(array))).toBe(true)
+
+    // The untouched account still signs.
+    await expect(keyring.withPqSigner(w.second.id, 'evm', (signer) => signer.getPublicKey())).resolves.toEqual(bytes(vector('evm', 1).publicKey))
+
+    // addPqKey computes the key from the seed again and replaces the record.
+    expect(await keyring.addPqKey(w.first.id, 'evm')).toEqual(record('evm', 0))
+    expect(w.storage.state!.accounts[0]!.pq).toEqual({ evm: record('evm', 0) })
+    await expect(keyring.withPqSigner(w.first.id, 'evm', (signer) => signer.getPublicKey())).resolves.toEqual(bytes(vector('evm', 0).publicKey))
+    const bindings = await keyring.pqBindings(w.source.id, 'evm', [SEPOLIA])
+    expect(bindings.map((b) => hex(b.publicKey))).toEqual([vector('evm', 0).publicKey, vector('evm', 1).publicKey])
+  })
+
+  it('a provider that does not compare the stored key does not get its signer handed out', async () => {
+    const inner = real()
+    const made: LeanSphincsSigner[] = []
+    // A provider with a defect: it makes a signer for the seed and never looks at the expected key.
+    const loose: KeyringPqProvider = {
+      algorithm: inner.algorithm,
+      version: inner.version,
+      derivation: inner.derivation,
+      keyType: (family) => inner.keyType(family),
+      publicKey: (seed) => inner.publicKey(seed),
+      signer: async ({ secretSeed, family }) => {
+        const signer = LeanSphincsSigner.fromSecretSeed(secretSeed, family)
+        made.push(signer)
+        return signer
+      },
+    }
+    const w = await wallet(loose)
+    w.storage.state!.accounts[0]!.pq!.evm!.publicKey = vector('evm', 1).publicKey
+    const keyring = await w.open()
+    await expect(keyring.getPqSigner(w.first.id, 'evm')).rejects.toThrow(/not the key of its seed/)
+    expect(made).toHaveLength(1)
+    await expect(made[0]!.sign(TX, FRAME)).rejects.toThrow(/disposed/)
+  })
+
+  it('pqBindings computes the legacy address and the public key from the seed in that call: two accounts, two testnets, a commitment that opens', async () => {
+    const watch = watched()
+    const w = await wallet(watch.provider)
+    const keyring = await w.open()
+    const third = await keyring.addAccount(w.source.id) // no post-quantum key: left out
+    const reads = w.secrets.reads
+    const chains = [SEPOLIA, 'eip155:84532']
+    const bindings = await keyring.pqBindings(w.source.id, 'evm', chains)
+    expect(w.secrets.reads - reads, 'one read of the secret: one prompt').toBe(1)
+    expect(watch.calls.publicKey, 'one key generation per account').toBe(2)
+    expect(watch.seen).toEqual([vector('evm', 0).secretSeed, vector('evm', 1).secretSeed])
+    expect(watch.handed.every((array) => zero(array))).toBe(true)
+    expect(bindings.map((b) => ({ ...b, publicKey: hex(b.publicKey) }))).toEqual([
+      { chain: SEPOLIA, address: w.first.addresses.evm, version: PQ.version, publicKey: vector('evm', 0).publicKey },
+      { chain: 'eip155:84532', address: w.first.addresses.evm, version: PQ.version, publicKey: vector('evm', 0).publicKey },
+      { chain: SEPOLIA, address: w.second.addresses.evm, version: PQ.version, publicKey: vector('evm', 1).publicKey },
+      { chain: 'eip155:84532', address: w.second.addresses.evm, version: PQ.version, publicKey: vector('evm', 1).publicKey },
+    ])
+    expect(bindings.some((b) => b.address === third.addresses.evm)).toBe(false)
+
+    // They are what commitBindings of @anywalletkit/pq-hash takes, as they are.
+    const { root, proofs } = commitBindings(bindings, new Uint8Array(32).fill(7))
+    bindings.forEach((binding, i) => expect(verifyBinding(root, binding, proofs[i]!)).toBe(true))
+    // The lock on mainnets is the commitment's: a mainnet binding is refused there.
+    expect(() => commitBindings(bindings.map((b) => ({ ...b, chain: 'eip155:1' })), new Uint8Array(32).fill(7))).toThrow(/locked to testnets/)
+
+    expect(await keyring.pqBindings(w.source.id, 'evm', [])).toEqual([])
+    await expect(keyring.pqBindings(w.source.id, 'evm', [SEPOLIA, SEPOLIA])).rejects.toMatchObject({ code: 'invalid-input' })
+    await expect(keyring.pqBindings(w.source.id, 'evm', [''])).rejects.toMatchObject({ code: 'invalid-input' })
+    // A family whose chain is not registered has no legacy address to derive.
+    await expect(keyring.pqBindings(w.source.id, 'tron', ['tron:nile'])).rejects.toMatchObject({ code: 'unsupported' })
+    await expect(keyring.pqBindings('nope', 'evm', [SEPOLIA])).rejects.toMatchObject({ code: 'not-found' })
+  })
+
+  it('a legacy address swapped in storage gives no binding', async () => {
+    const w = await wallet(pinned())
+    w.storage.state!.accounts[1]!.addresses.evm = '0x000000000000000000000000000000000000dEaD'
+    const keyring = await w.open()
+    const refused = await keyring.pqBindings(w.source.id, 'evm', [SEPOLIA]).catch((e: unknown) => e)
+    expect(refused).toMatchObject({ code: 'unsupported' })
+    expect((refused as Error).message).toMatch(/verifyAddresses\(\{ repair: true \}\)/)
+    await keyring.verifyAddresses({ repair: true })
+    expect((await keyring.pqBindings(w.source.id, 'evm', [SEPOLIA])).map((b) => b.address)).toEqual([w.first.addresses.evm, w.second.addresses.evm])
+  })
+
+  it('an account without an address of the family has nothing to bind: refused before the secret is read, with the way out', async () => {
+    // The EVM-only wallet gets its Tron keys; the Tron chain is registered later, and the old accounts have no Tron address yet.
+    const w = await wallet(pinned())
+    w.storage.state!.accounts[0]!.pq!.tron = record('tron', 0)
+    const keyring = await Keyring.load({ storage: w.storage, secrets: w.secrets, chains: { evm: CHAINS.evm, tron: CHAINS.tron }, pq: pinned() })
+    const reads = w.secrets.reads
+    const refused = await keyring.pqBindings(w.source.id, 'tron', ['tron:nile']).catch((e: unknown) => e)
+    expect(refused).toMatchObject({ code: 'unsupported' })
+    expect((refused as Error).message).toContain(`completeAddresses('${w.source.id}')`)
+    expect(w.secrets.reads).toBe(reads)
+    await keyring.completeAddresses(w.source.id)
+    const bindings = await keyring.pqBindings(w.source.id, 'tron', ['tron:nile'])
+    expect(bindings.map((b) => ({ ...b, publicKey: hex(b.publicKey) }))).toEqual([{ chain: 'tron:nile', address: 'TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH', version: PQ.version, publicKey: vector('tron', 0).publicKey }])
+  })
+
+  it('a record made under another version or key type is another key: no signer until addPqKey makes this one', async () => {
+    const w = await wallet(pinned())
+    w.storage.state!.accounts[0]!.pq!.evm!.version = 'lean-sphincs/v1+0000000'
+    w.storage.state!.accounts[1]!.pq!.evm!.keyType = 'eip-9999/lean-sphincs'
+    const keyring = await w.open()
+    const reads = w.secrets.reads
+    for (const id of [w.first.id, w.second.id]) {
+      const refused = await keyring.getPqSigner(id, 'evm').catch((e: unknown) => e)
+      expect(refused).toMatchObject({ code: 'unsupported' })
+      expect((refused as Error).message).toMatch(/That is another key/)
+      expect((refused as Error).message).toContain(`addPqKey('${id}', 'evm')`)
+    }
+    await expect(keyring.pqBindings(w.source.id, 'evm', [SEPOLIA])).rejects.toMatchObject({ code: 'unsupported' })
+    expect(w.secrets.reads, 'refused before the secret is read').toBe(reads)
+    expect(await keyring.addPqKey(w.first.id, 'evm')).toEqual(record('evm', 0))
+  })
+})
+
+describe('who gets a post-quantum key, and who is refused', () => {
+  it('an imported private key and TON-native words have no BIP-39 seed: refused as unsupported, with the reason, before any secret is read', async () => {
+    const watch = watched()
+    const { keyring, secrets } = await freshPq(watch.provider, { evm: CHAINS.evm, ton: CHAINS.ton })
+    const key = await keyring.importPrivateKey('evm', PK)
+    const ton = await keyring.importTonMnemonic((await mnemonicNew(24)).join(' '))
+    const reads = secrets.reads
+    for (const [account, family, why] of [[key.account, 'evm', /one imported private key, with no seed behind it/], [ton.account, 'ton', /TON-native 24 words, which are not a BIP-39 seed/]] as const) {
+      for (const call of [() => keyring.addPqKey(account.id, family), () => keyring.getPqSigner(account.id, family), () => keyring.withPqSigner(account.id, family, async () => 1), () => keyring.pqBindings(account.sourceId, family, ['ton:-3'])]) {
+        const refused = await call().catch((e: unknown) => e)
+        expect(refused).toBeInstanceOf(KeyringError)
+        expect(refused).toMatchObject({ code: 'unsupported' })
+        expect((refused as Error).message).toMatch(why)
+        expect((refused as Error).message).toMatch(/derived from a BIP-39 seed \(ERC-8499\)/)
+      }
+    }
+    expect(secrets.reads).toBe(reads)
+    expect(watch.total()).toBe(0)
+    expect(keyring.listAccounts().some((a) => a.pq !== undefined)).toBe(false)
+  })
+
+  it('without a provider every post-quantum method says so, and the keyring is otherwise as it was', async () => {
+    const { keyring, storage, secrets } = await freshPq(null)
+    const { source, accounts } = await keyring.importMnemonic(ABANDON)
+    const id = accounts[0]!.id
+    const reads = secrets.reads
+    for (const call of [() => keyring.addPqKey(id, 'evm'), () => keyring.getPqSigner(id, 'evm'), () => keyring.withPqSigner(id, 'evm', async () => 1), () => keyring.pqBindings(source.id, 'evm', [SEPOLIA])]) {
+      const refused = await call().catch((e: unknown) => e)
+      expect(refused).toBeInstanceOf(KeyringError)
+      expect(refused).toMatchObject({ code: 'unsupported' })
+      expect((refused as Error).message).toMatch(/loaded without a post-quantum provider/)
+      expect((refused as Error).message).toMatch(/leanSphincsKeyringProvider\(\) from @anywalletkit\/pq-hash/)
+    }
+    expect(secrets.reads).toBe(reads)
+    // A state that carries records still loads and lists without a provider, and a record can be forgotten.
+    storage.state!.accounts[0]!.pq = { evm: record('evm', 0), tron: record('tron', 0) }
+    const again = await Keyring.load({ storage, secrets, chains: evmOnly })
+    expect(again.getAccountMeta(id).pq).toEqual({ evm: record('evm', 0), tron: record('tron', 0) })
+    await expect(again.getPqSigner(id, 'evm')).rejects.toThrow(/loaded without a post-quantum provider/)
+    await expect(again.withAccount(id, 'evm', (account) => account.getAddress())).resolves.toBe(accounts[0]!.addresses.evm)
+    await again.removePqKey(id, 'tron')
+    expect(storage.state!.accounts[0]!.pq).toEqual({ evm: record('evm', 0) })
+    await again.removePqKey(id, 'evm')
+    expect('pq' in storage.state!.accounts[0]!).toBe(false)
+    const saves = storage.saves
+    await again.removePqKey(id, 'evm') // nothing to forget: no write
+    expect(storage.saves).toBe(saves)
+    await expect(again.removePqKey('nope', 'evm')).rejects.toMatchObject({ code: 'not-found' })
+  })
+
+  it('unknown accounts, unknown families, a key that was never made, and a provider the keyring cannot work with', async () => {
+    const { keyring, storage, secrets } = await freshPq(pinned())
+    const { source, accounts } = await keyring.importMnemonic(ABANDON)
+    const id = accounts[0]!.id
+    await expect(keyring.addPqKey('nope', 'evm')).rejects.toMatchObject({ code: 'not-found' })
+    await expect(keyring.getPqSigner('nope', 'evm')).rejects.toMatchObject({ code: 'not-found' })
+    await expect(keyring.addPqKey(id, 'doge' as ChainKey)).rejects.toMatchObject({ code: 'invalid-input' })
+    await expect(keyring.getPqSigner(id, 'toString' as ChainKey)).rejects.toMatchObject({ code: 'invalid-input' })
+    await expect(keyring.pqBindings(source.id, '__proto__' as ChainKey, [SEPOLIA])).rejects.toMatchObject({ code: 'invalid-input' })
+    const missing = await keyring.getPqSigner(id, 'evm').catch((e: unknown) => e)
+    expect(missing).toMatchObject({ code: 'not-found' })
+    expect((missing as Error).message).toContain(`addPqKey('${id}', 'evm')`)
+    expect(await keyring.pqBindings(source.id, 'evm', [SEPOLIA])).toEqual([])
+
+    const inner = pinned()
+    const others: Array<[string, Partial<KeyringPqProvider>, RegExp]> = [
+      ['another scheme', { algorithm: 'slh-dsa-sha2-128s' }, /stores leanSPHINCS keys/],
+      ['another derivation', { derivation: 'HBKD/v2' }, /derives post-quantum keys as HBKD\/v1/],
+      ['no version', { version: '' }, /no usable version/],
+      ['a key type without a definer', { keyType: () => 'SLH-DSA-SHA2-128s' }, /no usable key type/],
+      ['an incomplete provider', { signer: undefined as unknown as KeyringPqProvider['signer'] }, /not complete/],
+    ]
+    for (const [name, change, message] of others) {
+      const odd = await Keyring.load({ storage, secrets, chains: evmOnly, pq: { ...inner, ...change } })
+      const refused = await odd.addPqKey(id, 'evm').catch((e: unknown) => e)
+      expect(refused, name).toMatchObject({ code: 'unsupported' })
+      expect((refused as Error).message, name).toMatch(message)
+    }
+    // A provider that answers with something that is not a 32-byte public key stores nothing.
+    const short = await Keyring.load({ storage, secrets, chains: evmOnly, pq: { ...inner, publicKey: async () => new Uint8Array(31) } })
+    await expect(short.addPqKey(id, 'evm')).rejects.toThrow(/not a 32-byte public key/)
+    expect(storage.state!.accounts[0]!.pq).toBeUndefined()
+  })
+})
+
+describe('removing a source or a record', () => {
+  it('removing a source removes its post-quantum records with its accounts, and leaves the other source alone', async () => {
+    const { keyring, storage, open } = await freshPq(pinned())
+    const main = await keyring.importMnemonic(ABANDON)
+    const other = await keyring.importMnemonic(OTHER)
+    const second = await keyring.addAccount(main.source.id)
+    await keyring.addPqKey(main.accounts[0]!.id, 'evm')
+    await keyring.addPqKey(second.id, 'tron')
+    const kept = await keyring.addPqKey(other.accounts[0]!.id, 'evm')
+    await keyring.removeSource(main.source.id)
+    expect(keyring.listAccounts({ includeHidden: true }).map((a) => a.pq)).toEqual([{ evm: kept }])
+    const stored = JSON.stringify(storage.state)
+    expect(stored).not.toContain(vector('evm', 0).publicKey)
+    expect(stored).not.toContain(vector('tron', 1).publicKey)
+    expect(stored).toContain(kept.publicKey)
+    expect((await open()).listAccounts().map((a) => a.pq)).toEqual([{ evm: kept }])
+    await expect(keyring.getPqSigner(main.accounts[0]!.id, 'evm')).rejects.toMatchObject({ code: 'not-found' })
+  })
+
+  it('a source removed while its key is being made: not-found, and nothing is stored', async () => {
+    const { keyring, storage } = await freshPq(pinned())
+    const main = await keyring.importMnemonic(ABANDON)
+    const other = await keyring.importMnemonic(OTHER)
+    const adding = keyring.addPqKey(main.accounts[0]!.id, 'evm')
+    await keyring.removeSource(main.source.id)
+    await expect(adding).rejects.toMatchObject({ code: 'not-found' })
+    expect(keyring.listAccounts().map((a) => a.sourceId)).toEqual([other.source.id])
+    expect(JSON.stringify(storage.state)).not.toContain(vector('evm', 0).publicKey)
+  })
+
+  it('a failed save leaves no record behind, in memory or in storage', async () => {
+    const { keyring, storage } = await freshPq(pinned())
+    const { accounts } = await keyring.importMnemonic(ABANDON)
+    storage.failNext = true
+    await expect(keyring.addPqKey(accounts[0]!.id, 'evm')).rejects.toThrow(/disk full/)
+    expect(keyring.getAccountMeta(accounts[0]!.id).pq).toBeUndefined()
+    expect(storage.state!.accounts[0]!.pq).toBeUndefined()
+    expect(await keyring.addPqKey(accounts[0]!.id, 'evm')).toEqual(record('evm', 0))
+  })
+})

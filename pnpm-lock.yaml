@@ -231,6 +231,9 @@ importers:
       '@anywalletkit/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@anywalletkit/keyring':
+        specifier: workspace:*
+        version: link:../../packages/keyring
       '@anywalletkit/names-ens':
         specifier: workspace:*
         version: link:../../packages/names-ens
@@ -925,6 +928,12 @@ importers:
         specifier: ^2.4.0
         version: 2.4.0
     devDependencies:
+      '@anywalletkit/conformance':
+        specifier: workspace:*
+        version: link:../conformance
+      '@anywalletkit/pq-hash':
+        specifier: workspace:*
+        version: link:../pq-hash
       '@anywalletkit/wallet-btc':
         specifier: workspace:*
         version: link:../wallet-btc
@@ -1068,6 +1077,12 @@ importers:
       '@anywalletkit/conformance':
         specifier: workspace:*
         version: link:../conformance
+      '@anywalletkit/keyring':
+        specifier: workspace:*
+        version: link:../keyring
+      '@anywalletkit/wallet-evm':
+        specifier: workspace:*
+        version: link:../wallet-evm
       '@types/node':
         specifier: ^22
         version: 22.20.5

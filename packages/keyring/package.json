@@ -46,6 +46,8 @@
     "@scure/bip32": "^2.4.0"
   },
   "devDependencies": {
+    "@anywalletkit/conformance": "workspace:*",
+    "@anywalletkit/pq-hash": "workspace:*",
     "@anywalletkit/wallet-btc": "workspace:*",
     "@anywalletkit/wallet-evm": "workspace:*",
     "@anywalletkit/wallet-near": "workspace:*",

@@ -97,8 +97,21 @@ export interface ExternalPqSignerOptions {
   dispose?: () => void
 }
 
-const TYPED_ARRAY = Object.getPrototypeOf(Uint8Array.prototype) as object
-const tagOf = Object.getOwnPropertyDescriptor(TYPED_ARRAY, Symbol.toStringTag)!.get as (this: unknown) => string | undefined
+type TagGetter = (this: unknown) => string | undefined
+let tagGetter: TagGetter | null | undefined
+
+/**
+ * The `%TypedArray%` tag of `value`: `'Uint8Array'` for a `Uint8Array`, `undefined` for anything
+ * that is not a typed array. The getter is looked up on first use, not when the module loads: a
+ * runtime without it refuses every byte array here, and importing the package still works.
+ */
+function tagOf(value: unknown): string | undefined {
+  if (tagGetter === undefined) {
+    const typedArray = Object.getPrototypeOf(Uint8Array.prototype) as object
+    tagGetter = (Object.getOwnPropertyDescriptor(typedArray, Symbol.toStringTag)?.get as TagGetter | undefined) ?? null
+  }
+  return tagGetter ? tagGetter.call(value) : undefined
+}
 
 /**
  * A plain copy of a `Uint8Array`'s own bytes, or `undefined` for anything else. It reads the
@@ -107,7 +120,7 @@ const tagOf = Object.getOwnPropertyDescriptor(TYPED_ARRAY, Symbol.toStringTag)!.
  */
 function plainBytes(value: unknown): Uint8Array | undefined {
   try {
-    if (tagOf.call(value) !== 'Uint8Array') return undefined
+    if (tagOf(value) !== 'Uint8Array') return undefined
     return new Uint8Array(value as Uint8Array)
   } catch {
     return undefined

@@ -1,8 +1,8 @@
 # @anywalletkit/pq-hash-react-native
 
-> **Experimental, unaudited, not published.** Part of [RFC 0001](../../rfcs/0001-pqai-hash-signatures.md) (sections 5.4 and 5.5). Testnets only. The leanSPHINCS parameter set is not final; it is pinned as `lean-sphincs/v0+c4474ed`, and the native module refuses to work with a `@anywalletkit/pq-hash` that pins another one.
+> **Experimental and unaudited.** Published so that wallets can try it on testnets; the API can change in any release. Part of [RFC 0001](../../rfcs/0001-pqai-hash-signatures.md) (sections 5.4 and 5.5). Testnets only. The leanSPHINCS parameter set is not final; it is pinned as `lean-sphincs/v0+c4474ed`, and the native module refuses to work with a `@anywalletkit/pq-hash` that pins another one.
 >
-> **Milestone 1.** The C core is proven on a desktop against the reference vectors and the TypeScript implementation. The Expo module around it has **not been built into an app or run on a device yet**.
+> **Where it has run.** The C core is proven on a desktop against the reference vectors and the TypeScript implementation. The Expo module has been built into an app and run on an iPhone (Release build, 2026-12-04): the self-test and every refusal passed; key generation with its check signature took 190 ms, a signature 125 ms (91 ms with `faultCheck: false`), and the TypeScript verification on Hermes 49 ms. **Android is not verified yet:** the Kotlin and JNI code compiles for four ABIs but has not been built into an app or run on a device.
 
 Native leanSPHINCS key generation and signing for React Native wallets.
 
@@ -11,6 +11,7 @@ Native leanSPHINCS key generation and signing for React Native wallets.
 - **One portable C99 file**, `cpp/lean_sphincs.c`: Keccak-f[1600] and the scheme. No heap, no dependencies beyond `memcpy` and `memset`.
 - **An Expo module** (Swift on iOS, Kotlin over JNI on Android), built like `secure-storage-react-native`. It works in Expo apps (prebuild / dev client, not Expo Go) and in bare React Native apps that have `expo-modules-core`.
 - **`nativeLeanSphincsSigner`**: a `PqSigner` from `@anywalletkit/core`, built on `externalLeanSphincsSigner`: the key of one account in one chain family, with every rule of the TypeScript signers (contexts, `pqDigest`, one family per key, the testnet lock) checked before the native module is asked.
+- **`nativeLeanSphincsKeyringProvider`**: what `Keyring` of `@anywalletkit/keyring` is given as `pq` on a phone, so that the keyring makes, stores and hands out these keys (see [With the keyring](#with-the-keyring)).
 
 ```ts
 import { derivePqSecretSeed, pqDigest } from '@anywalletkit/pq-hash'
@@ -51,10 +52,32 @@ await tron.sign(pqDigest({ domain: 'vault', chain: 'tron:nile', account: vault, 
 | `nativeLeanSphincsSigner({ publicKey, family, secretSeed, faultCheck?, onSign?, dispose? })` | A `PqSigner` with a `family`. `family` is the chain family the key was derived for (`'evm'`, `'solana'`, `'ton'`, `'tron'`, `'btc'`, `'near'`, `'zcash'`); the signer signs for no chain of another. `secretSeed` is a callback that returns the 32-byte seed for one signature. |
 | `nativeLeanSphincsKeygen(secretSeed)` | The 32-byte public key of a seed. The seed is copied when the call is made; the caller keeps its array and zeroizes it. |
 | `nativeLeanSphincsSelfTest()` | Runs the reference vector through the native module on this device and compares the bytes. |
+| `nativeLeanSphincsKeyringProvider({ faultCheck? })` | The post-quantum provider of a keyring: `Keyring.load({ …, pq: nativeLeanSphincsKeyringProvider() })`. |
 
 Every refusal is a `SignerError` from `@anywalletkit/core`. What the `secretSeed` callback throws (the user did not unlock) is passed on as it is.
 
 A key belongs to one chain family, as in `@anywalletkit/pq-hash` (see "One key per chain family" there). Nothing in the 32 secret bytes or in the public key says which family that is: the wallet stores the family next to the public key and hands both to the signer. Within a session the same public key is refused for a second family.
+
+## With the keyring
+
+`@anywalletkit/keyring` keeps one leanSPHINCS key per account and chain family, and imports neither this package nor `@anywalletkit/pq-hash`: the app hands it a provider. With it the app does not derive seeds or store public keys itself.
+
+```ts
+import { Keyring } from '@anywalletkit/keyring'
+import { nativeLeanSphincsKeyringProvider } from '@anywalletkit/pq-hash-react-native'
+
+const keyring = await Keyring.load({ storage, secrets, chains, pq: nativeLeanSphincsKeyringProvider() })
+await keyring.addPqKey(account.id, 'evm')                                    // key generation in C; the public record is stored
+const handle = await keyring.getPqSigner(account.id, 'evm')                  // one read of the secret: one prompt
+const signature = await handle.signer.sign(txHash, { context: 'evm-frame', chain: 'eip155:11155111' })
+handle.dispose()
+```
+
+- **What the provider is handed.** The keyring derives each key's 32-byte secret from the BIP-39 seed in TypeScript (the bytes `derivePqSecretSeed` gives) and hands the provider that secret only. Neither this package nor the native module sees the mnemonic or the 64-byte seed.
+- **`publicKey`** is `nativeLeanSphincsKeygen`: key generation in C, confirmed by a C signature that TypeScript verifies.
+- **`signer`** asks the native module for the public key of the secret first. There is no signer unless it is the key the keyring has stored, so a public key changed in storage is found when the handle is made, not at the first signature. The signer is then `nativeLeanSphincsSigner`, with every check in the table below.
+- **One prompt per handle.** The signer keeps one copy of the 32-byte secret in JS for as long as the handle lives, hands the native module a copy of that for each call, and zeroizes it on `dispose()`. This is the "now" of [Key handling](#key-handling): a secret that stays native (`keyRef`) changes the provider, not the keyring.
+- `tests/keyring-provider.test.ts` runs a keyring over the TypeScript stand-in; `tests/host/keyring.test.ts` runs one over the compiled C core, and holds the `pq` section of the conformance vectors (35 keys) to the C code.
 
 ## What is checked, and where
 
@@ -108,7 +131,18 @@ Desktop only, measured by `pnpm test:host` on an Apple M2 Max, single thread, cl
 | Sign, top tree kept, computed twice (the default) | 114 ms |
 | Verify | 0.12 ms |
 
-**No phone has been measured.** The gate of RFC 5.5 (sign in at most 1 s, p95, on the reference Android device) is milestone 2.
+**On a phone** (an iPhone, Release build, Hermes, 2026-12-04; medians of five):
+
+| | |
+|---|---|
+| Self-test, the reference vector three ways | 428 ms |
+| Key generation with its check signature (`nativeLeanSphincsKeygen`) | 190 ms |
+| First signature of a signer (builds the top tree) | 193 ms |
+| Next signatures, computed twice (the default) | 125 ms |
+| Next signatures, `faultCheck: false` | 91 ms |
+| The TypeScript verification of one signature, on Hermes | 49 ms |
+
+The gate of RFC 5.5 (sign in at most 1 s, p95, on the reference Android device) is still open: no Android phone has been measured.
 
 ## The C core
 
@@ -163,6 +197,6 @@ cmake -S android -B /tmp/pq-android -G Ninja -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK
 
 ## Not here yet
 
-- A build into an app, and timings on phones (milestone 2). `ios/PqHashModule.swift`, the Kotlin module, the podspec and `build.gradle` have not been compiled against Expo.
+- Android. `ios/PqHashModule.swift` and the podspec have been built into an app and run on an iPhone; the Kotlin module, the JNI glue and `build.gradle` have not been compiled against Expo or run on a device.
 - The seed kept native (`keyRef`), see above. The checks of `dispose()` then change: a key that stays in native memory has to be wiped there, and a test has to show it.
 - The conformance suite on a device: it runs on the host only, over the C core and not over the Swift and Kotlin modules.

@@ -22,7 +22,7 @@ On npm: [@anywalletkit/conformance](https://www.npmjs.com/package/@anywalletkit/
 | `namesSuite` | a `NameResolver` implementation |
 | `describePqSigner` | a post-quantum `PqSigner`: its scheme, version and limit; one public key before and after every signature, handed out as a copy; signatures that verify under that key and under nothing else, each a new array; the caller's message and options left as they were; the bytes a `Uint8Array` holds are what is signed, and anything else is refused; no signature without a context; no secret readable from the object, from what it returns or from what it throws; `dispose()` ends it for good. Known answers and the requests the signer must refuse are passed in; the doc comment lists what the suite cannot see |
 | `createMockAccount` | a recording `IWalletAccount` for tests (`gas`: its quotes report gas units, as wallet-evm's do) |
-| `derivationVectors` | golden addresses, public keys and signatures per chain |
+| `derivationVectors` | golden addresses, public keys and signatures per chain; in `derivationVectors.pq`, the post-quantum keys of RFC 0001: secret seed and leanSPHINCS public key per chain family for accounts 0–4 (draft key types: testnet keys) |
 
 The suites run under [Vitest](https://vitest.dev):
 

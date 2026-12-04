@@ -10,6 +10,7 @@
   "dependencies": {
     "@anywalletkit/conformance": "workspace:*",
     "@anywalletkit/core": "workspace:*",
+    "@anywalletkit/keyring": "workspace:*",
     "@anywalletkit/names-ens": "workspace:*",
     "@anywalletkit/networks": "workspace:*",
     "@anywalletkit/pq-hash": "workspace:*",

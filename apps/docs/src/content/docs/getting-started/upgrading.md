@@ -10,6 +10,42 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-04: post-quantum signatures, experimental and for testnets only
+
+Nothing to change in an existing app. This release adds the first step of
+[RFC 0001](https://github.com/ultratestbro/anywalletkit/blob/main/rfcs/0001-pqai-hash-signatures.md): leanSPHINCS, a
+hash-based post-quantum signature scheme, for a wallet to try on testnets. No chain has an account that accepts these
+signatures yet; that is the RFC's next steps.
+
+- **Versions.** `core` 0.11.0 adds the `PqSigner` interface and changes nothing that exists. Every package that
+  depends on `core` pins its exact version, so each has a patch release: bump them together, as after any `core`
+  release. `keyring` 0.4.0 and `conformance` 0.8.0 are minor releases with additions only.
+- **New packages.** `@anywalletkit/pq-hash` 0.1.0 is the scheme in TypeScript, checked against the reference vectors:
+  the signer, its verifier, and key derivation from the BIP-39 seed the wallet already has, as ERC-8499 does it.
+  `@anywalletkit/pq-hash-react-native` 0.1.0 is the native signer for phones: one C file behind an Expo module.
+- **In the keyring.** Pass a provider and ask for a key; nothing post-quantum happens until you do:
+
+  ```ts
+  import { leanSphincsKeyringProvider } from '@anywalletkit/pq-hash'               // Node, a browser extension
+  // import { nativeLeanSphincsKeyringProvider } from '@anywalletkit/pq-hash-react-native'   // a phone
+
+  const keyring = await Keyring.load({ storage, secrets, chains, pq: leanSphincsKeyringProvider() })
+  await keyring.addPqKey(account.id, 'evm')
+  const signature = await keyring.withPqSigner(account.id, 'evm', (signer) =>
+    signer.sign(hash, { context: 'evm-frame', chain: 'eip155:11155111' }))
+  ```
+
+  An account has one key per chain family, derived from its seed, so there is nothing new to back up. The stored
+  state stays version 1: the keys' public records are an optional field that an older build of your app ignores.
+- **Testnets only, in code.** The signers refuse every chain that is not a listed testnet, and there is no option to
+  turn that off. The key types say `draft`: a key derived today is not a key of the final scheme. The packages are
+  not audited.
+- **On Hermes, sign natively.** A signature in TypeScript takes tens of seconds there; the native signer took 125 ms
+  on an iPhone, and every native signature is still verified in TypeScript (49 ms) before it is released. Android is
+  not verified yet: the native package has not been built into an Android app.
+- **For a signer of your own** (an HSM, a backend): wrap it with `externalLeanSphincsSigner` and run
+  `describePqSigner` from `conformance` against it.
+
 ## 2026-12-04: explicit gas limits for `ownGasEstimate` swaps (KyberSwap out of gas)
 
 On Ethereum a KyberSwap swap of 19 WETH → USDC ran out of gas twice in a row: the engine sent it with no gas limit,

@@ -57,8 +57,11 @@ function fromNative(what: string, err: unknown): SignerError {
 
 const READY = new WeakMap<NativePqHash, Promise<void>>()
 
-/** The native module, once it has said it implements the parameter set `@anywalletkit/pq-hash` pins. */
-async function ready(injected: NativePqHash | undefined): Promise<NativePqHash> {
+/**
+ * The native module, once it has said it implements the parameter set `@anywalletkit/pq-hash` pins.
+ * Exported for `keyring.ts` of this package; not part of the package's interface.
+ */
+export async function ready(injected: NativePqHash | undefined): Promise<NativePqHash> {
   let native: NativePqHash
   try {
     native = injected ?? (await loadNative())
@@ -91,8 +94,10 @@ async function ready(injected: NativePqHash | undefined): Promise<NativePqHash> 
  * `secretSeed` is this package's own copy. The module is handed a copy of that, zeroized when the
  * call settles. The answer is copied out of the module's array before anything reads it, and each
  * of the two results has a buffer of its own.
+ *
+ * Exported for `keyring.ts` of this package; not part of the package's interface.
  */
-async function keygen(native: NativePqHash, secretSeed: Uint8Array): Promise<{ publicKey: Uint8Array; topTree: Uint8Array }> {
+export async function keygen(native: NativePqHash, secretSeed: Uint8Array): Promise<{ publicKey: Uint8Array; topTree: Uint8Array }> {
   const handed = new Uint8Array(secretSeed)
   let answer: unknown
   try {

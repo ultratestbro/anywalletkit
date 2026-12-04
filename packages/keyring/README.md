@@ -70,13 +70,91 @@ Not yet: TON V4R2/V3R2 wallet versions for an imported key (V5R1 only), BTC P2TR
 scanning for an imported WIF (the BTC manager's configured address type is used), non-English
 BIP-39 wordlists.
 
+## Post-quantum keys: experimental, testnets only
+
+Part of [RFC 0001](../../rfcs/0001-pqai-hash-signatures.md), Step 1. The keyring can make, store and hand out one **leanSPHINCS** key per account and chain family (`evm`, `solana`, `ton`, `tron`, `btc`, `near`, `zcash`). Each key is derived from the BIP-39 seed the account already has, as [ERC-8499](https://eips.ethereum.org/EIPS/eip-8499) does, with the account's BIP-44 index as the ERC's account: there is nothing new to back up.
+
+Nothing here is audited, the key types are drafts, and the signers act for testnets only. Do not put value behind these keys.
+
+The keyring holds no signature scheme and imports none. The app passes a provider to `Keyring.load` as `pq`. Without one, the methods below throw `unsupported` and everything else works as before. Both provider packages are unreleased and private to this repository.
+
+TypeScript, where JavaScript runs on V8 (Node, a browser extension):
+
+```ts
+import { Keyring } from '@anywalletkit/keyring'
+import { commitBindings, leanSphincsKeyringProvider } from '@anywalletkit/pq-hash'
+
+const keyring = await Keyring.load({ storage, secrets, chains, pq: leanSphincsKeyringProvider() })
+
+// A key is made by this call and by nothing else: one read of the secret, one key generation (0.3–0.5 s).
+const key = await keyring.addPqKey(account.id, 'evm')   // { algorithm, version, derivation, keyType, account, publicKey }
+keyring.getAccountMeta(account.id).pq                   // { evm: key }: public, listed while the wallet is locked
+
+// A signer is made from the seed; the stored key is only compared. Disposed when the callback returns.
+const signature = await keyring.withPqSigner(account.id, 'evm', (signer) =>
+  signer.sign(txHash, { context: 'evm-frame', chain: 'eip155:11155111' }))   // 7,740 bytes; a mainnet throws
+
+// A commitment over one seed's accounts in one family (RFC 0001, section 9.3). The addresses and the
+// public keys are computed from the seed in this call; commitBindings refuses a mainnet.
+const bindings = await keyring.pqBindings(source.id, 'evm', ['eip155:11155111', 'eip155:84532'])
+const { root, proofs } = commitBindings(bindings, salt)
+```
+
+React Native, where the same key generation takes about 18 s in TypeScript: the same calls, with keys made and signatures computed in native code, and every signature verified in TypeScript before it is released.
+
+```ts
+import { Keyring } from '@anywalletkit/keyring'
+import { pqDigest } from '@anywalletkit/pq-hash'
+import { nativeLeanSphincsKeyringProvider } from '@anywalletkit/pq-hash-react-native'
+
+const keyring = await Keyring.load({ storage, secrets, chains, pq: nativeLeanSphincsKeyringProvider() })
+
+await keyring.addPqKey(account.id, 'ton')                       // one prompt; key generation in C
+const handle = await keyring.getPqSigner(account.id, 'ton')     // one prompt for as long as the handle lives
+try {
+  // Anything that is not a transaction hash goes through pqDigest, which names the chain.
+  const digest = pqDigest({ domain: 'pq-message', chain: 'ton:-3', account: account.addresses.ton!, nonce: 1n, payload })
+  const signature = await handle.signer.sign(digest, { context: 'pq-message' })
+} finally {
+  handle.dispose()                                              // zeroizes the key's secret
+}
+```
+
+| | |
+|---|---|
+| `addPqKey(accountId, family)` | Makes the key of the seed and stores its public record. Calling it again computes the key again and replaces the record. |
+| `getPqSigner(accountId, family)` / `withPqSigner(accountId, family, fn)` | A `PqSigner` of `@anywalletkit/core` for a key that was made before, with `dispose()`. One read of the secret per handle. |
+| `pqBindings(sourceId, family, chains)` | One `{ chain, address, version, publicKey }` per account that has a key of `family` and per chain: what `commitBindings` takes. |
+| `removePqKey(accountId, family)` | Forgets a record. No secret is read; `addPqKey` derives the same key again. |
+
+What the keyring promises about them:
+
+- **Nothing is made until you ask.** `Keyring.load`, `addAccount`, listing and every method that was there before derive and generate nothing post-quantum. A key exists after `addPqKey`, a signer after `getPqSigner`.
+- **The state stays version 1.** A record lives in `AccountMeta.pq`, an optional field. `Keyring.load` refuses a version it does not know, so a new version would have locked every user out of an older build of the app, for a feature that is testnets only. An older build keeps the field as it found it and ignores it. Losing a record costs one key generation: it is public, and the seed gives it again.
+- **Stored records are untrusted.** They are public, so whoever can write the keyring's storage can change them without the seed. A record of the wrong shape, for an unknown family or with a bad public key is treated as absent. A field this build does not know is ignored and the record is kept without it. Neither stops the wallet from opening.
+- **A stored public key is never the source of anything.** A signer is made from the seed and the stored key is compared with the seed's. When they differ there is no signer, and the error says what to do: `addPqKey` again. `pqBindings` computes each legacy address and each public key from the seed in that call, and one stored value that differs ends the call with no bindings. Use `getAccountMeta(id).pq` to show that a key exists; build an address or a commitment only from what `addPqKey`, a signer or `pqBindings` returned.
+- **Seed sources only.** A key is derived from a BIP-39 seed (and its passphrase, when it has one). An imported private key and TON-native 24 words have none: `unsupported`, with the reason.
+- **The seed stays in the keyring.** The keyring derives the 32-byte secret of one key itself (HKDF-SHA512, the bytes `derivePqSecretSeed` of `@anywalletkit/pq-hash` gives) and hands the provider that secret only, never the mnemonic or the 64-byte seed. The seed and the secret are zeroized when the call settles, also when it fails; the signer's own copy is zeroized by `dispose()`.
+- **Removing a source removes its records** with its accounts.
+
+A stored record:
+
+```json
+{ "algorithm": "lean-sphincs", "version": "lean-sphincs/v0+c4474ed", "derivation": "HBKD/v1",
+  "keyType": "anywallet.tech/lean-sphincs/draft-0-testnet/evm", "account": 0,
+  "publicKey": "4edf2036350a91a424df1b77ee84708d4a55aa05156edb8aa89072aa66acd4a7" }
+```
+
+The key type says `draft` and `testnet`: a final key type is another string, so no key made here is ever a key of the final scheme. The `pq` section of the conformance vectors (`@anywalletkit/conformance`, `vectors/derivation.json`) pins the secret seed and the public key of accounts 0–4 in every family for the `abandon … about` phrase.
+
 ## Security model
 
 - The SDK holds no secret between calls. Each call that signs reads the source's secret from
   `SecretStorage`, builds the chain manager, and the returned handle zeroizes the key on `dispose()`
   (`withAccount` disposes for you).
 - `KeyringStorage` only ever sees public data: labels, addresses, indexes, flags and a
-  fingerprint (a hash of the master *public* key, or of the imported key's public key).
+  fingerprint (a hash of the master *public* key, or of the imported key's public key), and the
+  public records of the post-quantum keys the app asked for (see above).
 - Duplicates are caught by that fingerprint — the same seed, the same seed + passphrase, or the
   same key in another format — without keeping anything secret around.
 - Error messages never echo words, keys or passphrases.

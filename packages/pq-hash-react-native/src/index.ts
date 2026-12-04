@@ -1,3 +1,5 @@
 export { nativeLeanSphincsKeygen, nativeLeanSphincsSelfTest, nativeLeanSphincsSigner } from './signer.js'
 export type { NativeLeanSphincsOptions, NativeLeanSphincsSignerOptions } from './signer.js'
 export type { NativePqHash } from './native.js'
+export { nativeLeanSphincsKeyringProvider } from './keyring.js'
+export type { NativeLeanSphincsKeyringOptions, NativeLeanSphincsKeyringProvider } from './keyring.js'
