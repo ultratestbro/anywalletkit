@@ -1053,6 +1053,28 @@ importers:
         specifier: ^5.1.0
         version: 5.1.0(@types/node@22.20.5)(vite@8.3.5(@types/node@22.20.5)(esbuild@0.28.2)(terser@5.51.2)(yaml@2.9.1))
 
+  packages/pq-hash-react-native:
+    dependencies:
+      '@anywalletkit/core':
+        specifier: workspace:*
+        version: link:../core
+      '@anywalletkit/pq-hash':
+        specifier: workspace:*
+        version: link:../pq-hash
+      expo-modules-core:
+        specifier: ^58.0.0
+        version: 58.0.24(react-native@0.88.0(@babel/core@7.29.7)(react@19.3.1))(react@19.3.1)
+    devDependencies:
+      '@anywalletkit/conformance':
+        specifier: workspace:*
+        version: link:../conformance
+      '@types/node':
+        specifier: ^22
+        version: 22.20.5
+      vitest:
+        specifier: ^5.1.0
+        version: 5.1.0(@types/node@22.20.5)(vite@8.3.5(@types/node@22.20.5)(esbuild@0.28.2)(terser@5.51.2)(yaml@2.9.1))
+
   packages/protocol-approvals-evm:
     dependencies:
       viem:
