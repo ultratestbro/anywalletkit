@@ -51,7 +51,7 @@
      "unit"
     ]
    },
-   "seenAt": "2026-12-04T14:49:32.694Z",
+   "seenAt": "2026-12-05T15:36:24.379Z",
    "changedAt": "2026-11-25T17:11:46.417Z"
   },
   "exchanges": {
@@ -108,7 +108,7 @@
      "xoxno"
     ]
    },
-   "seenAt": "2026-12-04T14:49:32.721Z",
+   "seenAt": "2026-12-05T15:36:24.372Z",
    "changedAt": "2026-12-03T07:10:47.449Z"
   },
   "chains": {
@@ -187,7 +187,7 @@
      "99901"
     ]
    },
-   "seenAt": "2026-12-04T14:49:32.760Z",
+   "seenAt": "2026-12-05T15:36:24.311Z",
    "changedAt": "2026-11-09T16:13:39.882Z"
   },
   "docs-changelog": {
@@ -200,7 +200,7 @@
     "hash": "f1d6e1fad6ede5ef",
     "chars": 27790
    },
-   "seenAt": "2026-12-04T14:49:33.063Z",
+   "seenAt": "2026-12-05T15:36:24.612Z",
    "changedAt": "2026-11-13T14:33:40.275Z"
   },
   "sdk": {
@@ -216,7 +216,7 @@
     "url": "https://github.com/lifinance/sdk/releases/tag/%40lifi/sdk%404.14.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-04T14:49:32.228Z",
+   "seenAt": "2026-12-05T15:36:23.944Z",
    "changedAt": "2026-12-03T07:10:47.188Z"
   },
   "contracts": {
@@ -230,7 +230,7 @@
     "url": "https://github.com/lifinance/contracts/releases/tag/pre-signing-2.0-baseline",
     "note": "tags only"
    },
-   "seenAt": "2026-12-04T14:49:32.359Z",
+   "seenAt": "2026-12-05T15:36:24.095Z",
    "changedAt": "2026-10-14T15:12:20.663Z"
   },
   "diamond-selectors-polygon": {
@@ -367,7 +367,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:31.931Z",
+   "seenAt": "2026-12-05T15:36:23.750Z",
    "changedAt": "2026-11-04T17:01:43.018Z"
   },
   "diamond-selectors-base": {
@@ -504,7 +504,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:31.933Z",
+   "seenAt": "2026-12-05T15:36:23.741Z",
    "changedAt": "2026-11-04T17:01:43.023Z"
   },
   "diamond-selectors-ethereum": {
@@ -641,7 +641,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:31.995Z",
+   "seenAt": "2026-12-05T15:36:23.761Z",
    "changedAt": "2026-11-04T17:01:43.036Z"
   },
   "diamond-selectors-optimism": {
@@ -778,7 +778,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:31.973Z",
+   "seenAt": "2026-12-05T15:36:23.783Z",
    "changedAt": "2026-11-04T17:01:43.042Z"
   },
   "diamond-selectors-bnb-chain": {
@@ -915,7 +915,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:31.934Z",
+   "seenAt": "2026-12-05T15:36:23.742Z",
    "changedAt": "2026-11-04T17:01:43.047Z"
   },
   "diamond-selectors-arbitrum": {
@@ -1052,7 +1052,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:31.984Z",
+   "seenAt": "2026-12-05T15:36:23.802Z",
    "changedAt": "2026-11-04T17:01:43.050Z"
   },
   "diamond-selectors-gnosis": {
@@ -1189,7 +1189,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.041Z",
+   "seenAt": "2026-12-05T15:36:23.838Z",
    "changedAt": "2026-11-04T17:01:43.083Z"
   },
   "diamond-selectors-unichain": {
@@ -1326,7 +1326,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.122Z",
+   "seenAt": "2026-12-05T15:36:23.925Z",
    "changedAt": "2026-11-04T17:01:43.091Z"
   },
   "diamond-selectors-monad": {
@@ -1463,7 +1463,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.024Z",
+   "seenAt": "2026-12-05T15:36:23.805Z",
    "changedAt": "2026-11-04T17:01:43.121Z"
   },
   "diamond-selectors-avalanche": {
@@ -1600,7 +1600,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.138Z",
+   "seenAt": "2026-12-05T15:36:23.912Z",
    "changedAt": "2026-11-04T17:01:43.148Z"
   },
   "diamond-selectors-robinhood-chain": {
@@ -1737,7 +1737,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.037Z",
+   "seenAt": "2026-12-05T15:36:23.843Z",
    "changedAt": "2026-11-04T17:01:43.153Z"
   },
   "diamond-selectors-hyperevm": {
@@ -1874,7 +1874,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.063Z",
+   "seenAt": "2026-12-05T15:36:23.825Z",
    "changedAt": "2026-11-04T17:01:43.213Z"
   },
   "diamond-selectors-scroll": {
@@ -2011,7 +2011,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.251Z",
+   "seenAt": "2026-12-05T15:36:25.061Z",
    "changedAt": "2026-11-04T17:01:43.274Z"
   },
   "diamond-selectors-plasma": {
@@ -2148,7 +2148,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.332Z",
+   "seenAt": "2026-12-05T15:36:24.019Z",
    "changedAt": "2026-11-04T17:01:43.299Z"
   },
   "diamond-selectors-berachain": {
@@ -2285,7 +2285,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.196Z",
+   "seenAt": "2026-12-05T15:36:23.882Z",
    "changedAt": "2026-11-04T17:01:43.315Z"
   },
   "diamond-selectors-zksync-era": {
@@ -2422,7 +2422,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.427Z",
+   "seenAt": "2026-12-05T15:36:24.174Z",
    "changedAt": "2026-11-04T17:01:43.317Z"
   },
   "diamond-selectors-celo": {
@@ -2559,7 +2559,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.393Z",
+   "seenAt": "2026-12-05T15:36:24.066Z",
    "changedAt": "2026-11-04T17:01:43.329Z"
   },
   "diamond-selectors-world-chain": {
@@ -2696,7 +2696,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.585Z",
+   "seenAt": "2026-12-05T15:36:24.139Z",
    "changedAt": "2026-11-04T17:01:43.330Z"
   },
   "diamond-selectors-linea": {
@@ -2833,7 +2833,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.353Z",
+   "seenAt": "2026-12-05T15:36:23.978Z",
    "changedAt": "2026-11-04T17:01:43.395Z"
   },
   "diamond-selectors-sei": {
@@ -2970,7 +2970,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.579Z",
+   "seenAt": "2026-12-05T15:36:24.178Z",
    "changedAt": "2026-11-04T17:01:43.402Z"
   },
   "diamond-selectors-sonic": {
@@ -3107,7 +3107,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.397Z",
+   "seenAt": "2026-12-05T15:36:24.212Z",
    "changedAt": "2026-11-04T17:01:43.432Z"
   },
   "diamond-selectors-megaeth": {
@@ -3244,7 +3244,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.262Z",
+   "seenAt": "2026-12-05T15:36:23.948Z",
    "changedAt": "2026-11-04T17:01:43.451Z"
   },
   "diamond-selectors-plume": {
@@ -3381,7 +3381,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.435Z",
+   "seenAt": "2026-12-05T15:36:24.207Z",
    "changedAt": "2026-11-04T17:01:43.478Z"
   },
   "diamond-selectors-ink": {
@@ -3518,7 +3518,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.605Z",
+   "seenAt": "2026-12-05T15:36:24.184Z",
    "changedAt": "2026-11-04T17:01:43.482Z"
   },
   "diamond-selectors-arc": {
@@ -3655,7 +3655,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.457Z",
+   "seenAt": "2026-12-05T15:36:24.213Z",
    "changedAt": "2026-11-04T17:01:43.489Z"
   },
   "diamond-selectors-katana": {
@@ -3792,7 +3792,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.734Z",
+   "seenAt": "2026-12-05T15:36:24.333Z",
    "changedAt": "2026-11-04T17:01:43.610Z"
   },
   "diamond-selectors-flare": {
@@ -3929,7 +3929,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.924Z",
+   "seenAt": "2026-12-05T15:36:24.385Z",
    "changedAt": "2026-11-04T17:01:43.612Z"
   },
   "diamond-selectors-x-layer": {
@@ -4066,7 +4066,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.613Z",
+   "seenAt": "2026-12-05T15:36:24.209Z",
    "changedAt": "2026-11-04T17:01:43.625Z"
   },
   "diamond-selectors-mantle": {
@@ -4203,7 +4203,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.641Z",
+   "seenAt": "2026-12-05T15:36:24.211Z",
    "changedAt": "2026-11-04T17:01:43.713Z"
   },
   "diamond-selectors-morph": {
@@ -4340,7 +4340,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.711Z",
+   "seenAt": "2026-12-05T15:36:24.387Z",
    "changedAt": "2026-11-04T17:01:45.041Z"
   },
   "diamond-selectors-elysium": {
@@ -4477,7 +4477,7 @@
      "0xfc5f1003": "startBridgeTokensViaGasZip"
     }
    },
-   "seenAt": "2026-12-04T14:49:32.726Z",
+   "seenAt": "2026-12-05T15:36:24.380Z",
    "changedAt": "2026-11-11T14:18:10.474Z"
   }
  }

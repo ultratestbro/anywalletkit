@@ -14,7 +14,7 @@
     "url": "https://github.com/ZcashFoundation/zebra/releases/tag/v7.2.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-04T14:50:23.768Z",
+   "seenAt": "2026-12-05T15:37:04.909Z",
    "changedAt": "2026-12-02T02:19:20.801Z"
   },
   "branch-id": {
@@ -22,16 +22,16 @@
    "target": {},
    "value": "0x77190ad9 0x77190ad9",
    "meta": {
-    "height": 3641746,
-    "txid": "2413710ec965b5d561447a675df4a6e6eedd795885983711be587029ba22f92e",
-    "version": 5,
+    "height": 3645303,
+    "txid": "b30d31ec17a95b67bc331de3f8582eef2971f5f0436f2024a2d16c5c1a7fd2bb",
+    "version": 6,
     "branchId": "0x77190ad9",
     "upgrade": "NU7",
     "expected": "0x77190ad9",
     "expectedUpgrade": "NU7",
-    "url": "https://blockchair.com/zcash/transaction/2413710ec965b5d561447a675df4a6e6eedd795885983711be587029ba22f92e"
+    "url": "https://blockchair.com/zcash/transaction/b30d31ec17a95b67bc331de3f8582eef2971f5f0436f2024a2d16c5c1a7fd2bb"
    },
-   "seenAt": "2026-12-04T14:50:24.442Z",
+   "seenAt": "2026-12-05T15:37:05.227Z",
    "changedAt": "2026-11-07T12:58:21.398Z"
   }
  }
