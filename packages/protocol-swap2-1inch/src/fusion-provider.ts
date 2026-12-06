@@ -50,8 +50,13 @@ const EXPIRATION_DELAY = 12n;
  * not asked for one (live 2026-12-03: 0.5 % on Base, about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon pairs).
  */
 export const FUSION_DEFAULT_SLIPPAGE_BPS = 100;
-/** The longest a Fusion order may stay fillable from now. */
-const MAX_LIFETIME_S = 3600;
+/**
+ * The longest a Fusion order may stay fillable from now: its auction ends within 15 minutes, and it expires within
+ * `FUSION_MAX_EXPIRY_AFTER_AUCTION_S` of that end (the builder: 12 s).
+ */
+const MAX_LIFETIME_S = 900;
+/** Orders kept between quote and registration (oldest dropped first). */
+const MAX_CONTEXTS = 1000;
 
 export type FusionPreset = "fast" | "medium" | "slow" | "recommended";
 
@@ -372,12 +377,13 @@ export function oneInchFusionProvider(config: OneInchFusionProviderConfig = {}):
           minAmountOut: params.minAmountOut !== undefined ? BigInt(params.minAmountOut) : takingAmount, now: Number(now.toString()), maxLifetime: MAX_LIFETIME_S, maxResolverFee,
         });
       } catch (e) {
-        return refuse(e instanceof Error ? e.message.replace(/^1inch fusion: /, "") : String(e), "policy_refused");
+        return refuse(e instanceof Error ? e.message.replace(/^1inch fusion: /, "") : String(e), refusalOf(e) ?? "policy_refused");
       }
       const intentId = `${ONEINCH_FUSION_PROVIDER}:${chainId}:${checked.orderHash}`;
       if (!dry) {
         for (const [k, v] of contexts) if (Date.now() - v.at > MAX_LIFETIME_S * 1000) contexts.delete(k);
         contexts.set(intentId, {chainId, router: chain.router, order: built.order, extension: built.extension, orderHash: checked.orderHash, quoteId: body.quoteId, placed: false, at: Date.now()});
+        while (contexts.size > MAX_CONTEXTS) contexts.delete(contexts.keys().next().value!);
       }
       const auctionEnd = Number(preset.startAuctionIn) + Number(preset.auctionDuration);
       return {
@@ -506,6 +512,8 @@ export function oneInchFusionVerifyBuild(quote: Quote, tx: UnsignedTx, params?: 
       return v;
     };
     const order: LopOrder = {salt: num(m.salt), maker: addrOf(m.maker), receiver: addrOf(m.receiver), makerAsset: addrOf(m.makerAsset), takerAsset: addrOf(m.takerAsset), makingAmount: num(m.makingAmount), takingAmount: num(m.takingAmount), makerTraits: num(m.makerTraits)};
+    // The whole envelope, not only the domain's values: no extra domain field, no other Order type, no extra key.
+    if (JSON.stringify(td) !== JSON.stringify(fusionTypedData(chainId, chain.router, order))) return fusionNotes.note("the typed data is not exactly this order's", "policy_refused");
     // The signer is the app's own account, never the backend's word.
     const sender = params.sender;
     if (!isAddr(sender)) return fusionNotes.note("the signing account is not known", "policy_refused");
@@ -526,6 +534,8 @@ export function oneInchFusionVerifyBuild(quote: Quote, tx: UnsignedTx, params?: 
     // A surplus fee may only share what a fill pays above the amount shown: an estimate under it would hand the fee
     // recipient (the backend's choice) everything above the minimum. This module's builder sets the estimate to 1inch's
     // market amount, at or above the amount shown on every live quote (2026-12-04, all five chains, surplus fee 0).
+    // The quote shows when the order expires; the order may not outlive it (a backend's own resolver would hold the option).
+    if (quote.providerData?.expiration !== checked.expiration.toString()) return fusionNotes.note("the order's expiry is not the quote's", "policy_refused");
     const surplus = checked.extension.surplus;
     if (surplus.protocolFeePercent > 0n && surplus.estimatedTakingAmount < out) {
       return fusionNotes.note("the order's surplus fee starts under the amount shown", "price_check_failed");

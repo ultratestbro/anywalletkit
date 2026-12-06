@@ -284,3 +284,48 @@ describeProtocolModule("protocol-swap2-1inch (fusion)", {
   config: {fromChain: "eip155:8453", skipAccountChainCheck: true, apiKey: KEY},
   samples: {getSupportedChains: []}, mustResolve: ["getSupportedChains"],
 });
+
+describe("Fusion: the build's envelope, its expiry and the registration margin", () => {
+  type TD = {domain: Record<string, unknown>; types: {Order: {name: string; type: string}[]}; primaryType: string; message: Record<string, string>};
+  const built = async () => {
+    const {p, q, w} = await quote(base);
+    const tx = await p.buildDeposit(q!);
+    return {p, q: q!, w, tx, td: JSON.parse(tx.typedData!) as TD};
+  };
+  const withTd = (tx: Awaited<ReturnType<typeof built>>["tx"], td: unknown) => ({...tx, typedData: JSON.stringify(td)});
+
+  it("remote: refuses another domain, an extra domain field, another Order type and an extra key", async () => {
+    const {q, tx, td} = await built();
+    const check = (t: unknown) => oneInchFusionPins.verifyBuild!(q, withTd(tx, t), paramsOf(base) as never);
+    expect(check(td)).toBeNull();
+    expect(check({...td, domain: {...td.domain, version: "5"}})).toMatch(/Limit Order Protocol domain/);
+    expect(check({...td, domain: {...td.domain, verifyingContract: other.address}})).toMatch(/Limit Order Protocol domain/);
+    expect(check({...td, domain: {...td.domain, salt: `0x${"11".repeat(32)}`}})).toMatch(/not exactly this order's/);
+    expect(check({...td, types: {Order: [...td.types.Order, {name: "extra", type: "uint256"}]}})).toMatch(/not exactly this order's/);
+    expect(check({...td, types: {...td.types, EIP712Domain: [{name: "name", type: "string"}]}})).toMatch(/not exactly this order's/);
+    expect(check({...td, extra: 1})).toMatch(/not exactly this order's/);
+  });
+
+  it("remote: refuses an order whose expiry is not the quote's, or that a backend left open long after its auction", async () => {
+    const {q, tx, td} = await built();
+    expect(oneInchFusionPins.verifyBuild!({...q, providerData: {...q.providerData, expiration: "1"}}, tx, paramsOf(base) as never)).toMatch(/expiry is not the quote's/);
+    // 59 minutes from now, the quote saying the same: the order would sit at the minimum for an hour.
+    const expiration = BigInt(Math.floor(Date.now() / 1000) + 3540);
+    const traits = (BigInt(td.message.makerTraits!) & ~(((1n << 40n) - 1n) << 80n)) | (expiration << 80n);
+    const long = withTd(tx, {...td, message: {...td.message, makerTraits: traits.toString()}});
+    expect(oneInchFusionPins.verifyBuild!({...q, providerData: {...q.providerData, expiration: expiration.toString()}}, long, paramsOf(base) as never)).toMatch(/expiry is not bounded|after its auction ends/);
+  });
+
+  it("registerSignedOrder: refuses an order that would expire within 30 s, and submits nothing", async () => {
+    const {p, q, w, td} = await built();
+    const signature = await signer.signTypedData({domain: td.domain, types: td.types, primaryType: "Order", message: td.message} as never);
+    const expiration = Number((BigInt(td.message.makerTraits!) >> 80n) & ((1n << 40n) - 1n));
+    const now = vi.spyOn(Date, "now").mockReturnValue((expiration - 29) * 1000);
+    try {
+      await expect(p.registerSignedOrder!(q.intentId, signature)).rejects.toThrow(/expire before a resolver can fill it/);
+    } finally {
+      now.mockRestore();
+    }
+    expect(w.submitted).toHaveLength(0);
+  });
+});

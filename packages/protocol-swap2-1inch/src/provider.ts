@@ -70,6 +70,15 @@ const apiToken = (t: string): string => (t === ZERO ? ONEINCH_NATIVE : t);
 const short = (s: unknown): string => String(s ?? "").replace(/\s+/g, " ").slice(0, 120);
 
 /**
+ * A fresh intent id per quote, `oneinch:<chainId>:<nonce>`: a stub behind a backend remembers each request by its id, so
+ * a later quote on the same chain (a route list refreshing) must not replace the request a swap in flight is checked against.
+ */
+function mintOneInchIntentId(chainId: number): string {
+  const nonce = globalThis.crypto.getRandomValues(new Uint8Array(8));
+  return `${ONEINCH_PROVIDER}:${chainId}:${Array.from(nonce, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/**
  * A quote's `gasEstimate`: the API's `tx.gas` as canonical digits. Undefined when it states none, zero, or a figure past
  * ten digits: no figure is made up. Execution never reads it (the account estimates the exact call).
  */
@@ -453,7 +462,7 @@ export function oneInchProvider(config: OneInchProviderConfig = {}): CrossChainP
       const gasEstimate = oneInchGasEstimate(r.tx.gas);
       const base = {
         provider: ONEINCH_PROVIDER,
-        intentId: `${ONEINCH_PROVIDER}:${chainId}`,
+        intentId: mintOneInchIntentId(chainId),
         depositAddress: "",
         depositMemo: null,
         sourceAmount: amountIn.toString(),

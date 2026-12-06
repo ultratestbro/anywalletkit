@@ -77,7 +77,8 @@ Standalone (Node, key in the process): `new OneInchSwap2Protocol(account, {fromC
   allowance is already there. A wallet without the input, or an RPC without `eth_simulateV1`, skips that early check
   (`providerData.simulated: "none"`). Every swap is simulated again from the account right before signing
   (`preflightDeposit`); a revert (the router's `ReturnAmountIsNotEnough` is named as a price move) or no RPC answering
-  refuses it. Gas is the account's own estimate of the exact call (`ownGasEstimate`); `tx.gas` from the API is only the
+  refuses it. Gas is the account's own estimate of the exact call (`ownGasEstimate`, on `oneInchPins` and
+  `oneInchRemotePins` too, so behind a backend as well); `tx.gas` from the API is only the
   quote's `gasEstimate` for comparing routes.
 - Token inputs approve exactly the amount to the router, revoked when unspent, whatever the app's allowance settings
   (`exactAllowanceOnly`): the router is also the Limit Order Protocol v4, so an allowance left on it could be spent by
@@ -167,6 +168,11 @@ token to the router replaces it: a second Fusion order, or a Classic swap, which
 amount. An earlier open order may then no longer fill (`not-enough-balance-or-allowance` → `failed`). An order that
 expires unfilled leaves its allowance in place.
 
+The provider keeps each order in process memory from the quote to its registration (at most 15 minutes, 1,000 orders).
+On a serverless or multi-instance backend the build or the registration can reach another instance and fail with "not
+one this provider built", the registration after the user approved and signed: run Fusion on one long-lived instance,
+or route a user's calls to the same one.
+
 - `GET /fusion/quoter/v2.0/{chain}/quote/receive` prices it (presets, settlement, resolver whitelist, fees). The order
   and its extension are built **on the device** exactly as 1inch's SDK builds them (`fusion.ts`; its reference vectors
   are this module's tests, also under Hermes) and checked by `checkFusionOrder` before the quote is shown.
@@ -181,7 +187,8 @@ expires unfilled leaves its allowance in place.
   post-interaction (no predicate, permit, pre-interaction, custom data or chained call) and re-encodes byte for byte;
   the salt's low 160 bits are its hash; maker, input token and amount are the request's; the taker asset is the output
   (the wrapped native coin, unwrapped, for a native output); the minimum is at least the floor; the maker traits set no
-  sender restriction, Permit2, pre-interaction, epoch or series, and an expiry within an hour; no integrator fee; the
+  sender restriction, Permit2, pre-interaction, epoch or series; the auction ends within 15 minutes and the order expires
+  at most 60 s after it (the builder: 12 s), and behind a backend at the expiry the quote states; no integrator fee; the
   resolver fee at most 1 % (`maxResolverFeeBps`, live 0.30 %).
 - The expected amount is the auction's start (1inch's amount net of its token fee, never above the market estimate);
   the minimum is its end. The quoter is asked for 10 bps less than the user's slippage from 1.1 % (its auction lands a

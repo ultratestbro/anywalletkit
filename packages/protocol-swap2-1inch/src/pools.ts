@@ -123,7 +123,8 @@ export interface OneInchRemotePinsOptions {
   rpcUrls: Readonly<Record<number, readonly string[]>>;
   /**
    * The slippage a quote's minimum is held to when the request names none (default `ONEINCH_DEFAULT_SLIPPAGE_BPS`, the
-   * provider's own default). Set it to the backend's `defaultSlippageBps` when that differs, or pass a slippage.
+   * provider's own default). Set it to the backend's `defaultSlippageBps` when that differs, or pass a slippage. Under
+   * `ONEINCH_MAX_SLIPPAGE_BPS`, as the provider accepts.
    */
   defaultSlippageBps?: number;
 }
@@ -136,6 +137,8 @@ export interface OneInchRemotePinsOptions {
  */
 export function oneInchRemotePins(opts: OneInchRemotePinsOptions): RemotePins & {verifyBuild(quote: Quote, tx: UnsignedTx, params?: QuoteParams): Promise<string | null>} {
   return Object.freeze({
+    // As the provider: the engine dry-runs the exact call from the account and sends its own gas limit, never the backend's.
+    ownGasEstimate: true,
     callTargets: routerFor,
     spenders: routerFor,
     exactAllowanceOnly: oneInchExactAllowanceOnly,

@@ -133,3 +133,105 @@ describe("checkFusionOrder", () => {
     expect(refused(orderOf(e), e, {...expected, tokenIn: ZERO})).toMatchObject({reason: "unsupported_pair"});
   });
 });
+
+describe("decodeFusionExtension — each strict refusal", () => {
+  /** The eight fields of an extension, and back. */
+  const fieldsOf = (hex: string): string[] => {
+    const h = hex.slice(2), offsets = BigInt(`0x${h.slice(0, 64)}`), body = h.slice(64), out: string[] = [];
+    let prev = 0;
+    for (let i = 0; i < 8; i++) {
+      const end = Number((offsets >> BigInt(32 * i)) & 0xffffffffn);
+      out.push(body.slice(2 * prev, 2 * end));
+      prev = end;
+    }
+    return out;
+  };
+  const assemble = (f: readonly string[]): string => {
+    let sum = 0n, offsets = 0n;
+    f.forEach((x, i) => { sum += BigInt(x.length / 2); offsets |= sum << BigInt(32 * i); });
+    return `0x${offsets.toString(16).padStart(64, "0")}${f.join("")}`;
+  };
+  const good = fieldsOf(encodeFusionExtension(vectorExtension()));
+  const other = (over: Partial<FusionExtensionData>) => fieldsOf(encodeFusionExtension(vectorExtension(over)));
+  const withField = (i: number, value: string, f: readonly string[] = good) => assemble(f.map((x, j) => (j === i ? value : x)));
+  const refused = (hex: string) => {
+    try { decodeFusionExtension(hex); } catch (e) { return {message: (e as Error).message, reason: refusalOf(e)?.reason}; }
+    return null;
+  };
+
+  it("reads back what it assembles", () => {
+    expect(assemble(good)).toBe(encodeFusionExtension(vectorExtension()));
+    expect(refused(assemble(good))).toBeNull();
+  });
+
+  it("refuses asset suffixes, a predicate, a maker permit and a pre-interaction", () => {
+    for (const [i, why] of [[0, /asset suffixes/], [1, /asset suffixes/], [4, /predicate/], [5, /maker permit/], [6, /pre-interaction/]] as const) {
+      expect(refused(withField(i, "ab")), String(i)).toMatchObject({message: expect.stringMatching(why), reason: "policy_refused"});
+    }
+  });
+
+  it("refuses trailing bytes after the getters' whitelist (a chained amount getter on chain)", () => {
+    expect(refused(assemble(good.map((x, j) => (j === 2 || j === 3 ? `${x}${"ab".repeat(20)}` : x))))?.message).toMatch(/trailing bytes/);
+  });
+
+  it("refuses a taking getter that differs from the making getter", () => {
+    expect(refused(withField(3, other({auction: {...vectorExtension().auction, duration: 181n}})[3]!))?.message).toMatch(/amount getters differ/);
+  });
+
+  it("refuses getters at another contract than the post-interaction", () => {
+    expect(refused(withField(7, other({settlement: "0x9999999999999999999999999999999999999999"})[7]!))?.message).toMatch(/another contract than the amount getters/);
+  });
+
+  it("refuses post-interaction fees that differ from the getters'", () => {
+    expect(refused(withField(7, other({fees: {integratorFee: 0n, integratorShare: 0n, resolverFee: 10n, whitelistDiscountNumerator: 100n}})[7]!))?.message).toMatch(/fees in the post-interaction differ/);
+  });
+
+  it("refuses whitelists that differ (another resolver, or another count)", () => {
+    expect(refused(withField(7, other({whitelist: [{addressHalf: "ab".repeat(10), delay: 0n}]})[7]!))?.message).toMatch(/whitelists .* differ/);
+    expect(refused(withField(7, other({whitelist: [{addressHalf: MAKER.slice(-20), delay: 0n}, {addressHalf: "ab".repeat(10), delay: 5n}]})[7]!))?.message).toMatch(/whitelists .* differ/);
+  });
+
+  it("refuses unknown post-interaction flags and a non-canonical encoding (a custom-receiver flag naming no one)", () => {
+    const post = other({customReceiver: "0x1111111111111111111111111111111111111111"})[7]!;
+    // settlement (20) · flags (1) · integrator (20) · protocol (20) · custom receiver (20)
+    expect(refused(withField(7, `${post.slice(0, 40)}02${post.slice(42)}`))?.message).toMatch(/unknown flags/);
+    expect(refused(withField(7, `${post.slice(0, 122)}${"00".repeat(20)}${post.slice(162)}`))?.message).toMatch(/not a canonical encoding/);
+  });
+});
+
+describe("checkFusionOrder — lifetime, receiver and surplus", () => {
+  const now = 1_800_000_000;
+  const ext = (over: Partial<FusionExtensionData> = {}) => encodeFusionExtension(vectorExtension({auction: {...vectorExtension().auction, startTime: BigInt(now), duration: 180n}, resolvingStartTime: BigInt(now), ...over}));
+  const expected: ExpectedFusionOrder = {chainId: 1, router: ROUTER, settlements: [SETTLEMENT], wrappedNative: WETH, maker: MAKER, tokenIn: USDC, tokenOut: WETH, amountIn: 1_000_000n, receiver: MAKER, minAmountOut: 400n, now, maxLifetime: 900};
+  const traits = (expiration: number) => fusionMakerTraits({expiration: BigInt(expiration), allowPartialFills: true, allowMultipleFills: true, unwrapWeth: false});
+  const orderOf = (extension: Hex, over: Partial<LopOrder> = {}): LopOrder => ({
+    salt: fusionSalt(extension, 7n), maker: MAKER, receiver: ZERO, makerAsset: USDC, takerAsset: WETH, makingAmount: 1_000_000n, takingAmount: 400n, makerTraits: traits(now + 192), ...over,
+  });
+  const refused = (order: LopOrder, extension: string, e: ExpectedFusionOrder = expected) => {
+    try { checkFusionOrder(order, extension, e); } catch (x) { return {message: (x as Error).message, reason: refusalOf(x)?.reason}; }
+    return null;
+  };
+
+  it("refuses an order that stays fillable long after its auction (the builder: 12 s; at most 60 s)", () => {
+    const e = ext();
+    expect(refused(orderOf(e, {makerTraits: traits(now + 240)}), e)).toBeNull();
+    expect(refused(orderOf(e, {makerTraits: traits(now + 241)}), e)?.message).toMatch(/fillable 61 s after its auction ends/);
+    // An hour-long order inside the old one-hour bound.
+    expect(refused(orderOf(e, {makerTraits: traits(now + 3540)}), e, {...expected, maxLifetime: 3600})?.message).toMatch(/after its auction ends/);
+  });
+
+  it("refuses an auction that does not run now", () => {
+    const e = ext();
+    expect(refused(orderOf(e), e, {...expected, now: now + 190})?.message).toMatch(/auction does not run now/);
+  });
+
+  it("takes a custom receiver as inert when the settlement is not the order's receiver", () => {
+    const e = ext({customReceiver: "0x2222222222222222222222222222222222222222"});
+    expect(refused(orderOf(e), e)).toBeNull();
+  });
+
+  it("refuses a surplus estimate under the minimum even with no surplus fee (the settlement would revert)", () => {
+    const e = ext({surplus: {estimatedTakingAmount: 399n, protocolFeePercent: 0n}});
+    expect(refused(orderOf(e), e)?.message).toMatch(/surplus estimate is under the minimum/);
+  });
+});

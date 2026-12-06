@@ -34,7 +34,7 @@ describe("oneInchProvider.getQuote — dry", () => {
     for (const k of ["fee", "referrer", "permit", "usePermit2", "minReturn"]) expect(url.searchParams.has(k)).toBe(false);
     expect(calls[0]!.headers.authorization).toBe(`Bearer ${KEY}`);
     expect(calls[0]!.redirect).toBe("error");
-    expect(q).toMatchObject({provider: "oneinch", intentId: "oneinch:8453", sourceAmount: "1000000000", destAmount: OUT.toString(), minDestAmount: minimumAt(OUT, 50).toString(), feeUsd: 0, gasEstimate: "210000"});
+    expect(q).toMatchObject({provider: "oneinch", intentId: expect.stringMatching(/^oneinch:8453:[0-9a-f]{16}$/), sourceAmount: "1000000000", destAmount: OUT.toString(), minDestAmount: minimumAt(OUT, 50).toString(), feeUsd: 0, gasEstimate: "210000"});
     expect(q!.txRequest).toBeUndefined();
     expect(q!.providerData?.approvalAddress).toBe(ONEINCH_ROUTER_V6);
   });

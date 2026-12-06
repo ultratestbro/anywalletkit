@@ -98,6 +98,98 @@
       "signature": "owner()",
       "decode": "address",
       "label": "1inch router owner() \u00b7 Robinhood Chain (who can pause the router)"
+    },
+    {
+      "id": "fusion-settlement-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x399740157391A9f1bF4E9921a8834f9Bc8f2678e",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Ethereum"
+    },
+    {
+      "id": "fusion-settlement-owner-ethereum",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x399740157391A9f1bF4E9921a8834f9Bc8f2678e",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Ethereum"
+    },
+    {
+      "id": "fusion-settlement-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Base"
+    },
+    {
+      "id": "fusion-settlement-owner-base",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Base"
+    },
+    {
+      "id": "fusion-settlement-bnb-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 BNB Chain"
+    },
+    {
+      "id": "fusion-settlement-owner-bnb-chain",
+      "type": "evm-call",
+      "chainId": 56,
+      "to": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 BNB Chain"
+    },
+    {
+      "id": "fusion-settlement-polygon",
+      "type": "evm-code",
+      "chainId": 137,
+      "address": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Polygon"
+    },
+    {
+      "id": "fusion-settlement-owner-polygon",
+      "type": "evm-call",
+      "chainId": 137,
+      "to": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Polygon"
+    },
+    {
+      "id": "fusion-settlement-robinhood-chain",
+      "type": "evm-code",
+      "chainId": 4663,
+      "address": "0xb55ba9617DAfaE1236313C3Cb7806439CEefBD13",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Robinhood Chain"
+    },
+    {
+      "id": "fusion-settlement-owner-robinhood-chain",
+      "type": "evm-call",
+      "chainId": 4663,
+      "to": "0xb55ba9617DAfaE1236313C3Cb7806439CEefBD13",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Robinhood Chain"
+    },
+    {
+      "id": "fusion-sdk",
+      "type": "github-releases",
+      "repo": "1inch/fusion-sdk",
+      "label": "1inch fusion-sdk releases (the order and extension encodings fusion.ts follows)"
+    },
+    {
+      "id": "limit-order-sdk",
+      "type": "github-releases",
+      "repo": "1inch/limit-order-sdk",
+      "label": "1inch limit-order-sdk releases (maker traits, extension layout)"
     }
   ]
 }

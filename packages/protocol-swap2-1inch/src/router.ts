@@ -452,7 +452,7 @@ export function verifyOneInchQuote(params: QuoteParams, quote: Quote, opts: {uno
     // Always held to a slippage: the request's, else the default (the engine names one only when the caller sets it),
     // so the backend's own minimum is never taken as is.
     const bps = params.slippageBps ?? opts.defaultSlippageBps ?? ONEINCH_DEFAULT_SLIPPAGE_BPS;
-    if (!Number.isInteger(bps) || bps < 0 || bps >= 10_000) return notes.note("invalid slippage", "price_check_failed");
+    if (!Number.isInteger(bps) || bps < 0 || bps >= ONEINCH_MAX_SLIPPAGE_BPS) return notes.note("invalid slippage", "price_check_failed");
     if (min < oneInchMinimumFloor(out, bps)) return notes.note("the quote's minimum allows more slippage than requested", "price_check_failed");
     // 1inch's fee must be itemized (the app's fee caps read it): protocol fees in the input token, already out of the
     // output, never above the input. The amount is the backend's word: only a backend with the key can read /quote.
@@ -509,6 +509,8 @@ export function oneInchExactAllowanceOnly(_chain: string): boolean {
  * router and the app's own request, never against itself. The API key stays on the backend.
  */
 export const oneInchPins: RemotePins = Object.freeze({
+  // As the provider: the engine dry-runs the exact call from the account and sends its own gas limit, never the backend's.
+  ownGasEstimate: true,
   callTargets: routerFor,
   spenders: routerFor,
   exactAllowanceOnly: oneInchExactAllowanceOnly,

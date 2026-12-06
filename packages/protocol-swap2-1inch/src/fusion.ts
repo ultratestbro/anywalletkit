@@ -17,6 +17,8 @@ import {getAddress, hashTypedData, keccak256, type Hex} from "viem";
 import {withReason, type Swap2RefusalReason} from "@anywalletkit/protocol-swap2-core/errors";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
+/** The latest an order may expire after its auction ends (seconds): the SDK, and this module's builder, set 12. */
+export const FUSION_MAX_EXPIRY_AFTER_AUCTION_S = 60n;
 const UINT160 = (1n << 160n) - 1n;
 
 /** The EIP-712 domain of the Limit Order Protocol inside Aggregation Router V6 (its `eip712Domain()`). */
@@ -302,7 +304,7 @@ export interface ExpectedFusionOrder {
   minAmountOut: bigint;
   /** Unix seconds now. */
   now: number;
-  /** The longest an order may stay fillable from now (seconds). */
+  /** The longest an order may stay fillable from now (seconds); it must also expire within 60 s of its auction's end. */
   maxLifetime: number;
   /** The highest resolver fee accepted, in 1e5 (default 1000 = 1 %). */
   maxResolverFee?: bigint;
@@ -346,19 +348,23 @@ export function checkFusionOrder(order: LopOrder, extension: string, e: Expected
   const expiration = field(t, MAKER_TRAITS.expiration);
   const auctionEnd = d.auction.startTime + d.auction.duration;
   if (expiration === 0n || expiration < auctionEnd || expiration > BigInt(e.now + e.maxLifetime)) throw fail("the order's expiry is not bounded", "policy_refused");
+  // A resolver may fill the order at its minimum from the auction's end to its expiry: that window stays the builder's.
+  if (expiration > auctionEnd + FUSION_MAX_EXPIRY_AFTER_AUCTION_S) throw fail(`the order stays fillable ${expiration - auctionEnd} s after its auction ends`, "policy_refused");
   if (d.auction.startTime > BigInt(e.now + e.maxLifetime) || auctionEnd < BigInt(e.now)) throw fail("the auction does not run now", "policy_refused");
 
   // The settlement pays the custom receiver, else the maker; with fees it must hold the proceeds (order.receiver = settlement).
   const viaSettlement = same(order.receiver, d.settlement);
   const paid = viaSettlement ? (d.customReceiver ?? order.maker) : same(order.receiver, ZERO) ? order.maker : order.receiver;
   if (!same(paid, e.receiver)) throw fail(`the order pays ${paid}, not ${e.receiver}`, "recipient_mismatch");
-  if (!viaSettlement && (d.customReceiver !== undefined || d.fees.integratorFee !== 0n || d.fees.resolverFee !== 0n || d.surplus.protocolFeePercent !== 0n)) {
+  // Without the settlement as the order's receiver a custom receiver is inert (the protocol pays order.receiver).
+  if (!viaSettlement && (d.fees.integratorFee !== 0n || d.fees.resolverFee !== 0n || d.surplus.protocolFeePercent !== 0n)) {
     throw fail("the order names fees but does not route its proceeds through the settlement", "policy_refused");
   }
   if (d.fees.integratorFee !== 0n || d.fees.integratorShare !== 0n || !same(d.integratorFeeRecipient, ZERO)) throw fail("the order pays an integrator fee — this module charges none", "policy_refused");
   if (d.fees.resolverFee > (e.maxResolverFee ?? 1000n)) throw fail(`the resolver fee ${d.fees.resolverFee}/1e5 is above the cap`, "policy_refused");
   if (d.fees.whitelistDiscountNumerator > 100n || d.surplus.protocolFeePercent > 100n) throw fail("the fee parameters are out of range", "policy_refused");
-  if (d.surplus.protocolFeePercent > 0n && d.surplus.estimatedTakingAmount < order.takingAmount) throw fail("the surplus estimate is under the minimum", "policy_refused");
+  // The settlement reverts on any estimate under takingAmount, whatever the surplus share.
+  if (d.surplus.estimatedTakingAmount < order.takingAmount) throw fail("the surplus estimate is under the minimum", "policy_refused");
 
   return {orderHash: fusionOrderHash(e.chainId, e.router, order), extension: d, receiver: getAddress(paid), minAmountOut: order.takingAmount, expiration};
 }

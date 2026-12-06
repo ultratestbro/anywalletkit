@@ -176,7 +176,12 @@ describe("oneInchVerifyQuote / oneInchPins", () => {
     // A backend with a wider default: the app says so (or passes its own slippage).
     const half = q({minDestAmount: (OUT / 2n).toString(), txRequest: undefined});
     expect(oneInchRemotePins({rpcUrls: {}}).verifyQuote!(open as never, half)).toMatch(/more slippage/);
-    expect(oneInchRemotePins({rpcUrls: {}, defaultSlippageBps: 5_000}).verifyQuote!(open as never, half)).toBeNull();
+    const wide = q({minDestAmount: (OUT * 85n / 100n).toString(), txRequest: undefined});
+    expect(oneInchRemotePins({rpcUrls: {}}).verifyQuote!(open as never, wide)).toMatch(/more slippage/);
+    expect(oneInchRemotePins({rpcUrls: {}, defaultSlippageBps: 1_500}).verifyQuote!(open as never, wide)).toBeNull();
+    // Held to the provider's bound: a default no backend on this module can produce is refused.
+    expect(oneInchRemotePins({rpcUrls: {}, defaultSlippageBps: 5_000}).verifyQuote!(open as never, half)).toMatch(/invalid slippage/);
+    expect(oneInchVerifyQuote({...params(), slippageBps: 2_000} as never, q())).toMatch(/invalid slippage/);
     expect(oneInchVerifyQuote({...params(), slippageBps: 12.5} as never, q())).toMatch(/invalid slippage/);
     expect(oneInchVerifyQuote({...params(), slippageBps: 10_000} as never, q())).toMatch(/invalid slippage/);
   });
