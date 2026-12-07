@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-thorchain
 
+## 0.4.12
+
+### Patch Changes
+
+- Updated dependencies [4573a1b]
+  - @anywalletkit/protocol-swap2-core@0.21.0
+
 ## 0.4.11
 
 ### Patch Changes

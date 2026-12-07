@@ -1,5 +1,13 @@
 # @anywalletkit/extension-kit
 
+## 0.9.1
+
+### Patch Changes
+
+- Updated dependencies [4573a1b]
+  - @anywalletkit/protocol-swap2-core@0.21.0
+  - @anywalletkit/wallet-ton@0.8.4
+
 ## 0.9.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-curve
 
+## 0.2.4
+
+### Patch Changes
+
+- Updated dependencies [4573a1b]
+  - @anywalletkit/protocol-swap2-core@0.21.0
+
 ## 0.2.3
 
 ### Patch Changes

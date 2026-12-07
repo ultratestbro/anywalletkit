@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-near-intents
 
+## 0.3.16
+
+### Patch Changes
+
+- Updated dependencies [4573a1b]
+  - @anywalletkit/protocol-swap2-core@0.21.0
+
 ## 0.3.15
 
 ### Patch Changes

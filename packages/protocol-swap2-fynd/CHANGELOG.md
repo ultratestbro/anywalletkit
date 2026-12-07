@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-fynd
 
+## 0.4.4
+
+### Patch Changes
+
+- Updated dependencies [4573a1b]
+  - @anywalletkit/protocol-swap2-core@0.21.0
+
 ## 0.4.3
 
 ### Patch Changes
