@@ -45,6 +45,7 @@
       "follow-redirects": "1.16.2",
       "launch-editor@<2.14.2": "2.14.2",
       "esbuild@<0.28.1": "0.28.2",
+      "cross-spawn@>=7.0.0 <7.1.1": "7.1.2",
       "react-native>ws": "7.5.14",
       "metro>ws": "7.5.14",
       "react-devtools-core>ws": "7.5.14",
