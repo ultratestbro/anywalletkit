@@ -161,8 +161,20 @@ Read without a key on 2026-12-08, from two RPC operators per chain and from Sour
 - the Fusion settlement `0x2Ad5…1Ef5` is an exact match on Sourcify as `SimpleSettlement`, built with the canonical
   router and the chain's wrapped native coin, with `postInteraction` and both amount getters in its code.
 
-With the key, the same day: `/approve/spender` names the canonical router and the Fusion quoter names `0x2Ad5…1Ef5` on
-all four.
+With the key, the same day (`scripts/verify-live.mjs`, read-only):
+
+- `/approve/spender` names the canonical router and the Fusion quoter names `0x2Ad5…1Ef5` on all four;
+- `/swap` for 44 requests (three sizes of USDC into the native coin and two other tokens, and the native coin into
+  USDC): 41 answers, every one `swap()` to the pinned router with a minimum equal to the plain floor at the asked
+  slippage; the other three were refused by 1inch for liquidity (USDC into WBTC on Optimism);
+- execution quotes through the provider, both ways on each chain, eight of eight accepted by `oneInchVerifyQuote`. A
+  native-coin input is simulated on all four. A token input (approval and swap as one block) is simulated on Arbitrum;
+  the public endpoints used for Optimism, Gnosis and Linea do not answer `eth_simulateV1`, so there the quote says
+  `simulated: "none"` and the engine's own dry run before signing is the check;
+- 1inch's fee read 0.30 % on Arbitrum, Optimism and Linea and 0.10 % on Gnosis.
+
+No swap with funds was made on these four chains: the funded checks of 2026-12-07 ran on Base, through the same router
+build and the same settlement contract.
 
 ## Tests
 

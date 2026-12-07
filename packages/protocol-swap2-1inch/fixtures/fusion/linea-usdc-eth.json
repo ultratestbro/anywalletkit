@@ -1,0 +1,151 @@
+{
+  "note": "1inch Fusion quoter v2.0 answer recorded 2026-12-07T21:52:55.796Z for the request below (no key, no headers), as the module asks it.",
+  "request": {
+    "chainId": 59144,
+    "tokenIn": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff",
+    "tokenOut": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+    "amountIn": "50000000",
+    "maker": "0x1111111111111111111111111111111111111111",
+    "recipient": "0x1111111111111111111111111111111111111111",
+    "slippageBps": 150,
+    "quoteQuery": {
+      "fromTokenAddress": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff",
+      "toTokenAddress": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+      "amount": "50000000",
+      "walletAddress": "0x1111111111111111111111111111111111111111",
+      "enableEstimate": "true",
+      "surplus": "true",
+      "slippage": "1.4"
+    }
+  },
+  "quote": {
+    "quoteId": "d6f43658-7733-45d6-9d26-20fb2ae88d88",
+    "fromTokenAmount": "50000000",
+    "toTokenAmount": "34271289812797955",
+    "feeToken": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "presets": {
+      "fast": {
+        "auctionDuration": 180,
+        "startAuctionIn": 17,
+        "bankFee": "0",
+        "initialRateBump": 142181,
+        "auctionStartAmount": "34225354352327077",
+        "auctionEndAmount": "33745556653275145",
+        "tokenFee": "45935102143638",
+        "exclusiveResolver": null,
+        "estP": 100,
+        "allowPartialFills": false,
+        "allowMultipleFills": false,
+        "gasCost": {
+          "gasBumpEstimate": 0,
+          "gasPriceEstimate": "0"
+        },
+        "points": [
+          {
+            "delay": 124,
+            "coefficient": 25116
+          }
+        ],
+        "startAmount": "34122678289270095"
+      },
+      "medium": {
+        "auctionDuration": 360,
+        "startAuctionIn": 17,
+        "bankFee": "0",
+        "initialRateBump": 165949,
+        "auctionStartAmount": "34305560791380581",
+        "auctionEndAmount": "33745556653275145",
+        "tokenFee": "45935102143638",
+        "exclusiveResolver": null,
+        "estP": 100,
+        "allowPartialFills": true,
+        "allowMultipleFills": true,
+        "gasCost": {
+          "gasBumpEstimate": 0,
+          "gasPriceEstimate": "0"
+        },
+        "points": [
+          {
+            "delay": 22,
+            "coefficient": 155793
+          },
+          {
+            "delay": 4,
+            "coefficient": 142181
+          }
+        ],
+        "startAmount": "34202644109006439"
+      },
+      "slow": {
+        "auctionDuration": 600,
+        "startAuctionIn": 17,
+        "bankFee": "0",
+        "initialRateBump": 257351,
+        "auctionStartAmount": "34614001928302847",
+        "auctionEndAmount": "33745556653275145",
+        "tokenFee": "45935102143638",
+        "exclusiveResolver": null,
+        "estP": 100,
+        "allowPartialFills": true,
+        "allowMultipleFills": true,
+        "gasCost": {
+          "gasBumpEstimate": 0,
+          "gasPriceEstimate": "0"
+        },
+        "points": [
+          {
+            "delay": 236,
+            "coefficient": 155793
+          },
+          {
+            "delay": 4,
+            "coefficient": 142181
+          }
+        ],
+        "startAmount": "34510159922517938"
+      }
+    },
+    "fee": {
+      "receiver": "0x831a8b33c53dec177129bf73974c1e85ed8b259e",
+      "bps": 30,
+      "whitelistDiscountPercent": 0
+    },
+    "integratorFee": 0,
+    "integratorFeeShare": 0,
+    "settlementAddress": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "whitelist": [
+      "0xf1b2e1fef70e0383ef29618d02d0dd503ae239ae",
+      "0x0000000000000000000000000000000000000000",
+      "0x0000000000000000000000000000000000000000",
+      "0xad3b67bca8935cb510c8d18bd45f0b94f54a968f",
+      "0x0000000000000000000000000000000000000000",
+      "0x0000000000000000000000000000000000000000"
+    ],
+    "recommended_preset": "fast",
+    "prices": {
+      "usd": {
+        "fromToken": "1.153270936938334",
+        "toToken": "1673.33016181"
+      }
+    },
+    "volume": {
+      "usd": {
+        "fromToken": "57.663546",
+        "toToken": "57.347182927886606648"
+      }
+    },
+    "suggested": true,
+    "priceImpactPercent": 0.55,
+    "autoK": 0.5,
+    "k": 1.4,
+    "mxK": 37,
+    "gas": 306234,
+    "gasLimit": 306234,
+    "pfGas": 225234,
+    "marketAmount": "34271289812797955",
+    "quoteGeneratedAt": 1796680374642,
+    "blockNumber": 32835762,
+    "source": "798ae8bc",
+    "surplusFee": 0
+  }
+}
