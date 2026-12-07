@@ -178,6 +178,14 @@ export function describeProtocolBehaviour<P extends object>(name: string, o: Pro
           expect(f.serialized, 'a serialized plan needs the fixture\'s `serialized` decoder').toBeTypeOf('function')
           await f.serialized!(s.serializedTx, own)
         } else if (s.kind === 'typed-order') {
+          const t = JSON.parse(s.typedData) as { primaryType?: unknown; domain?: { name?: unknown; verifyingContract?: unknown }; message?: { permitted?: { token?: unknown; amount?: unknown }; spender?: unknown } }
+          if (t.primaryType === 'PermitWitnessTransferFrom') {
+            // A Permit2 witness order (UniswapX): Permit2 lets the spender pull exactly the input of the source token, and
+            // the spender (the reactor) can redeem the signature without filling the order — it must be declared.
+            expect({ name: t.domain?.name, verifyingContract: lc(String(t.domain?.verifyingContract)) }, 'the order is not in canonical Permit2\'s domain').toEqual({ name: 'Permit2', verifyingContract: lc(PERMIT2) })
+            expect({ token: lc(String(t.message?.permitted?.token)), amount: String(t.message?.permitted?.amount) }, 'the order permits another token or amount').toEqual({ token: src, amount: plan!.sourceAmount.toString() })
+            expect((f.callTargets ?? []).map(lc), `the order's spender ${String(t.message?.spender)} is not declared (callTargets)`).toContain(lc(String(t.message?.spender)))
+          }
           await decoded(s, declared)
         } else {
           // A call on a chain tx-preview does not read (Tron, TON…): the contract it calls, with or without
@@ -205,6 +213,18 @@ export function describeProtocolBehaviour<P extends object>(name: string, o: Pro
         const { account, p } = setup((x) => { plan = x })
         await p.swap2(f.options)
         const sent = account.sent as { to?: string; data?: string; value?: bigint; token?: string; recipient?: string; amount?: bigint; serializedTx?: string }[]
+        if (plan!.source.kind === 'typed-order') {
+          // A signed order sends nothing but its approvals; the account signs exactly the reviewed order, once.
+          const s = plan!.source
+          expect(sent, 'a signed order sends nothing but its approvals').toHaveLength(plan!.approvals.length)
+          plan!.approvals.forEach((a, i) => expect(lc(sent[i]!.data ?? '')).toBe(approveData(a.spender, a.amount)))
+          const typed = account.calls.filter((c) => c.method === 'signTypedData')
+          expect(typed, 'a typed order is signed exactly once').toHaveLength(1)
+          const reviewed = JSON.parse(s.typedData) as { domain: unknown; primaryType: unknown; message: unknown }
+          const signed = typed[0]!.args[0] as { domain: unknown; primaryType: unknown; message: unknown }
+          expect({ domain: signed.domain, primaryType: signed.primaryType, message: signed.message }, 'the account signed another order than was reviewed').toEqual({ domain: reviewed.domain, primaryType: reviewed.primaryType, message: reviewed.message })
+          return
+        }
         expect(sent, 'extra or missing sends').toHaveLength(plan!.approvals.length + 1)
         plan!.approvals.forEach((a, i) => expect(lc(sent[i]!.data ?? '')).toBe(approveData(a.spender, a.amount)))
         const leg = sent.at(-1)!
@@ -219,7 +239,7 @@ export function describeProtocolBehaviour<P extends object>(name: string, o: Pro
           const sig = MOCK_TYPED_DATA_SIGNATURE.slice(2)
           expect({ to: leg.to, data: leg.data, value: leg.value }).toEqual({ to: s.to, data: `${s.data}${word((sig.length / 2).toString(16))}${sig}`, value: s.value })
         } else {
-          if (s.kind !== 'typed-order') expect(typed, 'typed data signed outside a Permit2 swap').toHaveLength(0)
+          expect(typed, 'typed data signed outside a Permit2 swap').toHaveLength(0)
           if (s.kind === 'call') expect({ to: leg.to, data: leg.data, value: leg.value }).toEqual({ to: s.to, data: s.data, value: s.value })
         }
         if (s.kind === 'token-transfer') expect({ token: leg.token, recipient: leg.recipient, amount: leg.amount }).toEqual({ token: s.token, recipient: s.recipient, amount: s.amount })

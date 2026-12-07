@@ -1,4 +1,5 @@
-import type {Asset, CrossChainProvider, IntentRef, IntentStatus, Quote, QuoteParams, UnsignedTx, RecoveryQuote} from "./types.js";
+import type {Asset, CrossChainProvider, IntentRef, IntentStatus, Permit2OrderExpectation, Quote, QuoteParams, UnsignedTx, RecoveryQuote} from "./types.js";
+import type {Permit2OrderWitness, Permit2WitnessOrder} from "./permit2.js";
 import {anySignal, timeoutSignal} from "./util.js";
 import {httpRefusal, refusalInfo, refusalOf, withReason, type Swap2RefusalInfo} from "./errors.js";
 import {validQuote, validRouteId} from "./validate.js";
@@ -20,6 +21,7 @@ import {validQuote, validRouteId} from "./validate.js";
  *   notify {provider, intentId, txHash}           → {}
  *   register {provider, intentId, signature}      → {}
  *   claim  {provider, ref: IntentRef}             → UnsignedTx | null
+ *   cancel {provider, ref: IntentRef, owner, onchain} → UnsignedTx | null (stubs given `cancelTargets`)
  *   supports {provider, from, to}                 → {supported: boolean}
  *
  * `supportsRoute`/`enabled` need a SYNC answer, so they are config: pass the
@@ -104,6 +106,14 @@ export interface RemoteProviderOptions {
    */
   ownGasEstimate?: boolean;
   /**
+   * Permit2 witness orders (UniswapX): the provider's own check of the order and the reactors it may name as spender,
+   * shipped with the pins (`uniswapXPins`). Without both the engine refuses this stub's witness orders.
+   */
+  verifyPermit2Order?: (order: Permit2WitnessOrder, expect: Permit2OrderExpectation) => Permit2OrderWitness | Promise<Permit2OrderWitness>;
+  permit2OrderSpenders?: (chain: string) => readonly string[];
+  /** The contracts this stub's on-chain cancellations may call (`uniswapXPins`: Permit2). The app's list. */
+  cancelTargets?: (chain: string) => readonly string[];
+  /**
    * Allow a non-https absolute `baseUrl` (local development only). Quotes, builds and typed orders travel this
    * channel; over plain http anyone on the path can rewrite them (scan 2026-10-27 modules, F4).
    */
@@ -181,6 +191,10 @@ export function remoteProvider(opts: RemoteProviderOptions): CrossChainProvider 
       const body = bodyRefusal(text);
       const status = httpRefusal(res.status, res.headers?.get?.("retry-after"));
       const info = body && status && body.reason === status.reason ? {...status, ...body} : body ?? status;
+      // A signed order's registration that the backend could not confirm (its venue's answer lost, or the backend
+      // failing mid-way): the order may be live, so the engine must not treat it as refused. Any other answer is the
+      // backend's refusal: marked `answered`, so that its text (a venue's "… timed out") is never read as a lost answer.
+      if (action === "register") Object.assign(error, res.status >= 500 || /"maybeSent"\s*:\s*true/.test(text) ? {maybeSent: true} : {answered: true});
       throw info ? withReason(error, info) : error;
     }
     try {
@@ -310,6 +324,15 @@ export function remoteProvider(opts: RemoteProviderOptions): CrossChainProvider 
     ...(opts.spenders ? {spenders: opts.spenders} : {}),
     ...(opts.exactAllowanceOnly ? {exactAllowanceOnly: opts.exactAllowanceOnly} : {}),
     ...(opts.ownGasEstimate === true ? {ownGasEstimate: true} : {}),
+    ...(opts.verifyPermit2Order ? {verifyPermit2Order: opts.verifyPermit2Order} : {}),
+    ...(opts.permit2OrderSpenders ? {permit2OrderSpenders: opts.permit2OrderSpenders} : {}),
+    ...(opts.cancelTargets ? {
+      cancelTargets: opts.cancelTargets,
+      async buildCancel(ref: IntentRef, options: {owner: string; onchain: boolean}): Promise<UnsignedTx | null> {
+        const out = await call<UnsignedTx | null | Record<string, never>>("cancel", {ref, owner: options.owner, onchain: options.onchain});
+        return out && typeof out === "object" && "to" in out ? out as UnsignedTx : null;
+      },
+    } : {}),
   };
 }
 

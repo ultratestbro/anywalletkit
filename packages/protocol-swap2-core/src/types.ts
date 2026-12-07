@@ -5,6 +5,7 @@
  */
 import type {ActivityItem, ChainTx, DescribeActivityContext} from "@anywalletkit/core";
 import type {Swap2RefusalInfo} from "./errors.js";
+import type {Permit2OrderWitness, Permit2WitnessOrder} from "./permit2.js";
 
 /** A token on a chain, as providers see it. */
 export interface Asset {
@@ -302,9 +303,10 @@ export interface UnsignedTx {
    */
   orderExtension?: string;
   /**
-   * CoW Protocol typed orders only: the allowance the vault relayer needs once this order is added to the
-   * account's other open orders of the same token — never less than the swap's input. The engine raises a lower
-   * allowance to it and leaves a sufficient one alone (lowering it would starve the open orders).
+   * CoW Protocol orders and Permit2 witness orders only: the allowance the spender (the vault relayer, Permit2) needs
+   * once this order is added to the account's other open orders of the same token — never less than the swap's input.
+   * The engine raises a lower allowance to it, leaves a sufficient one alone (lowering it would starve the open
+   * orders), and puts back the previous value, never 0, when the order is not placed.
    */
   approvalAmount?: string;
   /**
@@ -356,6 +358,32 @@ export interface RemotePins {
    * stub's EVM calls from the account and sends them with a limit from the account's own estimate, never the backend's.
    */
   ownGasEstimate?: boolean;
+  /** The provider's {@link CrossChainProvider.verifyPermit2Order}, run on the client (`uniswapXPins`). */
+  verifyPermit2Order?(order: Permit2WitnessOrder, expect: Permit2OrderExpectation): Permit2OrderWitness | Promise<Permit2OrderWitness>;
+  /** The provider's {@link CrossChainProvider.permit2OrderSpenders}: the app's list, never the backend's. */
+  permit2OrderSpenders?(chain: string): readonly string[];
+}
+
+/** What the engine holds a Permit2 witness order to ({@link CrossChainProvider.verifyPermit2Order}). */
+export interface Permit2OrderExpectation {
+  /** The signing account: the order's swapper. */
+  self: string;
+  /** Who must be paid. */
+  recipient: string;
+  sourceToken: string;
+  /** Exactly the input, base units. */
+  amount: bigint;
+  /** The bought token: an EVM address, the zero address for the native coin. */
+  destToken: string;
+  /** The chain the swap delivers on (CAIP-2). An order whose outputs are paid on the source chain must refuse another. */
+  destChain: string;
+  /** The least the recipient may be paid at the order's worst (the quote's minimum, at or above the caller's floor). */
+  minDestAmount: bigint;
+  chainId: number;
+  /** Unix seconds. */
+  now: number;
+  /** The quote the order was built for. */
+  quote: Quote;
 }
 
 /**
@@ -487,6 +515,21 @@ export interface CrossChainProvider {
    * client: for a remote stub it comes from the app's pins, never the server; the router's snapshot carries it.
    */
   exactAllowanceOnly?(chain: string): boolean;
+  /**
+   * Permit2 witness orders (UniswapX, `UnsignedTx.typedData` with primary type `PermitWitnessTransferFrom`): the
+   * provider's own check of the order against the swap. It throws unless the witness pays what the swap asks for —
+   * the account as swapper, exactly the input, the destination token to the recipient, a worst case at or above
+   * `expect.minDestAmount` — and returns the witness rebuilt from its own types and the values it checked, which is
+   * what the account signs. The engine refuses a witness order from a provider without this hook and
+   * {@link permit2OrderSpenders}. For a remote stub both come from the app's pins.
+   */
+  verifyPermit2Order?(order: Permit2WitnessOrder, expect: Permit2OrderExpectation): Permit2OrderWitness | Promise<Permit2OrderWitness>;
+  /**
+   * The contracts a Permit2 witness order may name as spender on `chain` (CAIP-2): the reactors pinned in the provider
+   * package. A spender can redeem the signature without executing the order, so it comes from this list, never from a
+   * build.
+   */
+  permit2OrderSpenders?(chain: string): readonly string[];
   close?(): void;
   /** Optional discovery hook for custom providers. */
   supportsChain?(caip2: string): boolean;

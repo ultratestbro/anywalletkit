@@ -41,7 +41,7 @@ import {
 import type {CrossChainProvider, IntentStatus, QuoteParams, Quote, UnsignedTx, RecoveryQuote} from "../types.js";
 import {ownGasLimit, ownGasLimitMax, validRouteId, validVenueGas} from "../validate.js";
 import {tonRawAddress} from "../util.js";
-import {PERMIT2_ADDRESS, appendPermit2Signature, readPermit2Transfer, type Permit2Transfer} from "../permit2.js";
+import {PERMIT2_ADDRESS, appendPermit2Signature, isPermit2WitnessOrder, permit2WitnessOrderJson, readPermit2Transfer, readPermit2WitnessOrder, samePermit2WitnessOrder, type Permit2OrderWitness, type Permit2Transfer, type Permit2WitnessOrder} from "../permit2.js";
 import {GPV2_ORDER_FIELDS, assertGpv2Cancellation, assertGpv2Order, assertGpv2Permit, isGpv2Order, type Gpv2OrderExpectation} from "./gpv2.js";
 import {SLIPPAGE_ROUNDING_BPS} from "../validate.js";
 import {Swap2OperationJournal, loadSwap2Operation, type Swap2OperationStore, type Swap2Operation} from "../operation.js";
@@ -1753,6 +1753,7 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
     }
     let gpv2: ReturnType<typeof assertGpv2Order> | undefined;
     let gpv2Expect: Gpv2OrderExpectation | undefined;
+    let witnessOrder: Permit2WitnessOrder | undefined;
     if (unsigned.typedData !== undefined) {
       // The engine binds the domain, the maker and the input; the price, the receiver, the traits and the extension
       // are the provider's to check. A remote stub's order is signed only after the app's own validator ran on it
@@ -1768,12 +1769,48 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
         gpv2 = assertGpv2Order(unsigned.typedData, unsigned.approvalAddress, gpv2Expect);
         // Known before any approval is sent: an order nobody can sign must not cost an allowance transaction.
         if (typeof signer.signTypedData !== "function") throw new Swap2ExecutionError("swap2: a CoW order needs an account with signTypedData");
+      } else if (isPermit2WitnessOrder(unsigned.typedData)) {
+        // A Permit2 witness order (UniswapX): one signature lets the spender pull exactly the input through Permit2 and
+        // commits to the order. Permit2 checks only the witness HASH, so the spender could redeem the signature without
+        // executing any order: it must be a contract the provider pins (for a remote stub, the app's pins), never one the
+        // build names. The engine binds the money side, the provider's hook holds the order to the swap and rebuilds its
+        // witness, and the account signs that rebuilt payload. A provider without both hooks is refused: no other
+        // provider's typed order may be a Permit* (assertTypedOrder).
+        const refuse = (why: string, reason: Swap2RefusalReason): never => { throw new Swap2ValidationError(`swap2: Permit2 witness order refused — ${why}`, {reason}); };
+        if (typeof provider.verifyPermit2Order !== "function" || typeof provider.permit2OrderSpenders !== "function") {
+          refuse(`provider '${q.provider}' does not check its orders (verifyPermit2Order and permit2OrderSpenders)`, "policy_refused");
+        }
+        if (!source.contract || chainId === null) refuse("a native-coin input cannot be permitted", "policy_refused");
+        if (!unsigned.approvalAddress || unsigned.approvalAddress.toLowerCase() !== PERMIT2_ADDRESS.toLowerCase()) refuse("the allowance it needs is not Permit2's", "vault_mismatch");
+        const spenders = (provider.permit2OrderSpenders!(this.fromChain) ?? []).filter((a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a)).map((a) => a.toLowerCase());
+        if (!spenders.includes(unsigned.to.toLowerCase())) refuse(`the spender ${unsigned.to} is not a contract provider '${q.provider}' pins for ${this.fromChain}`, "vault_mismatch");
+        const expect = {chainId: chainId!, token: source.contract!, amount: BigInt(q.sourceAmount), spender: unsigned.to, self: selfAddress};
+        const sent = readPermit2WitnessOrder(unsigned.typedData, expect);
+        // The quote may not outlive the signature it leads to.
+        if (BigInt(Math.ceil(q.validUntilMs)) > sent.deadline * 1000n) refuse("the quote is valid for longer than the order's deadline", "policy_refused");
+        let rebuilt: Permit2OrderWitness;
+        try {
+          rebuilt = await provider.verifyPermit2Order!(sent, {
+            self: selfAddress, recipient, sourceToken: source.contract!, amount: BigInt(q.sourceAmount), destToken: params.destToken, destChain: params.destChain,
+            minDestAmount: BigInt(q.minDestAmount), chainId: chainId!, now: Math.floor(Date.now() / 1000), quote: q,
+          });
+        } catch (error) {
+          throw new Swap2ValidationError(`swap2: Permit2 witness order refused by provider '${q.provider}' — ${error instanceof Error ? error.message : String(error)}`.slice(0, 400), {reason: refusalOf(error)?.reason ?? "policy_refused", cause: error});
+        }
+        // What is signed is the provider's rebuilt witness, read again with the same checks; it must sign exactly the
+        // order that was built (the provider registers that one).
+        if (!rebuilt || typeof rebuilt !== "object" || typeof rebuilt.type !== "string" || !rebuilt.types || typeof rebuilt.types !== "object" || !rebuilt.witness || typeof rebuilt.witness !== "object") {
+          refuse(`provider '${q.provider}' returned no rebuilt witness`, "policy_refused");
+        }
+        witnessOrder = readPermit2WitnessOrder(permit2WitnessOrderJson(sent, rebuilt), expect);
+        if (!samePermit2WitnessOrder(sent, witnessOrder)) refuse("the order the provider rebuilt is not the order it built", "policy_refused");
+        if (typeof signer.signTypedData !== "function") throw new Swap2ExecutionError("swap2: a Permit2 order needs an account with signTypedData");
       } else {
         assertTypedOrder(unsigned.typedData, unsigned.approvalAddress, {self: selfAddress, token: source.contract ?? undefined, amount: q.sourceAmount, chainId});
       }
     }
-    if (!gpv2 && (unsigned.permit !== undefined || unsigned.approvalAmount !== undefined)) {
-      throw new Swap2ValidationError("swap2: a permit or an allowance target is only accepted with a CoW order — refused");
+    if ((!gpv2 && unsigned.permit !== undefined) || (!gpv2 && !witnessOrder && unsigned.approvalAmount !== undefined)) {
+      throw new Swap2ValidationError("swap2: a permit is only accepted with a CoW order, an allowance target with a CoW or Permit2 order — refused");
     }
     // Permit2 signature transfer (0x Settler): the engine binds what the account will sign — Permit2's own domain on
     // the source chain, the source token, exactly the input, the called contract as the only spender, a near deadline
@@ -1850,7 +1887,7 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
     // cannot leave an allowance behind before failing validation.
     const needsApproval = !!unsigned.approvalAddress && !!source.contract;
     const approvalAmount = needsApproval ? BigInt(executionOptions.fromTokenAmount!) : 0n;
-    // CoW orders share one allowance per token: the target covers the account's other open orders too, an
+    // CoW and Permit2 orders share one allowance per token: the target covers the account's other open orders too, an
     // allowance that already covers it is left alone, and cleanup puts back what was there instead of zero.
     let allowanceTarget = approvalAmount;
     if (unsigned.approvalAmount !== undefined) {
@@ -1918,7 +1955,17 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
           unread = error;
         }
       }
-      if (gpv2) {
+      if (witnessOrder && current === undefined) {
+        // Permit2's allowance is shared with other apps: one that cannot be read may be a max allowance, which approving
+        // the target would lower and a failure would then set to 0. Refused before the review, nothing sent.
+        if (typeof signer.getAllowance !== "function") {
+          throw new Swap2ConfigurationError("swap2: a Permit2 order needs an account that reads allowances (getAllowance) — refused, nothing was sent");
+        }
+        throw new Swap2ExecutionError(`swap2: could not read the ${source.symbol} allowance for Permit2 — refused, nothing was sent; try again`, {reason: "upstream_unavailable", ...(unread !== undefined ? {cause: unread} : {})});
+      }
+      if (gpv2 || witnessOrder) {
+        // An order's allowance is shared with the account's other open orders (and, for Permit2, with every other
+        // Permit2 app): raised to the target when under it, left alone when it covers it, put back as it was on failure.
         approvalAmounts = current !== undefined && current >= allowanceTarget ? [] : [...(usdtMainnet && current !== 0n ? [0n] : []), allowanceTarget];
         restoreAllowance = current ?? 0n;
         resetBeforeRestore = usdtMainnet && restoreAllowance !== 0n;
@@ -1998,7 +2045,7 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
         source: serialized
           ? {kind: "serialized", serializedTx: unsigned.serializedTx!}
           : unsigned.typedData
-            ? {kind: "typed-order", typedData: unsigned.typedData}
+            ? {kind: "typed-order", typedData: witnessOrder ? JSON.stringify({domain: witnessOrder.domain, types: witnessOrder.types, primaryType: witnessOrder.primaryType, message: witnessOrder.message}) : unsigned.typedData}
             : tokenId
               ? {kind: "token-transfer", token: tokenId, recipient: unsigned.to, amount: BigInt(q.sourceAmount), ...(unsigned.memo ? {memo: unsigned.memo, ...(unsigned.memoEncoding ? {memoEncoding: unsigned.memoEncoding} : {})} : {})}
               : {
@@ -2169,6 +2216,7 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
     // GASLESS typed-order execution (Omniston EVM-source): sign the EIP-712
     // payload and register it with the provider — there is no source tx.
     if (unsigned.typedData) {
+      let registering = false;
       try {
         if (!signer.signTypedData) {
           throw new Error("swap2: typed-order execution needs an account with signTypedData");
@@ -2176,7 +2224,8 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
         if (!provider.registerSignedOrder) {
           throw new Error(`swap2: provider '${q.provider}' cannot register signed orders`);
         }
-        let orderTypedData = unsigned.typedData;
+        // A witness order is signed as rebuilt from its checked values, never as the provider sent it.
+        let orderTypedData = witnessOrder ? JSON.stringify({domain: witnessOrder.domain, types: witnessOrder.types, primaryType: witnessOrder.primaryType, message: witnessOrder.message}) : unsigned.typedData;
         if (permit) {
           const p = JSON.parse(permit.typedData) as {domain: unknown; types: Record<string, unknown>; message: unknown};
           const {EIP712Domain: _permitDomain, ...permitTypes} = p.types;
@@ -2219,6 +2268,7 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
         });
         const signature = journal ? await journal.effect("order-sign", this.fromChain, sign, {ambiguous: maybeSent}) : await sign();
         const register = () => provider.registerSignedOrder!(q.intentId, signature);
+        registering = true;
         // A provider whose order id only exists once the order is placed (a CoW order UID) returns it here.
         const registered = journal ? await journal.effect("order-register", this.fromChain, register, {ambiguous: (error) => maybeSent(error) ?? {}}) : await register();
         const placedId = registered && typeof registered === "object" && typeof registered.intentId === "string" && registered.intentId ? registered.intentId : q.intentId;
@@ -2235,6 +2285,9 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
         // exact allowance behind. If the RPC response was lost after
         // registration, revocation safely prevents execution.
         if (journal && maybeSent(error)) throw new Swap2MaybeSentError("swap2: signed order outcome is unknown — reconcile; do not sign again", undefined, encodeId(q.provider, q.intentId), {cause: error});
+        // A Permit2 order's id (its hash) is known before it is placed: an order whose registration answer was lost is
+        // tracked by that id, and its allowance stays — taking it back could starve the order, or the account's others.
+        if (witnessOrder && registering && maybeSent(error)) throw new Swap2MaybeSentError("swap2: the order may have been placed — track it by this id; do not sign again", undefined, encodeId(q.provider, q.intentId), {cause: error});
         // An order whose registration answer was lost may be live with nobody following it: its allowance is revoked
         // even under revokeUnspentApproval: false — it is not an unspent allowance, it may be about to be spent.
         const revokeNow = !run.revokeUnspent && revokeApproval && maybeSent(error) ? revokeAllowance ?? carried?.revokeNow : undefined;
@@ -2756,6 +2809,13 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
     if (call.undecodable) throw new Swap2ValidationError("swap2: cancel calldata is not hex bytes — refused");
     if (call.transfer || call.approval) {
       throw new Swap2ValidationError(`swap2: cancel calldata (${call.method}) moves tokens or grants an allowance — refused`);
+    }
+    // Permit2 holds every Permit2 app's allowances: the only cancellation it takes is one order's nonce,
+    // invalidateUnorderedNonces(wordPos, mask) with a single bit (not lockdown, not a whole word of nonces).
+    if (unsigned.to.toLowerCase() === PERMIT2_ADDRESS.toLowerCase()) {
+      const m = /^0x3ff9dcb1[0-9a-fA-F]{64}([0-9a-fA-F]{64})$/.exec(unsigned.data);
+      const mask = m ? BigInt(`0x${m[1]}`) : 0n;
+      if (mask === 0n || (mask & (mask - 1n)) !== 0n) throw new Swap2ValidationError("swap2: a Permit2 cancellation must invalidate exactly one nonce (invalidateUnorderedNonces with a one-bit mask) — refused");
     }
     this.emitPhase("signing");
     const sent = await signer.sendTransaction({

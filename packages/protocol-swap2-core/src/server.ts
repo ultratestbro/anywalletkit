@@ -51,9 +51,10 @@ export type Swap2Request =
   | {ref: IntentRef}
   | {intentId: string; txHash: string}
   | {intentId: string; signature: string}
+  | {ref: IntentRef; owner: string; onchain: boolean}
   | {from: Asset; to: Asset};
 
-export type Swap2Action = "quote" | "quotes" | "build" | "preflight" | "track" | "claim" | "recoveries" | "notify" | "register" | "supports";
+export type Swap2Action = "quote" | "quotes" | "build" | "preflight" | "track" | "claim" | "recoveries" | "notify" | "register" | "cancel" | "supports";
 
 export interface Swap2HandlerOptions<C> {
   /** The real providers, by `name` (the same names the app's `remoteProvider`s use). */
@@ -105,7 +106,7 @@ export class Swap2HandlerError extends Error {
   }
 }
 
-const ACTIONS: ReadonlySet<string> = new Set(["quote", "quotes", "build", "preflight", "track", "claim", "recoveries", "notify", "register", "supports"]);
+const ACTIONS: ReadonlySet<string> = new Set(["quote", "quotes", "build", "preflight", "track", "claim", "recoveries", "notify", "register", "cancel", "supports"]);
 const SEAL_FIELD = "__remoteSeal";
 const SEAL_PREFIX = "swap2-remote-quote:v1:";
 const INTENT_PREFIX = "swap2-remote-intent:v1";
@@ -177,7 +178,9 @@ export function createSwap2Handler<C = unknown>(opts: Swap2HandlerOptions<C>): (
 
       const provider = byName.get(providerName);
       if (!provider) return fail(404, `unknown provider '${providerName}'`);
-      if (!provider.enabled()) return fail(403, `provider '${providerName}' is disabled`, {reason: "policy_refused"});
+      // A provider that was switched off still builds the cancellation of an order it placed: the app checks its
+      // target and calldata, and the account pays for it (`cancelSwap2`: cancelling stays available).
+      if (!provider.enabled() && act !== "cancel") return fail(403, `provider '${providerName}' is disabled`, {reason: "policy_refused"});
 
       switch (act) {
         case "quotes": {
@@ -262,8 +265,24 @@ export function createSwap2Handler<C = unknown>(opts: Swap2HandlerOptions<C>): (
         case "register": {
           if (!provider.registerSignedOrder) return fail(400, `provider '${providerName}' has no signed-order flow`);
           const {intentId, signature} = request as {intentId: string; signature: string};
-          await provider.registerSignedOrder(await untoken(providerName, subject, intentId, act), signature);
+          const own = await untoken(providerName, subject, intentId, act);
+          try {
+            await provider.registerSignedOrder(own, signature);
+          } catch (error) {
+            // The provider could not tell whether the venue took the order (its answer was lost): the app must hear
+            // "maybe placed", not a refusal, or it would take back the allowance of an order that may fill.
+            if (markedMaybeSent(error)) return {status: 502, body: {error: clientText(error instanceof Error ? error.message : String(error)), maybeSent: true}};
+            // A provider's own refusal ("uniswapx: the API refused …") is an answer: 422, as for the other actions.
+            await refused(() => Promise.reject(error));
+          }
           return ok({});
+        }
+        case "cancel": {
+          // What cancels an order (UniswapX: Permit2's invalidateUnorderedNonces); the app checks the target and signs.
+          if (!provider.buildCancel) return ok({});
+          const {ref, owner, onchain} = request as {ref: IntentRef; owner: string; onchain: boolean};
+          const own = {...ref, intentId: await untoken(providerName, subject, ref.intentId, act)};
+          return ok(await refused(() => provider.buildCancel!(own, {owner, onchain})));
         }
         case "supports": {
           const {from, to} = request as {from: Asset; to: Asset};
@@ -293,6 +312,12 @@ function validated(action: Swap2Action, b: Record<string, unknown>, allowUnliste
       if (!/^0x[0-9a-fA-F]{2,300}$/.test(signature)) throw new Swap2HandlerError(400, "signature: not a hex signature");
       return {intentId: str(b.intentId, "intentId", WIRE_INTENT_MAX), signature};
     }
+    case "cancel": {
+      const owner = str(b.owner, "owner", 42);
+      if (!/^0x[0-9a-fA-F]{40}$/.test(owner)) throw new Swap2HandlerError(400, "owner: not an EVM address");
+      if (typeof b.onchain !== "boolean") throw new Swap2HandlerError(400, "onchain: not a boolean");
+      return {ref: intentRef(b.ref), owner, onchain: b.onchain};
+    }
     case "supports": return {from: asset(b.from, "from"), to: asset(b.to, "to")};
   }
 }
@@ -319,6 +344,14 @@ async function refused<T>(fn: () => Promise<T>): Promise<T> {
     }
     throw err;
   }
+}
+
+/** Whether an error, or one of its causes, says the operation may have gone through (`maybeSent: true`). */
+function markedMaybeSent(error: unknown): boolean {
+  for (let e = error as {maybeSent?: unknown; cause?: unknown} | undefined, i = 0; e && typeof e === "object" && i < 6; e = e.cause as typeof e, i++) {
+    if (e.maybeSent === true) return true;
+  }
+  return false;
 }
 
 /** What a client is shown of a provider's text: cut before the URL pass runs (scan 2026-10-27 modules, F34), no URLs, 300 characters. */

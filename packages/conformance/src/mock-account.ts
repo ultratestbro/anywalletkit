@@ -20,9 +20,12 @@ export interface MockAccountOptions {
   serialized?: boolean
   /**
    * Also expose `signTypedData` (EVM), recorded in `calls` as `signTypedData` with the typed data it was given; it
-   * answers {@link MOCK_TYPED_DATA_SIGNATURE}. Permit2 signature-transfer swaps need it.
+   * answers {@link MOCK_TYPED_DATA_SIGNATURE}, or what the given function returns (a real key's signature, for a
+   * provider that recovers its signer before it registers an order). Permit2 signature-transfer swaps need it.
    */
-  signTypedData?: boolean
+  signTypedData?: boolean | ((typed: unknown) => Promise<string>)
+  /** Also expose `getAllowance`, answering this for every token and spender (Permit2 witness orders read it). */
+  allowance?: bigint
 }
 
 /** What a mock account's `signTypedData` answers: 65 bytes, the length of an EOA signature. */
@@ -68,8 +71,12 @@ export function createMockAccount(opts: MockAccountOptions = {}): IWalletAccount
   }
   if (opts.signTypedData) {
     Object.assign(account, {
-      signTypedData: async (typed: unknown): Promise<string> => rec('signTypedData', [typed], MOCK_TYPED_DATA_SIGNATURE),
+      signTypedData: async (typed: unknown): Promise<string> => rec('signTypedData', [typed], typeof opts.signTypedData === 'function' ? await opts.signTypedData(typed) : MOCK_TYPED_DATA_SIGNATURE),
     })
+  }
+  if (opts.allowance !== undefined) {
+    const allowance = opts.allowance
+    Object.assign(account, { getAllowance: async (token: string, spender: string): Promise<bigint> => rec('getAllowance', [token, spender], allowance) })
   }
   if (opts.serialized) {
     Object.assign(account, {
