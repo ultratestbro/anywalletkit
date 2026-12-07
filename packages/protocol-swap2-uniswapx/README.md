@@ -43,10 +43,14 @@ import {uniswapXPins} from '@anywalletkit/protocol-swap2-uniswapx/provider'
 const provider = remoteProvider({name: 'uniswapx', baseUrl: `${API}/swap2`, ...uniswapXPins})
 ```
 
-The provider keeps each order in memory from the quote until a while after its deadline. So the quote, the build,
-the registration and a cancellation must reach the same server process. On a serverless backend, route a user's
-calls to one instance, or run the provider where that holds. The allowance target counts the open orders that
-process sent, and only that process reports such an order `expired` after its deadline or builds its cancellation.
+The provider keeps each order in memory from the quote until a while after its deadline. So the quote, the build
+and the registration must reach the same server process. On a serverless backend, route a user's calls to one
+instance, or run the provider where that holds. The allowance target counts the open orders that process sent.
+
+The status and the cancellation need no memory. The swap id carries the order's hash, deadline and nonce
+(`uniswapx:<chainId>:<orderHash>:<deadline>:<nonce>`), so any instance, or a restarted one, reports an order
+`expired` after its deadline and builds its cancellation. That also covers an order whose registration never
+reached the backend.
 
 Standalone (Node, key in the process): `new UniswapXSwap2Protocol(account, {fromChain: 'eip155:8453', apiKey})`.
 The account needs `signTypedData`.
@@ -83,19 +87,28 @@ The account needs `signTypedData`.
 - The allowance goes to Permit2 only, and other apps, 0x swaps and other open orders use it too. When this provider
   has placed other unexpired orders of the same token for the account, the build asks for their inputs plus this one
   (`approvalAmount`). The engine leaves an allowance that already covers that alone. If the order is not placed, it
-  restores the previous value, not 0.
+  restores the previous value, not 0. Behind a backend that target is the backend's word (the app does not know the
+  account's other open orders): it is an allowance to Permit2, which moves nothing without a signature, and the
+  review shows it.
 - `registerSignedOrder` posts the order to `POST /order` only when the signature recovers to the swapper.
   `GET /orders?orderId=` tracks it (`filled` → completed, with the fill's hash; `insufficient-funds` stays pending,
-  the order service keeps checking it). An order this process sent that the API cannot report on is `expired`
-  2 minutes after its deadline.
+  the order service keeps checking it). An order the API cannot report on is `expired` 2 minutes after its
+  deadline, which is read from the swap id.
 - `POST /order` without an answer, or with a 5xx: the provider asks `GET /orders?orderId=` once. If the order is not
   there it may still be live, so the app gets `Swap2MaybeSentError` with the order's id (behind a backend too), the
-  allowance stays, and the order still counts, expires and can be cancelled. A 4xx is a refusal.
+  allowance stays, and the order still counts, expires and can be cancelled. A 4xx is a refusal whatever its text
+  says (the error is marked `answered`, so the API's own "timed out" is not read as a lost answer): the previous
+  allowance is put back.
 - Cancel: `cancelSwap2(id, account, {onchain: true})` sends Permit2's `invalidateUnorderedNonces` for the order's
   nonce (UniswapX has no off-chain cancellation). Behind a backend, the stub asks the backend's `cancel` action, and
-  the engine sends the result only to Permit2 (`uniswapXPins.cancelTargets`).
+  the engine sends the result only to Permit2 (`uniswapXPins.cancelTargets`). The cancellation is built from the
+  swap id alone, so it is there for an order that was only maybe placed, and when the provider is switched off or
+  has no key. It spends a nonce of the account that sends it and nothing else.
 - Behind a backend, `uniswapXVerifyBuild` reads the order back from the typed data (which must be exactly the payload
   this module would build for it) and runs the same check against the app's own request, signing account included.
+  The order must be the quoted one: its hash, deadline and nonce are the ones in the quote's id, and the expected
+  amount the quote showed is where its auction starts. `uniswapXVerifyPermit2Order` holds the same, so a backend
+  cannot quote one order and have another signed, even one with the same input, recipient and floor.
   The pins carry the witness hook and the reactors, so the app decides the spender, not the backend.
 - Signing policies: `uniswapXKnownSpenders(chainId)` labels the reactors (`knownSpenders`). A kit allowlist needs the
   reactor next to Permit2 and the token, because the policies read an order as a grant of the input to the reactor.

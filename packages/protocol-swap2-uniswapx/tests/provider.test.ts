@@ -6,7 +6,7 @@ import type {Swap2ExecutionPlan} from "@anywalletkit/protocol-swap2-core/swap2/b
 import type {Quote, QuoteParams} from "@anywalletkit/protocol-swap2-core/types";
 import {describeProtocolModule} from "@anywalletkit/conformance";
 import {encodeUniswapXOrder, uniswapXTypedData, type UniswapXOrder} from "../src/orders.js";
-import {UNISWAPX_COSIGNERS, UNISWAPX_REACTORS, uniswapXOrderHash, uniswapXProvider, uniswapXVerifyBuild} from "../src/provider.js";
+import {UNISWAPX_COSIGNERS, UNISWAPX_REACTORS, uniswapXIntentId, uniswapXOrderHash, uniswapXProvider, uniswapXVerifyBuild} from "../src/provider.js";
 import {UniswapXSwap2Protocol} from "../src/protocol.js";
 
 const signer = privateKeyToAccount(keccak256(stringToHex("protocol-swap2-uniswapx test account")));
@@ -118,19 +118,46 @@ describe("uniswapXProvider", () => {
 });
 
 describe("uniswapXVerifyBuild (the app's check of a backend's build)", () => {
-  const quote = {minDestAmount: MIN.toString(), providerData: {swapper: ME}} as unknown as Quote;
+  /** The quote a backend gives for `order`: its id, its floor, and where its auction starts as the expected amount. */
+  const quoteFor = (order: UniswapXOrder, over: Partial<Quote> = {}) =>
+    ({intentId: uniswapXIntentId(order, 8453), destAmount: "400000000000000", minDestAmount: MIN.toString(), providerData: {swapper: ME}, ...over}) as unknown as Quote;
   const build = (order: UniswapXOrder, over: Record<string, unknown> = {}) => ({chain: "eip155:8453", to: REACTOR, value: "0", chainId: 8453, approvalAddress: PERMIT2_ADDRESS, typedData: JSON.stringify(uniswapXTypedData(order, 8453)), ...over});
-  it("accepts the order this module would build for the request", () => {
-    expect(uniswapXVerifyBuild(quote, build(v3Order()), params())).toBeNull();
+  it("accepts the order this module would build for the request, under the id a backend sends (with its intent token)", () => {
+    const o = v3Order();
+    expect(uniswapXVerifyBuild(quoteFor(o), build(o), params())).toBeNull();
+    expect(uniswapXVerifyBuild(quoteFor(o, {intentId: `${uniswapXIntentId(o, 8453)}~${"ab".repeat(16)}`}), build(o), params())).toBeNull();
   });
   it("refuses a request that does not name the signing account (the backend's word is not taken)", () => {
-    expect(uniswapXVerifyBuild(quote, build(v3Order()), params({sender: undefined} as never))).toMatch(/signing account is not known/);
+    const o = v3Order();
+    expect(uniswapXVerifyBuild(quoteFor(o), build(o), params({sender: undefined} as never))).toMatch(/signing account is not known/);
   });
   it("refuses another spender, another reactor, another recipient, a lower floor", () => {
-    expect(uniswapXVerifyBuild(quote, build(v3Order(), {approvalAddress: REACTOR}), params())).toMatch(/another spender than Permit2/);
-    expect(uniswapXVerifyBuild(quote, build(v3Order(), {to: UNISWAPX_REACTORS[1]!.Dutch_V3}), params())).toMatch(/another reactor/);
-    expect(uniswapXVerifyBuild(quote, build(v3Order((o) => { o.outputs[0]!.recipient = other.address; })), params())).toMatch(/pays another recipient/);
-    expect(uniswapXVerifyBuild(quote, build(v3Order((o) => { o.outputs[0]!.minAmount = MIN - 1n; })), params())).toMatch(/under the minimum/);
+    const o = v3Order();
+    expect(uniswapXVerifyBuild(quoteFor(o), build(o, {approvalAddress: REACTOR}), params())).toMatch(/another spender than Permit2/);
+    expect(uniswapXVerifyBuild(quoteFor(o), build(o, {to: UNISWAPX_REACTORS[1]!.Dutch_V3}), params())).toMatch(/another reactor/);
+    const paysOther = v3Order((x) => { x.outputs[0]!.recipient = other.address; });
+    expect(uniswapXVerifyBuild(quoteFor(paysOther), build(paysOther), params())).toMatch(/pays another recipient/);
+    const lower = v3Order((x) => { x.outputs[0]!.minAmount = MIN - 1n; });
+    expect(uniswapXVerifyBuild(quoteFor(lower), build(lower), params())).toMatch(/under the minimum/);
+  });
+  it("refuses an order that is not the quoted one: same input, recipient and floor, its own nonce and a lower auction start", () => {
+    const quoted = v3Order();
+    const swapped = v3Order((x) => { x.info.nonce += 1n; x.outputs[0]!.startAmount = MIN; x.outputs[0]!.curve = curve; });
+    expect(uniswapXVerifyBuild(quoteFor(quoted), build(swapped), params())).toMatch(/not the one the quote was given for/);
+    // Its own id, with the higher amount still shown as expected.
+    expect(uniswapXVerifyBuild(quoteFor(swapped), build(swapped), params())).toMatch(/expected amount is not where the order's auction starts/);
+    expect(uniswapXVerifyBuild(quoteFor(swapped, {destAmount: MIN.toString()}), build(swapped), params())).toBeNull();
+  });
+  it("refuses a quote id that is not the order's: another chain, deadline or nonce, or not an order id at all", () => {
+    const o = v3Order();
+    const [name, chain, hash, deadline, nonce] = uniswapXIntentId(o, 8453).split(":");
+    const withId = (...parts: (string | undefined)[]) => uniswapXVerifyBuild(quoteFor(o, {intentId: parts.join(":")}), build(o), params());
+    expect(withId(name, chain, hash, deadline, nonce)).toBeNull();
+    expect(withId(name, "1", hash, deadline, nonce)).toMatch(/not the one the quote was given for/);
+    expect(withId(name, chain, hash, String(Number(deadline) + 1), nonce)).toMatch(/another deadline or nonce/);
+    expect(withId(name, chain, hash, deadline, "7")).toMatch(/another deadline or nonce/);
+    expect(withId(name, chain, hash)).toMatch(/not a UniswapX order id/);
+    expect(withId(name, chain, hash, deadline, (1n << 256n).toString())).toMatch(/not a UniswapX order id/);
   });
 });
 

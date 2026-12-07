@@ -14,7 +14,9 @@
  *   provider's placed, unexpired orders of the same token still need (`approvalAmount`).
  * - `registerSignedOrder` posts it to `POST /order` only when the signature recovers to the swapper; `GET /orders`
  *   tracks it, and an order past its deadline that the API cannot report on is expired. `buildCancel` invalidates its
- *   Permit2 nonce (`invalidateUnorderedNonces`).
+ *   Permit2 nonce (`invalidateUnorderedNonces`). The intent id carries the order's hash, deadline and nonce
+ *   ({@link uniswapXIntentId}), so the status and the cancellation need no memory of the order: they also work for an
+ *   order whose registration never reached this server, and after a restart.
  *
  * The API key stays on a server: under React Native the provider refuses one. The app runs
  * `remoteProvider({name: "uniswapx", baseUrl, ...uniswapXPins})`. Native-coin sales are not supported (Permit2 moves
@@ -117,6 +119,37 @@ export function uniswapXOrderHash(order: UniswapXOrder, chainId: number): Hex {
   const w = UNISWAPX_WITNESS_TYPES[order.type];
   return hashStruct({types: w.types, primaryType: w.name, data: td.message.witness} as never);
 }
+
+/**
+ * The intent id of an order: `uniswapx:<chainId>:<orderHash>:<deadline>:<nonce>`. The deadline and the nonce are the
+ * order's own, so the status and the cancellation can be answered from the id alone.
+ */
+export function uniswapXIntentId(order: UniswapXOrder, chainId: number): string {
+  return `${UNISWAPX_PROVIDER}:${chainId}:${uniswapXOrderHash(order, chainId)}:${order.info.deadline}:${order.info.nonce}`;
+}
+
+/** An intent id read back (a backend's intent token after `~` is allowed and ignored), or null. */
+function readIntentId(id: unknown): {chainId: number; orderHash: string; deadline: bigint; nonce: bigint} | null {
+  const m = typeof id === "string" ? /^uniswapx:([1-9]\d{0,9}):(0x[0-9a-fA-F]{64}):(0|[1-9]\d{0,11}):(0|[1-9]\d{0,77})(?:~[0-9a-f]{32})?$/.exec(id) : null;
+  if (!m) return null;
+  const nonce = BigInt(m[4]!);
+  return nonce >> 256n === 0n ? {chainId: Number(m[1]), orderHash: m[2]!, deadline: BigInt(m[3]!), nonce} : null;
+}
+
+/** Why `order` is not the order `quote` was given for (its id names another hash, deadline or nonce), or null. */
+function notTheQuotedOrder(quote: {intentId?: unknown} | undefined, order: UniswapXOrder, chainId: number): string | null {
+  const id = readIntentId(quote?.intentId);
+  if (!id) return "the quote's id is not a UniswapX order id";
+  if (id.chainId !== chainId || !same(id.orderHash, uniswapXOrderHash(order, chainId))) return "the order is not the one the quote was given for";
+  if (id.deadline !== order.info.deadline || id.nonce !== order.info.nonce) return "the quote's id names another deadline or nonce than its order";
+  return null;
+}
+
+/** What a quote shows as expected for an order: where its auction starts, never under its floor. */
+const expectedOut = (order: UniswapXOrder, floor: bigint): bigint => {
+  const start = order.outputs[0]!.startAmount;
+  return start > floor ? start : floor;
+};
 
 /** The engine's state for an order from `GET /orders`. */
 export function uniswapXIntentStatus(order: {orderStatus?: unknown; txHash?: unknown}): IntentStatus {
@@ -274,12 +307,11 @@ export function uniswapXProvider(config: UniswapXProviderConfig = {}): CrossChai
       if (typeof apiQuote.orderId !== "string" || !same(apiQuote.orderId, orderHash)) return refuse("the API's orderId is not the hash of the order it encoded", "policy_refused");
       // Expected: where the Dutch auction starts, a value of the order itself (the API sets the floor at the user's
       // slippage under it; its own `output.amount` estimate sits a few bps above the start, live 2026-12-04).
-      const start = order.outputs[0]!.startAmount;
-      const destAmount = start > floor ? start : floor;
+      const destAmount = expectedOut(order, floor);
       if (bps !== undefined && floor < slippageFloor(destAmount, bps)) {
         return refuse(`the order pays at worst ${((destAmount - floor) * 10_000n) / destAmount} bps under the quote, beyond the ${bps} bps slippage`, "price_check_failed");
       }
-      const intentId = `${UNISWAPX_PROVIDER}:${chainId}:${orderHash}`;
+      const intentId = uniswapXIntentId(order, chainId);
       if (!dry) {
         prune();
         contexts.set(intentId, {chainId, order, orderHash, routing: body!.routing as string, quote: apiQuote, signed: false, placed: false, at: Date.now()});
@@ -337,9 +369,10 @@ export function uniswapXProvider(config: UniswapXProviderConfig = {}): CrossChai
         return;
       }
       if (!r.unknown) {
-        // A 4xx: the API refused it, nothing is live.
+        // A 4xx: the API answered and refused it, nothing is live. Marked as an answer (`answered`), so that the engine
+        // never reads the API's own words ("… timed out") as a lost answer and keeps an allowance for no order.
         ctx.signed = false;
-        throw refusal(typeof r.info === "string" ? r.info : r.info?.reason ?? "upstream_unavailable", `uniswapx: the API refused the order (${r.why})`);
+        throw Object.assign(refusal(typeof r.info === "string" ? r.info : r.info?.reason ?? "policy_refused", `uniswapx: the API refused the order (${r.why})`), {answered: true});
       }
       // No answer, or a 5xx: the order may have been taken. Ask once; if it is not there, it may still be: the engine
       // reports it as maybe placed (tracked by its id, never signed again), and the context keeps it for the status,
@@ -354,29 +387,33 @@ export function uniswapXProvider(config: UniswapXProviderConfig = {}): CrossChai
     },
 
     async trackIntent(ref: IntentRef): Promise<IntentStatus> {
-      const m = /^uniswapx:(\d{1,10}):(0x[0-9a-fA-F]{64})$/.exec(ref.intentId);
-      if (!m) return {state: "pending"};
-      const r = await api(`/orders?orderId=${m[2]}`, {method: "GET"});
+      const id = readIntentId(ref.intentId);
+      if (!id) return {state: "pending"};
+      const r = await api(`/orders?orderId=${id.orderHash}`, {method: "GET"});
       const orders = r.ok && r.body && typeof r.body === "object" ? (r.body as {orders?: unknown}).orders : undefined;
-      const order = Array.isArray(orders) ? (orders as {orderId?: unknown}[]).find((o) => typeof o?.orderId === "string" && same(o.orderId, m[2]!)) : undefined;
+      const order = Array.isArray(orders) ? (orders as {orderId?: unknown}[]).find((o) => typeof o?.orderId === "string" && same(o.orderId, id.orderHash)) : undefined;
       const status = order ? uniswapXIntentStatus(order as {orderStatus?: unknown; txHash?: unknown}) : {state: "pending" as const};
-      // The API not answering, or not knowing the order, must not leave it pending forever: an order this provider placed
-      // and nobody filled by its deadline (plus a margin for a late fill to be indexed) can no longer be filled.
-      const ctx = contexts.get(ref.intentId);
-      if (status.state === "pending" && ctx?.signed && Number(ctx.order.info.deadline.toString()) + EXPIRY_MARGIN_S < Math.floor(Date.now() / 1000)) return {state: "expired"};
+      // The API not answering, or not knowing the order, must not leave it pending forever: an order nobody filled by its
+      // deadline (plus a margin for a late fill to be indexed) can no longer be filled. The deadline is the id's own, so
+      // this also ends an order whose registration never reached this server (the app was told "maybe placed"), and
+      // one this process no longer remembers.
+      if (status.state === "pending" && id.deadline + BigInt(EXPIRY_MARGIN_S) < BigInt(Math.floor(Date.now() / 1000))) return {state: "expired"};
       return status;
     },
 
     /**
      * Cancel by transaction: Permit2's `invalidateUnorderedNonces` for the order's nonce, sent by the swapper (UniswapX
-     * has no off-chain cancellation). Null once the order has passed its deadline.
+     * has no off-chain cancellation). Null once the order has passed its deadline. Built from the id alone, so an order
+     * whose registration never reached this server (the app was told "maybe placed") can be cancelled too. The call
+     * only ever spends a nonce of the account that sends it: for another account's order it changes nothing of theirs.
      */
     async buildCancel(ref: IntentRef, options: {owner: string; onchain: boolean}): Promise<UnsignedTx | null> {
+      const id = readIntentId(ref.intentId);
+      if (!id || !UNISWAPX_REACTORS[id.chainId]) throw refusal("policy_refused", "uniswapx: not the id of a UniswapX order on a chain with a pinned reactor");
       const ctx = contexts.get(ref.intentId);
-      if (!ctx?.signed) throw refusal("policy_refused", "uniswapx: this order was not placed through this server; cancel it from the account with Permit2 invalidateUnorderedNonces");
-      if (!same(ctx.order.info.swapper, options.owner)) throw refusal("policy_refused", "uniswapx: the order belongs to another account");
-      if (ctx.order.info.deadline <= BigInt(Math.floor(Date.now() / 1000))) return null;
-      return {chain: `eip155:${ctx.chainId}`, to: PERMIT2_ADDRESS, value: "0", chainId: ctx.chainId, data: permit2InvalidateNonceData(ctx.order.info.nonce)};
+      if (ctx && !same(ctx.order.info.swapper, options.owner)) throw refusal("policy_refused", "uniswapx: the order belongs to another account");
+      if (id.deadline <= BigInt(Math.floor(Date.now() / 1000))) return null;
+      return {chain: `eip155:${id.chainId}`, to: PERMIT2_ADDRESS, value: "0", chainId: id.chainId, data: permit2InvalidateNonceData(id.nonce)};
     },
     cancelTargets: uniswapXCancelTargets,
 
@@ -407,7 +444,9 @@ export function uniswapXKnownSpenders(chainId: number, label = "UniswapX reactor
  * read back from the witness the engine checked (exactly the payload this module builds for it), held by
  * {@link checkUniswapXOrder} to the swap — the pinned reactor for its type and the pinned cosigner, this account as
  * swapper, exactly the input, one output of the destination token to the recipient with a floor at or above the
- * quote's minimum, a near deadline — and returned as this module's own witness. Throws a refusal otherwise.
+ * quote's minimum, a near deadline — and returned as this module's own witness. The order must be the quoted one: its
+ * hash, deadline and nonce are the quote id's, and the quote's expected amount is where its auction starts. Throws a
+ * refusal otherwise.
  */
 export function uniswapXVerifyPermit2Order(order: Permit2WitnessOrder, expect: Permit2OrderExpectation): Permit2OrderWitness {
   const chainId = expect.chainId;
@@ -418,11 +457,15 @@ export function uniswapXVerifyPermit2Order(order: Permit2WitnessOrder, expect: P
   const reactor = UNISWAPX_REACTORS[chainId]?.[parsed.type];
   const cosigner = UNISWAPX_COSIGNERS[chainId];
   if (!reactor || !cosigner) throw refusal("vault_mismatch", `uniswapx: no pinned ${parsed.type} reactor on chain ${chainId}`);
-  checkUniswapXOrder(parsed, {
+  const {floor} = checkUniswapXOrder(parsed, {
     chainId, reactor, cosigner, swapper: expect.self, tokenIn: expect.sourceToken, amountIn: expect.amount,
     tokenOut: isNative(expect.destToken) ? ZERO : expect.destToken, recipient: expect.recipient, minAmountOut: expect.minDestAmount,
     now: expect.now, maxLifetime: MAX_LIFETIME_S,
   });
+  // A backend may not swap the quoted order for another with the same money terms (a lower auction start, its own nonce).
+  const other = notTheQuotedOrder(expect.quote, parsed, chainId);
+  if (other) throw refusal("policy_refused", `uniswapx: ${other}`);
+  if (uintOf(expect.quote.destAmount) !== expectedOut(parsed, floor)) throw refusal("price_check_failed", "uniswapx: the quote's expected amount is not where the order's auction starts");
   const w = UNISWAPX_WITNESS_TYPES[parsed.type];
   return {type: w.name, types: w.types as unknown as Permit2OrderWitness["types"], witness: uniswapXTypedData(parsed, chainId).message.witness};
 }
@@ -456,6 +499,11 @@ export function uniswapXVerifyBuild(quote: Quote, tx: UnsignedTx, params?: Quote
       recipient: params.destAddress, minAmountOut: min, now: Math.floor(Date.now() / 1000), maxLifetime: MAX_LIFETIME_S,
     });
     if (floor !== min) return notes.note("the order's floor is not the quote's minimum", "price_check_failed");
+    // The order that is signed is the order that was quoted: same hash, and the expected amount the quote showed is
+    // where its auction starts (a backend could otherwise build a second order with the same floor and a lower start).
+    const other = notTheQuotedOrder(quote, order, chainId);
+    if (other) return notes.note(other, "policy_refused");
+    if (uintOf(quote.destAmount) !== expectedOut(order, floor)) return notes.note("the quote's expected amount is not where the order's auction starts", "price_check_failed");
     return null;
   } catch (e) {
     const text = e instanceof Error ? e.message.replace(/^uniswapx: /, "") : String(e);

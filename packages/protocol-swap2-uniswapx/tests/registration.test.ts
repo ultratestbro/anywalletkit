@@ -7,7 +7,7 @@ import {PERMIT2_ADDRESS, Swap2MaybeSentError, permit2InvalidateNonceData, readPe
 import {refusalOf} from "@anywalletkit/protocol-swap2-core/errors";
 import type {Quote, QuoteParams} from "@anywalletkit/protocol-swap2-core/types";
 import {encodeUniswapXOrder, uniswapXTypedData, type UniswapXOrder} from "../src/orders.js";
-import {UNISWAPX_COSIGNERS, UNISWAPX_REACTORS, uniswapXIntentStatus, uniswapXOrderHash, uniswapXProvider, uniswapXVerifyBuild, uniswapXVerifyPermit2Order} from "../src/provider.js";
+import {UNISWAPX_COSIGNERS, UNISWAPX_REACTORS, uniswapXIntentId, uniswapXIntentStatus, uniswapXOrderHash, uniswapXProvider, uniswapXVerifyBuild, uniswapXVerifyPermit2Order} from "../src/provider.js";
 import {UniswapXSwap2Protocol} from "../src/protocol.js";
 
 const signer = privateKeyToAccount(keccak256(stringToHex("protocol-swap2-uniswapx registration account")));
@@ -36,7 +36,7 @@ function order(): Extract<UniswapXOrder, {type: "Dutch_V3"}> {
 
 type OrderAnswer = "ok" | "lost" | number;
 /** The API: a fresh order per /quote; /order answers as told; /orders knows the order only when `known`. */
-function api(o: {order?: OrderAnswer; known?: boolean; redirected?: boolean} = {}) {
+function api(o: {order?: OrderAnswer; detail?: string; known?: boolean; redirected?: boolean} = {}) {
   const posted: string[] = [];
   const fetchImpl = (async (url: string) => {
     const json = (body: unknown, status = 200) => {
@@ -52,7 +52,7 @@ function api(o: {order?: OrderAnswer; known?: boolean; redirected?: boolean} = {
       posted.push(url);
       const a = o.order ?? "ok";
       if (a === "lost") throw new TypeError("fetch failed");
-      return a === "ok" ? json({orderStatus: "open"}, 201) : json({detail: "nope"}, a);
+      return a === "ok" ? json({orderStatus: "open"}, 201) : json({detail: o.detail ?? "nope"}, a);
     }
     if (url.includes("/orders?orderId=")) return json({orders: o.known ? [{orderId: url.split("=")[1], orderStatus: "open"}] : []});
     return json({}, 404);
@@ -113,13 +113,29 @@ describe("POST /order without an answer", () => {
     expect(sent).toEqual([]);
   });
 
-  it("a 4xx is a refusal: the allowance it raised is put back", async () => {
-    vi.stubGlobal("fetch", api({order: 400}).fetchImpl);
-    const {sent, swap} = engine(0n);
-    const err = await swap().catch((e: unknown) => e);
-    expect(err).not.toBeInstanceOf(Swap2MaybeSentError);
-    expect((err as Error).message).toMatch(/refused the order/);
-    expect(sent.map((t) => t.data)).toEqual([approve(AMOUNT), approve(0n)]);
+  // The API's own words must not turn its refusal into a lost answer ("timed out" is how a lost answer reads).
+  for (const [status, detail] of [[400, "nope"], [400, "order validation timed out"], [408, "Request Timeout"]] as const) {
+    it(`a ${status} ("${detail}") is a refusal: the allowance it raised is put back`, async () => {
+      vi.stubGlobal("fetch", api({order: status, detail}).fetchImpl);
+      const {sent, swap} = engine(0n);
+      const err = await swap().catch((e: unknown) => e);
+      expect(err).not.toBeInstanceOf(Swap2MaybeSentError);
+      expect((err as Error).message).toMatch(/refused the order/);
+      expect(refusalOf(err)?.reason).toBe("policy_refused");
+      expect(sent.map((t) => t.data)).toEqual([approve(AMOUNT), approve(0n)]);
+    });
+  }
+
+  it("a refused order is not kept: the refusal is marked as an answer, and the order no longer counts toward the allowance", async () => {
+    vi.stubGlobal("fetch", api({order: 400, detail: "order validation timed out"}).fetchImpl);
+    const p = uniswapXProvider({apiKey: "k"});
+    const first = await signed(p);
+    const err = await p.registerSignedOrder!(first.q.intentId, first.signature).catch((e: unknown) => e);
+    expect(err).toMatchObject({answered: true});
+    expect((err as {maybeSent?: boolean}).maybeSent).toBeUndefined();
+    await expect(p.buildDeposit(first.q)).resolves.toMatchObject({to: REACTOR});
+    const next = (await p.getQuote(params()))!;
+    expect((await p.buildDeposit(next)).approvalAmount).toBeUndefined();
   });
 
   it("a maybe-placed order is kept: it counts toward the next allowance, expires after its deadline and can be cancelled", async () => {
@@ -158,7 +174,7 @@ describe("same-chain only, at every check", () => {
   it("the engine's hook refuses a swap that delivers on another chain", () => {
     const o = order();
     const checked = readPermit2WitnessOrder(JSON.stringify(uniswapXTypedData(o, 8453)), {chainId: 8453, token: USDC, amount: AMOUNT, spender: REACTOR, self: ME});
-    const e = {self: ME, recipient: ME, sourceToken: USDC, amount: AMOUNT, destToken: WETH, destChain: "eip155:1", minDestAmount: MIN, chainId: 8453, now: Math.floor(Date.now() / 1000), quote: {} as Quote};
+    const e = {self: ME, recipient: ME, sourceToken: USDC, amount: AMOUNT, destToken: WETH, destChain: "eip155:1", minDestAmount: MIN, chainId: 8453, now: Math.floor(Date.now() / 1000), quote: {intentId: uniswapXIntentId(o, 8453), destAmount: "400000000000000"} as Quote};
     const err = (() => { try { uniswapXVerifyPermit2Order(checked, e); } catch (x) { return x; } return null; })();
     expect((err as Error).message).toMatch(/same-chain orders only/);
     expect(refusalOf(err)?.reason).toBe("unsupported_pair");

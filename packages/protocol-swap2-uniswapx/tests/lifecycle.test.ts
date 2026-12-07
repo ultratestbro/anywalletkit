@@ -7,7 +7,7 @@ import {PERMIT2_ADDRESS, permit2InvalidateNonceData, readPermit2WitnessOrder} fr
 import {refusalOf} from "@anywalletkit/protocol-swap2-core/errors";
 import type {Quote, QuoteParams} from "@anywalletkit/protocol-swap2-core/types";
 import {encodeUniswapXOrder, uniswapXTypedData, type UniswapXOrder} from "../src/orders.js";
-import {UNISWAPX_COSIGNERS, UNISWAPX_REACTORS, uniswapXCancelTargets, uniswapXKnownSpenders, uniswapXOrderHash, uniswapXPermit2OrderSpenders, uniswapXPins, uniswapXProvider, uniswapXVerifyPermit2Order} from "../src/provider.js";
+import {UNISWAPX_COSIGNERS, UNISWAPX_REACTORS, uniswapXCancelTargets, uniswapXIntentId, uniswapXKnownSpenders, uniswapXOrderHash, uniswapXPermit2OrderSpenders, uniswapXPins, uniswapXProvider, uniswapXVerifyPermit2Order} from "../src/provider.js";
 import {UniswapXSwap2Protocol} from "../src/protocol.js";
 
 const signer = privateKeyToAccount(keccak256(stringToHex("protocol-swap2-uniswapx test account")));
@@ -69,20 +69,44 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("uniswapXVerifyPermit2Order (the engine's hook)", () => {
   const checked = (o: UniswapXOrder) => readPermit2WitnessOrder(JSON.stringify(uniswapXTypedData(o, 8453)), {chainId: 8453, token: USDC, amount: AMOUNT, spender: REACTOR, self: ME});
-  const expect_ = {self: ME, recipient: ME, sourceToken: USDC, amount: AMOUNT, destToken: WETH, destChain: "eip155:8453", minDestAmount: MIN, chainId: 8453, now: Math.floor(Date.now() / 1000), quote: {} as Quote};
+  /** What the engine hands the hook for the quote of `o`: its id, and where its auction starts as the expected amount. */
+  const expectFor = (o: UniswapXOrder, quote: Partial<Quote> = {}) => ({
+    self: ME, recipient: ME, sourceToken: USDC, amount: AMOUNT, destToken: WETH, destChain: "eip155:8453", minDestAmount: MIN, chainId: 8453, now: Math.floor(Date.now() / 1000),
+    quote: {intentId: uniswapXIntentId(o, 8453), destAmount: "400000000000000", ...quote} as Quote,
+  });
 
   it("returns the order's witness rebuilt from this module's own types", () => {
     const o = order();
-    const w = uniswapXVerifyPermit2Order(checked(o), expect_);
+    const w = uniswapXVerifyPermit2Order(checked(o), expectFor(o));
     expect(w.type).toBe("V3DutchOrder");
     const lower = (v: unknown) => JSON.stringify(v).toLowerCase();
     expect(lower(w.witness)).toBe(lower(uniswapXTypedData(o, 8453).message.witness));
   });
 
   it("refuses an order that pays someone else, under the minimum, or with another cosigner", () => {
-    expect(() => uniswapXVerifyPermit2Order(checked(order((o) => { o.outputs[0]!.recipient = OTHER; })), expect_)).toThrow(/pays another recipient/);
-    expect(() => uniswapXVerifyPermit2Order(checked(order()), {...expect_, minDestAmount: MIN + 1n})).toThrow(/under the minimum/);
-    expect(() => uniswapXVerifyPermit2Order(checked(order((o) => { o.cosigner = OTHER; })), expect_)).toThrow(/names cosigner/);
+    const paysOther = order((o) => { o.outputs[0]!.recipient = OTHER; });
+    expect(() => uniswapXVerifyPermit2Order(checked(paysOther), expectFor(paysOther))).toThrow(/pays another recipient/);
+    const o = order();
+    expect(() => uniswapXVerifyPermit2Order(checked(o), {...expectFor(o), minDestAmount: MIN + 1n})).toThrow(/under the minimum/);
+    const cosigned = order((x) => { x.cosigner = OTHER; });
+    expect(() => uniswapXVerifyPermit2Order(checked(cosigned), expectFor(cosigned))).toThrow(/names cosigner/);
+  });
+
+  it("refuses an order that is not the quoted one: same input, recipient and floor, its own nonce and a lower auction start", () => {
+    const quoted = order();
+    const swapped = order((o) => { o.outputs[0]!.startAmount = MIN; });
+    const refused = (fn: () => unknown) => { try { fn(); } catch (e) { return e; } return null; };
+    const another = refused(() => uniswapXVerifyPermit2Order(checked(swapped), expectFor(quoted)));
+    expect((another as Error).message).toMatch(/not the one the quote was given for/);
+    expect(refusalOf(another)?.reason).toBe("policy_refused");
+    // Its own id, with the higher amount still shown as expected.
+    const shown = refused(() => uniswapXVerifyPermit2Order(checked(swapped), expectFor(swapped)));
+    expect((shown as Error).message).toMatch(/expected amount is not where the order's auction starts/);
+    expect(refusalOf(shown)?.reason).toBe("price_check_failed");
+    expect(uniswapXVerifyPermit2Order(checked(swapped), expectFor(swapped, {destAmount: MIN.toString()})).type).toBe("V3DutchOrder");
+    // A quote without an order id, and an id with another nonce than its order's.
+    expect(() => uniswapXVerifyPermit2Order(checked(quoted), {...expectFor(quoted), quote: {destAmount: "400000000000000"} as Quote})).toThrow(/not a UniswapX order id/);
+    expect(() => uniswapXVerifyPermit2Order(checked(quoted), expectFor(quoted, {intentId: uniswapXIntentId(quoted, 8453).replace(/:\d+$/, ":7")}))).toThrow(/another deadline or nonce/);
   });
 
   it("names only the pinned reactors as spenders, Permit2 as the only cancel target, and labels them for signing policies", () => {
@@ -129,6 +153,19 @@ describe("status", () => {
     status = () => ({orderStatus: "filled", txHash: `0x${"ab".repeat(32)}`});
     expect(await p.trackIntent({intentId: q.intentId})).toEqual({state: "completed", destTxHash: `0x${"ab".repeat(32)}`});
   });
+
+  it("needs no memory of the order: one whose registration never reached this provider is expired after its deadline too", async () => {
+    const o = order();
+    vi.stubGlobal("fetch", api([]));
+    const p = uniswapXProvider({apiKey: "k"});
+    const id = uniswapXIntentId(o, 8453);
+    expect(id).toBe(`uniswapx:8453:${uniswapXOrderHash(o, 8453)}:${o.info.deadline}:${o.info.nonce}`);
+    expect((await p.trackIntent({intentId: id})).state).toBe("pending");
+    vi.useFakeTimers({now: Date.now() + 239_000, toFake: ["Date"]}); // deadline + the 120 s margin, less a second
+    expect((await p.trackIntent({intentId: id})).state).toBe("pending");
+    vi.setSystemTime(Date.now() + 3_000);
+    expect((await p.trackIntent({intentId: id})).state).toBe("expired");
+  });
 });
 
 describe("cancel", () => {
@@ -143,6 +180,26 @@ describe("cancel", () => {
     expect(refusalOf(unknown)?.reason).toBe("policy_refused");
     vi.useFakeTimers({now: Date.now() + 200_000, toFake: ["Date"]});
     expect(await p.buildCancel!({intentId: q.intentId}, {owner: ME, onchain: true})).toBeNull();
+  });
+
+  it("needs no memory of the order: built from the id for an order this provider never saw, or quoted and never registered", async () => {
+    const o = order();
+    vi.stubGlobal("fetch", api([o]));
+    const p = uniswapXProvider({apiKey: "k"});
+    const id = uniswapXIntentId(o, 8453);
+    const cancel = {chain: "eip155:8453", to: PERMIT2_ADDRESS, value: "0", chainId: 8453, data: permit2InvalidateNonceData(o.info.nonce)};
+    expect(await p.buildCancel!({intentId: id}, {owner: ME, onchain: true})).toEqual(cancel);
+    // Quoted and built here, its registration lost on the way: the app was told "maybe placed" and may cancel.
+    const q = (await p.getQuote(params()))!;
+    await p.buildDeposit(q);
+    expect(q.intentId).toBe(id);
+    expect(await p.buildCancel!({intentId: id}, {owner: ME, onchain: true})).toEqual(cancel);
+    await expect(p.buildCancel!({intentId: id}, {owner: OTHER, onchain: true})).rejects.toThrow(/belongs to another account/);
+    // Without a key (the provider switched off) the cancellation is still built; a chain without a pinned reactor is not.
+    expect(await uniswapXProvider({}).buildCancel!({intentId: id}, {owner: ME, onchain: true})).toEqual(cancel);
+    await expect(p.buildCancel!({intentId: id.replace(":8453:", ":137:")}, {owner: ME, onchain: true})).rejects.toThrow(/pinned reactor/);
+    vi.useFakeTimers({now: Date.now() + 200_000, toFake: ["Date"]});
+    expect(await p.buildCancel!({intentId: id}, {owner: ME, onchain: true})).toBeNull();
   });
 
   it("through the engine: one transaction to Permit2, after the swap placed the order", async () => {
