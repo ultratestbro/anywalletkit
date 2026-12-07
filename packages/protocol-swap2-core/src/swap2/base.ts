@@ -691,7 +691,14 @@ export interface Swap2ExecutionPlan {
         permit2Transfer?: string}
     | {kind: "token-transfer"; token: string; recipient: string; amount: bigint; memo?: string; memoEncoding?: "utf8" | "hex"}
     | {kind: "serialized"; serializedTx: string}
-    | {kind: "typed-order"; typedData: string};
+    | {kind: "typed-order"; typedData: string;
+        /**
+         * The order extension (0x-hex) of the build, when it has one: what the order's salt commits to (1inch Fusion,
+         * Omniston HTLC orders). It is not signed itself, the account signs `typedData` only; it is carried so the app
+         * can check the whole order, for example who is paid when the order's `receiver` is a settlement contract.
+         * Exactly `UnsignedTx.orderExtension`; absent when the build has none.
+         */
+        orderExtension?: string};
 }
 
 export interface Swap2RecoveryOptions {
@@ -1576,6 +1583,10 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
       (unsigned.orderExtension !== undefined && unsigned.typedData === undefined)) {
       throw refusal("policy_refused", "swap2: provider returned ambiguous execution payloads");
     }
+    // The extension goes on the reviewed plan as it is: hex bytes, or the build is refused.
+    if (unsigned.orderExtension !== undefined && (typeof unsigned.orderExtension !== "string" || !/^0x(?:[0-9a-fA-F]{2})*$/.test(unsigned.orderExtension))) {
+      throw refusal("policy_refused", "swap2: provider returned an order extension that is not hex bytes");
+    }
     if (unsigned.approvalAddress && !unsigned.data && !unsigned.typedData) {
       throw refusal("policy_refused", "swap2: approval is only valid for calldata or typed-order execution");
     }
@@ -2045,7 +2056,12 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
         source: serialized
           ? {kind: "serialized", serializedTx: unsigned.serializedTx!}
           : unsigned.typedData
-            ? {kind: "typed-order", typedData: witnessOrder ? JSON.stringify({domain: witnessOrder.domain, types: witnessOrder.types, primaryType: witnessOrder.primaryType, message: witnessOrder.message}) : unsigned.typedData}
+            ? {
+                kind: "typed-order",
+                typedData: witnessOrder ? JSON.stringify({domain: witnessOrder.domain, types: witnessOrder.types, primaryType: witnessOrder.primaryType, message: witnessOrder.message}) : unsigned.typedData,
+                // Not signed: shown so the app's review can hold the whole order (its payee may live here).
+                ...(unsigned.orderExtension !== undefined ? {orderExtension: unsigned.orderExtension} : {}),
+              }
             : tokenId
               ? {kind: "token-transfer", token: tokenId, recipient: unsigned.to, amount: BigInt(q.sourceAmount), ...(unsigned.memo ? {memo: unsigned.memo, ...(unsigned.memoEncoding ? {memoEncoding: unsigned.memoEncoding} : {})} : {})}
               : {

@@ -8,7 +8,7 @@ import {keccak256, recoverTypedDataAddress, stringToHex, type Hex} from "viem";
 import {privateKeyToAccount} from "viem/accounts";
 import {describeProtocolModule} from "@anywalletkit/conformance";
 import type {Swap2ExecutionPlan} from "@anywalletkit/protocol-swap2-core/swap2/base";
-import {decodeFusionExtension} from "../src/fusion.js";
+import {checkFusionOrder, decodeFusionExtension, type ExpectedFusionOrder, type LopOrder} from "../src/fusion.js";
 import {FUSION_SETTLEMENTS, fusionIntentStatus, fusionWhitelist, oneInchFusionPins, oneInchFusionProvider} from "../src/fusion-provider.js";
 import {OneInchFusionSwap2Protocol} from "../src/fusion-protocol.js";
 import {ONEINCH_CHAINS} from "../src/router.js";
@@ -266,6 +266,33 @@ describe("Fusion through the swap2 engine", () => {
     expect(result.toTokenAmountMin).toBe(BigInt(preset.auctionEndAmount));
     w.status = {status: "filled", fills: [{txHash: `0x${"cd".repeat(32)}`}]};
     expect((await p.getSwap2Status(result.id)).status).toBe("completed");
+  });
+
+  it("the reviewed plan carries the order's extension: an app's gate can hold the whole order to the swap on its own", async () => {
+    const {p, plans, w} = harness();
+    const preset = base.quote.presets[base.quote.recommended_preset]!;
+    const amountIn = BigInt(base.request.amountIn), min = BigInt(preset.auctionEndAmount);
+    await p.swap2({fromToken: "USDC", toToken: ZERO, toChain: 8453, recipient: ME, fromTokenAmount: amountIn, minAmountOut: min, slippage: 0.005});
+    const source = plans[0]!.source;
+    if (source.kind !== "typed-order") throw new Error(`the plan's source is ${source.kind}`);
+    // Exactly the extension the order was submitted with.
+    expect(source.orderExtension).toBe((w.submitted[0] as {extension: string}).extension);
+    // From the plan alone: the order read back from the typed data, checked with the plan's extension.
+    const m = (JSON.parse(source.typedData) as {message: Record<string, string>}).message;
+    const order: LopOrder = {salt: BigInt(m.salt!), maker: m.maker!, receiver: m.receiver!, makerAsset: m.makerAsset!, takerAsset: m.takerAsset!, makingAmount: BigInt(m.makingAmount!), takingAmount: BigInt(m.takingAmount!), makerTraits: BigInt(m.makerTraits!)};
+    const chain = ONEINCH_CHAINS[8453]!;
+    const expected: ExpectedFusionOrder = {
+      chainId: 8453, router: chain.router, settlements: FUSION_SETTLEMENTS[8453]!, wrappedNative: chain.wrappedNative, maker: ME, tokenIn: order.makerAsset, tokenOut: ZERO,
+      amountIn, receiver: ME, minAmountOut: min, now: Math.floor(Date.now() / 1000), maxLifetime: 900,
+    };
+    const checked = checkFusionOrder(order, source.orderExtension!, expected);
+    // Who is paid comes from the extension when the order's own `receiver` is the settlement contract.
+    expect(checked.receiver.toLowerCase()).toBe(ME.toLowerCase());
+    expect(checked.minAmountOut).toBe(min);
+    // Another payee is refused from the plan alone, and so is an extension the salt does not commit to.
+    expect(() => checkFusionOrder(order, source.orderExtension!, {...expected, receiver: "0x1111111111111111111111111111111111111111"})).toThrow();
+    const flipped = `${source.orderExtension!.slice(0, -1)}${source.orderExtension!.endsWith("0") ? "1" : "0"}`;
+    expect(() => checkFusionOrder(order, flipped, expected)).toThrow();
   });
 
   it("approves exactly the input even when the app reuses allowances and one is already in place (exactAllowanceOnly)", async () => {

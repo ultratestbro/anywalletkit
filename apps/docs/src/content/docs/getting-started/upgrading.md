@@ -10,6 +10,17 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-08: a typed order's extension on the execution plan
+
+Nothing to change in an existing app. For a typed order whose build has an extension (1inch Fusion, Omniston HTLC
+orders), `Swap2ExecutionPlan.source` now carries it: `{kind: "typed-order", typedData, orderExtension}`.
+
+- **A review gate can check the whole order.** The account still signs `typedData` only, but the order's salt commits
+  to the extension, and part of the order lives there. A Fusion order with a fee names the settlement contract as its
+  `receiver`; who is paid is in the extension. `reviewExecution` can now hold that to the swap from the plan alone,
+  for example with `checkFusionOrder(order, plan.source.orderExtension, expected)`.
+- **A build whose extension is not hex bytes is refused** before the review.
+
 ## 2026-12-07: 1inch and UniswapX
 
 Nothing to change in an existing app. Two new packages, both for same-chain swaps on EVM chains:
