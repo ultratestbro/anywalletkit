@@ -1,5 +1,13 @@
 # @anywalletkit/protocol-swap2-stargate
 
+## 0.1.7
+
+### Patch Changes
+
+- Updated dependencies [958e5ed]
+  - @anywalletkit/protocol-swap2-core@0.20.0
+  - @anywalletkit/swap2-assets@0.3.0
+
 ## 0.1.6
 
 ### Patch Changes

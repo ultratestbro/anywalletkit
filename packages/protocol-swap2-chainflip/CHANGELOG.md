@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-chainflip
 
+## 0.4.17
+
+### Patch Changes
+
+- Updated dependencies [958e5ed]
+  - @anywalletkit/protocol-swap2-core@0.20.0
+
 ## 0.4.16
 
 ### Patch Changes

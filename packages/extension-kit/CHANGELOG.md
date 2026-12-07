@@ -1,5 +1,22 @@
 # @anywalletkit/extension-kit
 
+## 0.9.0
+
+### Minor Changes
+
+- 958e5ed: The swap sheet reads a Permit2 witness order (UniswapX) out as a swap: `source.permit2Order` (token, exact amount, the reactor as spender, deadline), a check that the amount is the swap's, and a warning when the spender is not in `meta.permit2OrderSpenders` (the provider's pins). The gate still matches the order by its EIP-712 digest.
+
+### Patch Changes
+
+- Updated dependencies [958e5ed]
+  - @anywalletkit/protocol-swap2-core@0.20.0
+  - @anywalletkit/bunker@0.1.1
+  - @anywalletkit/keyring@0.4.0
+  - @anywalletkit/kit@0.9.4
+  - @anywalletkit/swap2-assets@0.3.0
+  - @anywalletkit/wallet-evm@0.9.1
+  - @anywalletkit/wallet-ton@0.8.4
+
 ## 0.8.1
 
 ### Patch Changes

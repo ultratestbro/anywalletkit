@@ -1,5 +1,14 @@
 # @anywalletkit/protocol-swap2-router
 
+## 0.9.3
+
+### Patch Changes
+
+- 958e5ed: The router's provider snapshot carries `verifyPermit2Order` and `permit2OrderSpenders`: a Permit2 witness order (UniswapX) through `RouterSwap2Protocol` is signed instead of refused as from a provider that does not check its orders.
+- Updated dependencies [958e5ed]
+  - @anywalletkit/protocol-swap2-core@0.20.0
+  - @anywalletkit/swap2-assets@0.3.0
+
 ## 0.9.2
 
 ### Patch Changes
