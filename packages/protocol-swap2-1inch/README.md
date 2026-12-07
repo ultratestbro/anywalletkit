@@ -3,9 +3,10 @@
 1inch Classic Swap (API v6.1) as a same-chain swap2 provider: exact-input swaps routed by 1inch and settled through
 the pinned Aggregation Router V6 on Ethereum, Base, BNB Chain, Polygon and Robinhood Chain.
 
-Status: **private, unreleased** (issue #77). Classic Swap and Fusion (gasless Dutch-auction orders, below). Checked
-read-only against the live API (2026-12-02/03: Classic quotes and builds, Fusion quotes and orders built on the device);
-no funded swap and no order submitted yet.
+Status: released in 0.1.0 (issue #77). Classic Swap and Fusion (gasless Dutch-auction orders, below). Checked
+read-only against the live API (2026-12-02/03 and 2026-12-07: Classic quotes and builds, Fusion quotes and orders built
+on the device) and with funds on Base on 2026-12-07: a Classic swap of USDC into ETH and a Fusion order of USDC into
+WETH, each with an exact approval that the swap used up.
 
 ## Use
 

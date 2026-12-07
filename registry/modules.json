@@ -1,7 +1,7 @@
 {
   "$schema": "./modules.schema.json",
-  "generatedAt": "2026-11-30",
-  "count": 37,
+  "generatedAt": "2026-12-07",
+  "count": 39,
   "modules": [
     {
       "name": "@anywalletkit/protocol-approvals-evm",
@@ -284,6 +284,26 @@
       "path": "packages/protocol-swap2-0x",
       "description": "0x Swap API v2 same-chain swaps through the Permit2 flow: the Settler is read from 0x's on-chain registry, and the Permit2 payload, target, value, recipient, buy token and minimum are checked against the request before anything is signed. Needs a 0x API key (on a backend, or supplied by the integrator).",
       "addedAt": "2026-11-15"
+    },
+    {
+      "name": "@anywalletkit/protocol-swap2-1inch",
+      "type": "swap2",
+      "chains": [
+        "eip155:1",
+        "eip155:56",
+        "eip155:137",
+        "eip155:4663",
+        "eip155:8453"
+      ],
+      "tier": "core",
+      "maintainers": [
+        "@vladislavpakhomov03"
+      ],
+      "conformance": "0.x",
+      "repo": "https://github.com/ultratestbro/anywalletkit",
+      "path": "packages/protocol-swap2-1inch",
+      "description": "1inch same-chain swaps: Classic Swap through the pinned Aggregation Router V6 (swap() held to the request; unoswap* accepted only once every pool is proven on-chain a CREATE2 child of a pinned Uniswap V2/V3-style factory; clipperSwap and Curve refused; 1inch's fee itemized; simulated before signing) and Fusion gasless Dutch-auction orders (Limit Order Protocol v4 orders built on the device as 1inch's SDK builds them, through a pinned SimpleSettlement, held to the request before signing: receiver, minimum, no extra call). Needs a 1inch API key (on a backend, or supplied by the integrator).",
+      "addedAt": "2026-12-02"
     },
     {
       "name": "@anywalletkit/protocol-swap2-across",
@@ -780,6 +800,26 @@
       "path": "packages/protocol-swap2-uniswap",
       "description": "Uniswap v3 + v4 same-chain swaps from the contracts only (QuoterV2 + SwapRouter02; v4, opt-in, on pinned hookless pools through Universal Router 2.1.2 — native input directly, token input through Uniswap's SwapProxy): no API key, no frontend, addresses verified on-chain.",
       "addedAt": "2026-10-12"
+    },
+    {
+      "name": "@anywalletkit/protocol-swap2-uniswapx",
+      "type": "swap2",
+      "chains": [
+        "eip155:1",
+        "eip155:56",
+        "eip155:4663",
+        "eip155:8453",
+        "eip155:42161"
+      ],
+      "tier": "core",
+      "maintainers": [
+        "@vladislavpakhomov03"
+      ],
+      "conformance": "0.x",
+      "repo": "https://github.com/ultratestbro/anywalletkit",
+      "path": "packages/protocol-swap2-uniswapx",
+      "description": "UniswapX same-chain gasless orders through the Uniswap Trading API: Dutch V2 (Ethereum) and Dutch V3 (Base, Arbitrum, BNB Chain, Robinhood Chain). The API's encoded order is decoded on the device and held to the request before the swapper signs one Permit2 witness transfer: a pinned reactor and cosigner, exactly the input (no gas adjustment or decay above it), one output of the requested token to the recipient, a floor at or above the minimum, a near deadline. Needs a Trading API key (on a backend, or supplied by the integrator).",
+      "addedAt": "2026-12-03"
     },
     {
       "name": "@anywalletkit/protocol-swap2-usdt0",

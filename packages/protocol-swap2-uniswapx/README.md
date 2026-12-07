@@ -4,8 +4,11 @@ UniswapX as a same-chain swap2 provider: gasless orders filled by UniswapX fille
 through the Uniswap Trading API. The account approves Permit2 once and signs one Permit2 `PermitWitnessTransferFrom`
 whose witness is the order; the filler pays the gas.
 
-Status: **private, unreleased** (issue #78). Checked against `@uniswap/uniswapx-sdk` vectors, the reactor sources and
-the live Trading API (read-only, 2026-12-04, below); no order submitted yet.
+Status: released in 0.1.0 (issue #78). Checked against `@uniswap/uniswapx-sdk` vectors, the reactor sources and
+the live Trading API: read-only (2026-12-04, below), and through the swap2 engine up to the signature on live quotes
+(2026-12-07: 18 pairs on the five chains, with the provider and behind a backend; the signed digest equals the digest
+of the API's own `permitData`). No order has been placed with funds yet: the Trading API quotes a UniswapX order only
+above about 300 to 400 USD of input, whatever the token.
 
 | Chain | Order type the API serves | Reactors pinned |
 |---|---|---|

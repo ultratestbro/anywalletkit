@@ -16,7 +16,7 @@
     {
       "guid": "anywalletkit",
       "name": "Any Wallet Kit",
-      "description": "Any Wallet Kit (AWK) is a modular TypeScript SDK for building self-custodial wallets: mobile (React Native), browser extension, web and server. One seed phrase works across 37 networks (EVM chains, Bitcoin, Solana, TON, Tron, NEAR, Zcash). Swaps, bridges, staking and lending are separate protocol modules (37 today), so a wallet ships only what it uses. Safety is on by default: on EVM chains and Solana (beta) a transaction is decoded, simulated and shown in plain words before the user signs, token approvals are checked, and keys stay on the device. The project is 65 npm packages published with provenance, covered by 10,934 tests, with 272 security fixes shipped so far. There is no backend and no account: a developer installs the packages and owns the whole wallet. It is used in production by cp0x Swap (swap.cp0x.com). Funding pays for maintenance and security fixes, so that small teams and solo developers can ship a safe wallet without building the key handling and signing logic themselves.",
+      "description": "Any Wallet Kit (AWK) is a modular TypeScript SDK for building self-custodial wallets: mobile (React Native), browser extension, web and server. One seed phrase works across 37 networks (EVM chains, Bitcoin, Solana, TON, Tron, NEAR, Zcash). Swaps, bridges, staking and lending are separate protocol modules (39 today), so a wallet ships only what it uses. Safety is on by default: on EVM chains and Solana (beta) a transaction is decoded, simulated and shown in plain words before the user signs, token approvals are checked, and keys stay on the device. The project is 67 npm packages published with provenance, covered by 10,934 tests, with 272 security fixes shipped so far. There is no backend and no account: a developer installs the packages and owns the whole wallet. It is used in production by cp0x Swap (swap.cp0x.com). Funding pays for maintenance and security fixes, so that small teams and solo developers can ship a safe wallet without building the key handling and signing logic themselves.",
       "webpageUrl": {
         "url": "https://docs.anywallet.tech",
         "wellKnown": "https://docs.anywallet.tech/.well-known/funding-manifest-urls"
@@ -41,7 +41,7 @@
         "guid": "maintenance-year",
         "status": "active",
         "name": "One year of maintenance and security fixes",
-        "description": "Keeps the 65 packages working for a year: security fixes within days of a report, updates when networks and protocols change their APIs or contracts, dependency updates, and answers to issues from developers who build on the SDK.",
+        "description": "Keeps the 67 packages working for a year: security fixes within days of a report, updates when networks and protocols change their APIs or contracts, dependency updates, and answers to issues from developers who build on the SDK.",
         "amount": 10000,
         "currency": "USD",
         "frequency": "yearly",

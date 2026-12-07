@@ -10,6 +10,20 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-07: 1inch and UniswapX
+
+Nothing to change in an existing app. Two new packages, both for same-chain swaps on EVM chains:
+`@anywalletkit/protocol-swap2-1inch` (Classic Swap and Fusion) and `@anywalletkit/protocol-swap2-uniswapx`.
+
+- **Both need an API key, and it stays on your server.** Under React Native the providers refuse a key. The backend
+  runs the provider behind `createSwap2Handler`; the app runs `remoteProvider` with the package's pins
+  (`oneInchPins`, `oneInchFusionPins`, `uniswapXPins`), so every build is checked on the device before it is signed.
+- **UniswapX has a minimum order.** The Trading API quotes a UniswapX order only above about 300 to 400 USD of input,
+  whatever the token; below that the provider answers no route and another provider takes the swap.
+- **UniswapX and Fusion sell ERC-20 tokens only.** To sell the native coin, wrap it first.
+- **Deploy the backend before the app**, as the section below says: an app on this release reads a 5xx on `register`
+  as "maybe placed".
+
 ## 2026-12-04: Permit2 witness orders (UniswapX)
 
 Nothing to change unless your own provider returns Permit2 orders. protocol-swap2-core now signs a
