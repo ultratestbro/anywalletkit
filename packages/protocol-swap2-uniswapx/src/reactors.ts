@@ -31,7 +31,8 @@ export const UNISWAPX_REACTORS: Readonly<Record<number, Readonly<Partial<Record<
  * what the swapper signed, but it sets the decay start and the exclusive filler: another cosigner could hand every order
  * to one filler at the floor.
  *
- * Avalanche and Arc: read from the chain on 2026-12-07, not yet from an API answer. Every order filled through the
+ * Avalanche and Arc: read from the chain on 2026-12-07, and from the API's own orders on 2026-12-08 (five pairs through
+ * `scripts/verify-live.mjs`, each naming this cosigner and the pinned reactor). On the chain, every order filled through the
  * pinned reactor in the days before (Avalanche: 14 fills since 2026-12-05; Arc: 5 since 2026-12-03) was cut out of its
  * fill transaction, decoded with this module, hashed to the order hash of the reactor's `Fill` event, and named this
  * cosigner with a cosignature that recovers to it. `scripts/verify-live.mjs` prints the cosigner of the API's own

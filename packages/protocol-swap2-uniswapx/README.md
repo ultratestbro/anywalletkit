@@ -12,8 +12,11 @@ above about 300 to 400 USD of input, whatever the token.
 
 Avalanche and Arc came after that release. Their pins are read from the chain (2026-12-07,
 [below](#on-chain-check-of-avalanche-and-arc-2026-12-07)) and the API answers `DUTCH_V3` on both (2026-12-08). The
-read-only live check of their orders (`scripts/verify-live.mjs`, which prints the reactor and the cosigner the API's
-orders name) is not recorded here yet.
+read-only live check of their orders (`scripts/verify-live.mjs 43114,5042`, 2026-12-08) passed on five pairs: USDC
+into AVAX and into USDT on Avalanche; USDC into EURC and into WETH, and EURC into USDC, on Arc. Every order names the
+pinned reactor and the pinned cosigner, has one output, passes `uniswapXVerifyBuild`, and the digest this module signs
+equals the digest of the API's own `permitData`. A native-coin output on Arc is refused before the API is asked. No
+order has been placed with funds on these two chains.
 
 | Chain | Order type the API serves | Reactors pinned |
 |---|---|---|
