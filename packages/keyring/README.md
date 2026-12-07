@@ -72,7 +72,7 @@ BIP-39 wordlists.
 
 ## Post-quantum keys: experimental, testnets only
 
-Part of [RFC 0001](../../rfcs/0001-pqai-hash-signatures.md), Step 1. The keyring can make, store and hand out one **leanSPHINCS** key per account and chain family (`evm`, `solana`, `ton`, `tron`, `btc`, `near`, `zcash`). Each key is derived from the BIP-39 seed the account already has, as [ERC-8499](https://eips.ethereum.org/EIPS/eip-8499) does, with the account's BIP-44 index as the ERC's account: there is nothing new to back up.
+Part of [RFC 0001](https://github.com/ultratestbro/anywalletkit/blob/main/rfcs/0001-pqai-hash-signatures.md), Step 1. The keyring can make, store and hand out one **leanSPHINCS** key per account and chain family (`evm`, `solana`, `ton`, `tron`, `btc`, `near`, `zcash`). Each key is derived from the BIP-39 seed the account already has, as [ERC-8499](https://eips.ethereum.org/EIPS/eip-8499) does, with the account's BIP-44 index as the ERC's account: there is nothing new to back up.
 
 Nothing here is audited, the key types are drafts, and the signers act for testnets only. Do not put value behind these keys.
 
