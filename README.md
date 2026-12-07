@@ -7,6 +7,8 @@ modules (swap, cross-chain swap, lending, staking, approvals, names) are written
 > **Status: pre-1.0.** Versions are `0.x`: minor releases may still change the
 > API. Packages: **[npmjs.com/org/anywalletkit](https://www.npmjs.com/org/anywalletkit)**, published with provenance. Documentation: **[docs.anywallet.tech](https://docs.anywallet.tech)**.
 
+Used in production by **[cp0x Swap](https://swap.cp0x.com)**.
+
 ## Install
 
 Every package is on npm under [`@anywalletkit`](https://www.npmjs.com/org/anywalletkit), published
