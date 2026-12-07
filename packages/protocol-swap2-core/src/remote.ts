@@ -192,8 +192,9 @@ export function remoteProvider(opts: RemoteProviderOptions): CrossChainProvider 
       const status = httpRefusal(res.status, res.headers?.get?.("retry-after"));
       const info = body && status && body.reason === status.reason ? {...status, ...body} : body ?? status;
       // A signed order's registration that the backend could not confirm (its venue's answer lost, or the backend
-      // failing mid-way): the order may be live, so the engine must not treat it as refused.
-      if (action === "register" && (res.status >= 500 || /"maybeSent"\s*:\s*true/.test(text))) Object.assign(error, {maybeSent: true});
+      // failing mid-way): the order may be live, so the engine must not treat it as refused. Any other answer is the
+      // backend's refusal: marked `answered`, so that its text (a venue's "… timed out") is never read as a lost answer.
+      if (action === "register") Object.assign(error, res.status >= 500 || /"maybeSent"\s*:\s*true/.test(text) ? {maybeSent: true} : {answered: true});
       throw info ? withReason(error, info) : error;
     }
     try {

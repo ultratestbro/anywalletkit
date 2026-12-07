@@ -28,6 +28,9 @@ Nothing to change unless your own provider returns Permit2 orders. protocol-swap
 - **A lost order registration** throws `Swap2MaybeSentError` with the order's id; nothing is revoked. Behind a backend
   this needs the backend on this release (its `register` answers 502 `maybeSent`). Track the order
   with that id instead of signing again.
+- **Deploy the backend before the app.** A `remoteProvider` now reads a 5xx on `register` as "maybe placed" for every
+  typed-order provider (CoW and Omniston too), and any other answer as a refusal. A backend on the previous release
+  answers 500 when its provider refuses a registration, and an app on this release would read that as maybe placed.
 - **Cancel behind a backend.** A `remoteProvider` given `cancelTargets` asks the backend's new `cancel` action for the
   transaction and sends it only to those contracts. Deploy the backend handler from this release before you ship
   such an app.

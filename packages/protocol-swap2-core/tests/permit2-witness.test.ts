@@ -205,6 +205,18 @@ describe("Permit2 witness order execution", () => {
     expect(p.log).toEqual([`intent-1:${SIG.slice(0, 6)}`]);
   });
 
+  it("hands the hook the swap's own delivery: the chain it delivers on and its recipient, not the source chain or the account", async () => {
+    const log = fresh();
+    const PAYEE = "0x7777777777777777777777777777777777777777";
+    const seen: unknown[] = [];
+    const p = provider(typed(), {verifyPermit2Order: (o, e) => {
+      seen.push({self: e.self, recipient: e.recipient, destChain: e.destChain});
+      return verifyPermit2Order(o);
+    }});
+    await protocol(p, account(log)).swap2({...options, toChain: 1, recipient: PAYEE});
+    expect(seen).toEqual([{self: ME, recipient: PAYEE, destChain: "eip155:1"}]);
+  });
+
   it("signs what the hook rebuilt only when it is the order that was built", async () => {
     const log = fresh();
     const p = provider(typed(), {verifyPermit2Order: (o) => {
@@ -350,11 +362,31 @@ describe("Permit2 witness order execution", () => {
         expect(err).toBeInstanceOf(Swap2MaybeSentError);
         expect(log.sent.map((t) => t.data)).toEqual([approve(AMOUNT)]);
       }
-      const log = fresh();
-      const refused = Object.assign(new Error("uniswapx: the API refused the order (HTTP 400: invalid)"), {});
-      const err = await protocol(serve(async () => { throw refused; }), account(log)).swap2(options).catch((e: unknown) => e);
-      expect(err).not.toBeInstanceOf(Swap2MaybeSentError);
-      expect(log.sent.map((t) => t.data)).toEqual([approve(AMOUNT), approve(0n)]);
+      // The backend answers a refusal with 422: an answer, whatever its words ("timed out" is how a lost one reads).
+      for (const text of ["uniswapx: the API refused the order (HTTP 400: invalid)", "uniswapx: the API refused the order (HTTP 400: order validation timed out)"]) {
+        const log = fresh();
+        const err = await protocol(serve(async () => { throw new Error(text); }), account(log)).swap2(options).catch((e: unknown) => e);
+        expect(err).not.toBeInstanceOf(Swap2MaybeSentError);
+        expect(err).toMatchObject({answered: true});
+        expect((err as {maybeSent?: boolean}).maybeSent).toBeUndefined();
+        expect(log.sent.map((t) => t.data)).toEqual([approve(AMOUNT), approve(0n)]);
+      }
+    });
+
+    it("the stub marks a registration's outcome: a 5xx or `maybeSent` may be placed, any other answer is a refusal", async () => {
+      const answer = async (status: number, body: unknown): Promise<{maybeSent?: boolean; answered?: boolean}> => {
+        const stub = remoteProvider({name: "uniswapx", baseUrl: "https://api.example.test/swap2", fetchImpl: (async () => new Response(JSON.stringify(body), {status})) as unknown as typeof fetch});
+        try { await stub.registerSignedOrder!("intent-1", "0x00"); } catch (e) { return e as {maybeSent?: boolean; answered?: boolean}; }
+        throw new Error("the registration was not refused");
+      };
+      expect(await answer(502, {error: "the order may have been placed", maybeSent: true})).toMatchObject({maybeSent: true});
+      expect(await answer(500, {error: "internal error"})).toMatchObject({maybeSent: true});
+      expect((await answer(504, {error: "gateway timeout"})).answered).toBeUndefined();
+      for (const [status, body] of [[422, {error: "uniswapx: the API refused the order (HTTP 400: order validation timed out)"}], [400, {error: "signature: not a hex signature"}], [403, {error: "swap id was not issued to this caller"}], [408, {error: "Request Timeout"}], [429, {error: "rate limited"}]] as const) {
+        const err = await answer(status, body);
+        expect(err).toMatchObject({answered: true});
+        expect(err.maybeSent).toBeUndefined();
+      }
     });
 
     it("signs a stub's order with the app's pins", async () => {
@@ -393,6 +425,27 @@ describe("Permit2 witness order execution", () => {
       expect(asked).toEqual([["intent-1", {owner: ME, onchain: true}]]);
       expect(log.sent).toEqual([expect.objectContaining({to: PERMIT2_ADDRESS, data})]);
       await expect(protocol(stub([REACTOR]), account(log)).cancelSwap2(id, account(log) as never, {onchain: true})).rejects.toThrow(/is not a contract 'uniswapx' declares/);
+    });
+
+    it("behind a backend: a provider that was switched off still builds the cancellation, and nothing else", async () => {
+      const log = fresh();
+      const data = permit2InvalidateNonceData(7n);
+      let on = true;
+      const backend = provider(typed(), {name: "uniswapx", enabled: () => on, buildCancel: async () => cancelTx(data)});
+      const handle = createSwap2Handler({providers: [backend], sealSecret: "s".repeat(32), guard: () => {}});
+      const fetchImpl = (async (url: string, init: RequestInit) => {
+        const res = await handle(String(url).split("/").pop()! as never, JSON.parse(String(init.body)), "u");
+        return new Response(JSON.stringify(res.body), {status: res.status, headers: {"content-type": "application/json"}});
+      }) as unknown as typeof fetch;
+      const stub = remoteProvider({name: "uniswapx", baseUrl: "https://api.example.test/swap2", fetchImpl, supportsSameChain: true, cancelTargets: () => [PERMIT2_ADDRESS]});
+      const request = {sourceChain: "eip155:8453", sourceToken: "USDC", destChain: "eip155:8453", destToken: WETH, amountIn: AMOUNT.toString(), destAddress: ME, dry: false} as const;
+      const {intentId} = (await stub.getQuote(request))!;
+      on = false;
+      const id = `awk1.uniswapx.${encodeURIComponent(intentId).replace(/\./g, "%2E")}`;
+      expect(await protocol(stub, account(log)).cancelSwap2(id, account(log) as never, {onchain: true})).toMatchObject({mode: "onchain"});
+      expect(log.sent).toEqual([expect.objectContaining({to: PERMIT2_ADDRESS, data})]);
+      await expect(stub.getQuote(request)).rejects.toThrow(/403 .*is disabled/);
+      await expect(stub.trackIntent({intentId})).rejects.toThrow(/403 .*is disabled/);
     });
 
     it("refuses any other Permit2 call as a cancellation: lockdown, a whole word of nonces, two bits, no bit, trailing bytes", async () => {

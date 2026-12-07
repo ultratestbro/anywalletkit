@@ -178,7 +178,9 @@ export function createSwap2Handler<C = unknown>(opts: Swap2HandlerOptions<C>): (
 
       const provider = byName.get(providerName);
       if (!provider) return fail(404, `unknown provider '${providerName}'`);
-      if (!provider.enabled()) return fail(403, `provider '${providerName}' is disabled`, {reason: "policy_refused"});
+      // A provider that was switched off still builds the cancellation of an order it placed: the app checks its
+      // target and calldata, and the account pays for it (`cancelSwap2`: cancelling stays available).
+      if (!provider.enabled() && act !== "cancel") return fail(403, `provider '${providerName}' is disabled`, {reason: "policy_refused"});
 
       switch (act) {
         case "quotes": {
