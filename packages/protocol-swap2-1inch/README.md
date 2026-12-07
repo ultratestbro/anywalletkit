@@ -1,12 +1,18 @@
 # @anywalletkit/protocol-swap2-1inch
 
 1inch Classic Swap (API v6.1) as a same-chain swap2 provider: exact-input swaps routed by 1inch and settled through
-the pinned Aggregation Router V6 on Ethereum, Base, BNB Chain, Polygon and Robinhood Chain.
+the pinned Aggregation Router V6 on Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism, Gnosis, Linea and Robinhood
+Chain.
 
 Status: released in 0.1.0 (issue #77). Classic Swap and Fusion (gasless Dutch-auction orders, below). Checked
 read-only against the live API (2026-12-02/03 and 2026-12-07: Classic quotes and builds, Fusion quotes and orders built
 on the device) and with funds on Base on 2026-12-07: a Classic swap of USDC into ETH and a Fusion order of USDC into
 WETH, each with an exact approval that the swap used up.
+
+Arbitrum, Optimism, Gnosis and Linea were added on 2026-12-08, Classic Swap and Fusion. Their pins were read that day
+on-chain and on Sourcify ([below](#arbitrum-optimism-gnosis-and-linea-2026-12-08)), and the API names the pinned router
+(`/approve/spender`) and the pinned settlement (the Fusion quoter) on each. No swap has been made with funds on these
+four chains yet.
 
 ## Use
 
@@ -67,10 +73,12 @@ Standalone (Node, key in the process): `new OneInchSwap2Protocol(account, {fromC
   is shown: each pool's `token0()` / `token1()` (and `fee()`) give, with a pinned factory and its creation-code hash,
   exactly the pool's address (CREATE2), and the pools chain from the input (the wrapped native coin for `ethUnoswap*`)
   to the output. Pinned factories (`ONEINCH_CHAINS`, each checked on-chain): the router's own UniswapV3 factory, and
-  Uniswap V2, SushiSwap, PancakeSwap V2 (BNB Chain) and QuickSwap V2 (Polygon). Curve pools are refused (coins by index,
-  no single factory), as is `unoswap*` on Robinhood Chain (no pinned factory: the router's UniswapV3 factory has no code
-  there). Behind a backend `oneInchPins` refuses `unoswap*` routes; `oneInchRemotePins({rpcUrls})` proves their pools
-  with the app's own RPC (`verifyBuild`).
+  Uniswap V2, SushiSwap, PancakeSwap V2 (BNB Chain) and QuickSwap V2 (Polygon); the table under [Routers](#routers)
+  lists them per chain. Curve pools are refused (coins by index, no single factory). So is a UniswapV3 pool on Gnosis,
+  Linea and Robinhood Chain, where the address the router takes for its UniswapV3 factory is no factory (no code on
+  Gnosis and Robinhood Chain, another contract on Linea); Robinhood Chain has no pinned UniswapV2 factory either, so
+  every `unoswap*` is refused there. Behind a backend `oneInchPins` refuses `unoswap*` routes;
+  `oneInchRemotePins({rpcUrls})` proves their pools with the app's own RPC (`verifyBuild`).
 - Refused by name: `clipperSwap*` (the router hands the input to the `clipperExchange` the calldata names and checks
   nothing after), the Limit Order Protocol fills and `permitAndCall`.
 - Every execution quote is simulated before the user pays for anything: a native input with a balance override; a token
@@ -101,19 +109,34 @@ Standalone (Node, key in the process): `new OneInchSwap2Protocol(account, {fromC
 
 | Chain | Router | |
 |---|---|---|
-| Ethereum, Base, BNB Chain, Polygon | `0x111111125421cA6dc452d289314280a0f8842A65` | canonical V6, verified source (Sourcify) |
+| Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism, Gnosis, Linea | `0x111111125421cA6dc452d289314280a0f8842A65` | canonical V6, verified source (Sourcify) |
 | Robinhood Chain | `0x5A705DE8982235a7fa45bB83dCaCf03a211389C7` | chain-specific V6 deployment: the API encodes swaps there and names it in `/approve/spender`; 1inch's help center lists it as the 1inch Router for chain 4663. Its own source is not published, but its code is **proven** to be the verified `AggregationRouterV6.robinhood.sol` (Sourcify, the canonical address on 4663, solc 0.8.30) with both `_PERMIT2` constants zeroed: compiled so, it matches byte for byte apart from the immutables (chain id, itself, the EIP-712 name and version, WETH) and the metadata hash. `scripts/verify-robinhood-router.mjs` reproduces it and asserts every immutable occurrence: chain id 4663, its own address, `ONEINCH_CHAINS[4663].wrappedNative`, and the EIP-712 domain "1inch Aggregation Router" / "6" for that address. Same `swap()` minimum check and `dex` layout as the other chains; every Permit2 path reverts there. The canonical address also has code on Robinhood Chain (another owner) and is refused there, also in the history |
 
-`watch.json` follows each router's code and owner, the docs pages and the Robinhood address page.
+The pool factories an `unoswap*` route may use, per chain:
+
+| Chain | UniswapV3 (the router's own factory) | UniswapV2-style |
+|---|---|---|
+| Ethereum | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | Uniswap V2, SushiSwap |
+| Base | `0x33128a8fC17869897dcE68Ed026d694621f6FDfD` | Uniswap V2, SushiSwap |
+| BNB Chain | `0xdB1d10011AD0Ff90774D0C6Bb92e5C5c8b4461F7` | PancakeSwap V2, Uniswap V2, SushiSwap |
+| Polygon | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | QuickSwap V2, SushiSwap, Uniswap V2 |
+| Arbitrum | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | Uniswap V2, SushiSwap |
+| Optimism | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | Uniswap V2, SushiSwap |
+| Gnosis | none: no code at the router's factory address | SushiSwap |
+| Linea | none: another contract (`Recover`) at the router's factory address | Uniswap V2, SushiSwap |
+| Robinhood Chain | none: no code at the router's factory address | none |
+
+`watch.json` follows each router's code and owner, each Fusion settlement's code and owner, the docs pages and the
+Robinhood address page.
 
 ## Live check (read-only, 2026-12-02)
 
 `ONEINCH_API_KEY=… node scripts/verify-live.mjs` (nothing is signed or sent):
 
 - every pinned router has code with `swap()`, is not paused, and is what `/approve/spender` names;
-- 55 of 55 `/swap` answers (stablecoin ↔ native, stablecoin → other catalog tokens, $1 – $1,000, five chains) were
-  the generic `swap()` to the pinned router — none `unoswap*`, also with `protocols` narrowed to a single Uniswap V3
-  route, without `excludePMMs`, or with only the required parameters; each minimum was exactly
+- 55 of 55 `/swap` answers (stablecoin ↔ native, stablecoin → other catalog tokens, $1 – $1,000, the five chains pinned
+  then) were the generic `swap()` to the pinned router — none `unoswap*`, also with `protocols` narrowed to a single
+  Uniswap V3 route, without `excludePMMs`, or with only the required parameters; each minimum was exactly
   `floor(dstAmount × (1 − slippage))`. With this key 1inch charged its fee on every pair, which only the executor of
   `swap()` can take: a key without 1inch's fee may well be answered with `unoswap*`, which this module accepts
   once its pools are proven (above);
@@ -121,15 +144,34 @@ Standalone (Node, key in the process): `new OneInchSwap2Protocol(account, {fromC
 - `unoswap*` from other integrators on-chain (2026-12-03, 23 recent calls on Ethereum and Polygon): 18 accepted, every
   pool proven (Uniswap V3, Uniswap V2, SushiSwap, QuickSwap V2, chains of two pools); refused: 4 with an 8-byte tag
   (another integrator's, never this API's), 1 through a pair of an unpinned 6-pair fork;
-- execution quotes through the provider pass `checkOneInchTransaction`, `oneInchVerifyQuote` and the simulation on all
-  five chains, both directions.
+- execution quotes through the provider pass `checkOneInchTransaction`, `oneInchVerifyQuote` and the simulation on
+  those five chains, both directions.
+
+### Arbitrum, Optimism, Gnosis and Linea (2026-12-08)
+
+Read without a key on 2026-12-08, from two RPC operators per chain and from Sourcify:
+
+- the router at the canonical address has code with `swap()`, is not paused, and answers `eip712Domain()` with "1inch
+  Aggregation Router" / "6", its own address and the chain's id; its source is an exact match on Sourcify
+  (`AggregationRouterV6`, solc 0.8.23), built with the chain's wrapped native coin (WETH on Arbitrum, Optimism and Linea,
+  WXDAI on Gnosis);
+- the factories: on Arbitrum and Optimism the router's UniswapV3 factory holds the four wrapped-native / USDC pools
+  (fees 0.01 %, 0.05 %, 0.3 %, 1 %) at their CREATE2 addresses; for every pinned UniswapV2-style factory the first and
+  the last pair of `allPairs` are its CREATE2 children with the pinned creation-code hash;
+- the Fusion settlement `0x2Ad5…1Ef5` is an exact match on Sourcify as `SimpleSettlement`, built with the canonical
+  router and the chain's wrapped native coin, with `postInteraction` and both amount getters in its code.
+
+With the key, the same day: `/approve/spender` names the canonical router and the Fusion quoter names `0x2Ad5…1Ef5` on
+all four.
 
 ## Tests
 
 `tests/fixtures.test.ts` runs the module on real answers (`fixtures/quotes/*.json`: the request and the `/swap` and
-`/quote` answers, verbatim, no key), on all five chains: the provider must ask exactly the recorded request and accept
+`/quote` answers, verbatim, no key), on all nine chains: the provider must ask exactly the recorded request and accept
 the answers. `tests/fusion-provider.test.ts` does the same with recorded Fusion quotes (`fixtures/fusion/*.json`), and
-runs a Fusion swap through the swap2 engine with an account that signs with a real key. Re-record with `ONEINCH_API_KEY=… node scripts/record-fixtures.mjs` (read-only). `examples/hermes-smoke`
+runs a Fusion swap through the swap2 engine with an account that signs with a real key. Re-record with
+`ONEINCH_API_KEY=… node scripts/record-fixtures.mjs` (read-only; `--only 'arbitrum|optimism'` records the cases whose
+name or chain id matches and leaves the others). `examples/hermes-smoke`
 runs the key refusal, the calldata checks, the fee parsing and a CREATE2 pool proof in the Hermes VM.
 
 ## Activity
@@ -183,9 +225,10 @@ or route a user's calls to the same one.
   minimum — provided the receiver is the user (the order's `receiver`, or the extension's custom receiver behind the
   settlement), the salt commits to the extension, and the extension makes no other call.
 - `checkFusionOrder` refuses unless: the settlement is pinned for the chain (`FUSION_SETTLEMENTS`: each verified on
-  Sourcify as `SimpleSettlement`, with the chain's router built in; Ethereum `0x3997…678e`, Base / BNB Chain / Polygon
-  `0x2Ad5…1Ef5`, Robinhood Chain `0xb55b…bd13`); the extension holds only the two equal amount getters and the
-  post-interaction (no predicate, permit, pre-interaction, custom data or chained call) and re-encodes byte for byte;
+  Sourcify as `SimpleSettlement`, with the chain's router built in; Ethereum `0x3997…678e`, Base / BNB Chain / Polygon /
+  Arbitrum / Optimism / Gnosis / Linea `0x2Ad5…1Ef5`, Robinhood Chain `0xb55b…bd13`); the extension holds only the two
+  equal amount getters and the post-interaction (no predicate, permit, pre-interaction, custom data or chained call)
+  and re-encodes byte for byte;
   the salt's low 160 bits are its hash; maker, input token and amount are the request's; the taker asset is the output
   (the wrapped native coin, unwrapped, for a native output); the minimum is at least the floor; the maker traits set no
   sender restriction, Permit2, pre-interaction, epoch or series; the auction ends within 15 minutes and the order expires

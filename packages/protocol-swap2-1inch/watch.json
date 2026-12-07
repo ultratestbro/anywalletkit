@@ -100,6 +100,70 @@
       "label": "1inch router owner() \u00b7 Robinhood Chain (who can pause the router)"
     },
     {
+      "id": "router-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "label": "1inch AggregationRouterV6 \u00b7 Arbitrum"
+    },
+    {
+      "id": "router-owner-arbitrum",
+      "type": "evm-call",
+      "chainId": 42161,
+      "to": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch router owner() \u00b7 Arbitrum (who can pause the router)"
+    },
+    {
+      "id": "router-optimism",
+      "type": "evm-code",
+      "chainId": 10,
+      "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "label": "1inch AggregationRouterV6 \u00b7 Optimism"
+    },
+    {
+      "id": "router-owner-optimism",
+      "type": "evm-call",
+      "chainId": 10,
+      "to": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch router owner() \u00b7 Optimism (who can pause the router)"
+    },
+    {
+      "id": "router-gnosis",
+      "type": "evm-code",
+      "chainId": 100,
+      "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "label": "1inch AggregationRouterV6 \u00b7 Gnosis"
+    },
+    {
+      "id": "router-owner-gnosis",
+      "type": "evm-call",
+      "chainId": 100,
+      "to": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch router owner() \u00b7 Gnosis (who can pause the router)"
+    },
+    {
+      "id": "router-linea",
+      "type": "evm-code",
+      "chainId": 59144,
+      "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "label": "1inch AggregationRouterV6 \u00b7 Linea"
+    },
+    {
+      "id": "router-owner-linea",
+      "type": "evm-call",
+      "chainId": 59144,
+      "to": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch router owner() \u00b7 Linea (who can pause the router)"
+    },
+    {
       "id": "fusion-settlement-ethereum",
       "type": "evm-code",
       "chainId": 1,
@@ -178,6 +242,70 @@
       "signature": "owner()",
       "decode": "address",
       "label": "1inch Fusion settlement owner() \u00b7 Robinhood Chain"
+    },
+    {
+      "id": "fusion-settlement-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Arbitrum"
+    },
+    {
+      "id": "fusion-settlement-owner-arbitrum",
+      "type": "evm-call",
+      "chainId": 42161,
+      "to": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Arbitrum"
+    },
+    {
+      "id": "fusion-settlement-optimism",
+      "type": "evm-code",
+      "chainId": 10,
+      "address": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Optimism"
+    },
+    {
+      "id": "fusion-settlement-owner-optimism",
+      "type": "evm-call",
+      "chainId": 10,
+      "to": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Optimism"
+    },
+    {
+      "id": "fusion-settlement-gnosis",
+      "type": "evm-code",
+      "chainId": 100,
+      "address": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Gnosis"
+    },
+    {
+      "id": "fusion-settlement-owner-gnosis",
+      "type": "evm-call",
+      "chainId": 100,
+      "to": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Gnosis"
+    },
+    {
+      "id": "fusion-settlement-linea",
+      "type": "evm-code",
+      "chainId": 59144,
+      "address": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Linea"
+    },
+    {
+      "id": "fusion-settlement-owner-linea",
+      "type": "evm-call",
+      "chainId": 59144,
+      "to": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Linea"
     },
     {
       "id": "fusion-sdk",

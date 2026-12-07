@@ -6,7 +6,7 @@ import {fileURLToPath} from "node:url";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import type {QuoteParams} from "@anywalletkit/protocol-swap2-core/types";
 import {oneInchProvider} from "../src/provider.js";
-import {ONEINCH_NATIVE, checkOneInchTransaction, oneInchRouter, oneInchVerifyQuote} from "../src/router.js";
+import {ONEINCH_CHAINS, ONEINCH_NATIVE, checkOneInchTransaction, oneInchRouter, oneInchVerifyQuote} from "../src/router.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -45,8 +45,9 @@ function replay(r: Recording, asked: {path: string; query: Record<string, string
 const provider = (r: Recording) => oneInchProvider({apiKey: "recorded", rpcUrls: {[r.request.chainId]: ["https://rpc.test"]}});
 
 describe("real 1inch answers (fixtures/quotes)", () => {
-  it("has recordings on all five chains", () => {
-    expect(new Set(RECORDINGS.map((r) => r.request.chainId))).toEqual(new Set([1, 56, 137, 4663, 8453]));
+  it("has recordings on every pinned chain (nine)", () => {
+    expect([...new Set(RECORDINGS.map((r) => r.request.chainId))].sort((a, b) => a - b)).toEqual([1, 10, 56, 100, 137, 4663, 8453, 42161, 59144]);
+    expect(new Set(RECORDINGS.map((r) => r.request.chainId))).toEqual(new Set(Object.keys(ONEINCH_CHAINS).map(Number)));
   });
 
   for (const r of RECORDINGS) {

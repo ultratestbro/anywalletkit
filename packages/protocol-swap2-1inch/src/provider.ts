@@ -133,7 +133,7 @@ export interface OneInchFee {
  * `feePercent`. Taken from the input inside the swap, so the quoted output is already net of it. Strict on purpose — a
  * quote whose fee cannot be read is refused, never shown as free: the fee token must be the input token (1inch's native
  * sentinel for the native coin), the percent at most 3, and the amount exactly `floor(amount × percent / 100)` (one
- * unit either way for rounding; every live answer on the five chains matched to the unit, 2026-12-03). The reason
+ * unit either way for rounding; every live answer on the five chains pinned then matched to the unit, 2026-12-03). The reason
  * otherwise.
  */
 export function oneInchFee(body: Record<string, unknown> | null, tokenIn: string, amountIn: bigint): OneInchFee | string {

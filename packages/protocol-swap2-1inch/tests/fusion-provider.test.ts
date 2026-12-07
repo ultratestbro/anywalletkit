@@ -68,8 +68,16 @@ async function quote(r: Recording, over: Record<string, unknown> = {}, w: World 
 }
 
 describe("Fusion on real quoter answers (fixtures/fusion)", () => {
-  it("has a recording on all five chains, each naming the pinned settlement", () => {
-    expect(new Set(RECORDINGS.map((r) => r.request.chainId))).toEqual(new Set([1, 56, 137, 4663, 8453]));
+  it("pins one settlement on every chain of ONEINCH_CHAINS", () => {
+    expect(Object.keys(FUSION_SETTLEMENTS).map(Number).sort((a, b) => a - b)).toEqual(Object.keys(ONEINCH_CHAINS).map(Number).sort((a, b) => a - b));
+    for (const id of [8453, 56, 137, 42161, 10, 100, 59144]) expect(FUSION_SETTLEMENTS[id]).toEqual(["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"]);
+    expect(FUSION_SETTLEMENTS[1]).toEqual(["0x399740157391A9f1bF4E9921a8834f9Bc8f2678e"]);
+    expect(FUSION_SETTLEMENTS[4663]).toEqual(["0xb55ba9617DAfaE1236313C3Cb7806439CEefBD13"]);
+    for (const id of [42161, 10, 100, 59144]) expect(oneInchFusionPins.spenders(`eip155:${id}`)).toEqual([ONEINCH_CHAINS[id]!.router]);
+  });
+
+  it("has a recording on every pinned chain (nine), each naming the pinned settlement", () => {
+    expect([...new Set(RECORDINGS.map((r) => r.request.chainId))].sort((a, b) => a - b)).toEqual([1, 10, 56, 100, 137, 4663, 8453, 42161, 59144]);
     for (const r of RECORDINGS) expect(FUSION_SETTLEMENTS[r.request.chainId]!.map((s) => s.toLowerCase())).toContain(r.quote.settlementAddress.toLowerCase());
   });
 

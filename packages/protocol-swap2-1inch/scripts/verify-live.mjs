@@ -18,9 +18,14 @@ import {ONEINCH_CHAINS, ONEINCH_NATIVE, ONEINCH_REFUSED_SELECTORS, ONEINCH_SWAP_
 
 const args = process.argv.slice(2);
 const ONLY = args.includes("--only") ? new RegExp(args[args.indexOf("--only") + 1], "i") : null;
+// Each answers eth_call with a balance override (the native-input simulation) and eth_simulateV1 (the approval and the
+// swap as one block), checked 2026-12-08 for the four chains of the second line. On Linea rpc.linea.build has no
+// eth_simulateV1, so the publicnode endpoint is the default there.
 const PUBLIC_RPC = {
   1: "https://ethereum-rpc.publicnode.com", 8453: "https://base-rpc.publicnode.com", 56: "https://bsc-rpc.publicnode.com",
   137: "https://polygon-bor-rpc.publicnode.com", 4663: "https://rpc.mainnet.chain.robinhood.com",
+  42161: "https://arbitrum-one-rpc.publicnode.com", 10: "https://optimism-rpc.publicnode.com", 100: "https://gnosis-rpc.publicnode.com",
+  59144: "https://linea-rpc.publicnode.com",
 };
 const rpcFor = (id) => process.env[`RPC_${id}`] || PUBLIC_RPC[id];
 const ids = Object.keys(ONEINCH_CHAINS).map(Number).filter((id) => !ONLY || ONLY.test(`${id} ${ONEINCH_CHAINS[id].name}`));

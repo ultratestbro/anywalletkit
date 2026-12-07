@@ -25,8 +25,8 @@ const refused = (t: ReturnType<typeof tx>, exp: ExpectedOneInchSwap = expected) 
 };
 
 describe("router constants", () => {
-  it("pins the issue's five chains and the V6 swap() selector", () => {
-    expect(Object.keys(ONEINCH_CHAINS).map(Number).sort((a, b) => a - b)).toEqual([1, 56, 137, 4663, 8453]);
+  it("pins nine chains and the V6 swap() selector", () => {
+    expect(Object.keys(ONEINCH_CHAINS).map(Number).sort((a, b) => a - b)).toEqual([1, 10, 56, 100, 137, 4663, 8453, 42161, 59144]);
     expect(Object.entries(ONEINCH_CHAINS).filter(([, c]) => c.router !== ONEINCH_ROUTER_V6).map(([id]) => Number(id))).toEqual([4663]);
     expect(ONEINCH_SWAP_SELECTOR).toBe("0x07ed2379");
     expect(ONEINCH_RETURN_NOT_ENOUGH).toBe(toFunctionSelector("ReturnAmountIsNotEnough(uint256,uint256)"));
@@ -64,6 +64,30 @@ describe("checkOneInchTransaction", () => {
     expect(refused(tx(leg, {to: ONEINCH_ROUTER_V6}), rh)).toMatchObject({reason: "vault_mismatch"});
     expect(refused(tx({}, {to: ONEINCH_ROUTER_ROBINHOOD}))).toMatchObject({reason: "vault_mismatch"});
     expect(refused(tx({...leg, executor: ONEINCH_ROUTER_ROBINHOOD}, {to: ONEINCH_ROUTER_ROBINHOOD}), rh)?.message).toMatch(/executor/);
+  });
+
+  it("Arbitrum, Optimism, Gnosis and Linea: the canonical router, the chain's wrapped native coin, a UniswapV3 factory only where the router's is one", () => {
+    const pins = [
+      {id: 42161, name: "Arbitrum", wrapped: "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", usdc: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", v3: "0x1F98431c8aD98523631AE4a59f267346ea31F984", v2: ["Uniswap V2", "SushiSwap"]},
+      {id: 10, name: "Optimism", wrapped: "0x4200000000000000000000000000000000000006", usdc: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", v3: "0x1F98431c8aD98523631AE4a59f267346ea31F984", v2: ["Uniswap V2", "SushiSwap"]},
+      {id: 100, name: "Gnosis", wrapped: "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d", usdc: "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0", v3: undefined, v2: ["SushiSwap"]},
+      {id: 59144, name: "Linea", wrapped: "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f", usdc: "0x176211869cA2b568f2A7D4EE941E073a821EE1ff", v3: undefined, v2: ["Uniswap V2", "SushiSwap"]},
+    ];
+    for (const pin of pins) {
+      const chain = ONEINCH_CHAINS[pin.id]!;
+      expect(chain).toMatchObject({name: pin.name, router: ONEINCH_ROUTER_V6, wrappedNative: pin.wrapped});
+      expect(chain.uniswapV3?.factory).toBe(pin.v3);
+      expect(chain.uniswapV2.map((f) => f.name)).toEqual(pin.v2);
+      expect(oneInchPins.callTargets(`eip155:${pin.id}`)).toEqual([ONEINCH_ROUTER_V6]);
+      expect(oneInchPins.spenders(`eip155:${pin.id}`)).toEqual([ONEINCH_ROUTER_V6]);
+      // A token sale, a native-coin sale and a sale for the native coin through the canonical router; nothing else.
+      const exp = {...expected, chainId: pin.id, tokenIn: pin.usdc, tokenOut: pin.wrapped};
+      const leg = {srcToken: pin.usdc, dstToken: pin.wrapped};
+      expect(refused(tx(leg), exp)).toBeNull();
+      expect(refused(tx({srcToken: ONEINCH_NATIVE, dstToken: pin.usdc}, {value: IN}), {...exp, tokenIn: ZERO, tokenOut: pin.usdc})).toBeNull();
+      expect(refused(tx({...leg, dstToken: ONEINCH_NATIVE}), {...exp, tokenOut: ZERO})).toBeNull();
+      expect(refused(tx(leg, {to: ONEINCH_ROUTER_ROBINHOOD}), exp)).toMatchObject({reason: "vault_mismatch"});
+    }
   });
 
   it("refuses clipper, LOP fills, permitAndCall and any other selector by name", () => {

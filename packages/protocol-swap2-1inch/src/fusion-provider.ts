@@ -35,6 +35,13 @@ const UINT256_MAX = (1n << 256n) - 1n;
  * each verified on Sourcify as limit-order-settlement's `SimpleSettlement` (exact match), with `postInteraction` in its
  * code and the chain's pinned router built in as its Limit Order Protocol. Ethereum's is a newer deployment than the
  * repository's `Settlement` at 0x2Ad5…; Robinhood Chain's is bound to its chain-specific router.
+ *
+ * Arbitrum, Optimism, Gnosis and Linea (added 2026-12-08): the quoter names 0x2Ad5… on each (live 2026-12-08), the
+ * address 1inch's fusion-protocol repository records for them (`deployments/{arbitrum,optimistic,xdai,linea}`). On each
+ * it is an exact match on Sourcify (creation and runtime code) as `SimpleSettlement`, built with the canonical router,
+ * the access token 0xAccE55…C507 and the chain's wrapped native coin (constructor arguments and immutables of the
+ * Sourcify record). Read on 2026-12-08 from two RPC operators per chain: `postInteraction` and both amount getters are
+ * in its code, and so is the router's address.
  */
 export const FUSION_SETTLEMENTS: Readonly<Record<number, readonly string[]>> = Object.freeze({
   1: ["0x399740157391A9f1bF4E9921a8834f9Bc8f2678e"],
@@ -42,6 +49,10 @@ export const FUSION_SETTLEMENTS: Readonly<Record<number, readonly string[]>> = O
   56: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
   137: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
   4663: ["0xb55ba9617DAfaE1236313C3Cb7806439CEefBD13"],
+  42161: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
+  10: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
+  100: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
+  59144: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
 });
 /** The SDK's delay between the auction's end and the order's expiry (seconds). */
 const EXPIRATION_DELAY = 12n;
@@ -533,7 +544,7 @@ export function oneInchFusionVerifyBuild(quote: Quote, tx: UnsignedTx, params?: 
     });
     // A surplus fee may only share what a fill pays above the amount shown: an estimate under it would hand the fee
     // recipient (the backend's choice) everything above the minimum. This module's builder sets the estimate to 1inch's
-    // market amount, at or above the amount shown on every live quote (2026-12-04, all five chains, surplus fee 0).
+    // market amount, at or above the amount shown on every live quote (2026-12-04, the five chains pinned then, surplus fee 0).
     // The quote shows when the order expires; the order may not outlive it (a backend's own resolver would hold the option).
     if (quote.providerData?.expiration !== checked.expiration.toString()) return fusionNotes.note("the order's expiry is not the quote's", "policy_refused");
     const surplus = checked.extension.surplus;

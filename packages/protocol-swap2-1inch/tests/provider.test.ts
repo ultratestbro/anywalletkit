@@ -87,6 +87,10 @@ describe("oneInchProvider.getQuote — dry", () => {
     expect(p.supportsRoute({chain: "eip155:8453", token: "USDC"}, {chain: "eip155:1", token: WETH})).toBe(false);
     expect(p.supportsRoute({chain: "eip155:324", token: "USDC"}, {chain: "eip155:324", token: WETH})).toBe(false);
     expect(p.supportsChain!("eip155:4663")).toBe(true);
+    for (const id of [42161, 10, 100, 59144]) expect(p.supportsChain!(`eip155:${id}`)).toBe(true);
+    // Native ↔ wrapped is the Wrap provider's on the new chains too (WXDAI on Gnosis).
+    expect(p.supportsRoute({chain: "eip155:100", token: ZERO}, {chain: "eip155:100", token: "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"})).toBe(false);
+    expect(p.supportsRoute({chain: "eip155:100", token: "USDC"}, {chain: "eip155:100", token: ZERO})).toBe(true);
   });
 
   it("classifies API failures", async () => {

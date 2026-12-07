@@ -1,14 +1,22 @@
 #!/usr/bin/env node
-// Records real 1inch answers for tests/fixtures.test.ts and tests/fusion-fixtures.test.ts: for each case, the request the
+// Records real 1inch answers for tests/fixtures.test.ts and tests/fusion-provider.test.ts: for each case, the request the
 // module makes and the API's answers, verbatim — Classic `/swap` and `/quote`, and the Fusion quoter. Read-only (nothing is signed or sent). The key comes from ONEINCH_API_KEY and
 // is never written: only the request's parameters and the answers' bodies are.
 //
-//   ONEINCH_API_KEY=… node scripts/record-fixtures.mjs
+//   ONEINCH_API_KEY=… node scripts/record-fixtures.mjs [--only REGEX]
+//
+// `--only` records the cases whose name or chain id matches (case-insensitive) and leaves the other recordings as they
+// are: `--only 'arbitrum|optimism|gnosis|linea'`. A case the API refuses is reported and the rest are still recorded;
+// the script then exits 1.
 import {writeFileSync, mkdirSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 
 const apiKey = process.env.ONEINCH_API_KEY;
 if (!apiKey) throw new Error("ONEINCH_API_KEY is not set");
+const args = process.argv.slice(2);
+const ONLY = args.includes("--only") ? new RegExp(args[args.indexOf("--only") + 1], "i") : null;
+const wanted = ([name, chainId]) => !ONLY || ONLY.test(`${name} ${chainId}`);
+let failed = 0;
 const out = fileURLToPath(new URL("../fixtures/quotes/", import.meta.url));
 mkdirSync(out, {recursive: true});
 const NATIVE = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
@@ -23,31 +31,52 @@ const CASES = [
   ["bsc-usdt-bnb", 56, "0x55d398326f99059fF775485246999027B3197955", NATIVE, "50000000000000000000"],
   ["polygon-pol-usdc", 137, NATIVE, "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", "100000000000000000000"],
   ["robinhood-usdg-eth", 4663, "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", NATIVE, "20000000"],
+  // Arbitrum, Optimism, Gnosis, Linea (added 2026-12-08): the catalog's USDC of each chain (USDC.e on Gnosis) and the
+  // native coin, both ways on Arbitrum and on Gnosis (whose native coin is xDAI, wrapped as WXDAI).
+  ["arbitrum-usdc-eth", 42161, "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", NATIVE, "100000000"],
+  ["arbitrum-eth-usdc", 42161, NATIVE, "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", "50000000000000000"],
+  ["optimism-usdc-eth", 10, "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", NATIVE, "100000000"],
+  ["gnosis-usdc-xdai", 100, "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0", NATIVE, "50000000"],
+  ["gnosis-xdai-usdc", 100, NATIVE, "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0", "50000000000000000000"],
+  ["linea-usdc-eth", 59144, "0x176211869cA2b568f2A7D4EE941E073a821EE1ff", NATIVE, "50000000"],
 ];
 const SLIPPAGE_BPS = 50;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = async (url) => {
   const res = await fetch(url, {headers: {authorization: `Bearer ${apiKey}`, accept: "application/json"}, redirect: "error", signal: AbortSignal.timeout(20_000)});
-  if (!res.ok) throw new Error(`${url.split("?")[0]}: HTTP ${res.status}`);
+  // The API's own words for a refusal (never the request: its headers carry the key).
+  if (!res.ok) throw new Error(`${url.split("?")[0]}: HTTP ${res.status} ${(await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 160)}`);
   return res.json();
 };
+/** One case: a refusal or a network error is reported, and the next case still runs. */
+const record = async (label, run) => {
+  try {
+    await run();
+  } catch (e) {
+    failed++;
+    console.log(`✗ ${label}: ${e instanceof Error ? e.message : String(e)}`);
+    await sleep(1_100);
+  }
+};
 
-for (const [name, chainId, tokenIn, tokenOut, amountIn] of CASES) {
-  // The module's own query (provider.ts swapCall), so the test can hold the provider to it.
-  const swapQuery = {src: tokenIn, dst: tokenOut, amount: amountIn, from: ME, origin: ME, receiver: ME, slippage: String(SLIPPAGE_BPS / 100), disableEstimate: "true", allowPartialFill: "false", excludePMMs: "true"};
-  const quoteQuery = {src: tokenIn, dst: tokenOut, amount: amountIn, excludePMMs: "true"};
-  const swap = await get(`https://api.1inch.com/swap/v6.1/${chainId}/swap?${new URLSearchParams(swapQuery)}`);
-  await sleep(1_100);
-  const quote = await get(`https://api.1inch.com/swap/v6.1/${chainId}/quote?${new URLSearchParams(quoteQuery)}`);
-  await sleep(1_100);
-  const recording = {
-    note: `1inch Classic Swap API v6.1 answers recorded ${new Date().toISOString()} for the request below (no key, no headers): GET /swap and GET /quote as the module asks them.`,
-    request: {chainId, tokenIn, tokenOut, amountIn, sender: ME, recipient: ME, slippageBps: SLIPPAGE_BPS, swapQuery, quoteQuery},
-    swap,
-    quote,
-  };
-  writeFileSync(`${out}${name}.json`, `${JSON.stringify(recording, null, 2)}\n`);
-  console.log(`${name}: ${swap.tx?.data?.slice(0, 10)} → ${swap.tx?.to}, fee ${quote.feePercent}%`);
+for (const [name, chainId, tokenIn, tokenOut, amountIn] of CASES.filter(wanted)) {
+  await record(name, async () => {
+    // The module's own query (provider.ts swapCall), so the test can hold the provider to it.
+    const swapQuery = {src: tokenIn, dst: tokenOut, amount: amountIn, from: ME, origin: ME, receiver: ME, slippage: String(SLIPPAGE_BPS / 100), disableEstimate: "true", allowPartialFill: "false", excludePMMs: "true"};
+    const quoteQuery = {src: tokenIn, dst: tokenOut, amount: amountIn, excludePMMs: "true"};
+    const swap = await get(`https://api.1inch.com/swap/v6.1/${chainId}/swap?${new URLSearchParams(swapQuery)}`);
+    await sleep(1_100);
+    const quote = await get(`https://api.1inch.com/swap/v6.1/${chainId}/quote?${new URLSearchParams(quoteQuery)}`);
+    await sleep(1_100);
+    const recording = {
+      note: `1inch Classic Swap API v6.1 answers recorded ${new Date().toISOString()} for the request below (no key, no headers): GET /swap and GET /quote as the module asks them.`,
+      request: {chainId, tokenIn, tokenOut, amountIn, sender: ME, recipient: ME, slippageBps: SLIPPAGE_BPS, swapQuery, quoteQuery},
+      swap,
+      quote,
+    };
+    writeFileSync(`${out}${name}.json`, `${JSON.stringify(recording, null, 2)}\n`);
+    console.log(`${name}: ${swap.tx?.data?.slice(0, 10)} → ${swap.tx?.to}, fee ${quote.feePercent}%`);
+  });
 }
 
 // Fusion: the quoter's answer for a token sale (Fusion takes no native-coin input here), as the module asks it.
@@ -59,16 +88,26 @@ const FUSION_CASES = [
   ["bsc-usdt-usdc", 56, "0x55d398326f99059fF775485246999027B3197955", "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", "50000000000000000000", 150],
   ["polygon-usdc-usdt", 137, "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", "0xc2132D05D31c914a87C6611C10748AEb04B58e8F", "30000000", 150],
   ["robinhood-usdg-eth", 4663, "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", NATIVE, "20000000", 150],
+  // Arbitrum, Optimism, Gnosis, Linea (added 2026-12-08): USDC for the native coin, which the order pays as the chain's
+  // wrapped coin, unwrapped (WETH; WXDAI on Gnosis).
+  ["arbitrum-usdc-eth", 42161, "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", NATIVE, "100000000", 150],
+  ["optimism-usdc-eth", 10, "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", NATIVE, "100000000", 150],
+  ["gnosis-usdc-xdai", 100, "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0", NATIVE, "50000000", 150],
+  ["linea-usdc-eth", 59144, "0x176211869cA2b568f2A7D4EE941E073a821EE1ff", NATIVE, "50000000", 150],
 ];
-for (const [name, chainId, tokenIn, tokenOut, amountIn, slippageBps] of FUSION_CASES) {
-  const quoteQuery = {fromTokenAddress: tokenIn, toTokenAddress: tokenOut, amount: amountIn, walletAddress: ME, enableEstimate: "true", surplus: "true", ...(slippageBps >= 110 ? {slippage: String((slippageBps - 10) / 100)} : {})};
-  const quote = await get(`https://api.1inch.com/fusion/quoter/v2.0/${chainId}/quote/receive?${new URLSearchParams(quoteQuery)}`);
-  await sleep(1_100);
-  const recording = {
-    note: `1inch Fusion quoter v2.0 answer recorded ${new Date().toISOString()} for the request below (no key, no headers), as the module asks it.`,
-    request: {chainId, tokenIn, tokenOut, amountIn, maker: ME, recipient: ME, slippageBps, quoteQuery},
-    quote,
-  };
-  writeFileSync(`${fusionOut}${name}.json`, `${JSON.stringify(recording, null, 2)}\n`);
-  console.log(`fusion ${name}: settlement ${quote.settlementAddress}, preset ${quote.recommended_preset}, end ${quote.presets?.[quote.recommended_preset]?.auctionEndAmount}`);
+for (const [name, chainId, tokenIn, tokenOut, amountIn, slippageBps] of FUSION_CASES.filter(wanted)) {
+  await record(`fusion ${name}`, async () => {
+    const quoteQuery = {fromTokenAddress: tokenIn, toTokenAddress: tokenOut, amount: amountIn, walletAddress: ME, enableEstimate: "true", surplus: "true", ...(slippageBps >= 110 ? {slippage: String((slippageBps - 10) / 100)} : {})};
+    const quote = await get(`https://api.1inch.com/fusion/quoter/v2.0/${chainId}/quote/receive?${new URLSearchParams(quoteQuery)}`);
+    await sleep(1_100);
+    const recording = {
+      note: `1inch Fusion quoter v2.0 answer recorded ${new Date().toISOString()} for the request below (no key, no headers), as the module asks it.`,
+      request: {chainId, tokenIn, tokenOut, amountIn, maker: ME, recipient: ME, slippageBps, quoteQuery},
+      quote,
+    };
+    writeFileSync(`${fusionOut}${name}.json`, `${JSON.stringify(recording, null, 2)}\n`);
+    console.log(`fusion ${name}: settlement ${quote.settlementAddress}, preset ${quote.recommended_preset}, end ${quote.presets?.[quote.recommended_preset]?.auctionEndAmount}`);
+  });
 }
+if (failed) console.log(`${failed} case(s) not recorded`);
+process.exit(failed ? 1 : 0);

@@ -31,6 +31,11 @@ import {decodeFunctionData, encodeFunctionData, getAddress, parseAbi, toFunction
  * settles through on Ethereum, Base, BNB Chain and Polygon (`/approve/spender`, live 2026-12-02). Code read on-chain
  * 2026-12-02 (`eth_getCode`, `swap()` selector present). The build differs per chain by its hard-coded wrapped-native
  * constant.
+ *
+ * Also on Arbitrum, Optimism, Gnosis and Linea (`/approve/spender`, live 2026-12-08). There the code was read on
+ * 2026-12-08 from two RPC operators per chain: the `swap()` selector is present, `paused()` is false, and
+ * `eip712Domain()` answers "1inch Aggregation Router" / "6" with this address and the chain's id. On each of the four the
+ * source is an exact match on Sourcify (creation and runtime code) as `AggregationRouterV6`, solc 0.8.23.
  */
 export const ONEINCH_ROUTER_V6 = "0x111111125421cA6dc452d289314280a0f8842A65";
 /**
@@ -59,7 +64,10 @@ export interface OneInchPoolFactory {
 /** The UniswapV3 pool creation-code hash, the router's own `_POOL_INIT_CODE_HASH` in every build (read 2026-12-03). */
 export const UNISWAP_V3_POOL_INIT_CODE_HASH = "0xe34f199b19b2b4f47f68442619d555527d244f78a3297ea89325f843f87b8b54";
 const UNISWAP_V2_PAIR = "0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f";
-/** SushiSwap's `pairCodeHash()`, read from its factory on all four chains (2026-12-03). */
+/**
+ * SushiSwap's `pairCodeHash()`, read from its factory on Ethereum, Base, BNB Chain and Polygon (2026-12-03) and on
+ * Arbitrum, Optimism, Gnosis and Linea (2026-12-08).
+ */
 const SUSHI_V2_PAIR = "0xe18a34eb0e04b04f7a0ac29a6e80748dca96319b42c54d679cb821dca90c6303";
 const PANCAKE_V2_PAIR = "0x00fb7f630766e6a796048ea87d01acd3068e8ff67d078148a3fa3f4a84f69bd5";
 
@@ -69,19 +77,37 @@ export interface OneInchChain {
   router: string;
   /** The router build's hard-coded wrapped native coin (`_WETH`): what `ethUnoswap*` wraps into and an unwrap pays out. */
   wrappedNative: string;
-  /** The UniswapV3 factory the router's swap callback derives its pools from (`_FF_FACTORY`); none where it has no code. */
+  /**
+   * The UniswapV3 factory the router's swap callback derives its pools from (`_FF_FACTORY`); none where that address is
+   * not a UniswapV3 factory (no code there, or another contract).
+   */
   uniswapV3?: OneInchPoolFactory;
   /** UniswapV2-style factories whose pairs `unoswap*` may route through. */
   uniswapV2: readonly OneInchPoolFactory[];
 }
 
 /**
- * Every chain this module quotes on (the issue's scope), with its router (code checked on-chain), the router build's
+ * Every chain this module quotes on, with its router (code checked on-chain), the router build's
  * wrapped native coin, and the factories whose pools an `unoswap*` route may use. Each factory and creation-code hash
  * was checked on-chain on 2026-12-03: the factory's first and last pair (`allPairs`), or four UniswapV3 pools of the
  * wrapped native and a stablecoin, are its CREATE2 children with that hash. The UniswapV3 factories are the router's
  * own constants. On Robinhood Chain the router's UniswapV3 factory has no code and no UniswapV2 factory is pinned, so
  * `unoswap*` is refused there.
+ *
+ * Arbitrum, Optimism, Gnosis and Linea were added on 2026-12-08, every value read that day (Sourcify, and two RPC
+ * operators per chain):
+ * - `router`: the canonical address (see `ONEINCH_ROUTER_V6`).
+ * - `wrappedNative`: the build's constructor argument and its `_WETH` immutable in the Sourcify record
+ *   (`AggregationRouterV6.arbitrum.sol`, `.optimistic.sol`, `.xdai.sol`, `.linea.sol`), present in the code on-chain. It
+ *   is also the chain's entry in 1inch's fusion-sdk (`CHAIN_TO_WRAPPER`) and in protocol-swap2-wrap's `WRAPPED_NATIVE`.
+ * - `uniswapV3` (Arbitrum, Optimism): the router's `_FF_FACTORY` constant, read from its code. The address answers
+ *   `feeAmountTickSpacing(3000)` with 60, its four wrapped-native / USDC pools (fees 100, 500, 3000, 10000) are its
+ *   CREATE2 children with the hash, and Uniswap's deployments.json lists it as the chain's UniswapV3Factory. On Gnosis
+ *   and Linea the constant is the same address, which is no factory there: no code on Gnosis, a `Recover` contract on
+ *   Linea (Sourcify). Neither has a `uniswapV3` entry, so a UniswapV3 pool of an `unoswap*` route is refused there.
+ * - `uniswapV2`: Uniswap's own UniswapV2Factory where its deployments.json lists one (Arbitrum, Optimism, Linea), and
+ *   SushiSwap's factory from the `deployments/` of sushiswap/v2-core (all four; `pairCodeHash()` read from each). For
+ *   every one, `allPairs(0)` and the last pair are CREATE2 children with the hash and answer the factory in `factory()`.
  */
 export const ONEINCH_CHAINS: Readonly<Record<number, OneInchChain>> = Object.freeze({
   1: {name: "Ethereum", router: ONEINCH_ROUTER_V6, wrappedNative: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
@@ -111,6 +137,27 @@ export const ONEINCH_CHAINS: Readonly<Record<number, OneInchChain>> = Object.fre
       {name: "Uniswap V2", factory: "0x9e5A52f57b3038F1B8EeE45F28b3C1967e22799C", initCodeHash: UNISWAP_V2_PAIR},
     ]},
   4663: {name: "Robinhood Chain", router: ONEINCH_ROUTER_ROBINHOOD, wrappedNative: "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73", uniswapV2: []},
+  42161: {name: "Arbitrum", router: ONEINCH_ROUTER_V6, wrappedNative: "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+    uniswapV3: {name: "Uniswap V3", factory: "0x1F98431c8aD98523631AE4a59f267346ea31F984", initCodeHash: UNISWAP_V3_POOL_INIT_CODE_HASH},
+    uniswapV2: [
+      {name: "Uniswap V2", factory: "0xf1D7CC64Fb4452F05c498126312eBE29f30Fbcf9", initCodeHash: UNISWAP_V2_PAIR},
+      {name: "SushiSwap", factory: "0xc35DADB65012eC5796536bD9864eD8773aBc74C4", initCodeHash: SUSHI_V2_PAIR},
+    ]},
+  10: {name: "Optimism", router: ONEINCH_ROUTER_V6, wrappedNative: "0x4200000000000000000000000000000000000006",
+    uniswapV3: {name: "Uniswap V3", factory: "0x1F98431c8aD98523631AE4a59f267346ea31F984", initCodeHash: UNISWAP_V3_POOL_INIT_CODE_HASH},
+    uniswapV2: [
+      {name: "Uniswap V2", factory: "0x0c3c1c532F1e39EdF36BE9Fe0bE1410313E074Bf", initCodeHash: UNISWAP_V2_PAIR},
+      {name: "SushiSwap", factory: "0xFbc12984689e5f15626Bad03Ad60160Fe98B303C", initCodeHash: SUSHI_V2_PAIR},
+    ]},
+  100: {name: "Gnosis", router: ONEINCH_ROUTER_V6, wrappedNative: "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d",
+    uniswapV2: [
+      {name: "SushiSwap", factory: "0xc35DADB65012eC5796536bD9864eD8773aBc74C4", initCodeHash: SUSHI_V2_PAIR},
+    ]},
+  59144: {name: "Linea", router: ONEINCH_ROUTER_V6, wrappedNative: "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f",
+    uniswapV2: [
+      {name: "Uniswap V2", factory: "0x114A43DF6C5f54EBB8A9d70Cd1951D3dD68004c7", initCodeHash: UNISWAP_V2_PAIR},
+      {name: "SushiSwap", factory: "0xFbc12984689e5f15626Bad03Ad60160Fe98B303C", initCodeHash: SUSHI_V2_PAIR},
+    ]},
 });
 
 /** The chain entry for an id, never an inherited property. */

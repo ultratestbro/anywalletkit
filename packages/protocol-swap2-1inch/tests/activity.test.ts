@@ -29,6 +29,10 @@ describe("describeOneInchActivity", () => {
     expect(describeOneInchActivity(tx(ONEINCH_ROUTER_V6, unoswapCall("unoswapTo", [BigInt(ME), BigInt(USDC), 1_000_000n, 1n, 0x1234n])), {own})).toMatchObject({kind: "swap"});
     expect(describeOneInchActivity(tx(ONEINCH_ROUTER_V6, data, "eip155:1"), {own})).toMatchObject({kind: "swap"});
     expect(describeOneInchActivity(tx(ONEINCH_ROUTER_ROBINHOOD, data, "eip155:4663"), {own})).toMatchObject({kind: "swap", subtitle: "1inch · Robinhood"});
+    for (const [chain, label] of [["eip155:42161", "Arbitrum"], ["eip155:10", "Optimism"], ["eip155:100", "Gnosis"], ["eip155:59144", "Linea"]] as const) {
+      expect(describeOneInchActivity(tx(ONEINCH_ROUTER_V6, data, chain), {own})).toMatchObject({kind: "swap", subtitle: `1inch · ${label}`});
+      expect(describeOneInchActivity(tx(ONEINCH_ROUTER_ROBINHOOD, data, chain), {own})).toBeNull();
+    }
     // Only the chain's pinned router: on Robinhood Chain the canonical address holds another owner's contract.
     expect(describeOneInchActivity(tx(ONEINCH_ROUTER_V6, data, "eip155:4663"), {own})).toBeNull();
     expect(describeOneInchActivity(tx(ONEINCH_ROUTER_ROBINHOOD, data, "eip155:8453"), {own})).toBeNull();

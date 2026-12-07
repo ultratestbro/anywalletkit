@@ -10,6 +10,19 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-08: 1inch on Arbitrum, Optimism, Gnosis and Linea
+
+Nothing to change in an existing app. `@anywalletkit/protocol-swap2-1inch` serves Classic Swap and Fusion on four more
+chains, nine in all.
+
+- **The providers quote there by default.** `oneInchProvider` and `oneInchFusionProvider` serve every pinned chain
+  unless `enabledChains` names a shorter list. To keep the earlier five, pass `enabledChains: [1, 8453, 56, 137, 4663]`.
+- **Classic Swap needs an RPC per chain.** An execution quote is simulated before it is signed, so without
+  `rpcUrls[chainId]` it is refused on that chain: add endpoints for 42161, 10, 100 and 59144 on the backend.
+- **The app and the backend both need this release for the new chains.** The app's pins (`oneInchPins`,
+  `oneInchFusionPins`) name a router there only from this release on: an older app refuses a quote on these chains, and
+  an older backend gives none. The earlier five chains are not affected.
+
 ## 2026-12-08: a typed order's extension on the execution plan
 
 Nothing to change in an existing app. For a typed order whose build has an extension (1inch Fusion, Omniston HTLC
