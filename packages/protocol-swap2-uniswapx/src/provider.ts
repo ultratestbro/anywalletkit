@@ -20,7 +20,8 @@
  *
  * The API key stays on a server: under React Native the provider refuses one. The app runs
  * `remoteProvider({name: "uniswapx", baseUrl, ...uniswapXPins})`. Native-coin sales are not supported (Permit2 moves
- * ERC-20s); a native-coin output is paid by the reactor as the coin.
+ * ERC-20s); a native-coin output is paid by the reactor as the coin, except on Arc, where the coin is USDC in 18
+ * decimals and the swap names its 6-decimal ERC-20: a native output is refused there (`UNISWAPX_NO_NATIVE_OUTPUT`).
  */
 import {getAddress, hashStruct, recoverTypedDataAddress, type Hex} from "viem";
 import type {ActivityItem, ChainTx, DescribeActivityContext} from "@anywalletkit/core";
@@ -30,13 +31,13 @@ import {httpRefusal, refusal, refusalNotes, refusalOf, type Swap2RefusalInfo, ty
 import {slippageFloor} from "@anywalletkit/protocol-swap2-core/validate";
 import type {Asset, CrossChainProvider, IntentRef, IntentStatus, Permit2OrderExpectation, Quote, QuoteParams, RemotePins, UnsignedTx} from "@anywalletkit/protocol-swap2-core/types";
 import {
-  UNISWAPX_WITNESS_TYPES, checkUniswapXOrder, decodeUniswapXOrder, uniswapXOrderFromTypedData, uniswapXPermittedAmount, uniswapXTypedData,
+  UNISWAPX_WITNESS_TYPES, checkUniswapXOrder, decodeUniswapXOrder, uniswapXNativeOutputRefused, uniswapXOrderFromTypedData, uniswapXPermittedAmount, uniswapXTypedData,
   type UniswapXOrder, type UniswapXOrderType,
 } from "./orders.js";
 import {UNISWAPX_COSIGNERS, UNISWAPX_REACTORS} from "./reactors.js";
 import {describeUniswapXActivity} from "./activity.js";
 
-export {UNISWAPX_COSIGNERS, UNISWAPX_REACTORS} from "./reactors.js";
+export {UNISWAPX_COSIGNERS, UNISWAPX_NO_NATIVE_OUTPUT, UNISWAPX_REACTORS} from "./reactors.js";
 export {UNISWAPX_FILL_SELECTORS, UNISWAPX_MODULE, describeUniswapXActivity} from "./activity.js";
 
 export const UNISWAPX_PROVIDER = "uniswapx";
@@ -242,8 +243,9 @@ export function uniswapXProvider(config: UniswapXProviderConfig = {}): CrossChai
     enabled: () => (config.enabled ?? true) && readKey(config.apiKey) !== undefined,
     supportsChain: (caip2: string) => chainIdOf(caip2) !== null,
     supportsChainPair: (from: string, to: string) => from === to && chainIdOf(from) !== null,
-    // Permit2 moves ERC-20s only: a native-coin sale is a wrap first.
-    supportsRoute: (from: Asset, to: Asset) => from.chain === to.chain && chainIdOf(from.chain) !== null && sourceAssetOf({sourceChain: from.chain, sourceToken: from.token} as QuoteParams)?.contract != null,
+    // Permit2 moves ERC-20s only: a native-coin sale is a wrap first. Arc's native coin is not an output.
+    supportsRoute: (from: Asset, to: Asset) => from.chain === to.chain && chainIdOf(from.chain) !== null && sourceAssetOf({sourceChain: from.chain, sourceToken: from.token} as QuoteParams)?.contract != null
+      && uniswapXNativeOutputRefused(chainIdOf(from.chain)!, to.token) === undefined,
 
     async getQuote(params: QuoteParams, signal?: AbortSignal): Promise<Quote | null> {
       const refuse = (why: string, info?: Swap2RefusalReason | Swap2RefusalInfo): null => {
@@ -260,6 +262,9 @@ export function uniswapXProvider(config: UniswapXProviderConfig = {}): CrossChai
       const tokenIn = getAddress(src.contract);
       const nativeOut = isNative(params.destToken);
       if (!nativeOut && !isAddr(params.destToken)) return refuse("destination token must be an EVM address", "unsupported_pair");
+      // Arc: the coin is USDC in 18 decimals. Refused here, before the API is asked.
+      const noNative = uniswapXNativeOutputRefused(chainId, params.destToken);
+      if (noNative) return refuse(noNative, "unsupported_pair");
       const tokenOut = nativeOut ? ZERO : getAddress(params.destToken);
       if (same(tokenIn, tokenOut)) return refuse("same token in and out", "unsupported_pair");
       let amountIn: bigint;
@@ -453,6 +458,8 @@ export function uniswapXVerifyPermit2Order(order: Permit2WitnessOrder, expect: P
   // The reactor pays the outputs on the source chain: a swap that asks for delivery elsewhere is not a UniswapX order
   // (an output named by the destination token's address would be paid to that address on this chain).
   if (expect.destChain !== `eip155:${chainId}`) throw refusal("unsupported_pair", `uniswapx: same-chain orders only (the swap delivers on ${String(expect.destChain).slice(0, 40)})`);
+  const noNative = uniswapXNativeOutputRefused(chainId, expect.destToken);
+  if (noNative) throw refusal("unsupported_pair", `uniswapx: ${noNative}`);
   const parsed = uniswapXOrderFromTypedData(JSON.stringify({domain: order.domain, types: order.types, primaryType: order.primaryType, message: order.message}), chainId);
   const reactor = UNISWAPX_REACTORS[chainId]?.[parsed.type];
   const cosigner = UNISWAPX_COSIGNERS[chainId];
@@ -485,6 +492,8 @@ export function uniswapXVerifyBuild(quote: Quote, tx: UnsignedTx, params?: Quote
     const reactors = UNISWAPX_REACTORS[chainId];
     const src = sourceAssetOf(params);
     if (!reactors || !src?.contract || params.sourceChain !== params.destChain) return notes.note("unsupported request", "unsupported_pair");
+    const noNative = uniswapXNativeOutputRefused(chainId, params.destToken);
+    if (noNative) return notes.note(noNative, "unsupported_pair");
     if (typeof tx.typedData !== "string") return notes.note("the build is not a UniswapX order", "policy_refused");
     if (!tx.approvalAddress || !same(tx.approvalAddress, PERMIT2_ADDRESS)) return notes.note("the order asks to approve another spender than Permit2", "vault_mismatch");
     const order = uniswapXOrderFromTypedData(tx.typedData, chainId);

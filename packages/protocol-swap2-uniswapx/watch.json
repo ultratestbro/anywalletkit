@@ -89,6 +89,34 @@
       "chainId": 4663,
       "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
       "label": "Permit2 \u00b7 Robinhood Chain"
+    },
+    {
+      "id": "reactor-dutchv3-avalanche",
+      "type": "evm-code",
+      "chainId": 43114,
+      "address": "0x00000000862cCF095823fc7576Fa6C7e6b7385ef",
+      "label": "UniswapX Dutch_V3 reactor \u00b7 Avalanche"
+    },
+    {
+      "id": "permit2-avalanche",
+      "type": "evm-code",
+      "chainId": 43114,
+      "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "label": "Permit2 \u00b7 Avalanche"
+    },
+    {
+      "id": "reactor-dutchv3-arc",
+      "type": "evm-code",
+      "chainId": 5042,
+      "address": "0x0000000015134054eA82AE0bb9fda66b36402C36",
+      "label": "UniswapX Dutch_V3 reactor \u00b7 Arc"
+    },
+    {
+      "id": "permit2-arc",
+      "type": "evm-code",
+      "chainId": 5042,
+      "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "label": "Permit2 \u00b7 Arc"
     }
   ]
 }

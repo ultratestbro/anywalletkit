@@ -10,6 +10,11 @@ the live Trading API: read-only (2026-12-04, below), and through the swap2 engin
 of the API's own `permitData`). No order has been placed with funds yet: the Trading API quotes a UniswapX order only
 above about 300 to 400 USD of input, whatever the token.
 
+Avalanche and Arc came after that release. Their pins are read from the chain (2026-12-07,
+[below](#on-chain-check-of-avalanche-and-arc-2026-12-07)) and the API answers `DUTCH_V3` on both (2026-12-08). The
+read-only live check of their orders (`scripts/verify-live.mjs`, which prints the reactor and the cosigner the API's
+orders name) is not recorded here yet.
+
 | Chain | Order type the API serves | Reactors pinned |
 |---|---|---|
 | Ethereum | Dutch V2 | `0x00000011F84B9aa48e5f8aA8B9897600006289Be` (V2), `0x0000000015757c461808EA25Eb309638B62681cf` (V3) |
@@ -17,17 +22,27 @@ above about 300 to 400 USD of input, whatever the token.
 | Arbitrum | Dutch V3 | `0xB274d5F4b833b61B340b654d600A864fB604a87c` |
 | BNB Chain | Dutch V3 | `0x00000000a55e50C71b70Db3C8B58749cd1E18eB2` |
 | Robinhood Chain | Dutch V3 | `0x000000007A1C8e570011EeDF86A2A35593013cBA` |
+| Avalanche | Dutch V3 | `0x00000000862cCF095823fc7576Fa6C7e6b7385ef` |
+| Arc | Dutch V3 | `0x0000000015134054eA82AE0bb9fda66b36402C36` |
 
 Addresses from the SDK's `REACTOR_ADDRESS_MAPPING` and UniswapX's `deployments.md`. Each has code on its chain, and
-its `permit2()` returns the canonical Permit2, `0x000000000022D473030F116dDEE9F6B43aC78BA3`. The Ethereum, Base and
-BNB Chain V3 reactors share one bytecode. Robinhood Chain's is the later Orbit build, which reads `arbBlockNumber()`.
-The cosigner is pinned per chain: `0x4449Cd34d1eb1FEDCF02A1Be3834FfDe8E6A6180` (Uniswap Labs) on every chain here.
-`watch.json` follows the reactors.
+its `permit2()` returns the canonical Permit2, `0x000000000022D473030F116dDEE9F6B43aC78BA3`. The Ethereum, Base,
+BNB Chain, Avalanche and Arc V3 reactors share one bytecode. Robinhood Chain's is the later Orbit build, which reads
+`arbBlockNumber()`. The cosigner is pinned per chain: `0x4449Cd34d1eb1FEDCF02A1Be3834FfDe8E6A6180` (Uniswap Labs) on
+every chain here. On the first five chains it is the cosigner of the API's own orders (the live checks below); on
+Avalanche and Arc it is the cosigner of the orders filled through the pinned reactor on chain. `watch.json` follows
+the reactors and Permit2.
+
+On Arc the native coin is USDC, and an order never pays it: ask for USDC as its ERC-20,
+`0x3600000000000000000000000000000000000000` ([below](#how-an-order-is-checked)).
 
 Not shipped:
 - **Priority orders.** The API returned none.
 - **Polygon.** The API answers `UniswapXNotSupportedOnChainError` there (2026-12-03 and 2026-12-04). Its V3 reactor
   `0x00000000bAB6E234db8AD638B6A6395b7c499Bc4` is noted in `src/reactors.ts`.
+- **Unichain, Monad, Ink.** Uniswap's documentation lists Dutch V3 there and the SDK's map has their reactors, but no
+  order of theirs has been read: no keyed quote, and no fill through those reactors in what was read of the chains on
+  2026-12-07 (two days on Unichain and Ink, nine hours on Monad).
 
 ## Use
 
@@ -79,6 +94,13 @@ The account needs `signTypedData`.
     no input curve. So neither the cosigner, nor a V3 gas adjustment, nor a decay can pull more;
   - there is exactly one output: the requested token (the zero address for the native coin), paid to the recipient.
     A fee output or a second payee is refused;
+  - the swap does not ask for the native coin on Arc (`unsupported_pair`). Arc's coin is USDC: the chain counts it in
+    18 decimals (`eth_getBalance`, `msg.value`) and in 6 through its ERC-20 at
+    `0x3600000000000000000000000000000000000000`, the token the catalog lists and Permit2 moves. A zero-address
+    output would be paid in 18-decimal units against a swap whose amounts are 6-decimal ones. The provider refuses
+    the request before the API is asked and `supportsRoute` is false for it; behind a backend, `uniswapXVerifyBuild`
+    and `uniswapXVerifyPermit2Order` refuse an order built for it (`UNISWAPX_NO_NATIVE_OUTPUT`,
+    `uniswapXNativeOutputRefused`);
   - the output's floor is at least the minimum (and within the user's slippage of the quote): V2 `endAmount`, V3
     `minAmount`. The cosigner can only raise outputs, so this is the least the recipient gets. What the quote shows
     as expected is where the auction starts, a value of the order itself.
@@ -116,13 +138,16 @@ The account needs `signTypedData`.
 - Signing policies: `uniswapXKnownSpenders(chainId)` labels the reactors (`knownSpenders`). A kit allowlist needs the
   reactor next to Permit2 and the token, because the policies read an order as a grant of the input to the reactor.
 - History: `describeActivity` names a filler's fill through a pinned reactor that moved the account's tokens.
-- Not supported: selling the native coin (Permit2 moves ERC-20s), exact-output swaps, integrator fees.
+- Not supported: selling the native coin (Permit2 moves ERC-20s), a native-coin output on Arc, exact-output swaps,
+  integrator fees.
 
 ## Live check (read-only, 2026-12-04)
 
 `UNISWAP_API_KEY=… node scripts/verify-live.mjs` (nothing is signed or sent, and no answer is written down): per pair,
 an execution quote, the build, `uniswapXVerifyBuild`, and the digest of the payload this module signs compared
-with the API's own `permitData`.
+with the API's own `permitData`. Each line names the routing, the reactor and the cosigner of the API's own order
+next to the pins, and the last lines say what each chain's orders named. A list of chain ids runs only their pairs
+(`node scripts/verify-live.mjs 43114,5042`).
 
 - Ethereum gets Dutch V2. Base, Arbitrum, BNB Chain and Robinhood Chain get Dutch V3. Each order goes through the
   pinned reactor and names the pinned cosigner. Polygon answers `UniswapXNotSupportedOnChainError`.
@@ -132,9 +157,30 @@ with the API's own `permitData`.
 - On every chain, the digest of the rebuilt payload equals the API's `permitData` digest.
 - Every reactor's `permit2()` is the canonical Permit2.
 
+The script also carries the pairs of Avalanche (USDC to AVAX, USDC to USDT) and Arc (USDC to EURC, USDC to WETH, EURC
+to USDC: ERC-20 outputs), and a native-coin output on Arc that must be refused before any request. Their run is not
+recorded here yet.
+
+## On-chain check of Avalanche and Arc (2026-12-07)
+
+Read from public RPC endpoints, without a key:
+
+- `eth_chainId` is 43114 and 5042. Each reactor holds 17,206 bytes of code whose hash is that of Ethereum's V3 reactor
+  (`0x8bdf6c7344be9e7a346fa45575b360362562d85575a3cecbc409cf5cd57c4e30`), and its `permit2()` returns the canonical
+  Permit2. Permit2 has code there, and its `DOMAIN_SEPARATOR()` is the chain's own `Permit2` domain.
+- Every `Fill` event of the reactors in the days before: 14 on Avalanche since 2026-12-05, 5 on Arc since 2026-12-03.
+  Each filled order was cut out of its fill transaction, decoded with this module, and hashed to the order hash of
+  its `Fill` event. All 19 name the pinned cosigner, with a cosignature that recovers to it, one output to the
+  swapper and no validation contract. For example Avalanche
+  `0x25d0795fa962b7b10047a9e61c878f8023395fb3dd956ae4a5ce75e7c4180c92` and Arc
+  `0xd19a70abc6ef01cc5d1b0d37f404da5fa073980b9b87d8cbc76ce61eb150126e`.
+- On Avalanche 9 of the 14 orders pay AVAX (a zero-address output). On Arc none pays the coin: three pay USDC as the
+  ERC-20 `0x3600…0000`, and two sell it through Permit2.
+
 The tests keep no API answer, per the Trading API Terms §2.4(g). `tests/vectors/sdk-quotes.json` holds `/quote`
 answers built with the SDK in the same shape (`scripts/sdk-vectors.cjs quotes`), and `tests/quotes.test.ts` runs them
-through the provider.
+through the provider. They cover the first five chains. The Avalanche and Arc answers of `tests/chains.test.ts` are
+built with this module's own encoder, not with the SDK.
 
 ## Tests
 

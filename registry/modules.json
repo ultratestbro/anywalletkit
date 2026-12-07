@@ -812,8 +812,10 @@
         "eip155:1",
         "eip155:56",
         "eip155:4663",
+        "eip155:5042",
         "eip155:8453",
-        "eip155:42161"
+        "eip155:42161",
+        "eip155:43114"
       ],
       "tier": "core",
       "maintainers": [
@@ -822,7 +824,7 @@
       "conformance": "0.x",
       "repo": "https://github.com/ultratestbro/anywalletkit",
       "path": "packages/protocol-swap2-uniswapx",
-      "description": "UniswapX same-chain gasless orders through the Uniswap Trading API: Dutch V2 (Ethereum) and Dutch V3 (Base, Arbitrum, BNB Chain, Robinhood Chain). The API's encoded order is decoded on the device and held to the request before the swapper signs one Permit2 witness transfer: a pinned reactor and cosigner, exactly the input (no gas adjustment or decay above it), one output of the requested token to the recipient, a floor at or above the minimum, a near deadline. Needs a Trading API key (on a backend, or supplied by the integrator).",
+      "description": "UniswapX same-chain gasless orders through the Uniswap Trading API: Dutch V2 (Ethereum) and Dutch V3 (Base, Arbitrum, BNB Chain, Robinhood Chain, Avalanche, Arc). The API's encoded order is decoded on the device and held to the request before the swapper signs one Permit2 witness transfer: a pinned reactor and cosigner, exactly the input (no gas adjustment or decay above it), one output of the requested token to the recipient, a floor at or above the minimum, a near deadline. Needs a Trading API key (on a backend, or supplied by the integrator).",
       "addedAt": "2026-12-03"
     },
     {

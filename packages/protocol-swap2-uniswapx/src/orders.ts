@@ -15,6 +15,7 @@
 import {decodeAbiParameters, encodeAbiParameters, hashTypedData, type Hex} from "viem";
 import {PERMIT2_ADDRESS} from "@anywalletkit/protocol-swap2-core";
 import {refusal} from "@anywalletkit/protocol-swap2-core/errors";
+import {UNISWAPX_NO_NATIVE_OUTPUT} from "./reactors.js";
 
 export type UniswapXOrderType = "Dutch_V2" | "Dutch_V3";
 
@@ -208,7 +209,7 @@ export interface UniswapXOrderExpectation {
   swapper: string;
   tokenIn: string;
   amountIn: bigint;
-  /** ERC-20 bought, or the zero address for the native coin. */
+  /** ERC-20 bought, or the zero address for the native coin (refused on Arc: {@link uniswapXNativeOutputRefused}). */
   tokenOut: string;
   recipient: string;
   /** The least the recipient may be paid. */
@@ -223,11 +224,23 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 /**
+ * Why a swap may not ask for `tokenOut` on `chainId`, or undefined: the native coin (the zero address, or
+ * `0xEeee…EEeE`, in any case: what the provider reads as the coin) on a chain of {@link UNISWAPX_NO_NATIVE_OUTPUT}.
+ * On Arc the coin is USDC in 18 decimals; the swap names its 6-decimal ERC-20.
+ */
+export function uniswapXNativeOutputRefused(chainId: number, tokenOut: string): string | undefined {
+  const why = /^0x(?:0{40}|e{40})$/i.test(tokenOut) ? UNISWAPX_NO_NATIVE_OUTPUT[chainId] : undefined;
+  return why === undefined ? undefined : `no native-coin output on chain ${chainId}: ${why}`;
+}
+
+/**
  * Hold a decoded order to the swap; throws a refusal naming the first field that does not match. Returns the floor the
  * recipient is paid at worst.
  */
 export function checkUniswapXOrder(order: UniswapXOrder, e: UniswapXOrderExpectation): {floor: bigint} {
-  const fail = (why: string, reason: "policy_refused" | "price_check_failed" | "vault_mismatch" | "recipient_mismatch" | "quote_expired" = "policy_refused") => refusal(reason, `uniswapx: ${why}`);
+  const fail = (why: string, reason: "policy_refused" | "price_check_failed" | "vault_mismatch" | "recipient_mismatch" | "quote_expired" | "unsupported_pair" = "policy_refused") => refusal(reason, `uniswapx: ${why}`);
+  const noNative = uniswapXNativeOutputRefused(e.chainId, e.tokenOut);
+  if (noNative) throw fail(noNative, "unsupported_pair");
   const i = order.info;
   if (!same(i.reactor, e.reactor)) throw fail(`the order names reactor ${i.reactor}, not the pinned ${order.type} reactor`, "vault_mismatch");
   if (!same(i.swapper, e.swapper)) throw fail("the swapper is not the signing account");

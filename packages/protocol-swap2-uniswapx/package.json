@@ -1,7 +1,7 @@
 {
   "name": "@anywalletkit/protocol-swap2-uniswapx",
   "version": "0.1.1",
-  "description": "UniswapX same-chain gasless orders for Any Wallet Kit: Dutch V2 and Dutch V3 orders on Ethereum, Base, Arbitrum, BNB Chain and Robinhood Chain, decoded on the device and held to the request before the swapper signs one Permit2 witness transfer.",
+  "description": "UniswapX same-chain gasless orders for Any Wallet Kit: Dutch V2 and Dutch V3 orders on Ethereum, Base, Arbitrum, BNB Chain, Robinhood Chain, Avalanche and Arc, decoded on the device and held to the request before the swapper signs one Permit2 witness transfer.",
   "license": "Apache-2.0",
   "homepage": "https://docs.anywallet.tech",
   "bugs": {
