@@ -1,0 +1,185 @@
+{
+ "module": "@anywalletkit/protocol-swap2-uniswapx",
+ "sources": {
+  "sdk-reactors": {
+   "type": "http-text",
+   "target": {
+    "url": "https://raw.githubusercontent.com/Uniswap/sdks/main/sdks/uniswapx-sdk/src/constants.ts"
+   },
+   "value": "0b6f9d0466c2e026f1502f5f35691eda5827c047e4746bfc7b52db9ad99a2030",
+   "meta": {
+    "hash": "0b6f9d0466c2e026",
+    "chars": 11566
+   },
+   "seenAt": "2026-12-07T19:14:02.530Z",
+   "changedAt": "2026-12-07T19:14:02.530Z"
+  },
+  "reactor-dutchv2-ethereum": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x00000011f84b9aa48e5f8aa8b9897600006289be"
+   },
+   "value": "9f58394227196ab7",
+   "meta": {
+    "codeHash": "9f58394227196ab7",
+    "bytes": 13220
+   },
+   "seenAt": "2026-12-07T19:14:02.569Z",
+   "changedAt": "2026-12-07T19:14:02.569Z"
+  },
+  "reactor-dutchv3-ethereum": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x0000000015757c461808ea25eb309638b62681cf"
+   },
+   "value": "2a127263447c0cd8",
+   "meta": {
+    "codeHash": "2a127263447c0cd8",
+    "bytes": 17206
+   },
+   "seenAt": "2026-12-07T19:14:02.607Z",
+   "changedAt": "2026-12-07T19:14:02.607Z"
+  },
+  "reactor-dutchv3-base": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x000000008a8330b5d1f43a62bf4c673a49f27ba0"
+   },
+   "value": "2a127263447c0cd8",
+   "meta": {
+    "codeHash": "2a127263447c0cd8",
+    "bytes": 17206
+   },
+   "seenAt": "2026-12-07T19:14:02.610Z",
+   "changedAt": "2026-12-07T19:14:02.610Z"
+  },
+  "permit2-ethereum": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+   },
+   "value": "6edcbff6f4da0cef",
+   "meta": {
+    "codeHash": "6edcbff6f4da0cef",
+    "bytes": 9152
+   },
+   "seenAt": "2026-12-07T19:14:02.627Z",
+   "changedAt": "2026-12-07T19:14:02.627Z"
+  },
+  "permit2-base": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+   },
+   "value": "597df4c55f25c8ef",
+   "meta": {
+    "codeHash": "597df4c55f25c8ef",
+    "bytes": 9152
+   },
+   "seenAt": "2026-12-07T19:14:02.670Z",
+   "changedAt": "2026-12-07T19:14:02.670Z"
+  },
+  "reactor-dutchv3-arbitrum": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 42161,
+    "address": "0xb274d5f4b833b61b340b654d600a864fb604a87c"
+   },
+   "value": "7c6c19714e3eed82",
+   "meta": {
+    "codeHash": "7c6c19714e3eed82",
+    "bytes": 17621
+   },
+   "seenAt": "2026-12-07T19:14:02.681Z",
+   "changedAt": "2026-12-07T19:14:02.681Z"
+  },
+  "permit2-arbitrum": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 42161,
+    "address": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+   },
+   "value": "6f7371c60f58dcfa",
+   "meta": {
+    "codeHash": "6f7371c60f58dcfa",
+    "bytes": 9152
+   },
+   "seenAt": "2026-12-07T19:14:02.732Z",
+   "changedAt": "2026-12-07T19:14:02.732Z"
+  },
+  "permit2-bnb-chain": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 56,
+    "address": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+   },
+   "value": "898031e75fd78eae",
+   "meta": {
+    "codeHash": "898031e75fd78eae",
+    "bytes": 9152
+   },
+   "seenAt": "2026-12-07T19:14:02.745Z",
+   "changedAt": "2026-12-07T19:14:02.745Z"
+  },
+  "reactor-dutchv3-bnb-chain": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 56,
+    "address": "0x00000000a55e50c71b70db3c8b58749cd1e18eb2"
+   },
+   "value": "2a127263447c0cd8",
+   "meta": {
+    "codeHash": "2a127263447c0cd8",
+    "bytes": 17206
+   },
+   "seenAt": "2026-12-07T19:14:02.747Z",
+   "changedAt": "2026-12-07T19:14:02.747Z"
+  },
+  "reactor-dutchv3-robinhood-chain": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 4663,
+    "address": "0x000000007a1c8e570011eedf86a2a35593013cba"
+   },
+   "value": "9bbd7fe6596467d7",
+   "meta": {
+    "codeHash": "9bbd7fe6596467d7",
+    "bytes": 17206
+   },
+   "seenAt": "2026-12-07T19:14:02.790Z",
+   "changedAt": "2026-12-07T19:14:02.790Z"
+  },
+  "permit2-robinhood-chain": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 4663,
+    "address": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+   },
+   "value": "eb2951865e9b523d",
+   "meta": {
+    "codeHash": "eb2951865e9b523d",
+    "bytes": 9152
+   },
+   "seenAt": "2026-12-07T19:14:02.818Z",
+   "changedAt": "2026-12-07T19:14:02.818Z"
+  },
+  "api-spec": {
+   "type": "http-text",
+   "target": {
+    "url": "https://trade-api.gateway.uniswap.org/v1/api.json"
+   },
+   "value": "a70bcce5e6452e35d718d21a23b2402c75dba4c0adee8760b0fb4c78739c114b",
+   "meta": {
+    "hash": "a70bcce5e6452e35",
+    "chars": 397194
+   },
+   "seenAt": "2026-12-07T19:14:03.165Z",
+   "changedAt": "2026-12-07T19:14:03.165Z"
+  }
+ }
+}

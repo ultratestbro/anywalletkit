@@ -1,0 +1,376 @@
+{
+ "module": "@anywalletkit/protocol-swap2-1inch",
+ "sources": {
+  "router-base": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "c6f55844657d7e4e",
+   "meta": {
+    "codeHash": "c6f55844657d7e4e",
+    "bytes": 24151
+   },
+   "seenAt": "2026-12-07T19:12:37.255Z",
+   "changedAt": "2026-12-07T19:12:37.255Z"
+  },
+  "router-owner-base": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0xa4659995dc39d891c1ba9131aaf5f000e5b57224\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0xa4659995dc39d891c1ba9131aaf5f000e5b57224"
+   },
+   "seenAt": "2026-12-07T19:12:37.294Z",
+   "changedAt": "2026-12-07T19:12:37.294Z"
+  },
+  "router-owner-ethereum": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a"
+   },
+   "seenAt": "2026-12-07T19:12:37.312Z",
+   "changedAt": "2026-12-07T19:12:37.312Z"
+  },
+  "router-ethereum": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "f6a1bcb19af2678d",
+   "meta": {
+    "codeHash": "f6a1bcb19af2678d",
+    "bytes": 24294
+   },
+   "seenAt": "2026-12-07T19:12:37.334Z",
+   "changedAt": "2026-12-07T19:12:37.334Z"
+  },
+  "router-bnb-chain": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 56,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "a325486211f999ea",
+   "meta": {
+    "codeHash": "a325486211f999ea",
+    "bytes": 24294
+   },
+   "seenAt": "2026-12-07T19:12:37.348Z",
+   "changedAt": "2026-12-07T19:12:37.348Z"
+  },
+  "router-owner-bnb-chain": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 56,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x7a4c2f97069f874a355607ebc52aefcc4eac9202\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x7a4c2f97069f874a355607ebc52aefcc4eac9202"
+   },
+   "seenAt": "2026-12-07T19:12:37.352Z",
+   "changedAt": "2026-12-07T19:12:37.352Z"
+  },
+  "router-owner-polygon": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 137,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0xa154b43eea8905ef684995424ff476656ab50a61\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0xa154b43eea8905ef684995424ff476656ab50a61"
+   },
+   "seenAt": "2026-12-07T19:12:37.383Z",
+   "changedAt": "2026-12-07T19:12:37.383Z"
+  },
+  "router-polygon": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 137,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "f96944375fae41e6",
+   "meta": {
+    "codeHash": "f96944375fae41e6",
+    "bytes": 24294
+   },
+   "seenAt": "2026-12-07T19:12:37.384Z",
+   "changedAt": "2026-12-07T19:12:37.384Z"
+  },
+  "fusion-settlement-ethereum": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x399740157391a9f1bf4e9921a8834f9bc8f2678e"
+   },
+   "value": "536bc2f4330b0180",
+   "meta": {
+    "codeHash": "536bc2f4330b0180",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-07T19:12:37.439Z",
+   "changedAt": "2026-12-07T19:12:37.439Z"
+  },
+  "docs-supported-chains": {
+   "type": "http-text",
+   "target": {
+    "url": "https://business.1inch.com/portal/documentation/overview/supported-chains"
+   },
+   "value": "04aa0a451d5f46aec76495edf44ef1ed217c9f8929770d0095ed4c9287b42b55",
+   "meta": {
+    "hash": "04aa0a451d5f46ae",
+    "chars": 2820
+   },
+   "seenAt": "2026-12-07T19:12:37.447Z",
+   "changedAt": "2026-12-07T19:12:37.447Z"
+  },
+  "docs-swap": {
+   "type": "http-text",
+   "target": {
+    "url": "https://business.1inch.com/portal/documentation/apis/swap/classic-swap/methods/v6.1/chainId/swap/method/get"
+   },
+   "value": "c450c4b0525337c2d3a0f532ac694aec3c979ebbbb7861d41cee3daa10e828a4",
+   "meta": {
+    "hash": "c450c4b0525337c2",
+    "chars": 8930
+   },
+   "seenAt": "2026-12-07T19:12:37.463Z",
+   "changedAt": "2026-12-07T19:12:37.463Z"
+  },
+  "fusion-settlement-base": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5"
+   },
+   "value": "4bbd2b7710103723",
+   "meta": {
+    "codeHash": "4bbd2b7710103723",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-07T19:12:37.489Z",
+   "changedAt": "2026-12-07T19:12:37.489Z"
+  },
+  "fusion-settlement-owner-ethereum": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0x399740157391a9f1bf4e9921a8834f9bc8f2678e",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a"
+   },
+   "seenAt": "2026-12-07T19:12:37.491Z",
+   "changedAt": "2026-12-07T19:12:37.491Z"
+  },
+  "router-robinhood-chain": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 4663,
+    "address": "0x5a705de8982235a7fa45bb83dcacf03a211389c7"
+   },
+   "value": "12763c1c46c96d2c",
+   "meta": {
+    "codeHash": "12763c1c46c96d2c",
+    "bytes": 24542
+   },
+   "seenAt": "2026-12-07T19:12:37.499Z",
+   "changedAt": "2026-12-07T19:12:37.499Z"
+  },
+  "fusion-settlement-owner-base": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0xa4659995dc39d891c1ba9131aaf5f000e5b57224\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0xa4659995dc39d891c1ba9131aaf5f000e5b57224"
+   },
+   "seenAt": "2026-12-07T19:12:37.503Z",
+   "changedAt": "2026-12-07T19:12:37.503Z"
+  },
+  "router-owner-robinhood-chain": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 4663,
+    "to": "0x5a705de8982235a7fa45bb83dcacf03a211389c7",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x0bd61d605c64a857c3d94779aef7ca295702b3a2\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
+   },
+   "seenAt": "2026-12-07T19:12:37.516Z",
+   "changedAt": "2026-12-07T19:12:37.516Z"
+  },
+  "fusion-settlement-bnb-chain": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 56,
+    "address": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5"
+   },
+   "value": "7406aaa9cf0163e8",
+   "meta": {
+    "codeHash": "7406aaa9cf0163e8",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-07T19:12:37.533Z",
+   "changedAt": "2026-12-07T19:12:37.533Z"
+  },
+  "fusion-settlement-owner-bnb-chain": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 56,
+    "to": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x7a4c2f97069f874a355607ebc52aefcc4eac9202\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x7a4c2f97069f874a355607ebc52aefcc4eac9202"
+   },
+   "seenAt": "2026-12-07T19:12:37.533Z",
+   "changedAt": "2026-12-07T19:12:37.533Z"
+  },
+  "fusion-settlement-owner-polygon": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 137,
+    "to": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0xa154b43eea8905ef684995424ff476656ab50a61\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0xa154b43eea8905ef684995424ff476656ab50a61"
+   },
+   "seenAt": "2026-12-07T19:12:37.538Z",
+   "changedAt": "2026-12-07T19:12:37.538Z"
+  },
+  "fusion-settlement-polygon": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 137,
+    "address": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5"
+   },
+   "value": "e492296be8f026d9",
+   "meta": {
+    "codeHash": "e492296be8f026d9",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-07T19:12:37.539Z",
+   "changedAt": "2026-12-07T19:12:37.539Z"
+  },
+  "fusion-settlement-robinhood-chain": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 4663,
+    "address": "0xb55ba9617dafae1236313c3cb7806439ceefbd13"
+   },
+   "value": "0995652c08900057",
+   "meta": {
+    "codeHash": "0995652c08900057",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-07T19:12:37.558Z",
+   "changedAt": "2026-12-07T19:12:37.558Z"
+  },
+  "fusion-settlement-owner-robinhood-chain": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 4663,
+    "to": "0xb55ba9617dafae1236313c3cb7806439ceefbd13",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x4134e66d52efc4c77dd8ccc952d87b9e92e0c352\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x4134e66d52efc4c77dd8ccc952d87b9e92e0c352"
+   },
+   "seenAt": "2026-12-07T19:12:37.569Z",
+   "changedAt": "2026-12-07T19:12:37.569Z"
+  },
+  "docs-robinhood-router": {
+   "type": "http-text",
+   "target": {
+    "url": "https://help.1inch.com/en/articles/15618946-robinhood-chain"
+   },
+   "value": "30b748bf28458d8a6f38e1c7189af89d4d9d39aa142a728013b8415e71e14f62",
+   "meta": {
+    "hash": "30b748bf28458d8a",
+    "chars": 2529
+   },
+   "seenAt": "2026-12-07T19:12:37.591Z",
+   "changedAt": "2026-12-07T19:12:37.591Z"
+  },
+  "fusion-sdk": {
+   "type": "github-releases",
+   "target": {
+    "repo": "1inch/fusion-sdk"
+   },
+   "value": "v2.4.16",
+   "meta": {
+    "tag": "v2.4.16",
+    "name": "v2.4.16",
+    "at": "2026-10-07",
+    "url": "https://github.com/1inch/fusion-sdk/releases/tag/v2.4.16",
+    "prerelease": false
+   },
+   "seenAt": "2026-12-07T19:12:37.870Z",
+   "changedAt": "2026-12-07T19:12:37.870Z"
+  },
+  "limit-order-sdk": {
+   "type": "github-releases",
+   "target": {
+    "repo": "1inch/limit-order-sdk"
+   },
+   "value": "v5.4.4",
+   "meta": {
+    "tag": "v5.4.4",
+    "name": "v5.4.4",
+    "at": "2026-10-07",
+    "url": "https://github.com/1inch/limit-order-sdk/releases/tag/v5.4.4",
+    "prerelease": false
+   },
+   "seenAt": "2026-12-07T19:12:37.884Z",
+   "changedAt": "2026-12-07T19:12:37.884Z"
+  }
+ }
+}

@@ -7,13 +7,13 @@
     "repo": "propeller-heads/tycho",
     "path": "crates/tycho-execution/config/deployment_registry.json"
    },
-   "value": "1fe47bfea34fa1d1b40921613c14ee07fa48578f",
+   "value": "c26575fd153d5753be866e59e576495ea69f34e8",
    "meta": {
-    "sha": "1fe47bfea3",
+    "sha": "c26575fd15",
     "url": "https://github.com/propeller-heads/tycho/blob/main/crates/tycho-execution/config/deployment_registry.json"
    },
-   "seenAt": "2026-12-05T15:36:21.410Z",
-   "changedAt": "2026-12-03T07:10:45.047Z"
+   "seenAt": "2026-12-07T19:12:44.265Z",
+   "changedAt": "2026-12-07T19:12:44.265Z"
   },
   "fynd-license": {
    "type": "github-file",
@@ -26,7 +26,7 @@
     "sha": "1caf1ec20a",
     "url": "https://github.com/propeller-heads/fynd/blob/main/LICENSE.md"
    },
-   "seenAt": "2026-12-05T15:36:21.410Z",
+   "seenAt": "2026-12-07T19:12:44.219Z",
    "changedAt": "2026-11-04T09:36:08.308Z"
   },
   "hosted-api-docs": {
@@ -40,7 +40,7 @@
     "sha": "e970426b6b",
     "url": "https://github.com/propeller-heads/fynd/blob/main/docs/get-started/hosted-api.md"
    },
-   "seenAt": "2026-12-05T15:36:21.439Z",
+   "seenAt": "2026-12-07T19:12:44.256Z",
    "changedAt": "2026-12-04T14:49:28.531Z"
   },
   "fynd-releases": {
@@ -56,7 +56,7 @@
     "url": "https://github.com/propeller-heads/fynd/releases/tag/0.129.6",
     "prerelease": false
    },
-   "seenAt": "2026-12-05T15:36:21.525Z",
+   "seenAt": "2026-12-07T19:12:44.391Z",
    "changedAt": "2026-12-04T14:49:28.589Z"
   }
  }
