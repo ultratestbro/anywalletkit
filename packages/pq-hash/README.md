@@ -1,6 +1,6 @@
 # @anywalletkit/pq-hash
 
-> **Experimental and unaudited.** Published so that wallets can try it on testnets; the API can change in any release. Part of [RFC 0001](../../rfcs/0001-pqai-hash-signatures.md). **Locked to testnets in code**: the signers and the commitment refuse any chain that is not a listed testnet (see [The testnet lock](#the-testnet-lock)). The leanSPHINCS parameter set and its ERC-8499 key type are not final; each is named by a string, so a change is never silent.
+> **Experimental and unaudited.** Published so that wallets can try it on testnets; the API can change in any release. Part of [RFC 0001](https://github.com/ultratestbro/anywalletkit/blob/main/rfcs/0001-pqai-hash-signatures.md). **Locked to testnets in code**: the signers and the commitment refuse any chain that is not a listed testnet (see [The testnet lock](#the-testnet-lock)). The leanSPHINCS parameter set and its ERC-8499 key type are not final; each is named by a string, so a change is never silent.
 
 Hash-based post-quantum signatures for Any Wallet Kit.
 

@@ -1,6 +1,6 @@
 # @anywalletkit/pq-hash-react-native
 
-> **Experimental and unaudited.** Published so that wallets can try it on testnets; the API can change in any release. Part of [RFC 0001](../../rfcs/0001-pqai-hash-signatures.md) (sections 5.4 and 5.5). Testnets only. The leanSPHINCS parameter set is not final; it is pinned as `lean-sphincs/v0+c4474ed`, and the native module refuses to work with a `@anywalletkit/pq-hash` that pins another one.
+> **Experimental and unaudited.** Published so that wallets can try it on testnets; the API can change in any release. Part of [RFC 0001](https://github.com/ultratestbro/anywalletkit/blob/main/rfcs/0001-pqai-hash-signatures.md) (sections 5.4 and 5.5). Testnets only. The leanSPHINCS parameter set is not final; it is pinned as `lean-sphincs/v0+c4474ed`, and the native module refuses to work with a `@anywalletkit/pq-hash` that pins another one.
 >
 > **Where it has run.** The C core is proven on a desktop against the reference vectors and the TypeScript implementation. The Expo module has been built into an app and run on an iPhone (Release build, 2026-12-04): the self-test and every refusal passed; key generation with its check signature took 190 ms, a signature 125 ms (91 ms with `faultCheck: false`), and the TypeScript verification on Hermes 49 ms. **Android is not verified yet:** the Kotlin and JNI code compiles for four ABIs but has not been built into an app or run on a device.
 

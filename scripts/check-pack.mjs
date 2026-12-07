@@ -28,6 +28,7 @@ let packed = 0
 const UNRELEASED = new Map([
   ['@anywalletkit/protocol-swap2-layerzero', 'SDK-330/331: authenticated Value Transfer API responses and userSteps execution'],
   ['@anywalletkit/protocol-swap2-uniswapx', 'issue #78: awaits the maintainers\' live check, a submitted and filled order on mainnet'],
+  ['@anywalletkit/protocol-swap2-1inch', 'issue #77: awaits the maintainers\' live check, a funded Classic swap and a submitted Fusion order on mainnet'],
 ])
 
 const targets = (node, acc = []) => {
