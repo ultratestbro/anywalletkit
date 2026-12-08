@@ -124,6 +124,25 @@ describe('supply', () => {
     expect(r.sharesOut).toBe((amount * 13_452_475_871_734_876_233_205_548n) / 14_957_723_797_672_854_293_931_291n)
   })
 
+  it('a receipt read that fails is asked again: the approval is not left without its deposit', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
+    try {
+      const { p, acct: acc } = make()
+      const read = acc.getTransactionReceipt
+      let refusals = 2
+      acc.getTransactionReceipt = async (hash) => { if (refusals-- > 0) throw new Error('HTTP request failed.\nStatus: 403'); return read(hash) }
+      const supplying = p.supply({ amount: 1_000n * E18 })
+      let settled = false
+      void supplying.catch(() => {}).finally(() => { settled = true })
+      while (!settled) await vi.advanceTimersByTimeAsync(2000)
+      const res = await supplying
+      expect(res.approveHashes).toHaveLength(1)
+      expect(sent(acc)).toHaveLength(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('resets a smaller non-zero allowance to 0 first, and sends no approval when it suffices', async () => {
     const a = make()
     setAllowance(a.state, USER, 5n)

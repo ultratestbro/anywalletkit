@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { decodeFunctionData, maxUint256, toFunctionSelector, type Hex } from 'viem'
 import { ReadOnlyAccountError } from '@anywalletkit/core'
 import { createMockAccount } from '@anywalletkit/conformance'
@@ -91,6 +91,25 @@ describe('supply', () => {
     expect(decodeSent(acc.sent[1])).toMatchObject({ to: POOL, fn: 'supply', args: [USDT, 5n * E6, USER, 0] })
     expect(res.approveHashes).toHaveLength(1)
     expect(res.fee).toBe(42_000n)
+  })
+
+  it('a receipt read that fails is asked again: the approval is not left without its supply', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
+    try {
+      const { p, acc } = make()
+      const read = acc.getTransactionReceipt
+      let refusals = 2
+      acc.getTransactionReceipt = async (hash) => { if (refusals-- > 0) throw new Error('HTTP request failed.\nStatus: 403'); return read(hash) }
+      const supplying = p.supply({ token: USDT, amount: 5n * E6 })
+      let settled = false
+      void supplying.catch(() => {}).finally(() => { settled = true })
+      while (!settled) await vi.advanceTimersByTimeAsync(2000)
+      const res = await supplying
+      expect(res.approveHashes).toHaveLength(1)
+      expect(acc.sent).toHaveLength(2)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it("Ethereum USDT's non-zero → non-zero approve gets a reset to zero first", async () => {

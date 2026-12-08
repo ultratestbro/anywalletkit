@@ -277,13 +277,24 @@ export class AaveProtocolEvm extends LendingProtocol<AaveProtocolConfig> {
   /** Poll the account's receipt until mined; a reverted receipt throws. */
   private async wait(hash: string): Promise<void> {
     const deadline = Date.now() + this._waitTimeout
+    // A receipt read that fails says nothing about the transaction, which is already sent: it is
+    // asked again until the timeout, so one refused request does not strand an approval.
+    let lastError: unknown
     for (;;) {
-      const receipt = await this._account.getTransactionReceipt(hash)
+      let receipt: Awaited<ReturnType<IWalletAccountReadOnly['getTransactionReceipt']>>
+      try {
+        receipt = await this._account.getTransactionReceipt(hash)
+      } catch (e) {
+        lastError = e
+      }
       if (receipt) {
         if (receipt.status !== 1) throw new AaveError(`Transaction ${hash} reverted.`)
         return
       }
-      if (Date.now() > deadline) throw new NetworkError(`Transaction ${hash} was not mined within ${this._waitTimeout} ms.`)
+      if (Date.now() > deadline) {
+        const why = lastError === undefined ? '' : ` The last receipt read failed: ${String((lastError as Error)?.message ?? lastError).split('\n')[0]!.slice(0, 160)}`
+        throw new NetworkError(`Transaction ${hash} was not mined within ${this._waitTimeout} ms.${why}`)
+      }
       await new Promise((r) => setTimeout(r, 2000))
     }
   }

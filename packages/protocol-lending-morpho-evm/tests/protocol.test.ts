@@ -67,6 +67,25 @@ describe('vault', () => {
     await expect(p.supply({ token: 'native', amount: 1n })).rejects.toThrow(/ERC-20 only/)
   })
 
+  it('a receipt read that fails is asked again: the approval is not left without its deposit', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
+    try {
+      const { p, acc } = vault()
+      const read = acc.getTransactionReceipt
+      let refusals = 2
+      acc.getTransactionReceipt = async (hash) => { if (refusals-- > 0) throw new Error('HTTP request failed.\nStatus: 403'); return read(hash) }
+      const supplying = p.supply({ amount: 100n * E6 })
+      let settled = false
+      void supplying.catch(() => {}).finally(() => { settled = true })
+      while (!settled) await vi.advanceTimersByTimeAsync(2000)
+      const res = await supplying
+      expect(res.approveHashes).toHaveLength(1)
+      expect(acc.sent).toHaveLength(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('respects maxDeposit (caps) before sending', async () => {
     const { p, state, acc } = vault()
     state.vault.maxDeposit = 50n * E6
