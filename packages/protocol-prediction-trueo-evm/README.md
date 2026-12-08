@@ -312,10 +312,11 @@ throwaway address under a state override. With `eth_call`, the token balance and
 are written into storage (slots found by probing) and a buy, a sell, a split and a merge run end
 to end, signature included. With `eth_simulateV1`, only the balance is overridden and every
 transaction the module sends, approvals first, runs in one simulated block with balances read
-before and after. On 2026-12-08 (block 67,791,157, 160 checks, 3 warnings for the paused
+before and after. On 2026-12-08 (block 67,793,886, 163 checks, 3 warnings for the paused
 pools): a buy spent exactly 5 TYD and returned the quoted 41.878573 shares, with no allowance
-left afterwards; a sell of 5 shares returned the quoted 4.364982 TYD; the same held in a pool
-where TYD is `currency0`; a split merged back returned every unit; a redeem on a final market
+left afterwards; the same buy through `Permit2.approve` instead of a signature returned the same
+shares; a sell of 5 shares returned the quoted 4.364982 TYD; the same held in a pool where TYD
+is `currency0`; a split merged back returned every unit; a redeem on a final market
 paid 7 TYD for 7 winning shares, the amount the market's own `getUserClaimableAmount` named; the
 cancelled refund paid 6.5 TYD for 9 YES and 4 NO; 250 USDC deposited into TYD and redeemed came
 back as 249.999999 USDC. The same buy calldata reverted without the allowance and from another
@@ -334,7 +335,6 @@ Not proven, by simulation or otherwise:
   with collateral in it had its bonds settled already;
 - `withdrawFromCanceledMarket` as a real transaction: no call of it was found on the cancelled
   V2 markets since they were finalised, so there is no recorded fixture, only the simulation;
-- an account that cannot sign typed data (the `Permit2.approve` path): unit tests only;
 - anything a simulation cannot show: a transaction really mined, its gas, a wallet's own
   signing path.
 

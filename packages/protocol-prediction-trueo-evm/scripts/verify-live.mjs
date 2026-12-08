@@ -386,6 +386,16 @@ for (const market of tradeMarkets) {
     console.log(`     (b) buy YES ${tyd(amount)} TYD: spent ${tyd(-dTyd)} TYD, received ${sh(dYes)} shares (minimum ${sh(res.minShares)}, average price ${res.averagePrice.toFixed(4)}) · gas approve ${gas[0]}, trade ${gas[1]} · allowances left 0`)
   }
   {
+    // An account that cannot sign typed data: the router's Permit2 allowance is granted by a transaction.
+    const account = createMockAccount({ chain: 'eip155:8453', address: ME })
+    const override = fund(slotOverride(TYD, { [tydSlots.balanceAt]: word(amount) }))
+    const res = await new TrueoPredictionProtocolEvm(account, { provider: pending(override, account) }).buy({ market: market.address, outcome: 'yes', amount })
+    ok(account.sent.length === 3 && sameAddr(account.sent[1].to, TRUEO_UNISWAP.permit2) && decodeTrade(account.sent[2].data)?.commands === '0x10' && res.permit === 'transaction', 'without typed-data signing a buy is: approve, Permit2.approve, the router call without a permit')
+    const { change: [dTyd, dYes], gas } = await deltas(override, account.sent, [TYD, market.tokens.yes])
+    ok(dTyd === -amount && dYes === res.shares && dYes >= res.minShares, 'the Permit2.approve path spends exactly the input and returns the quote')
+    console.log(`     (b) buy YES ${tyd(amount)} TYD without a signature (Permit2.approve by transaction): received ${sh(dYes)} shares · gas approve ${gas[0]}, Permit2.approve ${gas[1]}, trade ${gas[2]}`)
+  }
+  {
     const account = recorder()
     const override = fund(slotOverride(market.tokens.no, { [noSlots.balanceAt]: word(shares) }))
     const p = new TrueoPredictionProtocolEvm(account, { provider: pending(override, account) })
