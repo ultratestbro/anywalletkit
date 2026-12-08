@@ -1,0 +1,114 @@
+{
+  "note": "redeem(uint256,address,address,uint256) on the TYD vault: Base block 64627205, basescan.org/tx/0x6a7f94a8…",
+  "own": [
+    "0x65998b71527e05cd79e844001de164b884fb634b"
+  ],
+  "tx": {
+    "chain": "eip155:8453",
+    "hash": "0x6a7f94a8697610a84ba6fca49de140ff192f4707ba80dc334d4c0709df683343",
+    "time": 1796115816,
+    "status": "confirmed",
+    "address": "0x65998b71527e05cd79e844001de164b884fb634b",
+    "from": "0x65998b71527e05cd79e844001de164b884fb634b",
+    "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0xef417a2512c5a41f69ae4e021648b69a7cde5d03",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0xfeae2f855250c36a77b8c68db07c4dd9711fe36f",
+        "amount": "8010391108652976",
+        "standard": "erc20",
+        "symbol": "ymvOG-USDC",
+        "decimals": 18
+      },
+      {
+        "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "from": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+        "to": "0xef417a2512c5a41f69ae4e021648b69a7cde5d03",
+        "amount": "531999999",
+        "standard": "erc20",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "token": "0xef417a2512c5a41f69ae4e021648b69a7cde5d03",
+        "from": "0xf115c134c23c7a05fbd489a8be3116ebf54b0d9f",
+        "to": "0x0000000000000000000000000000000000000000",
+        "amount": "484760330086792429416",
+        "standard": "erc20",
+        "symbol": "ymvOG-USDC",
+        "decimals": 18
+      },
+      {
+        "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "from": "0xef417a2512c5a41f69ae4e021648b69a7cde5d03",
+        "to": "0xf115c134c23c7a05fbd489a8be3116ebf54b0d9f",
+        "amount": "531999999",
+        "standard": "erc20",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "token": "0xf115c134c23c7a05fbd489a8be3116ebf54b0d9f",
+        "from": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "to": "0x0000000000000000000000000000000000000000",
+        "amount": "84886878",
+        "standard": "erc20",
+        "symbol": "ysUSDC",
+        "decimals": 6
+      },
+      {
+        "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "from": "0xf115c134c23c7a05fbd489a8be3116ebf54b0d9f",
+        "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "amount": "531999999",
+        "standard": "erc20",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "token": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "from": "0x65998b71527e05cd79e844001de164b884fb634b",
+        "to": "0x0000000000000000000000000000000000000000",
+        "amount": "506434793",
+        "standard": "erc20",
+        "symbol": "TYD",
+        "decimals": 6
+      },
+      {
+        "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "from": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "to": "0x65998b71527e05cd79e844001de164b884fb634b",
+        "amount": "532000003",
+        "standard": "erc20",
+        "symbol": "USDC",
+        "decimals": 6
+      }
+    ],
+    "block": "64627205",
+    "fee": "9472944000000",
+    "call": {
+      "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+      "selector": "0x9f40a7b3",
+      "data": "0x9f40a7b3000000000000000000000000000000000000000000000000000000001e2f94e900000000000000000000000065998b71527e05cd79e844001de164b884fb634b00000000000000000000000065998b71527e05cd79e844001de164b884fb634b0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "expect": {
+    "kind": "withdraw",
+    "title": "Redeemed TYD for USDC",
+    "assetsIn": [
+      {
+        "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "amount": "532000003"
+      }
+    ],
+    "assetsOut": [
+      {
+        "token": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "amount": "506434793"
+      }
+    ],
+    "counterparty": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b"
+  }
+}

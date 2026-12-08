@@ -1,0 +1,27 @@
+{
+  "note": "burn(uint256) on another contract: Base block 67776622, basescan.org/tx/0x8f69afb4…",
+  "own": [
+    "0xb699df6ac91e2e3420a9d11a853d8d34a33d7c89"
+  ],
+  "tx": {
+    "chain": "eip155:8453",
+    "hash": "0x8f69afb487776784a11a26f1fef064dff4cec863b3de7f2eefa2ad5edd953a56",
+    "time": 1796745700,
+    "status": "confirmed",
+    "address": "0xb699df6ac91e2e3420a9d11a853d8d34a33d7c89",
+    "from": "0xb699df6ac91e2e3420a9d11a853d8d34a33d7c89",
+    "to": "0x4857db576ee0e45f10525ec59527bfd10beec60b",
+    "nativeValue": "0",
+    "transfers": [],
+    "block": "67776622",
+    "fee": "522555667968",
+    "call": {
+      "to": "0x4857db576ee0e45f10525ec59527bfd10beec60b",
+      "selector": "0x42966c68",
+      "data": "0x42966c6800000000000000000000000000000000000000000000000000000000006b58d9"
+    }
+  },
+  "expect": {
+    "kind": "contract"
+  }
+}

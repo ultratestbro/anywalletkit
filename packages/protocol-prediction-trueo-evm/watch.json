@@ -1,0 +1,360 @@
+{
+  "module": "@anywalletkit/protocol-prediction-trueo-evm",
+  "sources": [
+    {
+      "id": "manager-proxy",
+      "type": "evm-proxy",
+      "chainId": 8453,
+      "address": "0x61A98Bef11867c69489B91f340fE545eEfc695d7",
+      "severity": "high",
+      "label": "TruthMarketManager (EIP-1967 proxy) · Base — a new implementation must be re-read and re-pinned"
+    },
+    {
+      "id": "manager-implementation",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x7BDaE0709F2ecd07E176822B79206b0B67275999",
+      "label": "TruthMarketManager implementation pinned 2026-12-08 · Base"
+    },
+    {
+      "id": "manager-owner",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x61A98Bef11867c69489B91f340fE545eEfc695d7",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "TruthMarketManager owner() · Base (the 3-of-5 Safe 0x303A…EA79)",
+      "severity": "high"
+    },
+    {
+      "id": "manager-paused",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x61A98Bef11867c69489B91f340fE545eEfc695d7",
+      "signature": "paused()",
+      "decode": "bool",
+      "label": "TruthMarketManager paused() · Base (true stops split, merge and redeem on every market)",
+      "severity": "high"
+    },
+    {
+      "id": "manager-payment-token",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x61A98Bef11867c69489B91f340fE545eEfc695d7",
+      "signature": "paymentToken()",
+      "decode": "address",
+      "label": "TruthMarketManager paymentToken() · Base (TYD)"
+    },
+    {
+      "id": "manager-v2-mastercopy",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x61A98Bef11867c69489B91f340fE545eEfc695d7",
+      "signature": "truthMarketV2Mastercopy()",
+      "decode": "address",
+      "label": "TruthMarketManager truthMarketV2Mastercopy() · Base (0x2CA8…3409; a new one means new markets are refused until it is pinned)",
+      "severity": "high"
+    },
+    {
+      "id": "manager-v1-mastercopy",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x61A98Bef11867c69489B91f340fE545eEfc695d7",
+      "signature": "truthMarketMastercopy()",
+      "decode": "address",
+      "label": "TruthMarketManager truthMarketMastercopy() · Base (0xB7b5…f3d1)"
+    },
+    {
+      "id": "manager-market-count",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x61A98Bef11867c69489B91f340fE545eEfc695d7",
+      "signature": "numberOfActiveMarkets()",
+      "decode": "uint256",
+      "label": "TruthMarketManager numberOfActiveMarkets() · Base (grows with every new market)",
+      "severity": "low"
+    },
+    {
+      "id": "owner-safe",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x303A5c7f55cD8477CAB1A84519638f68344cEA79",
+      "label": "Owner Safe (proxy) · Base"
+    },
+    {
+      "id": "owner-safe-threshold",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x303A5c7f55cD8477CAB1A84519638f68344cEA79",
+      "signature": "getThreshold()",
+      "decode": "uint256",
+      "label": "Owner Safe getThreshold() · Base (3 of 5 on 2026-12-08)",
+      "severity": "high"
+    },
+    {
+      "id": "market-v2-mastercopy",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x2CA897F98F6a45729968f0057F1fBf88DB3e3409",
+      "label": "TruthMarketV2 2.0.0 implementation · Base"
+    },
+    {
+      "id": "market-v1-mastercopy-1-2-0",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0xB7b53c6B219A29aFD8F2EbBeD1ea2B8867eef3d1",
+      "label": "TruthMarket 1.2.0 implementation · Base"
+    },
+    {
+      "id": "market-v1-mastercopy-1-1-0",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0xd511918D3ab9813005ee44F76dA3Bbf1Bc7720e2",
+      "label": "TruthMarket 1.1.0 implementation · Base"
+    },
+    {
+      "id": "hook-2-0-0",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x3E83479B2276EcFb7C7181F67b5d092d3511e0C4",
+      "label": "TruthMarketHook 2.0.0 · Base"
+    },
+    {
+      "id": "hook-1-1-0",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x1cFeAD8E66cebC5E51093Dfd247Ad34f841740c4",
+      "label": "TruthMarketHook 1.1.0 · Base"
+    },
+    {
+      "id": "hook-2-0-0-fee",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x3E83479B2276EcFb7C7181F67b5d092d3511e0C4",
+      "signature": "feeNumerator()",
+      "decode": "uint256",
+      "label": "TruthMarketHook 2.0.0 feeNumerator() · Base (80 = 0.80 % of a swap's output; above maxFeeBps trades are refused)",
+      "severity": "high"
+    },
+    {
+      "id": "hook-1-1-0-fee",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x1cFeAD8E66cebC5E51093Dfd247Ad34f841740c4",
+      "signature": "feeNumerator()",
+      "decode": "uint256",
+      "label": "TruthMarketHook 1.1.0 feeNumerator() · Base (20 = 0.20 %)"
+    },
+    {
+      "id": "hook-2-0-0-swap-validator",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x3E83479B2276EcFb7C7181F67b5d092d3511e0C4",
+      "signature": "swapValidator()",
+      "decode": "address",
+      "label": "TruthMarketHook 2.0.0 swapValidator() · Base (0x55e2…Dd38: bounds the tick after a swap)",
+      "severity": "high"
+    },
+    {
+      "id": "hook-2-0-0-order-manager",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x3E83479B2276EcFb7C7181F67b5d092d3511e0C4",
+      "signature": "orderManager()",
+      "decode": "address",
+      "label": "TruthMarketHook 2.0.0 orderManager() · Base (0x1cdB…9a1A: called in every swap)",
+      "severity": "high"
+    },
+    {
+      "id": "hook-2-0-0-fee-collector",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x3E83479B2276EcFb7C7181F67b5d092d3511e0C4",
+      "signature": "feeCollector()",
+      "decode": "address",
+      "label": "TruthMarketHook 2.0.0 feeCollector() · Base (0x8C6c…134F)"
+    },
+    {
+      "id": "hook-2-0-0-admin",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0x3E83479B2276EcFb7C7181F67b5d092d3511e0C4",
+      "signature": "hasRole(bytes32,address)",
+      "args": [
+        "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "0xa9d19Dd30540fB39C8e058E81DaA21FfCcfB4a57"
+      ],
+      "decode": "bool",
+      "label": "TruthMarketHook 2.0.0 DEFAULT_ADMIN_ROLE of 0xa9d1…4a57 · Base (an address without code holds it)",
+      "severity": "high"
+    },
+    {
+      "id": "tyd-vault",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0xb13CF163d916917d9cD6E836905cA5f12a1dEF4B",
+      "label": "TYD vault (EIP-1167 clone) · Base"
+    },
+    {
+      "id": "tyd-implementation",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0xd8063123BBA3B480569244AE66BFE72B6c84b00d",
+      "label": "TYD implementation (Yearn VaultV3 3.0.4) · Base"
+    },
+    {
+      "id": "tyd-api-version",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0xb13CF163d916917d9cD6E836905cA5f12a1dEF4B",
+      "signature": "apiVersion()",
+      "decode": "string",
+      "label": "TYD apiVersion() · Base (pinned 3.0.4)"
+    },
+    {
+      "id": "tyd-asset",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0xb13CF163d916917d9cD6E836905cA5f12a1dEF4B",
+      "signature": "asset()",
+      "decode": "address",
+      "label": "TYD asset() · Base (USDC)"
+    },
+    {
+      "id": "tyd-is-shutdown",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0xb13CF163d916917d9cD6E836905cA5f12a1dEF4B",
+      "signature": "isShutdown()",
+      "decode": "bool",
+      "label": "TYD isShutdown() · Base (false; true blocks deposits)",
+      "severity": "high"
+    },
+    {
+      "id": "tyd-role-manager",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0xb13CF163d916917d9cD6E836905cA5f12a1dEF4B",
+      "signature": "role_manager()",
+      "decode": "address",
+      "label": "TYD role_manager() · Base (0xea34…D456)",
+      "severity": "high"
+    },
+    {
+      "id": "tyd-default-queue",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0xb13CF163d916917d9cD6E836905cA5f12a1dEF4B",
+      "signature": "get_default_queue()",
+      "decode": "raw",
+      "label": "TYD get_default_queue() · Base (one strategy, 0xF115…0D9f: where the USDC is lent)",
+      "severity": "high"
+    },
+    {
+      "id": "tyd-accountant",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0xb13CF163d916917d9cD6E836905cA5f12a1dEF4B",
+      "signature": "accountant()",
+      "decode": "address",
+      "label": "TYD accountant() · Base (0x500b…c31e)"
+    },
+    {
+      "id": "tyd-deposit-limit",
+      "type": "evm-call",
+      "chainId": 8453,
+      "to": "0xb13CF163d916917d9cD6E836905cA5f12a1dEF4B",
+      "signature": "deposit_limit()",
+      "decode": "uint256",
+      "label": "TYD deposit_limit() · Base (100,000,000 USDC)"
+    },
+    {
+      "id": "usdc",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "label": "USDC (FiatTokenProxy) · Base"
+    },
+    {
+      "id": "universal-router",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0xd6145b2D3F379919E8CdEda7B97e37c4b2Ca9c40",
+      "label": "Uniswap Universal Router 2.1.2 · Base (the contract a trade is sent to)"
+    },
+    {
+      "id": "legacy-universal-router",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x6fF5693b99212Da76ad316178A184AB56D299b43",
+      "label": "Uniswap Universal Router 2.0 · Base (the one trueo.com calls; activity only)"
+    },
+    {
+      "id": "v4-quoter",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0xE1A6C5803e3c44368b171BD680c7D32dfc92CA47",
+      "label": "Uniswap V4Quoter · Base"
+    },
+    {
+      "id": "v4-state-view",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71",
+      "label": "Uniswap v4 StateView · Base"
+    },
+    {
+      "id": "v4-pool-manager",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+      "label": "Uniswap v4 PoolManager · Base"
+    },
+    {
+      "id": "permit2",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "label": "Permit2 · Base"
+    },
+    {
+      "id": "multicall3",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "label": "Multicall3 · Base"
+    },
+    {
+      "id": "network-config",
+      "type": "github-file",
+      "repo": "trueo-protocol/trueo-contracts",
+      "path": "network_config.json",
+      "ref": "main",
+      "label": "trueo-contracts network_config.json (deployed addresses, hook generations)"
+    },
+    {
+      "id": "integration-guide",
+      "type": "github-file",
+      "repo": "trueo-protocol/trueo-contracts",
+      "path": "doc/integration-guide.md",
+      "ref": "main",
+      "label": "trueo-contracts integration guide"
+    },
+    {
+      "id": "market-v2-source",
+      "type": "github-file",
+      "repo": "trueo-protocol/trueo-contracts",
+      "path": "src/TruthMarketV2.sol",
+      "ref": "main",
+      "label": "trueo-contracts TruthMarketV2.sol"
+    },
+    {
+      "id": "hook-source",
+      "type": "github-file",
+      "repo": "trueo-protocol/trueo-contracts",
+      "path": "src/TruthMarketHook.sol",
+      "ref": "main",
+      "label": "trueo-contracts TruthMarketHook.sol"
+    }
+  ]
+}

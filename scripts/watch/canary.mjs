@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Canary: run every Earn / safety module's (and Curve swaps') own read-only `verify:live` across all its
+// Canary: run every Earn / prediction / safety module's (and Curve swaps') own read-only `verify:live` across all its
 // markets with the public test addresses (watch/addresses.json) and our RPCs, then
 // report only what changed since the last run (ok → fail, warn → ok, …) plus
 // anything still failing. Nothing is signed or sent on-chain.
@@ -94,6 +94,10 @@ jobs.push({id: "scrvusd", module: "scrvusd", script: pkg("protocol-lending-curve
 // without tokens is a WARN line; a pin that no longer holds fails. Our RPC is asked first; a method it does not serve
 // (eth_simulateV1) goes to the script's public endpoints.
 if (existsSync(pkg("protocol-lending-lido-evm"))) jobs.push({id: "lido-lend", module: "lido-lend", script: pkg("protocol-lending-lido-evm"), args: [], env: {LIDO_LEND_RPC: rpcFor(1)}, timeoutS: 420});
+// Trueo prediction markets (Base): the pins and the code hash of every listed market, quotes on the open markets, and the
+// module's own buy / sell / split / merge / redeem / vault calls simulated for a throwaway address under a state override
+// (eth_call and eth_simulateV1). A paused pool or a hook fee that moved is a WARN line; a pin that no longer holds fails.
+if (existsSync(pkg("protocol-prediction-trueo-evm"))) jobs.push({id: "trueo", module: "trueo", script: pkg("protocol-prediction-trueo-evm"), args: [], env: {TRUEO_RPC: rpcFor(8453)}, timeoutS: 300});
 // Relay: every pin against /chains and on chain (depository code, allocator, owner, selectors), then live quotes verified,
 // built and preflighted through the provider and the router — the quotes only with RELAY_API_KEY (Relay's /quote/v3
 // needs one); without it the script says so in a neutral line and checks the pins only.

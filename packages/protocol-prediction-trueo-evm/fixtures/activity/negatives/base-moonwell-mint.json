@@ -1,0 +1,46 @@
+{
+  "note": "mint(uint256) on Moonwell mUSDC; USDC in, one token minted by the called contract itself: Base block 67738578, basescan.org/tx/0x2defe592…",
+  "own": [
+    "0xafe70fd97e1bc20b1aa20f18ff3b557042e539c6"
+  ],
+  "tx": {
+    "chain": "eip155:8453",
+    "hash": "0x2defe59266ffc897c0ab525a49de3fd5153168db2a8ec17240bdc0c2cf086636",
+    "time": 1796738091,
+    "status": "confirmed",
+    "address": "0xafe70fd97e1bc20b1aa20f18ff3b557042e539c6",
+    "from": "0xafe70fd97e1bc20b1aa20f18ff3b557042e539c6",
+    "to": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "from": "0xafe70fd97e1bc20b1aa20f18ff3b557042e539c6",
+        "to": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+        "amount": "7416953",
+        "standard": "erc20",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "token": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+        "from": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+        "to": "0xafe70fd97e1bc20b1aa20f18ff3b557042e539c6",
+        "amount": "30056676375",
+        "standard": "erc20",
+        "symbol": "mUSDC",
+        "decimals": 8
+      }
+    ],
+    "block": "67738578",
+    "fee": "2125980000000",
+    "call": {
+      "to": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+      "selector": "0xa0712d68",
+      "data": "0xa0712d680000000000000000000000000000000000000000000000000000000000712c79"
+    }
+  },
+  "expect": {
+    "kind": "contract"
+  }
+}

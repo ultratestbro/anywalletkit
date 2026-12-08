@@ -1,0 +1,60 @@
+{
+  "note": "deposit(uint256,address) on the TYD vault: Base block 65369789, basescan.org/tx/0xe0cb0e44…",
+  "own": [
+    "0x46dca9ddf4507f8133a6b58dbb594d2533dcb719"
+  ],
+  "tx": {
+    "chain": "eip155:8453",
+    "hash": "0xe0cb0e443ad67d0e441d8fbc522b1720ae13d391f593f09c1016aa12eea9f6ae",
+    "time": 1796264333,
+    "status": "confirmed",
+    "address": "0x46dca9ddf4507f8133a6b58dbb594d2533dcb719",
+    "from": "0x46dca9ddf4507f8133a6b58dbb594d2533dcb719",
+    "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "from": "0x46dca9ddf4507f8133a6b58dbb594d2533dcb719",
+        "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "amount": "15061223929",
+        "standard": "erc20",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "token": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x46dca9ddf4507f8133a6b58dbb594d2533dcb719",
+        "amount": "14334406143",
+        "standard": "erc20",
+        "symbol": "TYD",
+        "decimals": 6
+      }
+    ],
+    "block": "65369789",
+    "fee": "570450400000",
+    "call": {
+      "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+      "selector": "0x6e553f65",
+      "data": "0x6e553f650000000000000000000000000000000000000000000000000000000381b809f900000000000000000000000046dca9ddf4507f8133a6b58dbb594d2533dcb719"
+    }
+  },
+  "expect": {
+    "kind": "supply",
+    "title": "Deposited USDC for TYD",
+    "assetsIn": [
+      {
+        "token": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "amount": "14334406143"
+      }
+    ],
+    "assetsOut": [
+      {
+        "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "amount": "15061223929"
+      }
+    ],
+    "counterparty": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b"
+  }
+}

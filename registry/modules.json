@@ -155,6 +155,21 @@
       "addedAt": "2026-10-17"
     },
     {
+      "name": "@anywalletkit/protocol-prediction-trueo-evm",
+      "type": "prediction",
+      "chains": [
+        "eip155:8453"
+      ],
+      "tier": "core",
+      "maintainers": [
+        "@ultratestbro"
+      ],
+      "conformance": "0.x",
+      "repo": "https://github.com/ultratestbro/anywalletkit",
+      "path": "packages/protocol-prediction-trueo-evm",
+      "addedAt": "2026-12-08"
+    },
+    {
       "name": "@anywalletkit/protocol-staking-lido-evm",
       "type": "staking",
       "chains": [

@@ -1,0 +1,46 @@
+{
+  "note": "redeem(uint256) on Moonwell mWETH; the same selector as a market's redeem: Base block 67767905, basescan.org/tx/0x9ca862bd…",
+  "own": [
+    "0x1c09aafe9c30fde6e8f153431880c881d9e44f77"
+  ],
+  "tx": {
+    "chain": "eip155:8453",
+    "hash": "0x9ca862bda412659c971445eb5643d35d1546fae82c880529250cb21e65784604",
+    "time": 1796743956,
+    "status": "confirmed",
+    "address": "0x1c09aafe9c30fde6e8f153431880c881d9e44f77",
+    "from": "0x1c09aafe9c30fde6e8f153431880c881d9e44f77",
+    "to": "0x628ff693426583d9a7fb391e54366292f509d457",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0x628ff693426583d9a7fb391e54366292f509d457",
+        "from": "0x1c09aafe9c30fde6e8f153431880c881d9e44f77",
+        "to": "0x628ff693426583d9a7fb391e54366292f509d457",
+        "amount": "28254089",
+        "standard": "erc20",
+        "symbol": "mWETH",
+        "decimals": 8
+      },
+      {
+        "token": "0x4200000000000000000000000000000000000006",
+        "from": "0x628ff693426583d9a7fb391e54366292f509d457",
+        "to": "0x1382cff3cee10d283dcca55a30496187759e4caf",
+        "amount": "5942208452866741",
+        "standard": "erc20",
+        "symbol": "WETH",
+        "decimals": 18
+      }
+    ],
+    "block": "67767905",
+    "fee": "2132271046752",
+    "call": {
+      "to": "0x628ff693426583d9a7fb391e54366292f509d457",
+      "selector": "0xdb006a75",
+      "data": "0xdb006a750000000000000000000000000000000000000000000000000000000001af1f89"
+    }
+  },
+  "expect": {
+    "kind": "contract"
+  }
+}

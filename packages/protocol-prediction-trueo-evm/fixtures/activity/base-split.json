@@ -1,0 +1,73 @@
+{
+  "note": "mint(uint256) on a V2 market by its caller: Base block 64360841, basescan.org/tx/0xcd009854…",
+  "own": [
+    "0x65998b71527e05cd79e844001de164b884fb634b"
+  ],
+  "tx": {
+    "chain": "eip155:8453",
+    "hash": "0xcd009854a4b67a82b150a52a3b91770527b1e5d7bf888867d68b0dc06e1331b3",
+    "time": 1796062543,
+    "status": "confirmed",
+    "address": "0x65998b71527e05cd79e844001de164b884fb634b",
+    "from": "0x65998b71527e05cd79e844001de164b884fb634b",
+    "to": "0x19d970a7cf66f8ffdef362d62505ee2ee356c02d",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "from": "0x65998b71527e05cd79e844001de164b884fb634b",
+        "to": "0x19d970a7cf66f8ffdef362d62505ee2ee356c02d",
+        "amount": "2000000000",
+        "standard": "erc20",
+        "symbol": "TYD",
+        "decimals": 6
+      },
+      {
+        "token": "0x3bfc20f5d2d668d21d4cb86713050afd4d6cfc5c",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x65998b71527e05cd79e844001de164b884fb634b",
+        "amount": "2000000000000000000000",
+        "standard": "erc20",
+        "symbol": "Yes",
+        "decimals": 18
+      },
+      {
+        "token": "0x7d57818ba8931a09cb7deaf10762f0ba222fe55b",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x65998b71527e05cd79e844001de164b884fb634b",
+        "amount": "2000000000000000000000",
+        "standard": "erc20",
+        "symbol": "No",
+        "decimals": 18
+      }
+    ],
+    "block": "64360841",
+    "fee": "926868000000",
+    "call": {
+      "to": "0x19d970a7cf66f8ffdef362d62505ee2ee356c02d",
+      "selector": "0xa0712d68",
+      "data": "0xa0712d680000000000000000000000000000000000000000000000000000000077359400"
+    }
+  },
+  "expect": {
+    "kind": "swap",
+    "title": "Split TYD into YES and NO shares",
+    "assetsIn": [
+      {
+        "token": "0x3bfc20f5d2d668d21d4cb86713050afd4d6cfc5c",
+        "amount": "2000000000000000000000"
+      },
+      {
+        "token": "0x7d57818ba8931a09cb7deaf10762f0ba222fe55b",
+        "amount": "2000000000000000000000"
+      }
+    ],
+    "assetsOut": [
+      {
+        "token": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "amount": "2000000000"
+      }
+    ],
+    "counterparty": "0x19d970a7cf66f8ffdef362d62505ee2ee356c02d"
+  }
+}

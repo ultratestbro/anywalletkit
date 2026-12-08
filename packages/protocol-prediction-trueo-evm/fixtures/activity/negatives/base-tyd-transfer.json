@@ -1,0 +1,37 @@
+{
+  "note": "A plain TYD transfer(address,uint256); moves existing TYD, no deposit or redemption: Base block 67544786, basescan.org/tx/0x7f89a3e1…",
+  "own": [
+    "0x12340b071d6b52c4b9c896771fc1d6cec3615678"
+  ],
+  "tx": {
+    "chain": "eip155:8453",
+    "hash": "0x7f89a3e1771426b740a9217b5c1d4ee0dcec6a140bfed7f076171b0c09687528",
+    "time": 1796699332,
+    "status": "confirmed",
+    "address": "0x12340b071d6b52c4b9c896771fc1d6cec3615678",
+    "from": "0x12340b071d6b52c4b9c896771fc1d6cec3615678",
+    "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "from": "0x12340b071d6b52c4b9c896771fc1d6cec3615678",
+        "to": "0xcc291a95c1f8e51ec2eba6dc0b0ed42888fce0ee",
+        "amount": "199536",
+        "standard": "erc20",
+        "symbol": "TYD",
+        "decimals": 6
+      }
+    ],
+    "block": "67544786",
+    "fee": "75194315000000",
+    "call": {
+      "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+      "selector": "0xa9059cbb",
+      "data": "0xa9059cbb000000000000000000000000cc291a95c1f8e51ec2eba6dc0b0ed42888fce0ee0000000000000000000000000000000000000000000000000000000000030b70"
+    }
+  },
+  "expect": {
+    "kind": "contract"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "note": "redeem(uint256) on a final V2 market: Base block 64036464, basescan.org/tx/0x044baea0…",
+  "own": [
+    "0x1435166c5ebe1c3c7c5ac9b71282726898aa7acd"
+  ],
+  "tx": {
+    "chain": "eip155:8453",
+    "hash": "0x044baea0c744c99b2a8401aad1e4dd80b324c9ed98986276dee99ae5a1262b08",
+    "time": 1795997668,
+    "status": "confirmed",
+    "address": "0x1435166c5ebe1c3c7c5ac9b71282726898aa7acd",
+    "from": "0x1435166c5ebe1c3c7c5ac9b71282726898aa7acd",
+    "to": "0xaa2580ce2c5946b22c51c164d92afced5d58028d",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0x86c90d7abc382abb4c004fa71bf414de3dd9ee16",
+        "from": "0x1435166c5ebe1c3c7c5ac9b71282726898aa7acd",
+        "to": "0x0000000000000000000000000000000000000000",
+        "amount": "762353389000000000000",
+        "standard": "erc20",
+        "symbol": "No",
+        "decimals": 18
+      },
+      {
+        "token": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "from": "0xaa2580ce2c5946b22c51c164d92afced5d58028d",
+        "to": "0x1435166c5ebe1c3c7c5ac9b71282726898aa7acd",
+        "amount": "762353389",
+        "standard": "erc20",
+        "symbol": "TYD",
+        "decimals": 6
+      }
+    ],
+    "block": "64036464",
+    "fee": "1096470000000",
+    "call": {
+      "to": "0xaa2580ce2c5946b22c51c164d92afced5d58028d",
+      "selector": "0xdb006a75",
+      "data": "0xdb006a7500000000000000000000000000000000000000000000002953c7502c942fd000"
+    }
+  },
+  "expect": {
+    "kind": "claim",
+    "title": "Redeemed winning shares for TYD",
+    "assetsIn": [
+      {
+        "token": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+        "amount": "762353389"
+      }
+    ],
+    "assetsOut": [
+      {
+        "token": "0x86c90d7abc382abb4c004fa71bf414de3dd9ee16",
+        "amount": "762353389000000000000"
+      }
+    ],
+    "counterparty": "0xaa2580ce2c5946b22c51c164d92afced5d58028d"
+  }
+}

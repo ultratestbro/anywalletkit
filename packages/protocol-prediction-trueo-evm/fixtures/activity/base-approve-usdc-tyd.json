@@ -1,0 +1,29 @@
+{
+  "note": "approve(TYD, amount) on USDC: Base block 67545691, basescan.org/tx/0xdddea4c1…",
+  "own": [
+    "0x3f08ee117168fd5e69cecf9a843c99e80d04f4ce"
+  ],
+  "tx": {
+    "chain": "eip155:8453",
+    "hash": "0xdddea4c194f37789a8d45e0c4b96b1d62c2dfb522b0473ac3e635ec30a12ec05",
+    "time": 1796699513,
+    "status": "confirmed",
+    "address": "0x3f08ee117168fd5e69cecf9a843c99e80d04f4ce",
+    "from": "0x3f08ee117168fd5e69cecf9a843c99e80d04f4ce",
+    "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "nativeValue": "0",
+    "transfers": [],
+    "block": "67545691",
+    "fee": "918228407835",
+    "call": {
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0x095ea7b3",
+      "data": "0x095ea7b3000000000000000000000000b13cf163d916917d9cd6e836905ca5f12a1def4bffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  },
+  "expect": {
+    "kind": "approve",
+    "title": "Approved USDC for TYD",
+    "counterparty": "0xb13CF163d916917d9cD6E836905cA5f12a1dEF4B"
+  }
+}

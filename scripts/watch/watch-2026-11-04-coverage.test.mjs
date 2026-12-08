@@ -4,6 +4,7 @@
 //     (LIFI_DIAMONDS, else LIFI_DIAMOND), reading BRIDGE_CALLS + GENERIC_SWAPS from src/calldata.ts;
 //   - protocol-lending-morpho-evm: every Morpho / Vault V1 / Vault V2 factory address in src/chains.ts;
 //   - protocol-lending-lido-evm: every address in src/pins.ts, and the state the module gates on.
+//   - protocol-prediction-trueo-evm: every address in src/pins.ts.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -87,4 +88,21 @@ test("Lido Lend: every address src/pins.ts pins has an on-chain source on Ethere
     `${router} MORPHO()`, `${router} marketIrm(bytes32)`, `${oracle} WSTETH()`, `${signals} getQuorum()`,
   ]) assert.ok(calls.has(want), `watch.json reads ${want}`);
   for (const [key, s] of calls) if (/\(bytes32\)$/.test(key)) assert.deepEqual(s.args, [id], `${s.id} reads the pinned market`);
+});
+
+test("Trueo: every address src/pins.ts pins has an on-chain source on Base", () => {
+  const pins = read("packages/protocol-prediction-trueo-evm/src/pins.ts");
+  // Address literals in code (a constant, a table row), not the ones quoted in comments.
+  const code = pins.split("\n").filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line)).join("\n");
+  const pinned = [...new Set([...code.matchAll(/'(0x[0-9a-fA-F]{40})'/g)].map((m) => m[1].toLowerCase()))];
+  assert.ok(pinned.length >= 17, `${pinned.length} pins parsed`);
+  const sources = manifest("protocol-prediction-trueo-evm").sources;
+  assert.ok(sources.every((s) => s.chainId === undefined || s.chainId === 8453), "every on-chain source is on Base");
+  const watched = new Set(sources.filter((s) => s.type === "evm-proxy" || s.type === "evm-code").map((s) => s.address.toLowerCase()));
+  assert.deepEqual(pinned.filter((p) => !watched.has(p)), []);
+  // What a pin's code cannot show is read as a view: the proxy's owner, the hooks' fee, the vault's state.
+  const calls = new Set(sources.filter((s) => s.type === "evm-call").map((s) => `${s.to.toLowerCase()} ${s.signature}`));
+  for (const want of ["0x61a98bef11867c69489b91f340fe545eefc695d7 owner()", "0x61a98bef11867c69489b91f340fe545eefc695d7 truthMarketV2Mastercopy()", "0x3e83479b2276ecfb7c7181f67b5d092d3511e0c4 feeNumerator()", "0x1cfead8e66cebc5e51093dfd247ad34f841740c4 feeNumerator()", "0xb13cf163d916917d9cd6e836905ca5f12a1def4b isShutdown()"]) {
+    assert.ok(calls.has(want), `watch.json reads ${want}`);
+  }
 });

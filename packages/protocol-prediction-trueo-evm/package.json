@@ -1,0 +1,40 @@
+{
+  "name": "@anywalletkit/protocol-prediction-trueo-evm",
+  "version": "0.0.0",
+  "description": "Trueo (trueo.com) for @anywalletkit/wallet-evm accounts: on-chain binary prediction markets on Base as a PredictionProtocol. Buy and sell YES / NO shares through the pinned Uniswap v4 Universal Router (Permit2, exact input, minimum from Uniswap's quoter), split and merge complete sets on the market, redeem after the result, and USDC to TYD on the collateral vault. Every address is pinned; a market is used only when the pinned manager lists it and its code is the clone of a pinned implementation.",
+  "license": "Apache-2.0",
+  "homepage": "https://docs.anywallet.tech",
+  "bugs": { "url": "https://github.com/ultratestbro/anywalletkit/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/ultratestbro/anywalletkit.git", "directory": "packages/protocol-prediction-trueo-evm" },
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js", "require": "./dist/index.cjs" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "README.md", "module.json", "LICENSE"],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src",
+    "verify:live": "node scripts/verify-live.mjs"
+  },
+  "dependencies": { "viem": "^2.57.2" },
+  "peerDependencies": { "@anywalletkit/core": "workspace:*" },
+  "devDependencies": {
+    "@anywalletkit/conformance": "workspace:*",
+    "@anywalletkit/core": "workspace:*",
+    "@anywalletkit/history-evm": "workspace:*",
+    "@anywalletkit/kit": "workspace:*",
+    "@anywalletkit/protocol-swap2-uniswap": "workspace:*",
+    "@types/node": "^22",
+    "vitest": "^5.1.0"
+  },
+  "keywords": ["protocol", "prediction", "prediction-market", "trueo", "uniswap-v4", "permit2", "base", "evm", "prediction-protocol", "anywalletkit"],
+  "publishConfig": { "access": "public", "provenance": true }
+}
