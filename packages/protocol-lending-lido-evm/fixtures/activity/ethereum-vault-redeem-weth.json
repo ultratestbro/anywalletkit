@@ -1,0 +1,69 @@
+{
+  "note": "ethereum-vault-redeem-weth: Ethereum block 26555710, etherscan.io/tx/0x6750d073…",
+  "own": [
+    "0x83ddf9b39da1607db2c52fba53d1852e38d18157"
+  ],
+  "tx": {
+    "chain": "eip155:1",
+    "hash": "0x6750d0737ecf87db25bdf29cadbcb36ad93738d7ea63ea355a1268540c845fe6",
+    "time": 1796374319,
+    "status": "confirmed",
+    "address": "0x83ddf9b39da1607db2c52fba53d1852e38d18157",
+    "from": "0x83ddf9b39da1607db2c52fba53d1852e38d18157",
+    "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "from": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+        "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+        "amount": "4351532175612132245",
+        "standard": "erc20",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      {
+        "token": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+        "from": "0x83ddf9b39da1607db2c52fba53d1852e38d18157",
+        "to": "0x0000000000000000000000000000000000000000",
+        "amount": "4351524961494608121",
+        "standard": "erc20",
+        "symbol": "lendWETHwstETH",
+        "decimals": 18
+      },
+      {
+        "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "from": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+        "to": "0x83ddf9b39da1607db2c52fba53d1852e38d18157",
+        "amount": "4351532175612132245",
+        "standard": "erc20",
+        "symbol": "WETH",
+        "decimals": 18
+      }
+    ],
+    "block": "26555710",
+    "fee": "190639393564494",
+    "call": {
+      "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+      "selector": "0xba087652",
+      "data": "0xba0876520000000000000000000000000000000000000000000000003c63b8e5a921a8f900000000000000000000000083ddf9b39da1607db2c52fba53d1852e38d1815700000000000000000000000083ddf9b39da1607db2c52fba53d1852e38d18157"
+    }
+  },
+  "expect": {
+    "kind": "withdraw",
+    "title": "Withdrew WETH",
+    "assetsIn": [
+      {
+        "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "amount": "4351532175612132245"
+      }
+    ],
+    "assetsOut": [
+      {
+        "token": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+        "amount": "4351524961494608121"
+      }
+    ],
+    "counterparty": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056"
+  }
+}

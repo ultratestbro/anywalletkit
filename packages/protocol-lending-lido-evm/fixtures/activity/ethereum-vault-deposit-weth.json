@@ -1,0 +1,69 @@
+{
+  "note": "ethereum-vault-deposit-weth: Ethereum block 26548742, etherscan.io/tx/0xbf884bd5…",
+  "own": [
+    "0xff1b76e2a126f2edf4c942d1a9ea44c749f97690"
+  ],
+  "tx": {
+    "chain": "eip155:1",
+    "hash": "0xbf884bd5b9079b960851521407550a09af2b91b10340dc8f60aa8fd850b1027c",
+    "time": 1796290403,
+    "status": "confirmed",
+    "address": "0xff1b76e2a126f2edf4c942d1a9ea44c749f97690",
+    "from": "0xff1b76e2a126f2edf4c942d1a9ea44c749f97690",
+    "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "from": "0xff1b76e2a126f2edf4c942d1a9ea44c749f97690",
+        "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+        "amount": "20105981642926531390",
+        "standard": "erc20",
+        "symbol": "WETH",
+        "decimals": 18
+      },
+      {
+        "token": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0xff1b76e2a126f2edf4c942d1a9ea44c749f97690",
+        "amount": "20105955243807304479",
+        "standard": "erc20",
+        "symbol": "lendWETHwstETH",
+        "decimals": 18
+      },
+      {
+        "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "from": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+        "to": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+        "amount": "20105981642926531390",
+        "standard": "erc20",
+        "symbol": "WETH",
+        "decimals": 18
+      }
+    ],
+    "block": "26548742",
+    "fee": "331693081533307",
+    "call": {
+      "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+      "selector": "0x6e553f65",
+      "data": "0x6e553f650000000000000000000000000000000000000000000000011706cbc73729233e000000000000000000000000ff1b76e2a126f2edf4c942d1a9ea44c749f97690"
+    }
+  },
+  "expect": {
+    "kind": "supply",
+    "title": "Supplied WETH",
+    "assetsIn": [
+      {
+        "token": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+        "amount": "20105955243807304479"
+      }
+    ],
+    "assetsOut": [
+      {
+        "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "amount": "20105981642926531390"
+      }
+    ],
+    "counterparty": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056"
+  }
+}

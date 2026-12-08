@@ -1,0 +1,29 @@
+{
+  "note": "ethereum-core-set-authorization: Ethereum block 26557206, etherscan.io/tx/0x019b4d8c…",
+  "own": [
+    "0x0c883bacaf927076c702fd580505275be44fb63e"
+  ],
+  "tx": {
+    "chain": "eip155:1",
+    "hash": "0x019b4d8c7235384d83754a35e91d55bdc035baad33de454c7e963125b7800e46",
+    "time": 1796392331,
+    "status": "confirmed",
+    "address": "0x0c883bacaf927076c702fd580505275be44fb63e",
+    "from": "0x0c883bacaf927076c702fd580505275be44fb63e",
+    "to": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+    "nativeValue": "0",
+    "transfers": [],
+    "block": "26557206",
+    "fee": "27266124715346",
+    "call": {
+      "to": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+      "selector": "0xeecea000",
+      "data": "0xeecea0000000000000000000000000000c6151f0205a6edf143b42c4f7b4e97a8f0992600000000000000000000000000000000000000000000000000000000000000001"
+    }
+  },
+  "expect": {
+    "kind": "approve",
+    "title": "Authorized an operator on Lido Lend",
+    "counterparty": "0x0C6151F0205A6Edf143b42C4f7B4E97a8f099260"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "note": "ethereum-approve-wsteth-core: Ethereum block 26548637, etherscan.io/tx/0x1f8dd68f…",
+  "own": [
+    "0x83ddf9b39da1607db2c52fba53d1852e38d18157"
+  ],
+  "tx": {
+    "chain": "eip155:1",
+    "hash": "0x1f8dd68f23691789bc3f8b4f45d498ef8b8e8470c5fb3b05cb93d6a5a37dee0d",
+    "time": 1796289143,
+    "status": "confirmed",
+    "address": "0x83ddf9b39da1607db2c52fba53d1852e38d18157",
+    "from": "0x83ddf9b39da1607db2c52fba53d1852e38d18157",
+    "to": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+    "nativeValue": "0",
+    "transfers": [],
+    "block": "26548637",
+    "fee": "70697103630240",
+    "call": {
+      "to": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "selector": "0x095ea7b3",
+      "data": "0x095ea7b3000000000000000000000000026a770badc7126c7252ef8d407e5b9c561474910000000000000000000000000000000000000000000000008ac7b5aced51e6e3"
+    }
+  },
+  "expect": {
+    "kind": "approve",
+    "title": "Approved wstETH for Lido Lend",
+    "counterparty": "0x026a770badc7126c7252Ef8d407E5b9C56147491"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "note": "ethereum-morpho-blue-supply-collateral: Ethereum block 26586380, etherscan.io/tx/0xc371d152…",
+  "own": [
+    "0x984867ea2078d9f43ece580e127e10c8d33ab514"
+  ],
+  "tx": {
+    "chain": "eip155:1",
+    "hash": "0xc371d1522d7a1cd27405736a322dffc6fd47dd5bb96212212021c850c621887d",
+    "time": 1796743823,
+    "status": "confirmed",
+    "address": "0x984867ea2078d9f43ece580e127e10c8d33ab514",
+    "from": "0x984867ea2078d9f43ece580e127e10c8d33ab514",
+    "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "from": "0x984867ea2078d9f43ece580e127e10c8d33ab514",
+        "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+        "amount": "11229791723324944",
+        "standard": "erc20",
+        "symbol": "WETH",
+        "decimals": 18
+      }
+    ],
+    "block": "26586380",
+    "fee": "19631518481763",
+    "call": {
+      "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+      "selector": "0x238d6579",
+      "data": "0x238d6579000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000000f948cba8231db7898ef36a4212581ad7b1b4580000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000bef55718ad600000000000000000000000000000000000000000000000000000027e56fa2920610000000000000000000000000984867ea2078d9f43ece580e127e10c8d33ab51400000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "expect": {
+    "kind": "contract",
+    "title": "not a Lido Lend transaction"
+  }
+}

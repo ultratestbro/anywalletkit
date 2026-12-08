@@ -1,0 +1,38 @@
+{
+  "note": "ethereum-morpho-blue-borrow: Ethereum block 26587040, etherscan.io/tx/0x1a4f0da0…",
+  "own": [
+    "0x6cc60a0b57bc882a0471980d0e2d4ad7ddf3c4bd"
+  ],
+  "tx": {
+    "chain": "eip155:1",
+    "hash": "0x1a4f0da0ab16cccd8e56e9530f85d8e059b17ed82ffb4f4c286a0920028f299a",
+    "time": 1796751827,
+    "status": "confirmed",
+    "address": "0x6cc60a0b57bc882a0471980d0e2d4ad7ddf3c4bd",
+    "from": "0x6cc60a0b57bc882a0471980d0e2d4ad7ddf3c4bd",
+    "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "from": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+        "to": "0x6cc60a0b57bc882a0471980d0e2d4ad7ddf3c4bd",
+        "amount": "50000000000",
+        "standard": "erc20",
+        "symbol": "USDC",
+        "decimals": 6
+      }
+    ],
+    "block": "26587040",
+    "fee": "31387612759758",
+    "call": {
+      "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+      "selector": "0x50d8cd4b",
+      "data": "0x50d8cd4b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000b8d89678e75a973e74698c976716308abb8a46a4000000000000000000000000839940de5043e7c6edaf063714afe7f20de5ff12000000000000000000000000870ac11d48b15db9a138cf899d20f13f79ba00bc0000000000000000000000000000000000000000000000000cb2bba6f17b80000000000000000000000000000000000000000000000000000000000ba43b740000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006cc60a0b57bc882a0471980d0e2d4ad7ddf3c4bd0000000000000000000000006cc60a0b57bc882a0471980d0e2d4ad7ddf3c4bd"
+    }
+  },
+  "expect": {
+    "kind": "contract",
+    "title": "not a Lido Lend transaction"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "note": "ethereum-approve-shares-adapter: Ethereum block 26583190, etherscan.io/tx/0x67a93f0f…",
+  "own": [
+    "0x352d68686d21237582566c6b95dd7edbf04314da"
+  ],
+  "tx": {
+    "chain": "eip155:1",
+    "hash": "0x67a93f0f0134bb725be061c0d8045e3e0f3010a55b44cc85f5cb5864f01aa441",
+    "time": 1796705015,
+    "status": "confirmed",
+    "address": "0x352d68686d21237582566c6b95dd7edbf04314da",
+    "from": "0x352d68686d21237582566c6b95dd7edbf04314da",
+    "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+    "nativeValue": "0",
+    "transfers": [],
+    "block": "26583190",
+    "fee": "8209575287070",
+    "call": {
+      "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+      "selector": "0x095ea7b3",
+      "data": "0x095ea7b30000000000000000000000000c6151f0205a6edf143b42c4f7b4e97a8f0992600000000000000000000000000000000000000000000000015ae2185d03789152"
+    }
+  },
+  "expect": {
+    "kind": "approve",
+    "title": "Approved lendWETHwstETH for Lido Lend",
+    "counterparty": "0x0C6151F0205A6Edf143b42C4f7B4E97a8f099260"
+  }
+}

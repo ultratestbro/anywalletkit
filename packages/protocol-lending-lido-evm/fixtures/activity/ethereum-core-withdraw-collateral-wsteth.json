@@ -1,0 +1,45 @@
+{
+  "note": "ethereum-core-withdraw-collateral-wsteth: Ethereum block 26550717, etherscan.io/tx/0x286aaec1…",
+  "own": [
+    "0xdd647ce113505b34c62412d2a804ce1bfbcfc737"
+  ],
+  "tx": {
+    "chain": "eip155:1",
+    "hash": "0x286aaec13ff9467cf654f60553aacbe84c1479f4d7cf0e07b87dd7132df65262",
+    "time": 1796314187,
+    "status": "confirmed",
+    "address": "0xdd647ce113505b34c62412d2a804ce1bfbcfc737",
+    "from": "0xdd647ce113505b34c62412d2a804ce1bfbcfc737",
+    "to": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "from": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+        "to": "0xdd647ce113505b34c62412d2a804ce1bfbcfc737",
+        "amount": "584283868992932619770",
+        "standard": "erc20",
+        "symbol": "wstETH",
+        "decimals": 18
+      }
+    ],
+    "block": "26550717",
+    "fee": "1158877461878004",
+    "call": {
+      "to": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+      "selector": "0x8720316d",
+      "data": "0x8720316d000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca000000000000000000000000020a078f9940dc05c46de4153d1bcbd54d2b5b15100000000000000000000000081b7cc9523b30429110282d90db2fa90ff443d910000000000000000000000000000000000000000000000000d99a8cec7e2000000000000000000000000000000000000000000000000001fac914b2e329f25fa000000000000000000000000dd647ce113505b34c62412d2a804ce1bfbcfc737000000000000000000000000dd647ce113505b34c62412d2a804ce1bfbcfc737"
+    }
+  },
+  "expect": {
+    "kind": "withdraw",
+    "title": "Withdrew wstETH collateral",
+    "assetsIn": [
+      {
+        "token": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+        "amount": "584283868992932619770"
+      }
+    ],
+    "counterparty": "0x026a770badc7126c7252ef8d407e5b9c56147491"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "note": "ethereum-morpho-vault-deposit-usdc: Ethereum block 26587116, etherscan.io/tx/0x340373e9…",
+  "own": [
+    "0xf36a25fb23c5cc5682ad5146f835e5d55293e04e"
+  ],
+  "tx": {
+    "chain": "eip155:1",
+    "hash": "0x340373e90f8e4aa46b42ed74a180a6dcc9fe56fdcee250731c525b916040eaa4",
+    "time": 1796752739,
+    "status": "confirmed",
+    "address": "0xf36a25fb23c5cc5682ad5146f835e5d55293e04e",
+    "from": "0xf36a25fb23c5cc5682ad5146f835e5d55293e04e",
+    "to": "0xbeef01735c132ada46aa9aa4c54623caa92a64cb",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0xbeef01735c132ada46aa9aa4c54623caa92a64cb",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0x255c7705e8bb334dfcae438197f7c4297988085a",
+        "amount": "3568043806280123882",
+        "standard": "erc20"
+      },
+      {
+        "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "from": "0xf36a25fb23c5cc5682ad5146f835e5d55293e04e",
+        "to": "0xbeef01735c132ada46aa9aa4c54623caa92a64cb",
+        "amount": "40000000",
+        "standard": "erc20",
+        "symbol": "USDC",
+        "decimals": 6
+      },
+      {
+        "token": "0xbeef01735c132ada46aa9aa4c54623caa92a64cb",
+        "from": "0x0000000000000000000000000000000000000000",
+        "to": "0xf36a25fb23c5cc5682ad5146f835e5d55293e04e",
+        "amount": "34756768257174755410",
+        "standard": "erc20"
+      },
+      {
+        "token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "from": "0xbeef01735c132ada46aa9aa4c54623caa92a64cb",
+        "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+        "amount": "40000000",
+        "standard": "erc20",
+        "symbol": "USDC",
+        "decimals": 6
+      }
+    ],
+    "block": "26587116",
+    "fee": "184457286409530",
+    "call": {
+      "to": "0xbeef01735c132ada46aa9aa4c54623caa92a64cb",
+      "selector": "0x6e553f65",
+      "data": "0x6e553f650000000000000000000000000000000000000000000000000000000002625a00000000000000000000000000f36a25fb23c5cc5682ad5146f835e5d55293e04e"
+    }
+  },
+  "expect": {
+    "kind": "contract",
+    "title": "not a Lido Lend transaction"
+  }
+}
