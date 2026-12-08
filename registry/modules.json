@@ -1,7 +1,7 @@
 {
   "$schema": "./modules.schema.json",
   "generatedAt": "2026-12-08",
-  "count": 39,
+  "count": 40,
   "modules": [
     {
       "name": "@anywalletkit/protocol-approvals-evm",
@@ -79,6 +79,21 @@
       "repo": "https://github.com/ultratestbro/anywalletkit",
       "path": "packages/protocol-lending-kamino-solana",
       "addedAt": "2026-10-13"
+    },
+    {
+      "name": "@anywalletkit/protocol-lending-lido-evm",
+      "type": "lending",
+      "chains": [
+        "eip155:1"
+      ],
+      "tier": "core",
+      "maintainers": [
+        "@ultratestbro"
+      ],
+      "conformance": "0.x",
+      "repo": "https://github.com/ultratestbro/anywalletkit",
+      "path": "packages/protocol-lending-lido-evm",
+      "addedAt": "2026-12-08"
     },
     {
       "name": "@anywalletkit/protocol-lending-mellow-evm",
