@@ -97,18 +97,24 @@ body::before {
 /* ---------- header ---------- */
 .header { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom-color: var(--hl); }
 .awk-title { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--t1); }
-.awk-title .logo { position: relative; display: block; flex: none; width: 96px; height: 36px; border-radius: 999px; }
+/* The pill is the landing's header pill 1:1 (size, type, shader): the two sites must show the same mark. */
+.awk-title .logo { position: relative; display: block; flex: none; width: 168px; height: 42px; border-radius: 999px; }
 .awk-title .logo canvas {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 999px;
   background: linear-gradient(120deg, rgba(128, 212, 218, .35), rgba(222, 140, 190, .35), rgba(230, 195, 126, .3));
 }
 .awk-title .logo.live canvas { background: transparent; }
 .awk-title .logo__t {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: .12em;
-  font-family: var(--syne); font-weight: 800; font-size: 16px; letter-spacing: .12em; text-transform: lowercase; color: var(--ink);
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: .04em; white-space: nowrap;
+  font-family: var(--syne); font-weight: 800; font-size: 15px; letter-spacing: .04em; color: var(--ink);
   text-shadow: 0 1px 1px rgba(0, 0, 0, .45), 0 0 10px rgba(0, 0, 0, .35); pointer-events: none;
 }
 :root[data-theme='light'] .awk-title .logo__t { text-shadow: 0 1px 1px rgba(255, 255, 255, .6); }
+/* Phones: the same step down as the landing's header pill. */
+@media (max-width: 429px) {
+  .awk-title .logo { width: 148px; }
+  .awk-title .logo__t { font-size: 13px; }
+}
 .awk-title__docs { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--t3); }
 .awk-title:hover .awk-title__docs { color: var(--cyan); }
 
