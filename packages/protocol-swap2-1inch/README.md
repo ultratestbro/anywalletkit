@@ -237,9 +237,28 @@ Read without a key on 2026-12-08, from two RPC operators per chain and from Sour
   every pinned UniswapV2-style factory (Uniswap's own from its deployments.json, SushiSwap's from its repository) the
   first and the last pair of `allPairs` are its CREATE2 children with the pinned creation-code hash.
 
-With the key, the same day: `/approve/spender` names the pinned router on each of the six (the canonical address on
-Avalanche, Sonic, Unichain and Monad, the chain's own on HyperEVM and Arc), and the Fusion quoter names the pinned
-settlement (`0x2Ad5…1Ef5` on Avalanche, Sonic and Unichain, `0x6549…B30F` on Monad, HyperEVM and Arc).
+With the key, the same day (`scripts/verify-live.mjs`, read-only):
+
+- `/approve/spender` names the pinned router on each of the six (the canonical address on Avalanche, Sonic, Unichain
+  and Monad, the chain's own on HyperEVM and Arc), and the Fusion quoter names the pinned settlement (`0x2Ad5…1Ef5` on
+  Avalanche, Sonic and Unichain, `0x6549…B30F` on Monad, HyperEVM and Arc);
+- `/swap` for 61 requests (three sizes of USDC into the native coin and two other tokens, and the native coin into
+  USDC; on Arc USDC into EURC and WETH): 61 answers, every one `swap()` to the pinned router with a minimum equal to
+  the plain floor at the asked slippage;
+- execution quotes through the provider, both ways on each chain (USDC and EURC on Arc), twelve of twelve accepted by
+  `oneInchVerifyQuote`. A native-coin input is simulated on the five chains that have one. A token input says
+  `simulated: "none"` on all six (the throwaway sender holds no tokens), so the script runs the quote's transaction
+  itself, by `eth_call` with the token balance and an exact allowance to the router written by a state override: on
+  each of the six the swap spent exactly the input and returned at least the quote's minimum. On Arc, USDC's balance is
+  the account's native balance and its allowance an ordinary storage slot; both directions of USDC / EURC ran;
+- the same run on all fifteen chains: 30 of 30 execution quotes accepted, every token input executed under the
+  override (on Optimism, Gnosis, Linea and Robinhood Chain too, where it had not been simulated before);
+- 1inch's fee read 0.30 % on all six;
+- the Fusion quoter answered on all six and the provider built an order from each answer (the recordings in
+  `fixtures/fusion`). On Avalanche, as on Ethereum, the quoter lowers the auction's end by the order's gas cost on top
+  of the slippage it is asked for. For 100 USDC at 1.5 % it ended 1.61 % under the start and the provider refused it
+  (kept in `fixtures/fusion-refused`); for 5,000 USDC it ended 1.41 % under. On Sonic, Unichain, Monad, HyperEVM and
+  Arc the quoter priced no gas and ended about 1.40 % under.
 
 Chain notes:
 
@@ -251,7 +270,7 @@ Chain notes:
 - **`eth_simulateV1`** (the approval and the swap as one block, before any approval is sent) was not answered by the
   public endpoints of Avalanche and Monad, nor by HyperEVM's and Arc's own; there a token-input quote says
   `simulated: "none"` and the engine's dry run before signing is the check. Every endpoint probed answered `eth_call`
-  with a balance override, which is how a native-coin input is simulated.
+  with a state override, which is how a native-coin input is simulated and how the live check runs a token input.
 - **HyperEVM** produces small blocks (3,000,000 gas, read 2026-12-08) and, less often, large ones (30,000,000): a swap
   whose gas limit is above a small block does not fit one. Not met in a test yet.
 
@@ -262,7 +281,9 @@ No swap with funds was made on these six chains.
 `tests/fixtures.test.ts` runs the module on real answers (`fixtures/quotes/*.json`: the request and the `/swap` and
 `/quote` answers, verbatim, no key), on all fifteen chains: the provider must ask exactly the recorded request and accept
 the answers. `tests/fusion-provider.test.ts` does the same with recorded Fusion quotes (`fixtures/fusion/*.json`), and
-runs a Fusion swap through the swap2 engine with an account that signs with a real key. Re-record with
+runs a Fusion swap through the swap2 engine with an account that signs with a real key. A real quoter answer the
+provider refuses is kept in `fixtures/fusion-refused` (Avalanche, 100 USDC: the auction ends beyond the slippage), and
+the test holds the provider to that refusal. Re-record with
 `ONEINCH_API_KEY=… node scripts/record-fixtures.mjs` (read-only; `--only 'avalanche|sonic'` records the cases whose
 name or chain id matches and leaves the others). `examples/hermes-smoke`
 runs the key refusal, the calldata checks, the fee parsing and a CREATE2 pool proof in the Hermes VM.
@@ -329,10 +350,11 @@ or route a user's calls to the same one.
   at most 60 s after it (the builder: 12 s), and behind a backend at the expiry the quote states; no integrator fee; the
   resolver fee at most 1 % (`maxResolverFeeBps`, live 0.30 %).
 - The expected amount is the auction's start (1inch's amount net of its token fee, never above the market estimate);
-  the minimum is its end. The quoter is asked for 10 bps less than the user's slippage from 1.1 % (its auction lands a
-  few basis points further on Ethereum); under that it picks its own (live: 0.5 % on Base and Robinhood Chain, about
-  0.55 % on Ethereum, 1 % on BNB Chain and Polygon pairs), and a quote whose auction ends beyond the user's slippage is
-  refused. A request that names no slippage is held to `defaultSlippageBps` (`FUSION_DEFAULT_SLIPPAGE_BPS`, 1 %): the
+  the minimum is its end. The quoter is asked for 10 bps less than the user's slippage from 1.1 %. On Ethereum and
+  Avalanche its auction lands further, by the order's gas cost: a few basis points on a large order, about 0.2 % on
+  100 USDC (2026-12-08), so a small order at a tight slippage is refused there. Under 1.1 % it picks its own (live:
+  0.5 % on Base and Robinhood Chain, about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon pairs), and a quote whose
+  auction ends beyond the user's slippage is refused. A request that names no slippage is held to `defaultSlippageBps` (`FUSION_DEFAULT_SLIPPAGE_BPS`, 1 %): the
   quoter's end amount is never taken as is.
 - `registerSignedOrder` submits to `POST /fusion/relayer/v2.0/{chain}/order/submit` only a signature that recovers to
   the maker; `GET /fusion/orders/v2.0/{chain}/order/status/{orderHash}` → `pending` / `completed` / `partial` (expired or

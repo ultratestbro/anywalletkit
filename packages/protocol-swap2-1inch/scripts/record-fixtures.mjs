@@ -3,11 +3,11 @@
 // module makes and the API's answers, verbatim — Classic `/swap` and `/quote`, and the Fusion quoter. Read-only (nothing is signed or sent). The key comes from ONEINCH_API_KEY and
 // is never written: only the request's parameters and the answers' bodies are.
 //
-//   ONEINCH_API_KEY=… node scripts/record-fixtures.mjs [--only REGEX]
+//   ONEINCH_API_KEY=… node scripts/record-fixtures.mjs [--only REGEX] [--refused]
 //
 // `--only` records the cases whose name or chain id matches (case-insensitive) and leaves the other recordings as they
 // are: `--only 'avalanche|sonic|unichain|monad|hyperevm|arc'`. A case the API refuses is reported and the rest are still recorded;
-// the script then exits 1.
+// the script then exits 1. `--refused` records only the answers kept in fixtures/fusion-refused (see FUSION_REFUSED_CASES).
 import {writeFileSync, mkdirSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 
@@ -71,7 +71,7 @@ const record = async (label, run) => {
   }
 };
 
-for (const [name, chainId, tokenIn, tokenOut, amountIn] of CASES.filter(wanted)) {
+for (const [name, chainId, tokenIn, tokenOut, amountIn] of (args.includes("--refused") ? [] : CASES).filter(wanted)) {
   await record(name, async () => {
     // The module's own query (provider.ts swapCall), so the test can hold the provider to it.
     const swapQuery = {src: tokenIn, dst: tokenOut, amount: amountIn, from: ME, origin: ME, receiver: ME, slippage: String(SLIPPAGE_BPS / 100), disableEstimate: "true", allowPartialFill: "false", excludePMMs: "true"};
@@ -108,14 +108,31 @@ const FUSION_CASES = [
   ["linea-usdc-eth", 59144, "0x176211869cA2b568f2A7D4EE941E073a821EE1ff", NATIVE, "50000000", 150],
   // Avalanche, Sonic, Unichain, Monad, HyperEVM (added 2026-12-08): USDC for the native coin, paid as the chain's
   // wrapped coin, unwrapped (WAVAX, wS, WETH, WMON, WHYPE). Arc: USDC for EURC, no native coin there.
-  ["avalanche-usdc-avax", 43114, "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", NATIVE, "100000000", 150],
+  // Avalanche is asked for 5,000 USDC. There, as on Ethereum, the quoter lowers the auction's end by the order's gas
+  // cost on top of the slippage it is asked for, and at 100 USDC the answer is one the provider refuses
+  // (FUSION_REFUSED_CASES).
+  ["avalanche-usdc-avax", 43114, "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", NATIVE, "5000000000", 150],
   ["sonic-usdc-s", 146, "0x29219dd400f2Bf60E5a23d13Be72B486D4038894", NATIVE, "50000000", 150],
   ["unichain-usdc-eth", 130, "0x078D782b760474a361dDA0AF3839290b0EF57AD6", NATIVE, "50000000", 150],
   ["monad-usdc-mon", 143, "0x754704Bc059F8C67012fEd69BC8A327a5aafb603", NATIVE, "50000000", 150],
   ["hyperevm-usdc-hype", 999, "0xb88339CB7199b77E23DB6E890353E22632Ba630f", NATIVE, "50000000", 150],
   ["arc-usdc-eurc", 5042, "0x3600000000000000000000000000000000000000", "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1", "50000000", 150],
 ];
-for (const [name, chainId, tokenIn, tokenOut, amountIn, slippageBps] of FUSION_CASES.filter(wanted)) {
+/**
+ * Real answers the provider refuses, kept as they were recorded so the refusal stays tested on them
+ * (tests/fusion-provider.test.ts). Recorded only with `--refused`: a later answer may well be one the provider accepts.
+ * - Avalanche, 100 USDC at 1.5 % (2026-12-08): asked for 1.4 %, the quoter ended the auction 1.61 % under its start.
+ *   On top of the slippage it lowers the end by the order's gas cost (`gasBumpEstimate` 21154, 0.21 % at this size).
+ *   The same day it answered 1.63 % for 100 USDC on Ethereum, 1.40 % for 10,000 USDC on Avalanche, and 1.40 % at any
+ *   size on Sonic, Polygon and BNB Chain, where it prices no gas.
+ */
+const FUSION_REFUSED_CASES = [
+  ["avalanche-usdc-avax-100", 43114, "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", NATIVE, "100000000", 150],
+];
+const refusedOut = fileURLToPath(new URL("../fixtures/fusion-refused/", import.meta.url));
+const REFUSED = args.includes("--refused");
+if (REFUSED) mkdirSync(refusedOut, {recursive: true});
+for (const [name, chainId, tokenIn, tokenOut, amountIn, slippageBps] of (REFUSED ? FUSION_REFUSED_CASES : FUSION_CASES).filter(wanted)) {
   await record(`fusion ${name}`, async () => {
     const quoteQuery = {fromTokenAddress: tokenIn, toTokenAddress: tokenOut, amount: amountIn, walletAddress: ME, enableEstimate: "true", surplus: "true", ...(slippageBps >= 110 ? {slippage: String((slippageBps - 10) / 100)} : {})};
     const quote = await get(`https://api.1inch.com/fusion/quoter/v2.0/${chainId}/quote/receive?${new URLSearchParams(quoteQuery)}`);
@@ -125,7 +142,7 @@ for (const [name, chainId, tokenIn, tokenOut, amountIn, slippageBps] of FUSION_C
       request: {chainId, tokenIn, tokenOut, amountIn, maker: ME, recipient: ME, slippageBps, quoteQuery},
       quote,
     };
-    writeFileSync(`${fusionOut}${name}.json`, `${JSON.stringify(recording, null, 2)}\n`);
+    writeFileSync(`${REFUSED ? refusedOut : fusionOut}${name}.json`, `${JSON.stringify(recording, null, 2)}\n`);
     console.log(`fusion ${name}: settlement ${quote.settlementAddress}, preset ${quote.recommended_preset}, end ${quote.presets?.[quote.recommended_preset]?.auctionEndAmount}`);
   });
 }

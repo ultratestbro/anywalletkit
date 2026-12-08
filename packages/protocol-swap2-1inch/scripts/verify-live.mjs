@@ -10,9 +10,12 @@
 //  3. Through the provider: for each chain a stablecoin → native (or stable → stable) execution quote, with 1inch's fee
 //     itemized from /quote — calldata checked
 //     by checkOneInchTransaction, a native-input quote also simulated with a balance override — then the same back;
-//     each quote held to the request by oneInchVerifyQuote. Requests are paced.
+//     each quote held to the request by oneInchVerifyQuote. A token-input quote is then run as the account would send
+//     it, by eth_call with the token balance and an exact allowance to the router written by a state override: the
+//     swap must spend exactly the input and return at least the quote's minimum. Requests are paced.
 //
 //   ONEINCH_API_KEY=… node scripts/verify-live.mjs [--no-chain] [--no-census] [--no-quotes] [--only REGEX]
+import {keccak256} from "viem";
 import {CC_SOURCE_CHAINS} from "@anywalletkit/swap2-assets";
 import {ONEINCH_CHAINS, ONEINCH_NATIVE, ONEINCH_REFUSED_SELECTORS, ONEINCH_SWAP_SELECTOR, ONEINCH_UNOSWAP_SELECTORS, oneInchNativeSwaps, oneInchProvider, oneInchRouter, oneInchVerifyQuote} from "../dist/index.js";
 
@@ -47,6 +50,46 @@ const call = async (url, method, params) => {
 };
 let failed = 0;
 const bad = (msg) => { failed++; console.log(`  ✗ ${msg}`); };
+
+// --- a token-input swap under a state override --------------------------------------------------------------------
+const word = (n) => `0x${BigInt(n).toString(16).padStart(64, "0")}`;
+/** The storage key of `mapping[key]` for a mapping at `slot` (a 32-byte word). */
+const mapKey = (key, slot) => keccak256(`0x${key.slice(2).toLowerCase().padStart(64, "0")}${slot.slice(2)}`);
+// Where an ERC-20 may keep `balances` and `allowances`: the low slots, the upgradeable layouts (51, 52, 101, 102), and
+// OpenZeppelin's namespaced ERC20 storage (ERC-7201).
+const OZ_ERC20 = 0x52c63247e1f47db19d5ce0460030c497f067ca4cebf71ba98eeadabe20bace00n;
+const SLOTS = [...Array(13).keys(), 51, 52, 101, 102].map((n) => word(n)).concat([word(OZ_ERC20), word(OZ_ERC20 + 1n)]);
+const BALANCE_OF = "0x70a08231", ALLOWANCE = "0xdd62ed3e";
+const arg = (a) => a.slice(2).toLowerCase().padStart(64, "0");
+/**
+ * Runs the quote's transaction from SENDER with `amount` of `token` and an allowance of exactly `amount` to the router,
+ * both written by a state override, and returns what the router answers. The slots are found by probing: the one whose
+ * override shows in balanceOf / allowance. A token whose balance is the account's native balance (USDC on Arc) needs no
+ * balance slot: the native override covers it. Returns null when the token's layout is not found.
+ */
+async function simulateTokenInput(id, token, amount, tx) {
+  const url = rpcFor(id), router = oneInchRouter(id), probe = word(amount * 7n);
+  const rich = {[SENDER]: {balance: word(10n ** 24n).replace(/^0x0+/, "0x")}};
+  const reads = async (data, overrides) => {
+    try {
+      return BigInt(await call(url, "eth_call", [{to: token, data}, "latest", overrides]));
+    } catch {
+      return null;
+    }
+  };
+  let balanceSlot = null, allowanceSlot = null;
+  for (const slot of SLOTS) {
+    if (balanceSlot === null && (await reads(`${BALANCE_OF}${arg(SENDER)}`, {[token]: {stateDiff: {[mapKey(SENDER, slot)]: probe}}})) === BigInt(probe)) balanceSlot = slot;
+    if (allowanceSlot === null && (await reads(`${ALLOWANCE}${arg(SENDER)}${arg(router)}`, {[token]: {stateDiff: {[mapKey(router, mapKey(SENDER, slot))]: probe}}})) === BigInt(probe)) allowanceSlot = slot;
+    if (balanceSlot !== null && allowanceSlot !== null) break;
+  }
+  const nativeBacked = balanceSlot === null && ((await reads(`${BALANCE_OF}${arg(SENDER)}`, rich)) ?? 0n) >= amount;
+  if (allowanceSlot === null || (balanceSlot === null && !nativeBacked)) return null;
+  const stateDiff = {[mapKey(router, mapKey(SENDER, allowanceSlot))]: word(amount)};
+  if (balanceSlot !== null) stateDiff[mapKey(SENDER, balanceSlot)] = word(amount);
+  const out = await call(url, "eth_call", [{from: SENDER, to: tx.to, data: tx.data, value: "0x0"}, "latest", {...rich, [token]: {stateDiff}}]);
+  return {returned: BigInt(`0x${out.slice(2, 66)}`), spent: BigInt(`0x${out.slice(66, 130)}`), nativeBacked};
+}
 const stableOf = (assets) => ["USDC", "USDT", "USDT0", "USDC.e", "USDG"].map((s) => assets.find((a) => a.symbol === s && a.contract)).find(Boolean);
 const assetsOf = (id) => CC_SOURCE_CHAINS.find((c) => c.caip2 === `eip155:${id}`)?.assets ?? [];
 
@@ -137,7 +180,20 @@ if (!apiKey && !(args.includes("--no-census") && args.includes("--no-quotes"))) 
         const verdict = oneInchVerifyQuote(params, q);
         if (verdict) { bad(`${ONEINCH_CHAINS[id].name} ${from.symbol} → ${to.symbol}: oneInchVerifyQuote: ${verdict}`); return null; }
         const bps = ((BigInt(q.destAmount) - BigInt(q.minDestAmount)) * 10_000n) / BigInt(q.destAmount);
-        console.log(`  ✓ ${ONEINCH_CHAINS[id].name} ${from.symbol} → ${to.symbol}: ${q.destAmount} (min ${q.minDestAmount}, ${bps} bps), ${q.txRequest.data.length / 2 - 1} B calldata, 1inch fee ${q.fees?.[0] ? `${q.fees[0].amount} (${q.providerData?.feePercent} %)` : "none"}, simulated: ${q.providerData?.simulated}, ${Date.now() - t} ms`);
+        // A token input, run with an exact allowance under a state override (the throwaway sender holds no tokens).
+        let override = "";
+        if (from.contract) {
+          try {
+            const sim = await simulateTokenInput(id, from.contract, amount, q.txRequest);
+            if (!sim) override = "; under an override: token layout not found, not run";
+            else if (sim.spent !== amount || sim.returned < BigInt(q.minDestAmount)) { bad(`${ONEINCH_CHAINS[id].name} ${from.symbol} → ${to.symbol}: under an override the swap spent ${sim.spent} and returned ${sim.returned}, min ${q.minDestAmount}`); return null; }
+            else override = `; under an override${sim.nativeBacked ? " (the token is the native balance)" : ""}: spent ${sim.spent}, returned ${sim.returned}`;
+          } catch (e) {
+            bad(`${ONEINCH_CHAINS[id].name} ${from.symbol} → ${to.symbol}: under an override the swap fails: ${String(e instanceof Error ? e.message : e).slice(0, 160)}`);
+            return null;
+          }
+        }
+        console.log(`  ✓ ${ONEINCH_CHAINS[id].name} ${from.symbol} → ${to.symbol}: ${q.destAmount} (min ${q.minDestAmount}, ${bps} bps), ${q.txRequest.data.length / 2 - 1} B calldata, 1inch fee ${q.fees?.[0] ? `${q.fees[0].amount} (${q.providerData?.feePercent} %)` : "none"}, simulated: ${q.providerData?.simulated}${override}, ${Date.now() - t} ms`);
         return q;
       };
       const there = await leg(stable, other, 20n * 10n ** BigInt(stable.decimals));

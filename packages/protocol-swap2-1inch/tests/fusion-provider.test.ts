@@ -102,6 +102,33 @@ describe("Fusion on real quoter answers (fixtures/fusion)", () => {
   }
 });
 
+describe("Fusion on real quoter answers the provider refuses (fixtures/fusion-refused)", () => {
+  const refusedDir = fileURLToPath(new URL("../fixtures/fusion-refused/", import.meta.url));
+  const REFUSED: Recording[] = readdirSync(refusedDir).filter((f) => f.endsWith(".json")).sort().map((f) => ({name: f.slice(0, -5), ...(JSON.parse(readFileSync(`${refusedDir}${f}`, "utf8")) as Omit<Recording, "name">)}));
+
+  it("keeps the Avalanche answer for 100 USDC, which names the pinned settlement", () => {
+    expect(REFUSED.map((r) => r.name)).toEqual(["avalanche-usdc-avax-100"]);
+    for (const r of REFUSED) expect(FUSION_SETTLEMENTS[r.request.chainId]!.map((s) => s.toLowerCase())).toContain(r.quote.settlementAddress.toLowerCase());
+  });
+
+  for (const r of REFUSED) {
+    it(`${r.name}: the quoter ends the auction further under its start than the slippage allows (it prices the order's gas), so no order is built`, async () => {
+      const preset = r.quote.presets[r.quote.recommended_preset]!;
+      const start = BigInt(preset.auctionStartAmount), end = BigInt(preset.auctionEndAmount);
+      const under = ((start - end) * 10_000n) / start;
+      expect(Number(under)).toBeGreaterThanOrEqual(r.request.slippageBps);
+      const {q, w, why} = await quote(r);
+      expect(w.asked[0]!.query).toEqual({...r.request.quoteQuery, walletAddress: ME});
+      expect(q).toBeNull();
+      expect(why).toMatch(new RegExp(`the auction ends ${under} bps under the quote, beyond the ${r.request.slippageBps} bps slippage`));
+      // The same answer is an order once the request allows that much: the refusal is the slippage and nothing else.
+      const wide = await quote(r, {slippageBps: Number(under) + 10});
+      expect(wide.q).toMatchObject({provider: "oneinch_fusion", minDestAmount: preset.auctionEndAmount, sourceAmount: r.request.amountIn});
+      expect(oneInchFusionPins.verifyQuote!(paramsOf(r) as never, wide.q!)).toMatch(/more slippage than requested/);
+    });
+  }
+});
+
 describe("oneInchFusionProvider", () => {
   it("Arc: an order in the domain of Arc's own router through its settlement; no native-coin output, for the provider and for the app's check", async () => {
     const USDC_ARC = "0x3600000000000000000000000000000000000000", EURC = "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1";
