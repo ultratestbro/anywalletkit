@@ -1,0 +1,39 @@
+{
+  "note": "Ethereum block 26587387: the core's stored totals, the rate model's answer, and the figures the controller (positionOf.debtAssets) and the vault (totalAssets) computed from them with pending interest",
+  "block": "26587387",
+  "timestamp": "1796756027",
+  "market": {
+    "totalSupplyAssets": "1020628591736958934615",
+    "totalSupplyShares": "1020418500643808730741668826",
+    "totalBorrowAssets": "905914094392973494120",
+    "totalBorrowShares": "905678802611343032059184237",
+    "lastUpdate": "1796754947",
+    "fee": "100000000000000000"
+  },
+  "borrowRate": "406437433",
+  "price": "1251398161379955310893170856234670952",
+  "borrowers": [
+    {
+      "address": "0x83ddF9B39DA1607Db2C52FBA53d1852e38d18157",
+      "borrowShares": "73967603718981881046027977",
+      "collateral": "61071551625687430560",
+      "debtAssets": "73986852687459239833"
+    },
+    {
+      "address": "0x0C883baCAf927076C702fd580505275Be44fB63E",
+      "borrowShares": "555988888166637553441289669",
+      "collateral": "459413896725256973763",
+      "debtAssets": "556133576003528163952"
+    },
+    {
+      "address": "0xA90f96b5fcD5BDc0AaE788c0485786B0E546D950",
+      "borrowShares": "48041727365666161115232982",
+      "collateral": "39676463129801131903",
+      "debtAssets": "48054229510512882150"
+    }
+  ],
+  "vault": {
+    "managedSupplyShares": "20396622716705244311794443",
+    "totalAssets": "20400829273589420944"
+  }
+}
