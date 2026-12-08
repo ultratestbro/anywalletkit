@@ -275,6 +275,15 @@ describe('borrowing', () => {
       expect((e as LidoLendError).code).toBe('InsufficientActiveCollateral')
     }
     expect(idle(w.account)).toBe(true)
+    // An amount that even all 30 wstETH could not back is refused by the rules, for that reason and not for the floor.
+    const tooMuch = 30n * E18 * 2n
+    for (const run of [() => w.lend.quoteBorrow({ amount: tooMuch }), () => w.lend.borrow({ amount: tooMuch })]) {
+      const e = await run().then(() => null, (x: unknown) => x)
+      expect(e).toBeInstanceOf(LidoLendRefusalError)
+      expect((e as LidoLendRefusalError).code).toBe('InsufficientCollateral')
+      expect((e as LidoLendRefusalError).message).toMatch(/still stored as activating included/)
+    }
+    expect(idle(w.account)).toBe(true)
     // Once the fallback has in fact passed, the same undecided state lets the borrow through.
     w.chain.advance(172_800n)
     expect((await w.lend.getBorrowPosition()).maturity).toBe('unknown')

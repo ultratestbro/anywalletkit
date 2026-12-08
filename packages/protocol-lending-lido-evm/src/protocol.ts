@@ -978,6 +978,11 @@ export class LidoLendProtocolEvm extends LidoLendBase {
           const why = pos.maturity === 'waiting-guardians' ? 'its unlock time has passed, but the guardians have not scanned past it yet' : pos.maturity === 'frozen' ? 'the market is frozen' : 'its activation delay has not passed'
           throw new LidoLendRefusalError('CollateralNotMatured', `The borrow needs the ${pos.activating} ${symbol} base units that are still activating (${why}); the ${pos.active} active ones back at most ${capacity > pos.debt ? capacity - pos.debt : 0n} more ${loan} base units.`, { limit: capacity > pos.debt ? capacity - pos.debt : 0n, requested: amount, ...(pos.maturity === 'waiting-time' && pos.unlockTime !== null ? { until: pos.unlockTime } : pos.maturity === 'waiting-guardians' && pos.guardianFallbackTime !== null ? { until: pos.guardianFallbackTime } : {}) })
         }
+        // The timer could not be read, so the collateral still stored as activating may already count. What is
+        // certain is that even all of it does not back this amount: that is the reason to give, not the floor.
+        if (pending && pos.maturity === 'unknown' && pos.active + pos.activating >= cfg.minActivationAmount) {
+          throw new LidoLendRefusalError('InsufficientCollateral', `Borrowing ${amount} would bring the debt to ${debtAfter} ${loan} base units; all the collateral, the ${pos.activating} ${symbol} base units still stored as activating included, backs at most ${withPending} at the market's LLTV (${withPending > pos.debt ? withPending - pos.debt : 0n} more).`, { limit: withPending > pos.debt ? withPending - pos.debt : 0n, requested: amount })
+        }
         if (pos.active < cfg.minActivationAmount) {
           throw new LidoLendRefusalError('BelowActivationFloor', `Borrowing needs at least ${cfg.minActivationAmount} ${symbol} base units of active collateral; the position has ${pos.active} (${pos.activating} activating, ${pos.dust} dust).`, { limit: cfg.minActivationAmount, observed: String(pos.active), requested: amount })
         }
