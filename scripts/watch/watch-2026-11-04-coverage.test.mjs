@@ -2,7 +2,8 @@
 // modules pin, read from the modules' own sources, so a new chain or Diamond in the code without a watch entry fails here.
 //   - protocol-swap2-lifi: one evm-selectors source per EVM chain in LIFI_CHAIN, at the Diamond diamondFor() trusts there
 //     (LIFI_DIAMONDS, else LIFI_DIAMOND), reading BRIDGE_CALLS + GENERIC_SWAPS from src/calldata.ts;
-//   - protocol-lending-morpho-evm: every Morpho / Vault V1 / Vault V2 factory address in src/chains.ts.
+//   - protocol-lending-morpho-evm: every Morpho / Vault V1 / Vault V2 factory address in src/chains.ts;
+//   - protocol-lending-lido-evm: every address in src/pins.ts, and the state the module gates on.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -53,4 +54,37 @@ test("Morpho: every address src/chains.ts pins has an on-chain source on its cha
   const watched = new Set(manifest("protocol-lending-morpho-evm").sources.filter((s) => s.type === "evm-proxy" || s.type === "evm-code").map((s) => `${s.chainId} ${s.address.toLowerCase()}`));
   assert.deepEqual(pinned.filter((p) => !watched.has(p)), []);
   assert.ok(watched.has("130 0xc9b34c108014b44e5a189a830e7e04c56704a0c9"), "Unichain VaultV2Factory (docs.morpho.org, 2026-11-04)");
+});
+
+test("Lido Lend: every address src/pins.ts pins has an on-chain source on Ethereum, proxies as proxies", () => {
+  const pins = read("packages/protocol-lending-lido-evm/src/pins.ts");
+  // Address literals in code (a constant), not the ones quoted in comments.
+  const code = pins.split("\n").filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line)).join("\n");
+  const pinned = [...new Set([...code.matchAll(/'(0x[0-9a-fA-F]{40})'/g)].map((m) => m[1].toLowerCase()))];
+  assert.equal(pinned.length, 20, `${pinned.length} pins parsed: six proxies, six implementations, the rate model, the Agent, two tokens, Multicall3, the bundler and its two adapters`);
+  const sources = manifest("protocol-lending-lido-evm").sources;
+  assert.ok(sources.every((s) => s.chainId === undefined || s.chainId === 1), "every on-chain source is on Ethereum");
+  const watched = new Set(sources.filter((s) => s.type === "evm-proxy" || s.type === "evm-code").map((s) => s.address.toLowerCase()));
+  assert.deepEqual(pinned.filter((p) => !watched.has(p)), []);
+  // The six proxies are watched as proxies (implementation and admin slots), with high severity: an upgrade refuses deposits.
+  const proxies = [...code.matchAll(/export const (LIDO_LEND_(?:CORE|VAULT|CONTROLLER|ORACLE|IRM_ROUTER|GUARDIAN_SIGNALS)): Address = '(0x[0-9a-fA-F]{40})'/g)].map((m) => m[2].toLowerCase());
+  assert.equal(proxies.length, 6);
+  for (const p of proxies) {
+    const s = sources.find((x) => x.type === "evm-proxy" && x.address.toLowerCase() === p);
+    assert.ok(s, `${p} is watched as evm-proxy`);
+    assert.equal(s.severity, "high", `${p} severity`);
+  }
+  // What code cannot show is read as a view: the market's wiring, the rate route, and the state the module gates on.
+  const id = /LIDO_LEND_WETH_WSTETH_MARKET_ID: Hex = '(0x[0-9a-f]{64})'/.exec(code)?.[1];
+  assert.ok(id, "the market id is a literal");
+  const calls = new Map(sources.filter((s) => s.type === "evm-call").map((s) => [`${s.to.toLowerCase()} ${s.signature}`, s]));
+  const [core, vault, controller, oracle, router, signals] = proxies;
+  for (const want of [
+    `${core} idToMarketParams(bytes32)`, `${core} marketController(bytes32)`, `${core} isSettlementEnabled(bytes32)`, `${core} owner()`,
+    `${vault} LIDO_LEND()`, `${vault} marketId()`, `${vault} controller()`, `${vault} asset()`,
+    `${controller} LIDO_LEND()`, `${controller} marketId()`, `${controller} guardianSignals()`, `${controller} isPaused()`, `${controller} isFrozen()`, `${controller} hasBadDebt()`,
+    `${controller} supplyCap()`, `${controller} collateralActivationConfig()`, `${controller} settlementConfig()`,
+    `${router} MORPHO()`, `${router} marketIrm(bytes32)`, `${oracle} WSTETH()`, `${signals} getQuorum()`,
+  ]) assert.ok(calls.has(want), `watch.json reads ${want}`);
+  for (const [key, s] of calls) if (/\(bytes32\)$/.test(key)) assert.deepEqual(s.args, [id], `${s.id} reads the pinned market`);
 });

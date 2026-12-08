@@ -86,7 +86,7 @@ import { decodeAcrossDeposit, encodeAcrossDeposit } from '@anywalletkit/protocol
 import { checkAcrossQuote, verifyAcrossDeposit } from '@anywalletkit/protocol-swap2-across/verify'
 import acrossEthLive from '../../packages/protocol-swap2-across/fixtures/api/quotes/eth-arb-base-2000.json'
 import acrossUsdcLive from '../../packages/protocol-swap2-across/fixtures/api/quotes/usdc-base-arb-25.json'
-import { decodeFunctionData, encodeFunctionData, encodeFunctionResult, parseAbi } from 'viem'
+import { decodeFunctionData, encodeErrorResult, encodeFunctionData, encodeFunctionResult, parseAbi } from 'viem'
 import { cowProvider } from '@anywalletkit/protocol-swap2-cow/provider'
 import { CowSwap2Protocol } from '@anywalletkit/protocol-swap2-cow/protocol'
 import {
@@ -114,6 +114,14 @@ import { AaveProtocolEvm, parseReserveConfiguration, rayToApyPct, AAVE_MARKETS }
 import { MorphoVaultProtocolEvm, MorphoMarketProtocolEvm, marketId, accrue, MORPHO_CHAINS } from '@anywalletkit/protocol-lending-morpho-evm'
 import { ScrvUsdProtocolEvm, SCRVUSD, VAULT_V3_ABI, scrvUsdAprWad, aprWadToApyPct, clampApy, assertCurveHost, describeCurveLendingActivity } from '@anywalletkit/protocol-lending-curve-evm'
 import scrvUsdDepositLive from '../../packages/protocol-lending-curve-evm/fixtures/activity/ethereum-deposit-crvusd.json'
+import {
+  LidoLendProtocolEvm, LIDO_LEND_WETH_WSTETH, accrue as lidoLendAccrue, borrowCapacity as lidoLendCapacity, decodeLidoLendRevert, depositOutcome as lidoLendDeposit, describeLidoLendActivity,
+  marketIdOf as lidoLendMarketId, maturityOf as lidoLendMaturity, minCollateralFor as lidoLendMinCollateral, rateToApyPct as lidoLendApy, toAssetsDown as lidoLendAssetsDown, toAssetsUp as lidoLendAssetsUp,
+  withdrawCollateralBounds as lidoLendWithdrawBounds, CORE_ABI as LIDO_LEND_CORE_ABI, VAULT_ABI as LIDO_LEND_VAULT_ABI,
+} from '@anywalletkit/protocol-lending-lido-evm'
+import lidoLendAccrual from '../../packages/protocol-lending-lido-evm/tests/fixtures/mainnet-accrual.json'
+import lidoLendBundleExit from '../../packages/protocol-lending-lido-evm/fixtures/activity/ethereum-bundle-fallback-exit.json'
+import lidoLendBorrow from '../../packages/protocol-lending-lido-evm/fixtures/activity/ethereum-core-borrow-weth.json'
 import { NativeStakingProtocolSolana, createWithSeed as nativeCreateWithSeed, activationStatus as nativeActivation, decodeStakeAccount as nativeDecodeStake, STAKE_PROGRAM as NATIVE_STAKE_PROGRAM } from '@anywalletkit/protocol-staking-native-solana'
 import { NativeStakingProtocolMonad, packWithdrawalId as monadPack, unpackWithdrawalId as monadUnpack, commissionToPercent as monadCommission, describeRevert as monadRevert, STAKING_ABI as MONAD_STAKING_ABI } from '@anywalletkit/protocol-staking-native-monad'
 import { NativeStakingProtocolNear, factoryOf as nearFactoryOf, poolRequestId as nearPoolRequestId, annualize as nearAnnualize, describeNativeNearStakingActivity } from '@anywalletkit/protocol-staking-native-near'
@@ -883,6 +891,47 @@ export async function smokeProtocols(check: Check): Promise<void> {
     check('scrvUSD: API host allowlist (curve.finance yes, curve.fi no)', fiRefused && typeof assertCurveHost('https://prices.curve.finance') === 'string')
     const { tx: sTx, own: sOwn } = parseActivityFixture(scrvUsdDepositLive as unknown as ActivityFixtureJson)
     check('scrvUSD: describeActivity on a recorded deposit', describeCurveLendingActivity(sTx, { own: sOwn })?.kind === 'supply')
+  }
+  {
+    // Lido Lend (Ethereum): constructs over the pinned market, refuses another chain by name, builds the vault and core
+    // calldata, and does the core's interest and share arithmetic on figures recorded from mainnet (totals ~1e21 assets and
+    // ~1e27 shares, an oracle price ~1.25e36: every product is far above 2^63, the Hermes trap), the activation rules, and
+    // the labelling of a recorded bundle (a nested ABI decode).
+    const D = LIDO_LEND_WETH_WSTETH
+    const dead = '0x000000000000000000000000000000000000dEaD' as const
+    const lend = new LidoLendProtocolEvm(evm)
+    check('lido lend: constructs on the pinned market', typeof lend.fallbackExit === 'function' && lend.chainId === 1 && lend.deployment === D && D.vault.address === '0xd8765FA896be3D30A49B9a7d95453E34E2c7A056')
+    await tolerates(check, 'lido lend: getMarket (no provider → NetworkError)', () => lend.getMarket())
+    let wrongChain = ''
+    try { await new LidoLendProtocolEvm(createMockAccount({ chain: 'eip155:8453', address: dead }).toReadOnlyAccount()).getMarket() } catch (e) { wrongChain = (e as { code?: string }).code ?? '' }
+    check('lido lend: a Base account is refused as WrongChain', wrongChain === 'WrongChain')
+    let unknown = ''
+    try { new LidoLendProtocolEvm(evm, { market: D.vault.address as never }) } catch (e) { unknown = (e as { code?: string }).code ?? '' }
+    check('lido lend: an address in place of a market key is refused as UnknownMarket', unknown === 'UnknownMarket')
+    check('lido lend: the market id is keccak256 of the pinned parameters', lidoLendMarketId(D.marketParams) === D.marketId)
+    const exit = encodeFunctionData({ abi: LIDO_LEND_VAULT_ABI, functionName: 'fallbackExit', args: [10n ** 18n, dead, dead, 0n] })
+    const borrow = encodeFunctionData({ abi: LIDO_LEND_CORE_ABI, functionName: 'borrow', args: [D.marketParams, 10n ** 18n, 0n, dead, dead] })
+    check('lido lend: fallbackExit and borrow calldata', exit.length === 10 + 4 * 64 && borrow.slice(0, 10) === lidoLendBorrow.tx.call.selector && borrow.slice(10, 10 + 5 * 64) === lidoLendBorrow.tx.call.data.slice(10, 10 + 5 * 64)) // the five market parameters, as a real borrow carried them
+    const big = (v: string) => BigInt(v)
+    const raw = { totalSupplyAssets: big(lidoLendAccrual.market.totalSupplyAssets), totalSupplyShares: big(lidoLendAccrual.market.totalSupplyShares), totalBorrowAssets: big(lidoLendAccrual.market.totalBorrowAssets), totalBorrowShares: big(lidoLendAccrual.market.totalBorrowShares), lastUpdate: big(lidoLendAccrual.market.lastUpdate), fee: big(lidoLendAccrual.market.fee) }
+    const state = lidoLendAccrue(raw, big(lidoLendAccrual.borrowRate), big(lidoLendAccrual.timestamp))
+    check('lido lend: accrued debt of each recorded borrower equals the controller\'s figure', lidoLendAccrual.borrowers.length > 0 && lidoLendAccrual.borrowers.every((b) => lidoLendAssetsUp(big(b.borrowShares), state.totalBorrowAssets, state.totalBorrowShares) === big(b.debtAssets)))
+    check('lido lend: accrued value of the vault\'s supply equals its totalAssets()', lidoLendAssetsDown(big(lidoLendAccrual.vault.managedSupplyShares), state.totalSupplyAssets, state.totalSupplyShares) === big(lidoLendAccrual.vault.totalAssets))
+    const price = big(lidoLendAccrual.price), lltv = D.marketParams.lltv, b0 = lidoLendAccrual.borrowers[0]!
+    const keep = lidoLendMinCollateral(big(b0.debtAssets), price, lltv)
+    check('lido lend: the least collateral for a recorded debt is exact to the wei, and the position holds more', lidoLendCapacity(keep, price, lltv, 0n) >= big(b0.debtAssets) && lidoLendCapacity(keep - 1n, price, lltv, 0n) < big(b0.debtAssets) && big(b0.collateral) > keep && lidoLendCapacity(10n ** 19n - 1n, price, lltv, 10n ** 19n) === 0n)
+    const apy = lidoLendApy(big(lidoLendAccrual.borrowRate))
+    check(`lido lend: borrow APY from the recorded rate (${apy.toFixed(4)} %)`, apy > 0.1 && apy < 4.6)
+    const bounds = lidoLendWithdrawBounds({ collateral: 40n * 10n ** 18n, dust: 2n * 10n ** 18n, activating: 15n * 10n ** 18n, locked: false, debt: 0n, price, lltv, minActivationAmount: 10n ** 19n })
+    const dusted = lidoLendDeposit({ amount: 5n * 10n ** 18n, dust: 0n, activating: 0n, unlockTime: 0n, minDepositAmount: 10n ** 18n, minActivationAmount: 10n ** 19n, instant: false, now: 1_800_000_000n, baseDelay: 7200n, surcharge: 0n })
+    check('lido lend: activation rules (dust under the threshold, inactive collateral leaves whole, maturity needs the guardians\' scan)', dusted.ok && dusted.bucket === 'dust' && bounds.min === 17n * 10n ** 18n && bounds.max === 40n * 10n ** 18n
+      && lidoLendMaturity({ activating: 1n, unlockTime: 100n, banned: false, frozen: false, now: 200n, frontier: 99n, maxGuardiansQuorumDelay: 172_800n, start: 50n }) === 'waiting-guardians'
+      && lidoLendMaturity({ activating: 1n, unlockTime: 100n, banned: false, frozen: false, now: 200n, frontier: 100n, maxGuardiansQuorumDelay: 172_800n, start: null }) === 'matured')
+    check('lido lend: a controller revert is named', decodeLidoLendRevert('0x' + '00'.repeat(4) as `0x${string}`).message === 'reverted with 0x00000000' && decodeLidoLendRevert(encodeErrorResult({ abi: parseAbi(['error MarketIsFrozen()']), errorName: 'MarketIsFrozen' })).code === 'MarketIsFrozen')
+    const { tx: lTx, own: lOwn } = parseActivityFixture(lidoLendBundleExit as unknown as ActivityFixtureJson)
+    check('lido lend: describeActivity on a recorded fallback exit through Lido\'s bundler', describeLidoLendActivity(lTx, { own: lOwn })?.title === 'Exited to ETH and wstETH (fallback exit)')
+    const { tx: bTx, own: bOwn } = parseActivityFixture(lidoLendBorrow as unknown as ActivityFixtureJson)
+    check('lido lend: describeActivity on a recorded borrow', describeLidoLendActivity(bTx, { own: bOwn })?.kind === 'borrow' && lend.describeActivity(bTx, { own: bOwn })?.title === 'Borrowed WETH')
   }
   const mv = new MorphoVaultProtocolEvm(evm, { chainId: 1, vault: '0xBEEF01735c132Ada46AA9aA4c54623cAA92A64CB', api: null })
   await tolerates(check, 'morpho vault: getVault (no provider → NetworkError)', () => mv.getVault())

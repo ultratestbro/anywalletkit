@@ -87,6 +87,13 @@ const curvePools = resolve(ROOT, "packages/protocol-swap2-curve/src/pools");
 const CURVE = existsSync(curvePools) ? readdirSync(curvePools).map((f) => /^(\d+)\.ts$/.exec(f)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b) : [];
 for (const chainId of CURVE) jobs.push({id: `curve:${chainId}`, module: "curve", script: pkg("protocol-swap2-curve"), args: [String(chainId), "--rpc", rpcFor(chainId)]});
 jobs.push({id: "scrvusd", module: "scrvusd", script: pkg("protocol-lending-curve-evm"), args: [], env: {CURVE_RPC: rpcFor(1)}});
+// Lido Lend (Ethereum): every pin (the six proxies' implementation and admin slots, code hashes, the market's wiring), the
+// module's interest maths against the controller's and the vault's own figures, and its own supply / withdraw /
+// fallbackExit / collateral / borrow / repay run for throwaway addresses by eth_simulateV1 (tokens moved out of real
+// holders inside the simulation, a guardian heartbeat and the pauser impersonated there). A paused market or a holder
+// without tokens is a WARN line; a pin that no longer holds fails. Our RPC is asked first; a method it does not serve
+// (eth_simulateV1) goes to the script's public endpoints.
+if (existsSync(pkg("protocol-lending-lido-evm"))) jobs.push({id: "lido-lend", module: "lido-lend", script: pkg("protocol-lending-lido-evm"), args: [], env: {LIDO_LEND_RPC: rpcFor(1)}, timeoutS: 420});
 // Relay: every pin against /chains and on chain (depository code, allocator, owner, selectors), then live quotes verified,
 // built and preflighted through the provider and the router — the quotes only with RELAY_API_KEY (Relay's /quote/v3
 // needs one); without it the script says so in a neutral line and checks the pins only.

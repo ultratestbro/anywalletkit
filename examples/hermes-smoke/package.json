@@ -18,6 +18,7 @@
     "@anywalletkit/protocol-lending-aave-evm": "workspace:*",
     "@anywalletkit/protocol-lending-curve-evm": "workspace:*",
     "@anywalletkit/protocol-lending-kamino-solana": "workspace:*",
+    "@anywalletkit/protocol-lending-lido-evm": "workspace:*",
     "@anywalletkit/protocol-lending-mellow-evm": "workspace:*",
     "@anywalletkit/protocol-lending-morpho-evm": "workspace:*",
     "@anywalletkit/protocol-staking-lido-evm": "workspace:*",

@@ -1,0 +1,494 @@
+{
+  "module": "@anywalletkit/protocol-lending-lido-evm",
+  "sources": [
+    {
+      "id": "core-proxy",
+      "type": "evm-proxy",
+      "chainId": 1,
+      "address": "0x026a770badc7126c7252Ef8d407E5b9C56147491",
+      "severity": "high",
+      "label": "LidoLend core (OssifiableProxy) · Ethereum — a new implementation refuses deposits, new collateral and borrows until it is re-read and re-pinned; a new admin is a change of who can upgrade"
+    },
+    {
+      "id": "core-implementation",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0xa40Bd2281F54A2D3845F9535b74D2abD946E1911",
+      "label": "LidoLend core implementation pinned 2026-12-08 · Ethereum"
+    },
+    {
+      "id": "vault-proxy",
+      "type": "evm-proxy",
+      "chainId": 1,
+      "address": "0xd8765FA896be3D30A49B9a7d95453E34E2c7A056",
+      "severity": "high",
+      "label": "LidoLendERC4626 vault lendWETHwstETH (OssifiableProxy) · Ethereum — a new implementation refuses deposits, new collateral and borrows until it is re-read and re-pinned; a new admin is a change of who can upgrade"
+    },
+    {
+      "id": "vault-implementation",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x8549736900BF3e643D7660E6DfDd09B0FBa2E286",
+      "label": "LidoLendERC4626 vault lendWETHwstETH implementation pinned 2026-12-08 · Ethereum"
+    },
+    {
+      "id": "controller-proxy",
+      "type": "evm-proxy",
+      "chainId": 1,
+      "address": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "severity": "high",
+      "label": "LidoLendMarketController (OssifiableProxy) · Ethereum — a new implementation refuses deposits, new collateral and borrows until it is re-read and re-pinned; a new admin is a change of who can upgrade"
+    },
+    {
+      "id": "controller-implementation",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x69136Ab2be05194C0b2773f6E2Cb944bCeb1D6b8",
+      "label": "LidoLendMarketController implementation pinned 2026-12-08 · Ethereum"
+    },
+    {
+      "id": "oracle-proxy",
+      "type": "evm-proxy",
+      "chainId": 1,
+      "address": "0x20a078F9940dC05C46De4153D1bCbd54D2b5b151",
+      "severity": "high",
+      "label": "WstEthRateOracle (OssifiableProxy) · Ethereum — a new implementation refuses deposits, new collateral and borrows until it is re-read and re-pinned; a new admin is a change of who can upgrade"
+    },
+    {
+      "id": "oracle-implementation",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0xEA67847D37069bF385983c6f58e59dD6011A59a0",
+      "label": "WstEthRateOracle implementation pinned 2026-12-08 · Ethereum"
+    },
+    {
+      "id": "irm-router-proxy",
+      "type": "evm-proxy",
+      "chainId": 1,
+      "address": "0x81B7cC9523B30429110282d90db2fa90ff443d91",
+      "severity": "high",
+      "label": "IrmRouter (OssifiableProxy) · Ethereum — a new implementation refuses deposits, new collateral and borrows until it is re-read and re-pinned; a new admin is a change of who can upgrade"
+    },
+    {
+      "id": "irm-router-implementation",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x683eA34c29658fb6cDeCc92Eb4B4e7f766979868",
+      "label": "IrmRouter implementation pinned 2026-12-08 · Ethereum"
+    },
+    {
+      "id": "guardian-signals-proxy",
+      "type": "evm-proxy",
+      "chainId": 1,
+      "address": "0xc8a8CBBF4c55980F85332fD8470DF0fC52d690aC",
+      "severity": "high",
+      "label": "GuardianSignals (OssifiableProxy) · Ethereum — a new implementation refuses deposits, new collateral and borrows until it is re-read and re-pinned; a new admin is a change of who can upgrade"
+    },
+    {
+      "id": "guardian-signals-implementation",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x66aFC8Bb3aB2f01127fDdEb05425bAD77923091f",
+      "label": "GuardianSignals implementation pinned 2026-12-08 · Ethereum"
+    },
+    {
+      "id": "rate-model",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0xf6f1565F4fD3d29E6bDAb86764A50BCde381422f",
+      "label": "AdaptiveCurveIrm (the model the router routes the market to) · Ethereum"
+    },
+    {
+      "id": "dao-agent",
+      "type": "evm-proxy",
+      "chainId": 1,
+      "address": "0x3e40D73EB977Dc6a537aF587D48316feE66E9C8c",
+      "label": "Lido DAO Agent (the admin of all six proxies) · Ethereum"
+    },
+    {
+      "id": "weth",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "label": "WETH9 (loan token) · Ethereum"
+    },
+    {
+      "id": "wsteth",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0",
+      "label": "wstETH (collateral token, source of the oracle rate) · Ethereum"
+    },
+    {
+      "id": "multicall3",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0xcA11bde05977b3631167028862bE2a173976CA11",
+      "label": "Multicall3 · Ethereum"
+    },
+    {
+      "id": "bundler3",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x0056b888E90a1b783311351B54B782dE5de61e87",
+      "label": "Lido's Bundler3 (labelling only) · Ethereum"
+    },
+    {
+      "id": "general-adapter",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x0C6151F0205A6Edf143b42C4f7B4E97a8f099260",
+      "label": "EthereumGeneralAdapter1 (labelling only) · Ethereum"
+    },
+    {
+      "id": "vault-adapter",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0xb1A64663B5390Ecf1a582df7e19d0a6753d1B84A",
+      "label": "LidoLendVaultAdapter (labelling only) · Ethereum"
+    },
+    {
+      "id": "core-market-params",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x026a770badc7126c7252Ef8d407E5b9C56147491",
+      "signature": "idToMarketParams(bytes32)",
+      "decode": "(address,address,address,address,uint256)",
+      "label": "core idToMarketParams(0xe4af…de29) · Ethereum (WETH, wstETH, oracle, rate router, LLTV 98 %)",
+      "args": [
+        "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "core-market-controller",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x026a770badc7126c7252Ef8d407E5b9C56147491",
+      "signature": "marketController(bytes32)",
+      "decode": "address",
+      "label": "core marketController(0xe4af…de29) · Ethereum (0xCF1B…0e88)",
+      "args": [
+        "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "core-settlement-enabled",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x026a770badc7126c7252Ef8d407E5b9C56147491",
+      "signature": "isSettlementEnabled(bytes32)",
+      "decode": "bool",
+      "label": "core isSettlementEnabled(0xe4af…de29) · Ethereum (true: the fallback exit's second leg)",
+      "args": [
+        "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "core-owner",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x026a770badc7126c7252Ef8d407E5b9C56147491",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "core owner() · Ethereum (LidoLendOwner 0x8537…3D5a: creates markets, sets fees)",
+      "severity": "high"
+    },
+    {
+      "id": "core-fee-recipient",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x026a770badc7126c7252Ef8d407E5b9C56147491",
+      "signature": "feeRecipient()",
+      "decode": "address",
+      "label": "core feeRecipient() · Ethereum (the Lido DAO Agent)"
+    },
+    {
+      "id": "vault-core",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xd8765FA896be3D30A49B9a7d95453E34E2c7A056",
+      "signature": "LIDO_LEND()",
+      "decode": "address",
+      "label": "vault LIDO_LEND() · Ethereum",
+      "severity": "high"
+    },
+    {
+      "id": "vault-market-id",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xd8765FA896be3D30A49B9a7d95453E34E2c7A056",
+      "signature": "marketId()",
+      "decode": "bytes32",
+      "label": "vault marketId() · Ethereum",
+      "severity": "high"
+    },
+    {
+      "id": "vault-controller",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xd8765FA896be3D30A49B9a7d95453E34E2c7A056",
+      "signature": "controller()",
+      "decode": "address",
+      "label": "vault controller() · Ethereum",
+      "severity": "high"
+    },
+    {
+      "id": "vault-asset",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xd8765FA896be3D30A49B9a7d95453E34E2c7A056",
+      "signature": "asset()",
+      "decode": "address",
+      "label": "vault asset() · Ethereum (WETH)",
+      "severity": "high"
+    },
+    {
+      "id": "controller-core",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "signature": "LIDO_LEND()",
+      "decode": "address",
+      "label": "controller LIDO_LEND() · Ethereum",
+      "severity": "high"
+    },
+    {
+      "id": "controller-market-id",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "signature": "marketId()",
+      "decode": "bytes32",
+      "label": "controller marketId() · Ethereum",
+      "severity": "high"
+    },
+    {
+      "id": "controller-guardian-signals",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "signature": "guardianSignals()",
+      "decode": "address",
+      "label": "controller guardianSignals() · Ethereum",
+      "severity": "high"
+    },
+    {
+      "id": "controller-paused",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "signature": "isPaused()",
+      "decode": "bool",
+      "label": "controller isPaused() · Ethereum (true: every action reverts, repayment and withdrawal included)",
+      "severity": "high"
+    },
+    {
+      "id": "controller-frozen",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "signature": "isFrozen()",
+      "decode": "bool",
+      "label": "controller isFrozen() · Ethereum (true: no new borrowing, no collateral out while debt remains)",
+      "severity": "high"
+    },
+    {
+      "id": "controller-bad-debt",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "signature": "hasBadDebt()",
+      "decode": "bool",
+      "label": "controller hasBadDebt() · Ethereum (true: settlement reverts, so a fallback exit pays only what is liquid)",
+      "severity": "high"
+    },
+    {
+      "id": "controller-supply-cap",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "signature": "supplyCap()",
+      "decode": "uint256",
+      "label": "controller supplyCap() · Ethereum (5,000 WETH on 2026-12-08)"
+    },
+    {
+      "id": "controller-activation-config",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "signature": "collateralActivationConfig()",
+      "decode": "(uint40,uint40,uint128,uint128,uint40,uint128,uint40,uint40,uint40)",
+      "label": "controller collateralActivationConfig() · Ethereum (delay 7,200 to 28,800 s, min deposit 1 wstETH, lock 0, threshold 10 wstETH, guardian fallback 172,800 s, 43,200 s per flag / suspect)",
+      "severity": "medium"
+    },
+    {
+      "id": "controller-settlement-config",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "signature": "settlementConfig()",
+      "decode": "(uint16,uint96,uint96,uint16)",
+      "label": "controller settlementConfig() · Ethereum (1 %, 10 WETH, sweep under 10 wstETH, 1 point of LTV)"
+    },
+    {
+      "id": "irm-router-core",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x81B7cC9523B30429110282d90db2fa90ff443d91",
+      "signature": "MORPHO()",
+      "decode": "address",
+      "label": "IrmRouter MORPHO() · Ethereum (the core)",
+      "severity": "high"
+    },
+    {
+      "id": "irm-router-market-irm",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x81B7cC9523B30429110282d90db2fa90ff443d91",
+      "signature": "marketIrm(bytes32)",
+      "decode": "address",
+      "label": "IrmRouter marketIrm(0xe4af…de29) · Ethereum (0xf6f1…422f; another model refuses deposits, new collateral and borrows until it is pinned)",
+      "args": [
+        "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+      ],
+      "severity": "high"
+    },
+    {
+      "id": "rate-model-curve-config",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xf6f1565F4fD3d29E6bDAb86764A50BCde381422f",
+      "signature": "marketCurveConfig(bytes32)",
+      "decode": "address",
+      "label": "AdaptiveCurveIrm marketCurveConfig(0xe4af…de29) · Ethereum (0x6076…01a6: target 90 %, borrow rate capped at 4.47 % APR)",
+      "args": [
+        "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+      ],
+      "severity": "medium"
+    },
+    {
+      "id": "oracle-token",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x20a078F9940dC05C46De4153D1bCbd54D2b5b151",
+      "signature": "WSTETH()",
+      "decode": "address",
+      "label": "WstEthRateOracle WSTETH() · Ethereum",
+      "severity": "high"
+    },
+    {
+      "id": "guardian-quorum",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xc8a8CBBF4c55980F85332fD8470DF0fC52d690aC",
+      "signature": "getQuorum()",
+      "decode": "uint256",
+      "label": "GuardianSignals getQuorum() · Ethereum (1 on 2026-12-08: one guardian can ban an address from borrowing)",
+      "severity": "medium"
+    },
+    {
+      "id": "guardian-count",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xc8a8CBBF4c55980F85332fD8470DF0fC52d690aC",
+      "signature": "getGuardianCount()",
+      "decode": "uint256",
+      "label": "GuardianSignals getGuardianCount() · Ethereum (1 on 2026-12-08)"
+    },
+    {
+      "id": "core-ossified",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x026a770badc7126c7252Ef8d407E5b9C56147491",
+      "signature": "proxy__getIsOssified()",
+      "decode": "bool",
+      "label": "LidoLend core proxy__getIsOssified() · Ethereum (false: the admin can still replace the code)"
+    },
+    {
+      "id": "vault-ossified",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xd8765FA896be3D30A49B9a7d95453E34E2c7A056",
+      "signature": "proxy__getIsOssified()",
+      "decode": "bool",
+      "label": "LidoLendERC4626 vault lendWETHwstETH proxy__getIsOssified() · Ethereum (false: the admin can still replace the code)"
+    },
+    {
+      "id": "controller-ossified",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xCF1B266d320CA9c0d4e13eF2C46465962F040e88",
+      "signature": "proxy__getIsOssified()",
+      "decode": "bool",
+      "label": "LidoLendMarketController proxy__getIsOssified() · Ethereum (false: the admin can still replace the code)"
+    },
+    {
+      "id": "oracle-ossified",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x20a078F9940dC05C46De4153D1bCbd54D2b5b151",
+      "signature": "proxy__getIsOssified()",
+      "decode": "bool",
+      "label": "WstEthRateOracle proxy__getIsOssified() · Ethereum (false: the admin can still replace the code)"
+    },
+    {
+      "id": "irm-router-ossified",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0x81B7cC9523B30429110282d90db2fa90ff443d91",
+      "signature": "proxy__getIsOssified()",
+      "decode": "bool",
+      "label": "IrmRouter proxy__getIsOssified() · Ethereum (false: the admin can still replace the code)"
+    },
+    {
+      "id": "guardian-signals-ossified",
+      "type": "evm-call",
+      "chainId": 1,
+      "to": "0xc8a8CBBF4c55980F85332fD8470DF0fC52d690aC",
+      "signature": "proxy__getIsOssified()",
+      "decode": "bool",
+      "label": "GuardianSignals proxy__getIsOssified() · Ethereum (false: the admin can still replace the code)"
+    },
+    {
+      "id": "lend-repo",
+      "type": "github-releases",
+      "repo": "lidofinance/lend",
+      "label": "lidofinance/lend (the core fork)"
+    },
+    {
+      "id": "lend-markets-repo",
+      "type": "github-releases",
+      "repo": "lidofinance/lend-markets",
+      "label": "lidofinance/lend-markets (controller, vault, guardian registry, adapters)"
+    },
+    {
+      "id": "lend-irm-repo",
+      "type": "github-releases",
+      "repo": "lidofinance/lend-irm",
+      "label": "lidofinance/lend-irm (rate router and model)"
+    },
+    {
+      "id": "docs-deployed-contracts",
+      "type": "http-text",
+      "url": "https://docs.lido.fi/lend/deployed-contracts",
+      "label": "docs.lido.fi/lend/deployed-contracts (the list every pin was compared with)"
+    },
+    {
+      "id": "docs-market",
+      "type": "http-text",
+      "url": "https://docs.lido.fi/lend/markets/weth-wsteth",
+      "label": "docs.lido.fi/lend/markets/weth-wsteth (market parameters)"
+    },
+    {
+      "id": "indexer-markets",
+      "type": "http-json",
+      "url": "https://lend-indexer.lido.fi/api/markets",
+      "path": "items",
+      "itemKey": "id",
+      "label": "Lido Lend indexer: the market list (the module never calls it; a new id is a new market to pin)"
+    }
+  ]
+}

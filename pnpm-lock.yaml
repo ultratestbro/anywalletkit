@@ -256,6 +256,9 @@ importers:
       '@anywalletkit/protocol-lending-kamino-solana':
         specifier: workspace:*
         version: link:../../packages/protocol-lending-kamino-solana
+      '@anywalletkit/protocol-lending-lido-evm':
+        specifier: workspace:*
+        version: link:../../packages/protocol-lending-lido-evm
       '@anywalletkit/protocol-lending-mellow-evm':
         specifier: workspace:*
         version: link:../../packages/protocol-lending-mellow-evm
