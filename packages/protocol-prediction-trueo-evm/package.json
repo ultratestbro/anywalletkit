@@ -32,6 +32,7 @@
     "@anywalletkit/history-evm": "workspace:*",
     "@anywalletkit/kit": "workspace:*",
     "@anywalletkit/protocol-swap2-uniswap": "workspace:*",
+    "@anywalletkit/wallet-evm": "workspace:*",
     "@types/node": "^22",
     "vitest": "^5.1.0"
   },

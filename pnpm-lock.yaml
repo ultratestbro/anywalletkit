@@ -1284,6 +1284,9 @@ importers:
       '@anywalletkit/protocol-swap2-uniswap':
         specifier: workspace:*
         version: link:../protocol-swap2-uniswap
+      '@anywalletkit/wallet-evm':
+        specifier: workspace:*
+        version: link:../wallet-evm
       '@types/node':
         specifier: ^22
         version: 22.20.5

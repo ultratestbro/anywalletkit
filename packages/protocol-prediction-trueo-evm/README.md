@@ -301,6 +301,8 @@ the same code on a copy.
   code hash is the hash of the real code.
 - `tests/policies.test.ts`: the module under the kit's policies: what a `confirm` hook sees, what
   an allowlist must name.
+- `tests/wallet-evm.test.ts`: a `wallet-evm` account (from a throwaway seed) signs the permit;
+  its own hash of the typed data is Permit2's digest and the fake router accepts the signature.
 - `tests/activity.test.ts`, `tests/conformance.test.ts`: `describeActivity` and the conformance
   suite, on recorded mainnet transactions.
 
