@@ -10,6 +10,22 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-08: 1inch on Avalanche, Sonic, Unichain, Monad, HyperEVM and Arc
+
+Nothing to change in an existing app. `@anywalletkit/protocol-swap2-1inch` serves Classic Swap and Fusion on six more
+chains, fifteen in all.
+
+- **The providers quote there by default**, as with the four chains below: `enabledChains` names a shorter list, and
+  Classic Swap needs `rpcUrls` for 43114, 146, 130, 143, 999 and 5042 on the backend. The app and the backend both need
+  this release for the new chains.
+- **HyperEVM and Arc have a router of their own.** `ONEINCH_ROUTER_HYPEREVM` and `ONEINCH_ROUTER_ARC` are what the
+  app approves and calls there; the pins (`oneInchPins`, `oneInchFusionPins`) already name them. The canonical router
+  address has no code on these two chains.
+- **No native coin on Arc.** Gas on Arc is USDC, and the catalog lists USDC's ERC-20 there, not a native coin: a swap
+  of USDC is a token swap with an approval, and a request that names the native coin is refused.
+- **A Fusion order with a native-coin output is refused by the app's check where the catalog lists no native coin**
+  (`oneInchFusionVerifyBuild`, Arc only). The provider refused it already.
+
 ## 2026-12-08: 1inch on Arbitrum, Optimism, Gnosis and Linea
 
 Nothing to change in an existing app. `@anywalletkit/protocol-swap2-1inch` serves Classic Swap and Fusion on four more

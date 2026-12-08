@@ -11,7 +11,7 @@ import type {Swap2ExecutionPlan} from "@anywalletkit/protocol-swap2-core/swap2/b
 import {checkFusionOrder, decodeFusionExtension, type ExpectedFusionOrder, type LopOrder} from "../src/fusion.js";
 import {FUSION_SETTLEMENTS, fusionIntentStatus, fusionWhitelist, oneInchFusionPins, oneInchFusionProvider} from "../src/fusion-provider.js";
 import {OneInchFusionSwap2Protocol} from "../src/fusion-protocol.js";
-import {ONEINCH_CHAINS} from "../src/router.js";
+import {ONEINCH_CHAINS, ONEINCH_ROUTER_ARC} from "../src/router.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -70,14 +70,15 @@ async function quote(r: Recording, over: Record<string, unknown> = {}, w: World 
 describe("Fusion on real quoter answers (fixtures/fusion)", () => {
   it("pins one settlement on every chain of ONEINCH_CHAINS", () => {
     expect(Object.keys(FUSION_SETTLEMENTS).map(Number).sort((a, b) => a - b)).toEqual(Object.keys(ONEINCH_CHAINS).map(Number).sort((a, b) => a - b));
-    for (const id of [8453, 56, 137, 42161, 10, 100, 59144]) expect(FUSION_SETTLEMENTS[id]).toEqual(["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"]);
+    for (const id of [8453, 56, 137, 42161, 10, 100, 59144, 43114, 146, 130]) expect(FUSION_SETTLEMENTS[id]).toEqual(["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"]);
+    for (const id of [143, 999, 5042]) expect(FUSION_SETTLEMENTS[id]).toEqual(["0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F"]);
     expect(FUSION_SETTLEMENTS[1]).toEqual(["0x399740157391A9f1bF4E9921a8834f9Bc8f2678e"]);
     expect(FUSION_SETTLEMENTS[4663]).toEqual(["0xb55ba9617DAfaE1236313C3Cb7806439CEefBD13"]);
-    for (const id of [42161, 10, 100, 59144]) expect(oneInchFusionPins.spenders(`eip155:${id}`)).toEqual([ONEINCH_CHAINS[id]!.router]);
+    for (const id of [42161, 10, 100, 59144, 43114, 146, 130, 143, 999, 5042]) expect(oneInchFusionPins.spenders(`eip155:${id}`)).toEqual([ONEINCH_CHAINS[id]!.router]);
   });
 
-  it("has a recording on every pinned chain (nine), each naming the pinned settlement", () => {
-    expect([...new Set(RECORDINGS.map((r) => r.request.chainId))].sort((a, b) => a - b)).toEqual([1, 10, 56, 100, 137, 4663, 8453, 42161, 59144]);
+  it("has a recording on every pinned chain (fifteen), each naming the pinned settlement", () => {
+    expect([...new Set(RECORDINGS.map((r) => r.request.chainId))].sort((a, b) => a - b)).toEqual([1, 10, 56, 100, 130, 137, 143, 146, 999, 4663, 5042, 8453, 42161, 43114, 59144]);
     for (const r of RECORDINGS) expect(FUSION_SETTLEMENTS[r.request.chainId]!.map((s) => s.toLowerCase())).toContain(r.quote.settlementAddress.toLowerCase());
   });
 
@@ -102,6 +103,28 @@ describe("Fusion on real quoter answers (fixtures/fusion)", () => {
 });
 
 describe("oneInchFusionProvider", () => {
+  it("Arc: an order in the domain of Arc's own router through its settlement; no native-coin output, for the provider and for the app's check", async () => {
+    const USDC_ARC = "0x3600000000000000000000000000000000000000", EURC = "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1";
+    // The quoter's answer shape from Base's recording, naming Arc's settlement: the amounts only need to be consistent.
+    const arc: Recording = {...base, name: "arc", request: {...base.request, chainId: 5042, tokenIn: USDC_ARC, tokenOut: EURC}, quote: {...base.quote, settlementAddress: FUSION_SETTLEMENTS[5042]![0]!}};
+    const {p, q} = await quote(arc);
+    const tx = await p.buildDeposit(q!);
+    const td = JSON.parse(tx.typedData!) as {domain: {verifyingContract: string; chainId: number}; message: Record<string, string>};
+    expect(td.domain).toMatchObject({chainId: 5042, verifyingContract: ONEINCH_ROUTER_ARC});
+    expect(tx.approvalAddress).toBe(ONEINCH_ROUTER_ARC);
+    expect(td.message).toMatchObject({makerAsset: USDC_ARC, takerAsset: EURC});
+    expect(decodeFusionExtension(tx.orderExtension!).settlement).toBe("0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F");
+    expect(oneInchFusionPins.verifyBuild!(q!, tx, paramsOf(arc) as never)).toBeNull();
+    // The catalog lists no native coin on Arc: its wrapped coin (WUSDC, 18 decimals) is no stand-in for USDC.
+    const asked = world(arc);
+    expect((await quote(arc, {destToken: ZERO}, asked)).why).toMatch(/native coin on Arc is not a catalog asset/);
+    expect((await quote(arc, {destToken: NATIVE}, asked)).why).toMatch(/native coin on Arc is not a catalog asset/);
+    expect(asked.asked).toHaveLength(0);
+    expect(oneInchFusionPins.verifyBuild!(q!, tx, paramsOf(arc, {destToken: ZERO}) as never)).toMatch(/native coin on Arc is not a catalog asset/);
+    expect(oneInchFusionPins.verifyBuild!(q!, tx, paramsOf(arc, {destToken: NATIVE}) as never)).toMatch(/native coin on Arc is not a catalog asset/);
+    expect(oneInchFusionPins.reasonOf?.("the native coin on Arc is not a catalog asset here")).toMatchObject({reason: "unsupported_pair"});
+  });
+
   it("refuses an unpinned settlement, an integrator fee, a missing quote id, a native-coin sale and a too-wide auction", async () => {
     expect((await quote(base, {}, world(base, (q) => ({...q, settlementAddress: "0x4444444444444444444444444444444444444444"})))).why).toMatch(/not a pinned one/);
     expect((await quote(base, {}, world(base, (q) => ({...q, integratorFee: 30})))).why).toMatch(/integrator fee/);

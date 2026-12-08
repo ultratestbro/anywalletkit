@@ -36,6 +36,20 @@ import {decodeFunctionData, encodeFunctionData, getAddress, parseAbi, toFunction
  * 2026-12-08 from two RPC operators per chain: the `swap()` selector is present, `paused()` is false, and
  * `eip712Domain()` answers "1inch Aggregation Router" / "6" with this address and the chain's id. On each of the four the
  * source is an exact match on Sourcify (creation and runtime code) as `AggregationRouterV6`, solc 0.8.23.
+ *
+ * Also on Avalanche, Sonic, Unichain and Monad (`/approve/spender`, live 2026-12-08; code read that day from two RPC
+ * operators per chain, with the same `swap()`, `paused()` and `eip712Domain()` answers):
+ * - Avalanche and Sonic: an exact match on Sourcify (`AggregationRouterV6.avax.sol`, `AggregationRouterV6.sonic.sol`,
+ *   solc 0.8.23).
+ * - Unichain: no Sourcify record. Its code is Optimism's verified build byte for byte outside the immutables and the
+ *   32-byte metadata hash, and that hash is the hash of Optimism's verified metadata with the source file named
+ *   `contracts/AggregationRouterV6.unichain.sol`: the same source text and settings under another file name
+ *   (`scripts/verify-twins.mjs`, 2026-12-08).
+ * - Monad: no Sourcify record. Its code is HyperEVM's verified source (below) with only the `_WETH` constant set to
+ *   WMON, compiled with that record's settings: byte for byte apart from the immutables and the metadata hash
+ *   (`scripts/verify-builds.mjs`, 2026-12-08).
+ * In both scripts every immutable holds the word expected on its chain: the chain id, the address itself, the EIP-712
+ * name and version, the cached domain separator and the wrapped native coin.
  */
 export const ONEINCH_ROUTER_V6 = "0x111111125421cA6dc452d289314280a0f8842A65";
 /**
@@ -49,6 +63,26 @@ export const ONEINCH_ROUTER_V6 = "0x111111125421cA6dc452d289314280a0f8842A65";
  * word its layout; every Permit2 path reverts there (Permit2 flags are refused anyway).
  */
 export const ONEINCH_ROUTER_ROBINHOOD = "0x5A705DE8982235a7fa45bB83dCaCf03a211389C7";
+/**
+ * The router 1inch's API settles through on HyperEVM (`/approve/spender` for 999, live 2026-12-08; also the Limit Order
+ * Protocol address of 1inch's limit-order-sdk there): a chain-specific deployment, and the canonical address has no
+ * code on HyperEVM. Its source is an exact match on Sourcify (creation and runtime code) as `AggregationRouterV6`,
+ * `AggregationRouterV6.hyperevm.sol`, solc 0.8.30. That source keeps the canonical build's `swap()` checks (written
+ * with `require` and the same errors), its `unoswap*` code and its `dex` word constants; it names the wrapped native
+ * coin twice, as the `_WETH` constant and as the constructor's immutable. Code read on 2026-12-08 from two RPC operators:
+ * `swap()` present, not paused, `eip712Domain()` "1inch Aggregation Router" / "6" at this address on chain 999.
+ */
+export const ONEINCH_ROUTER_HYPEREVM = "0x5281602aDc446A94eb48D055f514A6d8D5bee176";
+/**
+ * The router 1inch's API settles through on Arc (`/approve/spender` for 5042, live 2026-12-08; also the Limit Order
+ * Protocol address of 1inch's limit-order-sdk there): a chain-specific deployment, and the canonical address has no
+ * code on Arc. Sourcify has no record of it. Its runtime code is proven to be HyperEVM's verified source with only the
+ * `_WETH` constant set to Arc's wrapped coin (WUSDC), compiled with that record's settings (solc 0.8.30): byte for
+ * byte apart from the immutables and the metadata hash, every immutable holding the word expected on Arc (chain id
+ * 5042, itself, the EIP-712 name and version, the cached domain separator, WUSDC): `scripts/verify-builds.mjs`,
+ * 2026-12-08, from two RPC operators.
+ */
+export const ONEINCH_ROUTER_ARC = "0xE08CAb0828a67291EC4Af1FB3e7f867e206A6bdA";
 /** The router's (and the API's) native-coin sentinel; this SDK uses the zero address. */
 export const ONEINCH_NATIVE = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
 const ZERO = "0x0000000000000000000000000000000000000000";
@@ -66,7 +100,7 @@ export const UNISWAP_V3_POOL_INIT_CODE_HASH = "0xe34f199b19b2b4f47f68442619d5555
 const UNISWAP_V2_PAIR = "0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f";
 /**
  * SushiSwap's `pairCodeHash()`, read from its factory on Ethereum, Base, BNB Chain and Polygon (2026-12-03) and on
- * Arbitrum, Optimism, Gnosis and Linea (2026-12-08).
+ * Arbitrum, Optimism, Gnosis, Linea, Avalanche and Sonic (2026-12-08).
  */
 const SUSHI_V2_PAIR = "0xe18a34eb0e04b04f7a0ac29a6e80748dca96319b42c54d679cb821dca90c6303";
 const PANCAKE_V2_PAIR = "0x00fb7f630766e6a796048ea87d01acd3068e8ff67d078148a3fa3f4a84f69bd5";
@@ -108,6 +142,23 @@ export interface OneInchChain {
  * - `uniswapV2`: Uniswap's own UniswapV2Factory where its deployments.json lists one (Arbitrum, Optimism, Linea), and
  *   SushiSwap's factory from the `deployments/` of sushiswap/v2-core (all four; `pairCodeHash()` read from each). For
  *   every one, `allPairs(0)` and the last pair are CREATE2 children with the hash and answer the factory in `factory()`.
+ *
+ * Avalanche, Sonic, Unichain, Monad, HyperEVM and Arc were added on 2026-12-08, every value read that day (Sourcify,
+ * and two RPC operators per chain):
+ * - `router`: see `ONEINCH_ROUTER_V6`, `ONEINCH_ROUTER_HYPEREVM` and `ONEINCH_ROUTER_ARC` for how each is verified.
+ * - `wrappedNative`: the router's constructor argument and `_WETH` immutable in the Sourcify record on Avalanche,
+ *   Sonic and HyperEVM; on Unichain, Monad and Arc the word the proof scripts require in that immutable (on Monad and
+ *   Arc also the `_WETH` constant the code is compiled with). Each is the chain's entry in 1inch's fusion-sdk
+ *   (`CHAIN_TO_WRAPPER`), and outside Arc in protocol-swap2-wrap's `WRAPPED_NATIVE`. Arc's is WUSDC, an 18-decimal
+ *   wrapper of the native USDC; the catalog lists no native coin on Arc, so native-coin swaps are refused there.
+ * - `uniswapV3` (Avalanche only): the router's `_FF_FACTORY` constant there, 0x740b…1baD. It answers
+ *   `feeAmountTickSpacing(3000)` with 60, its four WAVAX / USDC pools (fees 100, 500, 3000, 10000) are its CREATE2
+ *   children with the hash, and Uniswap's deployments.json lists it as Avalanche's UniswapV3Factory. On the other five
+ *   the constant is the Ethereum address 0x1F98…F984, which is no factory there (no code on Sonic, another contract
+ *   on Unichain, Monad, HyperEVM and Arc): no `uniswapV3` entry.
+ * - `uniswapV2`: Uniswap's own UniswapV2Factory from its deployments.json (Avalanche, Unichain, Monad, HyperEVM, Arc)
+ *   and SushiSwap's factory from the `deployments/` of sushiswap/v2-core (Avalanche, Sonic; `pairCodeHash()` read from
+ *   each), every one by the same `allPairs` rule.
  */
 export const ONEINCH_CHAINS: Readonly<Record<number, OneInchChain>> = Object.freeze({
   1: {name: "Ethereum", router: ONEINCH_ROUTER_V6, wrappedNative: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
@@ -157,6 +208,32 @@ export const ONEINCH_CHAINS: Readonly<Record<number, OneInchChain>> = Object.fre
     uniswapV2: [
       {name: "Uniswap V2", factory: "0x114A43DF6C5f54EBB8A9d70Cd1951D3dD68004c7", initCodeHash: UNISWAP_V2_PAIR},
       {name: "SushiSwap", factory: "0xFbc12984689e5f15626Bad03Ad60160Fe98B303C", initCodeHash: SUSHI_V2_PAIR},
+    ]},
+  43114: {name: "Avalanche", router: ONEINCH_ROUTER_V6, wrappedNative: "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
+    uniswapV3: {name: "Uniswap V3", factory: "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD", initCodeHash: UNISWAP_V3_POOL_INIT_CODE_HASH},
+    uniswapV2: [
+      {name: "Uniswap V2", factory: "0x9e5A52f57b3038F1B8EeE45F28b3C1967e22799C", initCodeHash: UNISWAP_V2_PAIR},
+      {name: "SushiSwap", factory: "0xc35DADB65012eC5796536bD9864eD8773aBc74C4", initCodeHash: SUSHI_V2_PAIR},
+    ]},
+  146: {name: "Sonic", router: ONEINCH_ROUTER_V6, wrappedNative: "0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38",
+    uniswapV2: [
+      {name: "SushiSwap", factory: "0xB45e53277a7e0F1D35f2a77160e91e25507f1763", initCodeHash: SUSHI_V2_PAIR},
+    ]},
+  130: {name: "Unichain", router: ONEINCH_ROUTER_V6, wrappedNative: "0x4200000000000000000000000000000000000006",
+    uniswapV2: [
+      {name: "Uniswap V2", factory: "0x1F98400000000000000000000000000000000002", initCodeHash: UNISWAP_V2_PAIR},
+    ]},
+  143: {name: "Monad", router: ONEINCH_ROUTER_V6, wrappedNative: "0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A",
+    uniswapV2: [
+      {name: "Uniswap V2", factory: "0x182a927119D56008d921126764bF884221b10f59", initCodeHash: UNISWAP_V2_PAIR},
+    ]},
+  999: {name: "HyperEVM", router: ONEINCH_ROUTER_HYPEREVM, wrappedNative: "0x5555555555555555555555555555555555555555",
+    uniswapV2: [
+      {name: "Uniswap V2", factory: "0x89e5DB8B5aA49aA85AC63f691524311AEB649eba", initCodeHash: UNISWAP_V2_PAIR},
+    ]},
+  5042: {name: "Arc", router: ONEINCH_ROUTER_ARC, wrappedNative: "0x1111161B5aF064893d1A88E467293ecF660EEeee",
+    uniswapV2: [
+      {name: "Uniswap V2", factory: "0x89e5DB8B5aA49aA85AC63f691524311AEB649eba", initCodeHash: UNISWAP_V2_PAIR},
     ]},
 });
 

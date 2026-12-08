@@ -5,8 +5,8 @@ import {refusalOf} from "@anywalletkit/protocol-swap2-core/errors";
 import type {Quote} from "@anywalletkit/protocol-swap2-core/types";
 import {slippageFloor} from "@anywalletkit/protocol-swap2-core/validate";
 import {
-  ONEINCH_CHAINS, ONEINCH_FLAGS, ONEINCH_UNOSWAP_SELECTORS, ONEINCH_NATIVE, ONEINCH_REFUSED_SELECTORS, ONEINCH_RETURN_NOT_ENOUGH, ONEINCH_ROUTER_ROBINHOOD, ONEINCH_ROUTER_V6, ONEINCH_SWAP_SELECTOR,
-  checkOneInchTransaction, oneInchExactAllowanceOnly, oneInchMinimumFloor, oneInchPins, oneInchVerifyQuote, type ExpectedOneInchSwap,
+  ONEINCH_CHAINS, ONEINCH_FLAGS, ONEINCH_UNOSWAP_SELECTORS, ONEINCH_NATIVE, ONEINCH_REFUSED_SELECTORS, ONEINCH_RETURN_NOT_ENOUGH, ONEINCH_ROUTER_ARC, ONEINCH_ROUTER_HYPEREVM, ONEINCH_ROUTER_ROBINHOOD, ONEINCH_ROUTER_V6, ONEINCH_SWAP_SELECTOR,
+  checkOneInchTransaction, oneInchExactAllowanceOnly, oneInchMinimumFloor, oneInchNativeSwaps, oneInchPins, oneInchVerifyQuote, type ExpectedOneInchSwap,
 } from "../src/router.js";
 import {oneInchRemotePins} from "../src/pools.js";
 import {ATTACKER, EXECUTOR, ME, USDC, WETH, ZERO, params, swapData, type SwapArgs} from "./helpers.js";
@@ -25,9 +25,12 @@ const refused = (t: ReturnType<typeof tx>, exp: ExpectedOneInchSwap = expected) 
 };
 
 describe("router constants", () => {
-  it("pins nine chains and the V6 swap() selector", () => {
-    expect(Object.keys(ONEINCH_CHAINS).map(Number).sort((a, b) => a - b)).toEqual([1, 10, 56, 100, 137, 4663, 8453, 42161, 59144]);
-    expect(Object.entries(ONEINCH_CHAINS).filter(([, c]) => c.router !== ONEINCH_ROUTER_V6).map(([id]) => Number(id))).toEqual([4663]);
+  it("pins fifteen chains and the V6 swap() selector", () => {
+    expect(Object.keys(ONEINCH_CHAINS).map(Number).sort((a, b) => a - b)).toEqual([1, 10, 56, 100, 130, 137, 143, 146, 999, 4663, 5042, 8453, 42161, 43114, 59144]);
+    // The canonical address everywhere but on the three chains with a deployment of their own.
+    expect(Object.entries(ONEINCH_CHAINS).filter(([, c]) => c.router !== ONEINCH_ROUTER_V6).map(([id]) => Number(id))).toEqual([999, 4663, 5042]);
+    expect([ONEINCH_CHAINS[999]!.router, ONEINCH_CHAINS[4663]!.router, ONEINCH_CHAINS[5042]!.router]).toEqual([ONEINCH_ROUTER_HYPEREVM, ONEINCH_ROUTER_ROBINHOOD, ONEINCH_ROUTER_ARC]);
+    expect(new Set([ONEINCH_ROUTER_V6, ONEINCH_ROUTER_HYPEREVM, ONEINCH_ROUTER_ROBINHOOD, ONEINCH_ROUTER_ARC]).size).toBe(4);
     expect(ONEINCH_SWAP_SELECTOR).toBe("0x07ed2379");
     expect(ONEINCH_RETURN_NOT_ENOUGH).toBe(toFunctionSelector("ReturnAmountIsNotEnough(uint256,uint256)"));
     expect(Object.values(ONEINCH_REFUSED_SELECTORS).sort()).toEqual(["clipperSwap", "clipperSwapTo", "fillContractOrder", "fillContractOrderArgs", "fillOrder", "fillOrderArgs", "permitAndCall"]);
@@ -87,6 +90,39 @@ describe("checkOneInchTransaction", () => {
       expect(refused(tx({srcToken: ONEINCH_NATIVE, dstToken: pin.usdc}, {value: IN}), {...exp, tokenIn: ZERO, tokenOut: pin.usdc})).toBeNull();
       expect(refused(tx({...leg, dstToken: ONEINCH_NATIVE}), {...exp, tokenOut: ZERO})).toBeNull();
       expect(refused(tx(leg, {to: ONEINCH_ROUTER_ROBINHOOD}), exp)).toMatchObject({reason: "vault_mismatch"});
+    }
+  });
+
+  it("Avalanche, Sonic, Unichain, Monad, HyperEVM and Arc: each chain's router and wrapped native coin, a UniswapV3 factory only on Avalanche", () => {
+    const pins = [
+      {id: 43114, name: "Avalanche", router: ONEINCH_ROUTER_V6, wrapped: "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7", usdc: "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", v3: "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD", v2: ["Uniswap V2", "SushiSwap"]},
+      {id: 146, name: "Sonic", router: ONEINCH_ROUTER_V6, wrapped: "0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38", usdc: "0x29219dd400f2Bf60E5a23d13Be72B486D4038894", v3: undefined, v2: ["SushiSwap"]},
+      {id: 130, name: "Unichain", router: ONEINCH_ROUTER_V6, wrapped: "0x4200000000000000000000000000000000000006", usdc: "0x078D782b760474a361dDA0AF3839290b0EF57AD6", v3: undefined, v2: ["Uniswap V2"]},
+      {id: 143, name: "Monad", router: ONEINCH_ROUTER_V6, wrapped: "0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A", usdc: "0x754704Bc059F8C67012fEd69BC8A327a5aafb603", v3: undefined, v2: ["Uniswap V2"]},
+      {id: 999, name: "HyperEVM", router: ONEINCH_ROUTER_HYPEREVM, wrapped: "0x5555555555555555555555555555555555555555", usdc: "0xb88339CB7199b77E23DB6E890353E22632Ba630f", v3: undefined, v2: ["Uniswap V2"]},
+      {id: 5042, name: "Arc", router: ONEINCH_ROUTER_ARC, wrapped: "0x1111161B5aF064893d1A88E467293ecF660EEeee", usdc: "0x3600000000000000000000000000000000000000", v3: undefined, v2: ["Uniswap V2"]},
+    ];
+    for (const pin of pins) {
+      const chain = ONEINCH_CHAINS[pin.id]!;
+      expect(chain).toMatchObject({name: pin.name, router: pin.router, wrappedNative: pin.wrapped});
+      expect(chain.uniswapV3?.factory).toBe(pin.v3);
+      expect(chain.uniswapV2.map((f) => f.name)).toEqual(pin.v2);
+      expect(oneInchPins.callTargets(`eip155:${pin.id}`)).toEqual([pin.router]);
+      expect(oneInchPins.spenders(`eip155:${pin.id}`)).toEqual([pin.router]);
+      // A token sale through the chain's own router, and through no other.
+      const exp = {...expected, chainId: pin.id, tokenIn: pin.usdc, tokenOut: pin.wrapped};
+      const leg = {srcToken: pin.usdc, dstToken: pin.wrapped};
+      expect(refused(tx(leg, {to: pin.router}), exp)).toBeNull();
+      for (const other of [ONEINCH_ROUTER_V6, ONEINCH_ROUTER_HYPEREVM, ONEINCH_ROUTER_ARC, ONEINCH_ROUTER_ROBINHOOD].filter((r) => r !== pin.router)) {
+        expect(refused(tx(leg, {to: other}), exp)).toMatchObject({reason: "vault_mismatch"});
+      }
+      // The native coin both ways, wherever the catalog lists one: everywhere but on Arc.
+      const native = pin.id !== 5042;
+      expect(oneInchNativeSwaps(pin.id)).toBe(native);
+      const nativeIn = refused(tx({srcToken: ONEINCH_NATIVE, dstToken: pin.usdc}, {to: pin.router, value: IN}), {...exp, tokenIn: ZERO, tokenOut: pin.usdc});
+      const nativeOut = refused(tx({...leg, dstToken: ONEINCH_NATIVE}, {to: pin.router}), {...exp, tokenOut: ZERO});
+      if (native) expect([nativeIn, nativeOut]).toEqual([null, null]);
+      else for (const r of [nativeIn, nativeOut]) expect(r).toMatchObject({reason: "unsupported_pair", message: expect.stringMatching(/native coin on Arc is not a catalog asset/)});
     }
   });
 

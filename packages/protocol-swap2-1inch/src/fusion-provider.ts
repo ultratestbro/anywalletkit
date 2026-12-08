@@ -42,6 +42,20 @@ const UINT256_MAX = (1n << 256n) - 1n;
  * the access token 0xAccE55…C507 and the chain's wrapped native coin (constructor arguments and immutables of the
  * Sourcify record). Read on 2026-12-08 from two RPC operators per chain: `postInteraction` and both amount getters are
  * in its code, and so is the router's address.
+ *
+ * Avalanche, Sonic, Unichain, Monad, HyperEVM and Arc (added 2026-12-08): the quoter names 0x2Ad5… on Avalanche, Sonic
+ * and Unichain, and 0x6549…B30F on Monad, HyperEVM and Arc (live 2026-12-08). Sourcify has no record of any of the six,
+ * so the runtime code of each is proven instead (2026-12-08, from two RPC operators per chain):
+ * - Sonic, Unichain, Monad, HyperEVM: Base's verified `SimpleSettlement` byte for byte, metadata hash included, outside
+ *   its three immutables (`scripts/verify-twins.mjs`).
+ * - Avalanche: Linea's verified `SimpleSettlement` byte for byte outside the immutables and the 32-byte metadata hash,
+ *   and that hash is the hash of the verified metadata with `evmVersion` "paris": the same sources and settings for
+ *   another EVM version (`scripts/verify-twins.mjs`).
+ * - Arc: the verified `SimpleSettlement` sources with their `pragma solidity 0.8.23;` lines moved to 0.8.30, compiled
+ *   with solc 0.8.30 and the record's settings: byte for byte, metadata hash included, outside the immutables
+ *   (`scripts/verify-builds.mjs`). 1inch's fusion-protocol repository moved to 0.8.30 the same way (pull request 232).
+ * On each the three immutables are the chain's pinned router, its wrapped native coin and an access token:
+ * 0xAccE55…C507 on Avalanche, Sonic and Unichain, the "Resolver Access Token" 0x826F…E533 on Monad, HyperEVM and Arc.
  */
 export const FUSION_SETTLEMENTS: Readonly<Record<number, readonly string[]>> = Object.freeze({
   1: ["0x399740157391A9f1bF4E9921a8834f9Bc8f2678e"],
@@ -53,6 +67,12 @@ export const FUSION_SETTLEMENTS: Readonly<Record<number, readonly string[]>> = O
   10: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
   100: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
   59144: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
+  43114: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
+  146: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
+  130: ["0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5"],
+  143: ["0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F"],
+  999: ["0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F"],
+  5042: ["0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F"],
 });
 /** The SDK's delay between the auction's end and the order's expiry (seconds). */
 const EXPIRATION_DELAY = 12n;
@@ -529,6 +549,9 @@ export function oneInchFusionVerifyBuild(quote: Quote, tx: UnsignedTx, params?: 
     const sender = params.sender;
     if (!isAddr(sender)) return fusionNotes.note("the signing account is not known", "policy_refused");
     const nativeOut = /^0x0+$/.test(params.destToken) || same(params.destToken, ONEINCH_NATIVE);
+    // As the provider: a chain whose native coin the catalog does not list (Arc) has no native-coin output here. Its
+    // wrapped coin is not a stand-in: WUSDC on Arc counts 18 decimals, the catalog's USDC 6.
+    if (nativeOut && !ccAssetByToken(params.destChain, ZERO)) return fusionNotes.note(`the native coin on ${chain.name} is not a catalog asset here`, "unsupported_pair");
     const min = BigInt(quote.minDestAmount), out = BigInt(quote.destAmount);
     if (params.minAmountOut !== undefined && min < BigInt(params.minAmountOut)) return fusionNotes.note("the order's minimum is under the floor", "price_check_failed");
     // The backend's minimum is held to the app's slippage under the amount it shows, as for Classic.

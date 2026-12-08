@@ -1,8 +1,8 @@
 # @anywalletkit/protocol-swap2-1inch
 
 1inch Classic Swap (API v6.1) as a same-chain swap2 provider: exact-input swaps routed by 1inch and settled through
-the pinned Aggregation Router V6 on Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism, Gnosis, Linea and Robinhood
-Chain.
+the pinned Aggregation Router V6 on Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism, Gnosis, Linea, Avalanche,
+Sonic, Unichain, Monad, HyperEVM, Arc and Robinhood Chain.
 
 Status: released in 0.1.0 (issue #77). Classic Swap and Fusion (gasless Dutch-auction orders, below). Checked
 read-only against the live API (2026-12-02/03 and 2026-12-07: Classic quotes and builds, Fusion quotes and orders built
@@ -13,6 +13,11 @@ Arbitrum, Optimism, Gnosis and Linea were added on 2026-12-08, Classic Swap and 
 on-chain and on Sourcify ([below](#arbitrum-optimism-gnosis-and-linea-2026-12-08)), and the API names the pinned router
 (`/approve/spender`) and the pinned settlement (the Fusion quoter) on each. No swap has been made with funds on these
 four chains yet.
+
+Avalanche, Sonic, Unichain, Monad, HyperEVM and Arc were added on 2026-12-08 too, Classic Swap and Fusion. Sourcify has
+no record of the Fusion settlement on any of the six, nor of the router on Unichain, Monad and Arc, so each of those
+contracts is proven instead, by two scripts anyone can run ([Proofs](#proofs)). The API names the pinned router and the
+pinned settlement on each of the six. No swap has been made with funds on these six chains either.
 
 ## Use
 
@@ -74,11 +79,11 @@ Standalone (Node, key in the process): `new OneInchSwap2Protocol(account, {fromC
   exactly the pool's address (CREATE2), and the pools chain from the input (the wrapped native coin for `ethUnoswap*`)
   to the output. Pinned factories (`ONEINCH_CHAINS`, each checked on-chain): the router's own UniswapV3 factory, and
   Uniswap V2, SushiSwap, PancakeSwap V2 (BNB Chain) and QuickSwap V2 (Polygon); the table under [Routers](#routers)
-  lists them per chain. Curve pools are refused (coins by index, no single factory). So is a UniswapV3 pool on Gnosis,
-  Linea and Robinhood Chain, where the address the router takes for its UniswapV3 factory is no factory (no code on
-  Gnosis and Robinhood Chain, another contract on Linea); Robinhood Chain has no pinned UniswapV2 factory either, so
-  every `unoswap*` is refused there. Behind a backend `oneInchPins` refuses `unoswap*` routes;
-  `oneInchRemotePins({rpcUrls})` proves their pools with the app's own RPC (`verifyBuild`).
+  lists them per chain. Curve pools are refused (coins by index, no single factory). So is a UniswapV3 pool on every
+  chain whose row there says "none" (Gnosis, Linea, Sonic, Unichain, Monad, HyperEVM, Arc, Robinhood Chain), where the
+  address the router takes for its UniswapV3 factory is no factory (no code, or another contract); Robinhood Chain has
+  no pinned UniswapV2 factory either, so every `unoswap*` is refused there. Behind a backend `oneInchPins` refuses
+  `unoswap*` routes; `oneInchRemotePins({rpcUrls})` proves their pools with the app's own RPC (`verifyBuild`).
 - Refused by name: `clipperSwap*` (the router hands the input to the `clipperExchange` the calldata names and checks
   nothing after), the Limit Order Protocol fills and `permitAndCall`.
 - Every execution quote is simulated before the user pays for anything: a native input with a balance override; a token
@@ -109,7 +114,11 @@ Standalone (Node, key in the process): `new OneInchSwap2Protocol(account, {fromC
 
 | Chain | Router | |
 |---|---|---|
-| Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism, Gnosis, Linea | `0x111111125421cA6dc452d289314280a0f8842A65` | canonical V6, verified source (Sourcify) |
+| Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism, Gnosis, Linea, Avalanche, Sonic | `0x111111125421cA6dc452d289314280a0f8842A65` | canonical V6, verified source (Sourcify) |
+| Unichain | `0x111111125421cA6dc452d289314280a0f8842A65` | canonical V6; no Sourcify record. Proven to be Optimism's verified build: the same code outside the immutables, and a metadata hash that is Optimism's verified metadata under the file name `contracts/AggregationRouterV6.unichain.sol` ([Proofs](#proofs)) |
+| Monad | `0x111111125421cA6dc452d289314280a0f8842A65` | canonical V6, the solc 0.8.30 build; no Sourcify record. Proven to be HyperEVM's verified source with only the `_WETH` constant set to WMON ([Proofs](#proofs)) |
+| HyperEVM | `0x5281602aDc446A94eb48D055f514A6d8D5bee176` | chain-specific V6 deployment, verified source (Sourcify, `AggregationRouterV6.hyperevm.sol`, solc 0.8.30): the API names it in `/approve/spender`, and the canonical address has no code on HyperEVM. Same `swap()` checks (written with `require`), `unoswap*` code and `dex` layout as the canonical build |
+| Arc | `0xE08CAb0828a67291EC4Af1FB3e7f867e206A6bdA` | chain-specific V6 deployment; no Sourcify record. The API names it in `/approve/spender`, and the canonical address has no code on Arc. Proven to be HyperEVM's verified source with only the `_WETH` constant set to Arc's WUSDC ([Proofs](#proofs)) |
 | Robinhood Chain | `0x5A705DE8982235a7fa45bB83dCaCf03a211389C7` | chain-specific V6 deployment: the API encodes swaps there and names it in `/approve/spender`; 1inch's help center lists it as the 1inch Router for chain 4663. Its own source is not published, but its code is **proven** to be the verified `AggregationRouterV6.robinhood.sol` (Sourcify, the canonical address on 4663, solc 0.8.30) with both `_PERMIT2` constants zeroed: compiled so, it matches byte for byte apart from the immutables (chain id, itself, the EIP-712 name and version, WETH) and the metadata hash. `scripts/verify-robinhood-router.mjs` reproduces it and asserts every immutable occurrence: chain id 4663, its own address, `ONEINCH_CHAINS[4663].wrappedNative`, and the EIP-712 domain "1inch Aggregation Router" / "6" for that address. Same `swap()` minimum check and `dex` layout as the other chains; every Permit2 path reverts there. The canonical address also has code on Robinhood Chain (another owner) and is refused there, also in the history |
 
 The pool factories an `unoswap*` route may use, per chain:
@@ -124,10 +133,49 @@ The pool factories an `unoswap*` route may use, per chain:
 | Optimism | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | Uniswap V2, SushiSwap |
 | Gnosis | none: no code at the router's factory address | SushiSwap |
 | Linea | none: another contract (`Recover`) at the router's factory address | Uniswap V2, SushiSwap |
+| Avalanche | `0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD` | Uniswap V2, SushiSwap |
+| Sonic | none: no code at the router's factory address | SushiSwap |
+| Unichain | none: another contract at the router's factory address | Uniswap V2 |
+| Monad | none: another contract at the router's factory address | Uniswap V2 |
+| HyperEVM | none: another contract at the router's factory address | Uniswap V2 |
+| Arc | none: another contract at the router's factory address | Uniswap V2 |
 | Robinhood Chain | none: no code at the router's factory address | none |
 
 `watch.json` follows each router's code and owner, each Fusion settlement's code and owner, the docs pages and the
 Robinhood address page.
+
+## Proofs
+
+A router or a settlement is pinned only when Sourcify holds its source as an exact match on that chain, or its runtime
+code is proven. Three scripts hold the proofs; each reads the pins from `dist`, reads the code from the chain (the two
+new ones from two RPC operators that must agree, `RPC_<chainId>=url[,url]` to choose them), signs and sends nothing, and
+exits non-zero unless every check holds.
+
+| Contract | How it is verified |
+|---|---|
+| Router: Avalanche, Sonic, HyperEVM | Sourcify exact match; `verify-twins.mjs` holds the code on the chain to the record and checks its immutables |
+| Router: Unichain | twin of Optimism's exact match (`verify-twins.mjs`): the same bytes outside the immutables and the 32-byte metadata hash, and that hash is the hash of Optimism's verified metadata with the source file named `contracts/AggregationRouterV6.unichain.sol` — the same source text and settings under another file name |
+| Router: Monad, Arc | compiled (`verify-builds.mjs`, solc 0.8.30): HyperEVM's verified source with only the `_WETH` constant set to the chain's wrapped native coin, the same bytes apart from the immutables and the metadata hash. The script first compiles the source as published and requires HyperEVM's router exactly, metadata hash included |
+| Router: Robinhood Chain | compiled (`verify-robinhood-router.mjs`, solc 0.8.30), see [Routers](#routers) |
+| Settlement: Sonic, Unichain, Monad, HyperEVM | twin of Base's exact match (`verify-twins.mjs`): the same bytes outside the three immutables, metadata hash included |
+| Settlement: Avalanche | twin of Linea's exact match (`verify-twins.mjs`): the same bytes outside the immutables and the metadata hash, and that hash is the hash of the verified metadata with `evmVersion` "paris" — the same sources and settings for another EVM version |
+| Settlement: Arc | compiled (`verify-builds.mjs`): the verified `SimpleSettlement` sources with only their `pragma solidity 0.8.23;` lines moved to 0.8.30 (as 1inch's fusion-protocol repository did), the record's own settings; the same bytes outside the immutables, metadata hash included |
+
+In every proof each immutable must hold exactly the word expected on its chain, in its own place: for a router the
+chain id, its own address, the EIP-712 name and version, the cached domain separator and the wrapped native coin; for
+a settlement the pinned router, the wrapped native coin and the access token. The access token is 1inch's KycNFT
+(`0xAccE55…C507`) on Avalanche, Sonic and Unichain, as in 1inch's repository; on Monad, HyperEVM and Arc it is the
+"Resolver Access Token" `0x826F…E533`, which the scripts show to be the same KycNFT code (outside the immutables and the
+metadata hash). It is not a pinned contract: it only decides which takers outside an order's whitelist may fill.
+
+```sh
+pnpm build
+node scripts/verify-twins.mjs                                    # no compiler
+npm i --prefix /tmp/solc-0.8.30 solc@0.8.30
+SOLC=/tmp/solc-0.8.30/node_modules/solc node scripts/verify-builds.mjs
+```
+
+All three passed on 2026-12-08. The other pinned contracts are exact matches on Sourcify.
 
 ## Live check (read-only, 2026-12-02)
 
@@ -176,13 +224,46 @@ With the key, the same day (`scripts/verify-live.mjs`, read-only):
 No swap with funds was made on these four chains: the funded checks of 2026-12-07 ran on Base, through the same router
 build and the same settlement contract.
 
+### Avalanche, Sonic, Unichain, Monad, HyperEVM and Arc (2026-12-08)
+
+Read without a key on 2026-12-08, from two RPC operators per chain and from Sourcify:
+
+- the contracts: the [proofs](#proofs) above, for all six routers and all six settlements; every router has code with
+  `swap()` and is not paused;
+- the wrapped native coin of each router build: WAVAX, wS, WETH (Unichain), WMON, WHYPE, and on Arc WUSDC, an
+  18-decimal wrapper of the gas coin;
+- the factories: on Avalanche the router's UniswapV3 factory holds the four WAVAX / USDC pools (fees 0.01 %, 0.05 %,
+  0.3 %, 1 %) at their CREATE2 addresses; on the other five the address the router takes for it is no factory. For
+  every pinned UniswapV2-style factory (Uniswap's own from its deployments.json, SushiSwap's from its repository) the
+  first and the last pair of `allPairs` are its CREATE2 children with the pinned creation-code hash.
+
+With the key, the same day: `/approve/spender` names the pinned router on each of the six (the canonical address on
+Avalanche, Sonic, Unichain and Monad, the chain's own on HyperEVM and Arc), and the Fusion quoter names the pinned
+settlement (`0x2Ad5…1Ef5` on Avalanche, Sonic and Unichain, `0x6549…B30F` on Monad, HyperEVM and Arc).
+
+Chain notes:
+
+- **Arc.** Gas is paid in USDC, and the catalog lists no native coin there, only USDC's ERC-20 face
+  (`0x3600…0000`, 6 decimals). So USDC on Arc is an ordinary token to this module, with an approval, and a request that
+  names the native coin is refused before any API call, for Classic and for Fusion (the app's check of a backend's
+  Fusion order refuses it too). The router build's wrapped coin there, WUSDC, counts 18 decimals and is no stand-in
+  for USDC.
+- **`eth_simulateV1`** (the approval and the swap as one block, before any approval is sent) was not answered by the
+  public endpoints of Avalanche and Monad, nor by HyperEVM's and Arc's own; there a token-input quote says
+  `simulated: "none"` and the engine's dry run before signing is the check. Every endpoint probed answered `eth_call`
+  with a balance override, which is how a native-coin input is simulated.
+- **HyperEVM** produces small blocks (3,000,000 gas, read 2026-12-08) and, less often, large ones (30,000,000): a swap
+  whose gas limit is above a small block does not fit one. Not met in a test yet.
+
+No swap with funds was made on these six chains.
+
 ## Tests
 
 `tests/fixtures.test.ts` runs the module on real answers (`fixtures/quotes/*.json`: the request and the `/swap` and
-`/quote` answers, verbatim, no key), on all nine chains: the provider must ask exactly the recorded request and accept
+`/quote` answers, verbatim, no key), on all fifteen chains: the provider must ask exactly the recorded request and accept
 the answers. `tests/fusion-provider.test.ts` does the same with recorded Fusion quotes (`fixtures/fusion/*.json`), and
 runs a Fusion swap through the swap2 engine with an account that signs with a real key. Re-record with
-`ONEINCH_API_KEY=… node scripts/record-fixtures.mjs` (read-only; `--only 'arbitrum|optimism'` records the cases whose
+`ONEINCH_API_KEY=… node scripts/record-fixtures.mjs` (read-only; `--only 'avalanche|sonic'` records the cases whose
 name or chain id matches and leaves the others). `examples/hermes-smoke`
 runs the key refusal, the calldata checks, the fee parsing and a CREATE2 pool proof in the Hermes VM.
 
@@ -237,8 +318,9 @@ or route a user's calls to the same one.
   minimum — provided the receiver is the user (the order's `receiver`, or the extension's custom receiver behind the
   settlement), the salt commits to the extension, and the extension makes no other call.
 - `checkFusionOrder` refuses unless: the settlement is pinned for the chain (`FUSION_SETTLEMENTS`: each verified on
-  Sourcify as `SimpleSettlement`, with the chain's router built in; Ethereum `0x3997…678e`, Base / BNB Chain / Polygon /
-  Arbitrum / Optimism / Gnosis / Linea `0x2Ad5…1Ef5`, Robinhood Chain `0xb55b…bd13`); the extension holds only the two
+  Sourcify as `SimpleSettlement`, or proven to be it ([Proofs](#proofs)), with the chain's router built in; Ethereum
+  `0x3997…678e`, Base / BNB Chain / Polygon / Arbitrum / Optimism / Gnosis / Linea / Avalanche / Sonic / Unichain
+  `0x2Ad5…1Ef5`, Monad / HyperEVM / Arc `0x6549…B30F`, Robinhood Chain `0xb55b…bd13`); the extension holds only the two
   equal amount getters and the post-interaction (no predicate, permit, pre-interaction, custom data or chained call)
   and re-encodes byte for byte;
   the salt's low 160 bits are its hash; maker, input token and amount are the request's; the taker asset is the output
@@ -255,7 +337,8 @@ or route a user's calls to the same one.
 - `registerSignedOrder` submits to `POST /fusion/relayer/v2.0/{chain}/order/submit` only a signature that recovers to
   the maker; `GET /fusion/orders/v2.0/{chain}/order/status/{orderHash}` → `pending` / `completed` / `partial` (expired or
   cancelled after some fills) / `expired` / `cancelled` / `failed`.
-- Not supported: selling the native coin (1inch's native order factory), cancelling an order (it expires by itself).
+- Not supported: selling the native coin (1inch's native order factory), a native-coin output on Arc (no native coin
+  in the catalog there), cancelling an order (it expires by itself).
 
 ## Not supported (yet)
 

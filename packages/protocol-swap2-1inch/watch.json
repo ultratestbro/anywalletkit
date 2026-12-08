@@ -164,6 +164,102 @@
       "label": "1inch router owner() \u00b7 Linea (who can pause the router)"
     },
     {
+      "id": "router-avalanche",
+      "type": "evm-code",
+      "chainId": 43114,
+      "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "label": "1inch AggregationRouterV6 \u00b7 Avalanche"
+    },
+    {
+      "id": "router-owner-avalanche",
+      "type": "evm-call",
+      "chainId": 43114,
+      "to": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch router owner() \u00b7 Avalanche (who can pause the router)"
+    },
+    {
+      "id": "router-sonic",
+      "type": "evm-code",
+      "chainId": 146,
+      "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "label": "1inch AggregationRouterV6 \u00b7 Sonic"
+    },
+    {
+      "id": "router-owner-sonic",
+      "type": "evm-call",
+      "chainId": 146,
+      "to": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch router owner() \u00b7 Sonic (who can pause the router)"
+    },
+    {
+      "id": "router-unichain",
+      "type": "evm-code",
+      "chainId": 130,
+      "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "label": "1inch AggregationRouterV6 \u00b7 Unichain"
+    },
+    {
+      "id": "router-owner-unichain",
+      "type": "evm-call",
+      "chainId": 130,
+      "to": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch router owner() \u00b7 Unichain (who can pause the router)"
+    },
+    {
+      "id": "router-monad",
+      "type": "evm-code",
+      "chainId": 143,
+      "address": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "label": "1inch AggregationRouterV6 \u00b7 Monad"
+    },
+    {
+      "id": "router-owner-monad",
+      "type": "evm-call",
+      "chainId": 143,
+      "to": "0x111111125421cA6dc452d289314280a0f8842A65",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch router owner() \u00b7 Monad (who can pause the router)"
+    },
+    {
+      "id": "router-hyperevm",
+      "type": "evm-code",
+      "chainId": 999,
+      "address": "0x5281602aDc446A94eb48D055f514A6d8D5bee176",
+      "label": "1inch AggregationRouterV6 (chain-specific deployment) \u00b7 HyperEVM"
+    },
+    {
+      "id": "router-owner-hyperevm",
+      "type": "evm-call",
+      "chainId": 999,
+      "to": "0x5281602aDc446A94eb48D055f514A6d8D5bee176",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch router owner() \u00b7 HyperEVM (who can pause the router)"
+    },
+    {
+      "id": "router-arc",
+      "type": "evm-code",
+      "chainId": 5042,
+      "address": "0xE08CAb0828a67291EC4Af1FB3e7f867e206A6bdA",
+      "label": "1inch AggregationRouterV6 (chain-specific deployment, code proven by scripts/verify-builds.mjs) \u00b7 Arc"
+    },
+    {
+      "id": "router-owner-arc",
+      "type": "evm-call",
+      "chainId": 5042,
+      "to": "0xE08CAb0828a67291EC4Af1FB3e7f867e206A6bdA",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch router owner() \u00b7 Arc (who can pause the router)"
+    },
+    {
       "id": "fusion-settlement-ethereum",
       "type": "evm-code",
       "chainId": 1,
@@ -306,6 +402,102 @@
       "signature": "owner()",
       "decode": "address",
       "label": "1inch Fusion settlement owner() \u00b7 Linea"
+    },
+    {
+      "id": "fusion-settlement-avalanche",
+      "type": "evm-code",
+      "chainId": 43114,
+      "address": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Avalanche"
+    },
+    {
+      "id": "fusion-settlement-owner-avalanche",
+      "type": "evm-call",
+      "chainId": 43114,
+      "to": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Avalanche"
+    },
+    {
+      "id": "fusion-settlement-sonic",
+      "type": "evm-code",
+      "chainId": 146,
+      "address": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Sonic"
+    },
+    {
+      "id": "fusion-settlement-owner-sonic",
+      "type": "evm-call",
+      "chainId": 146,
+      "to": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Sonic"
+    },
+    {
+      "id": "fusion-settlement-unichain",
+      "type": "evm-code",
+      "chainId": 130,
+      "address": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Unichain"
+    },
+    {
+      "id": "fusion-settlement-owner-unichain",
+      "type": "evm-call",
+      "chainId": 130,
+      "to": "0x2Ad5004c60e16E54d5007C80CE329Adde5B51Ef5",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Unichain"
+    },
+    {
+      "id": "fusion-settlement-monad",
+      "type": "evm-code",
+      "chainId": 143,
+      "address": "0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Monad"
+    },
+    {
+      "id": "fusion-settlement-owner-monad",
+      "type": "evm-call",
+      "chainId": 143,
+      "to": "0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Monad"
+    },
+    {
+      "id": "fusion-settlement-hyperevm",
+      "type": "evm-code",
+      "chainId": 999,
+      "address": "0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 HyperEVM"
+    },
+    {
+      "id": "fusion-settlement-owner-hyperevm",
+      "type": "evm-call",
+      "chainId": 999,
+      "to": "0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 HyperEVM"
+    },
+    {
+      "id": "fusion-settlement-arc",
+      "type": "evm-code",
+      "chainId": 5042,
+      "address": "0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F",
+      "label": "1inch Fusion SimpleSettlement (FUSION_SETTLEMENTS) \u00b7 Arc"
+    },
+    {
+      "id": "fusion-settlement-owner-arc",
+      "type": "evm-call",
+      "chainId": 5042,
+      "to": "0x65497E56Cf49c51f1c1d54dc9005a7b38B98B30F",
+      "signature": "owner()",
+      "decode": "address",
+      "label": "1inch Fusion settlement owner() \u00b7 Arc"
     },
     {
       "id": "fusion-sdk",

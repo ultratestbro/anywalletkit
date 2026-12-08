@@ -5,7 +5,7 @@ import type {Swap2RefusalInfo} from "@anywalletkit/protocol-swap2-core/errors";
 import {refusalOf} from "@anywalletkit/protocol-swap2-core/errors";
 import {oneInchProvider} from "../src/provider.js";
 import {OneInchSwap2Protocol} from "../src/protocol.js";
-import {ONEINCH_NATIVE, ONEINCH_ROUTER_ABI, ONEINCH_ROUTER_V6} from "../src/router.js";
+import {ONEINCH_NATIVE, ONEINCH_ROUTER_ABI, ONEINCH_ROUTER_ARC, ONEINCH_ROUTER_HYPEREVM, ONEINCH_ROUTER_V6} from "../src/router.js";
 import {ATTACKER, KEY, ME, RPC, USDC, WETH, ZERO, minimumAt, params, stub, type Stub} from "./helpers.js";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -87,10 +87,42 @@ describe("oneInchProvider.getQuote — dry", () => {
     expect(p.supportsRoute({chain: "eip155:8453", token: "USDC"}, {chain: "eip155:1", token: WETH})).toBe(false);
     expect(p.supportsRoute({chain: "eip155:324", token: "USDC"}, {chain: "eip155:324", token: WETH})).toBe(false);
     expect(p.supportsChain!("eip155:4663")).toBe(true);
-    for (const id of [42161, 10, 100, 59144]) expect(p.supportsChain!(`eip155:${id}`)).toBe(true);
+    for (const id of [42161, 10, 100, 59144, 43114, 146, 130, 143, 999, 5042]) expect(p.supportsChain!(`eip155:${id}`)).toBe(true);
     // Native ↔ wrapped is the Wrap provider's on the new chains too (WXDAI on Gnosis).
     expect(p.supportsRoute({chain: "eip155:100", token: ZERO}, {chain: "eip155:100", token: "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"})).toBe(false);
     expect(p.supportsRoute({chain: "eip155:100", token: "USDC"}, {chain: "eip155:100", token: ZERO})).toBe(true);
+  });
+
+  it("HyperEVM and Arc: quotes through the chain's own router only", async () => {
+    for (const [id, router, usdc, out] of [
+      [999, ONEINCH_ROUTER_HYPEREVM, "0xb88339CB7199b77E23DB6E890353E22632Ba630f", "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb"],
+      [5042, ONEINCH_ROUTER_ARC, "0x3600000000000000000000000000000000000000", "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1"],
+    ] as const) {
+      const chain = `eip155:${id}`, config = {apiKey: KEY, rpcUrls: {[id]: ["https://rpc.test"]}};
+      const leg = {sourceChain: chain, destChain: chain, sourceToken: "USDC", destToken: out};
+      const through = (to: string) => ({tamperBody: (b: Record<string, unknown>) => ({...b, tx: {...(b.tx as object), to}})});
+      const dry = await quote(leg, through(router), config);
+      expect(dry.q).toMatchObject({provider: "oneinch", sourceAmount: "1000000000"});
+      const wet = await quote({...leg, ...exec()}, through(router), config);
+      expect(wet.q?.txRequest).toMatchObject({to: router, approvalAddress: router});
+      expect(wet.q?.providerData).toMatchObject({inputToken: usdc});
+      // The canonical address is not this chain's router (it has no code there).
+      expect((await quote(leg, through(ONEINCH_ROUTER_V6), config)).reason).toBe("vault_mismatch");
+    }
+  });
+
+  it("Arc: no native coin in the catalog, so a request that names it is refused before any API call", async () => {
+    const calls: NonNullable<Stub["calls"]> = [];
+    const arc = {sourceChain: "eip155:5042", destChain: "eip155:5042"}, config = {apiKey: KEY, rpcUrls: {5042: ["https://rpc.test"]}};
+    const toNative = await quote({...arc, sourceToken: "USDC", destToken: ZERO}, {calls}, config);
+    expect(toNative).toMatchObject({reason: "unsupported_pair", why: expect.stringMatching(/native coin on Arc is not a catalog asset here; swap its ERC-20/)});
+    expect((await quote({...arc, sourceToken: "USDC", destToken: ONEINCH_NATIVE}, {calls}, config)).why).toMatch(/native coin on Arc/);
+    const fromNative = await quote({...arc, sourceToken: ZERO, destToken: "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1"}, {calls}, config);
+    expect(fromNative).toMatchObject({reason: "unsupported_pair", why: expect.stringMatching(/unknown source token/)});
+    expect(calls).toHaveLength(0);
+    const p = oneInchProvider(config);
+    // The catalog's USDC on Arc is the ERC-20 face of the gas coin: an ordinary token to this module.
+    expect(p.supportsRoute({chain: "eip155:5042", token: "USDC"}, {chain: "eip155:5042", token: "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1"})).toBe(true);
   });
 
   it("classifies API failures", async () => {

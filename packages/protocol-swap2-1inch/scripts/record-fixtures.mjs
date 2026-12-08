@@ -6,7 +6,7 @@
 //   ONEINCH_API_KEY=… node scripts/record-fixtures.mjs [--only REGEX]
 //
 // `--only` records the cases whose name or chain id matches (case-insensitive) and leaves the other recordings as they
-// are: `--only 'arbitrum|optimism|gnosis|linea'`. A case the API refuses is reported and the rest are still recorded;
+// are: `--only 'avalanche|sonic|unichain|monad|hyperevm|arc'`. A case the API refuses is reported and the rest are still recorded;
 // the script then exits 1.
 import {writeFileSync, mkdirSync} from "node:fs";
 import {fileURLToPath} from "node:url";
@@ -39,6 +39,18 @@ const CASES = [
   ["gnosis-usdc-xdai", 100, "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0", NATIVE, "50000000"],
   ["gnosis-xdai-usdc", 100, NATIVE, "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0", "50000000000000000000"],
   ["linea-usdc-eth", 59144, "0x176211869cA2b568f2A7D4EE941E073a821EE1ff", NATIVE, "50000000"],
+  // Avalanche, Sonic, Unichain, Monad, HyperEVM, Arc (added 2026-12-08): the catalog's USDC of each chain and the native
+  // coin (AVAX, S, ETH, MON, HYPE), both ways on Avalanche and on HyperEVM. Arc has no native coin in the catalog (its
+  // gas coin is USDC, whose ERC-20 face 0x3600…0000 the catalog lists): USDC and EURC there, both ways.
+  ["avalanche-usdc-avax", 43114, "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", NATIVE, "100000000"],
+  ["avalanche-avax-usdc", 43114, NATIVE, "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", "5000000000000000000"],
+  ["sonic-usdc-s", 146, "0x29219dd400f2Bf60E5a23d13Be72B486D4038894", NATIVE, "50000000"],
+  ["unichain-usdc-eth", 130, "0x078D782b760474a361dDA0AF3839290b0EF57AD6", NATIVE, "50000000"],
+  ["monad-usdc-mon", 143, "0x754704Bc059F8C67012fEd69BC8A327a5aafb603", NATIVE, "50000000"],
+  ["hyperevm-usdc-hype", 999, "0xb88339CB7199b77E23DB6E890353E22632Ba630f", NATIVE, "50000000"],
+  ["hyperevm-hype-usdc", 999, NATIVE, "0xb88339CB7199b77E23DB6E890353E22632Ba630f", "2000000000000000000"],
+  ["arc-usdc-eurc", 5042, "0x3600000000000000000000000000000000000000", "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1", "50000000"],
+  ["arc-eurc-usdc", 5042, "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1", "0x3600000000000000000000000000000000000000", "50000000"],
 ];
 const SLIPPAGE_BPS = 50;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -94,6 +106,14 @@ const FUSION_CASES = [
   ["optimism-usdc-eth", 10, "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", NATIVE, "100000000", 150],
   ["gnosis-usdc-xdai", 100, "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0", NATIVE, "50000000", 150],
   ["linea-usdc-eth", 59144, "0x176211869cA2b568f2A7D4EE941E073a821EE1ff", NATIVE, "50000000", 150],
+  // Avalanche, Sonic, Unichain, Monad, HyperEVM (added 2026-12-08): USDC for the native coin, paid as the chain's
+  // wrapped coin, unwrapped (WAVAX, wS, WETH, WMON, WHYPE). Arc: USDC for EURC, no native coin there.
+  ["avalanche-usdc-avax", 43114, "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", NATIVE, "100000000", 150],
+  ["sonic-usdc-s", 146, "0x29219dd400f2Bf60E5a23d13Be72B486D4038894", NATIVE, "50000000", 150],
+  ["unichain-usdc-eth", 130, "0x078D782b760474a361dDA0AF3839290b0EF57AD6", NATIVE, "50000000", 150],
+  ["monad-usdc-mon", 143, "0x754704Bc059F8C67012fEd69BC8A327a5aafb603", NATIVE, "50000000", 150],
+  ["hyperevm-usdc-hype", 999, "0xb88339CB7199b77E23DB6E890353E22632Ba630f", NATIVE, "50000000", 150],
+  ["arc-usdc-eurc", 5042, "0x3600000000000000000000000000000000000000", "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1", "50000000", 150],
 ];
 for (const [name, chainId, tokenIn, tokenOut, amountIn, slippageBps] of FUSION_CASES.filter(wanted)) {
   await record(`fusion ${name}`, async () => {

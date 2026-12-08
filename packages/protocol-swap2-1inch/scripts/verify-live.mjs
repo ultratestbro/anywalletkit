@@ -18,14 +18,19 @@ import {ONEINCH_CHAINS, ONEINCH_NATIVE, ONEINCH_REFUSED_SELECTORS, ONEINCH_SWAP_
 
 const args = process.argv.slice(2);
 const ONLY = args.includes("--only") ? new RegExp(args[args.indexOf("--only") + 1], "i") : null;
-// Each answers eth_call with a balance override (the native-input simulation) and eth_simulateV1 (the approval and the
-// swap as one block), checked 2026-12-08 for the four chains of the second line. On Linea rpc.linea.build has no
-// eth_simulateV1, so the publicnode endpoint is the default there.
+// Each answers eth_call with a balance override (the native-input simulation). eth_simulateV1 (the approval and the
+// swap as one block) is not served everywhere, and a public endpoint is a pool of nodes that may answer it one day and
+// not the next: where it is missing the quote says simulated: "none" and the engine's dry run before signing is the
+// check. Probed 2026-12-08 for the chains of the last two lines: Sonic, Unichain and Arc's publicnode endpoint answered
+// it; Avalanche (publicnode, api.avax.network), Monad (rpc.monad.xyz, drpc), HyperEVM's and Arc's own endpoints did not
+// (RPC_999=https://hyperliquid.drpc.org did).
 const PUBLIC_RPC = {
   1: "https://ethereum-rpc.publicnode.com", 8453: "https://base-rpc.publicnode.com", 56: "https://bsc-rpc.publicnode.com",
   137: "https://polygon-bor-rpc.publicnode.com", 4663: "https://rpc.mainnet.chain.robinhood.com",
   42161: "https://arbitrum-one-rpc.publicnode.com", 10: "https://optimism-rpc.publicnode.com", 100: "https://gnosis-rpc.publicnode.com",
   59144: "https://linea-rpc.publicnode.com",
+  43114: "https://avalanche-c-chain-rpc.publicnode.com", 146: "https://rpc.soniclabs.com", 130: "https://unichain-rpc.publicnode.com",
+  143: "https://rpc.monad.xyz", 999: "https://rpc.hyperliquid.xyz/evm", 5042: "https://arc-rpc.publicnode.com",
 };
 const rpcFor = (id) => process.env[`RPC_${id}`] || PUBLIC_RPC[id];
 const ids = Object.keys(ONEINCH_CHAINS).map(Number).filter((id) => !ONLY || ONLY.test(`${id} ${ONEINCH_CHAINS[id].name}`));

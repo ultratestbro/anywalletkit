@@ -161,6 +161,45 @@ describe("verifyOneInchPools", () => {
     }
   });
 
+  it("Avalanche: proves a UniswapV3 pool of the router's own factory there, and pairs of both pinned UniswapV2 factories", async () => {
+    const chain = ONEINCH_CHAINS[43114]!, usdc = "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E";
+    const exp = {...expected, chainId: 43114, tokenIn: usdc, tokenOut: chain.wrappedNative};
+    const v3 = v3Pool(usdc, chain.wrappedNative, 500, chain.uniswapV3!);
+    expect(await proven(toCall([BigInt(ME), BigInt(usdc), IN, MIN, dex(v3, usdc)]), [v3], exp)).toEqual([expect.objectContaining({factoryName: "Uniswap V3", factory: "0x740b1c1de25031C31FF4fC9A62f554A55cdC1baD", pool: v3.address})]);
+    // A pool of the Ethereum factory address is not a pool of Avalanche's.
+    const foreign = v3Pool(usdc, chain.wrappedNative, 500, ONEINCH_CHAINS[1]!.uniswapV3!);
+    expect(await proven(toCall([BigInt(ME), BigInt(usdc), IN, MIN, dex(foreign, usdc)]), [foreign], exp)).toMatchObject({reason: "vault_mismatch"});
+    expect(chain.uniswapV2.map((f) => f.name)).toEqual(["Uniswap V2", "SushiSwap"]);
+    for (const factory of chain.uniswapV2) {
+      const pair = v2Pool(usdc, chain.wrappedNative, factory);
+      expect(await proven(toCall([BigInt(ME), BigInt(usdc), IN, MIN, dex(pair, usdc)]), [pair], exp)).toEqual([expect.objectContaining({factoryName: factory.name, factory: factory.factory, pool: pair.address})]);
+    }
+  });
+
+  it("Sonic, Unichain, Monad, HyperEVM and Arc: refuses a UniswapV3 pool, proves a pair of the pinned UniswapV2 factory through the chain's own router", async () => {
+    const chains = [[146, "0x29219dd400f2Bf60E5a23d13Be72B486D4038894"], [130, "0x078D782b760474a361dDA0AF3839290b0EF57AD6"], [143, "0x754704Bc059F8C67012fEd69BC8A327a5aafb603"], [999, "0xb88339CB7199b77E23DB6E890353E22632Ba630f"], [5042, "0x3600000000000000000000000000000000000000"]] as const;
+    for (const [id, usdc] of chains) {
+      const chain = ONEINCH_CHAINS[id]!;
+      const exp = {...expected, chainId: id, tokenIn: usdc, tokenOut: chain.wrappedNative};
+      const call = (word: bigint) => ({...toCall([BigInt(ME), BigInt(usdc), IN, MIN, word]), to: chain.router});
+      expect(chain.uniswapV3).toBeUndefined();
+      const v3 = v3Pool(usdc, chain.wrappedNative, 500, ONEINCH_CHAINS[1]!.uniswapV3!);
+      expect(refused(call(dex(v3, usdc)), exp)?.message).toMatch(new RegExp(`no UniswapV3 factory is pinned on ${chain.name}`));
+      expect(chain.uniswapV2).toHaveLength(1);
+      const factory = chain.uniswapV2[0]!;
+      const pair = v2Pool(usdc, chain.wrappedNative, factory);
+      expect(await proven(call(dex(pair, usdc)), [pair], exp)).toEqual([expect.objectContaining({factoryName: factory.name, factory: factory.factory, pool: pair.address})]);
+      // A pair of Base's factory is not this chain's, and the route goes through this chain's router only.
+      const foreign = v2Pool(usdc, chain.wrappedNative);
+      expect(await proven(call(dex(foreign, usdc)), [foreign], exp)).toMatchObject({reason: "vault_mismatch"});
+      if (chain.router !== ONEINCH_ROUTER_V6) expect(refused(toCall([BigInt(ME), BigInt(usdc), IN, MIN, dex(pair, usdc)]), exp)).toMatchObject({reason: "vault_mismatch"});
+      // The native coin out: the wrapped coin unwrapped, except on Arc, where the catalog lists no native coin.
+      const unwrapped = await proven(call(dex(pair, usdc, {unwrap: true})), [pair], {...exp, tokenOut: ZERO});
+      if (id === 5042) expect(unwrapped).toMatchObject({reason: "unsupported_pair", message: expect.stringMatching(/native coin on Arc/)});
+      else expect(unwrapped).toHaveLength(1);
+    }
+  });
+
   it("starts an ethUnoswap route at the router build's wrapped native coin", async () => {
     const eth = {...expected, tokenIn: ZERO};
     expect(await proven(toCall([BigInt(ME), MIN, dex(V3, WETH)], IN, "ethUnoswapTo"), [V3], {...eth, tokenOut: USDC})).toHaveLength(1);
