@@ -265,6 +265,9 @@ importers:
       '@anywalletkit/protocol-lending-morpho-evm':
         specifier: workspace:*
         version: link:../../packages/protocol-lending-morpho-evm
+      '@anywalletkit/protocol-prediction-trueo-evm':
+        specifier: workspace:*
+        version: link:../../packages/protocol-prediction-trueo-evm
       '@anywalletkit/protocol-staking-lido-evm':
         specifier: workspace:*
         version: link:../../packages/protocol-staking-lido-evm

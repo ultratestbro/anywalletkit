@@ -21,6 +21,7 @@
     "@anywalletkit/protocol-lending-lido-evm": "workspace:*",
     "@anywalletkit/protocol-lending-mellow-evm": "workspace:*",
     "@anywalletkit/protocol-lending-morpho-evm": "workspace:*",
+    "@anywalletkit/protocol-prediction-trueo-evm": "workspace:*",
     "@anywalletkit/protocol-staking-lido-evm": "workspace:*",
     "@anywalletkit/protocol-staking-liquid-near": "workspace:*",
     "@anywalletkit/protocol-staking-native-monad": "workspace:*",

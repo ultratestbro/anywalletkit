@@ -122,6 +122,13 @@ import {
 import lidoLendAccrual from '../../packages/protocol-lending-lido-evm/tests/fixtures/mainnet-accrual.json'
 import lidoLendBundleExit from '../../packages/protocol-lending-lido-evm/fixtures/activity/ethereum-bundle-fallback-exit.json'
 import lidoLendBorrow from '../../packages/protocol-lending-lido-evm/fixtures/activity/ethereum-core-borrow-weth.json'
+import {
+  TrueoPredictionProtocolEvm, TRUEO_HOOKS, TRUEO_UNISWAP, TYD as TRUEO_TYD, cancelledRefund as trueoCancelledRefund, claimableOf as trueoClaimableOf, collateralAt as trueoCollateralAt,
+  decodeTrade as trueoDecodeTrade, describeTrueoActivity, encodeTrade as trueoEncodeTrade, mastercopyOfCode as trueoMastercopyOfCode, permitFor as trueoPermitFor,
+  permitTypedData as trueoPermitTypedData, poolIdOf as trueoPoolIdOf, priceFromSqrt as trueoPriceFromSqrt, eip1167Code as trueoCloneCode, TRUEO_MASTERCOPIES,
+} from '@anywalletkit/protocol-prediction-trueo-evm'
+import trueoBuyLive from '../../packages/protocol-prediction-trueo-evm/tests/fixtures/trueo-buy.json'
+import trueoBuyActivity from '../../packages/protocol-prediction-trueo-evm/fixtures/activity/base-buy-yes.json'
 import { NativeStakingProtocolSolana, createWithSeed as nativeCreateWithSeed, activationStatus as nativeActivation, decodeStakeAccount as nativeDecodeStake, STAKE_PROGRAM as NATIVE_STAKE_PROGRAM } from '@anywalletkit/protocol-staking-native-solana'
 import { NativeStakingProtocolMonad, packWithdrawalId as monadPack, unpackWithdrawalId as monadUnpack, commissionToPercent as monadCommission, describeRevert as monadRevert, STAKING_ABI as MONAD_STAKING_ABI } from '@anywalletkit/protocol-staking-native-monad'
 import { NativeStakingProtocolNear, factoryOf as nearFactoryOf, poolRequestId as nearPoolRequestId, annualize as nearAnnualize, describeNativeNearStakingActivity } from '@anywalletkit/protocol-staking-native-near'
@@ -932,6 +939,36 @@ export async function smokeProtocols(check: Check): Promise<void> {
     check('lido lend: describeActivity on a recorded fallback exit through Lido\'s bundler', describeLidoLendActivity(lTx, { own: lOwn })?.title === 'Exited to ETH and wstETH (fallback exit)')
     const { tx: bTx, own: bOwn } = parseActivityFixture(lidoLendBorrow as unknown as ActivityFixtureJson)
     check('lido lend: describeActivity on a recorded borrow', describeLidoLendActivity(bTx, { own: bOwn })?.kind === 'borrow' && lend.describeActivity(bTx, { own: bOwn })?.title === 'Borrowed WETH')
+  }
+  {
+    // Trueo prediction markets (Base): constructs, refuses another chain by name, writes the router calldata of a real
+    // trade byte for byte (Universal Router 2.0 layout) and its own 2.1 layout, builds the Permit2 typed data, and does
+    // the market arithmetic on 18-decimal and Q96-squared bigints (bigintToNumber above 2^63: the Hermes trap).
+    const trueo = new TrueoPredictionProtocolEvm(createMockAccount({ chain: 'eip155:8453', address: '0x000000000000000000000000000000000000dEaD' }).toReadOnlyAccount())
+    check('trueo: constructs on Base', typeof trueo.buy === 'function' && typeof trueo.getPositions === 'function' && trueo.chainId === 8453)
+    await tolerates(check, 'trueo: getMarkets (no provider → NetworkError)', () => trueo.getMarkets())
+    let wrongChain = ''
+    try { await new TrueoPredictionProtocolEvm(evm).getMarkets() } catch (e) { wrongChain = (e as { code?: string }).code ?? '' }
+    check('trueo: an Ethereum account is refused as WrongChain', wrongChain === 'WrongChain')
+    const real = trueoDecodeTrade(trueoBuyLive.input)
+    check('trueo: decodes a real buy (PERMIT2_PERMIT + V4_SWAP, 2.0 layout)', real?.layout === '2.0' && real.amountIn === 4_480_000n && real.minAmountOut === 4_905_717_596_465_557_098n && real.permit?.permitSingle.details.nonce === 422)
+    const again = real ? trueoEncodeTrade({ poolKey: real.poolKey, tokenIn: real.tokenIn, amountIn: real.amountIn, minAmountOut: real.minAmountOut, deadline: real.deadline, permit: real.permit!, layout: '2.0' }) : ''
+    check('trueo: encodes it back byte for byte', again === trueoBuyLive.input.toLowerCase())
+    check('trueo: pool id of the decoded key (keccak)', !!real && trueoPoolIdOf(real.poolKey) === trueoBuyLive.poolId && real.poolKey.hooks === TRUEO_HOOKS[0]!.address)
+    const ours = real ? trueoDecodeTrade(trueoEncodeTrade({ poolKey: real.poolKey, tokenIn: real.tokenIn, amountIn: 5_000_000n, minAmountOut: 41n * 10n ** 18n, deadline: 1_800_000_600n })) : null
+    check('trueo: its own calldata is the 2.1 layout without a permit', ours?.layout === '2.1' && ours.commands === '0x10' && ours.take.minAmount === 41n * 10n ** 18n)
+    const typed = trueoPermitTypedData(trueoPermitFor({ token: TRUEO_TYD, amount: 5_000_000n, nonce: 7, deadline: 1_800_000_600n }))
+    check('trueo: Permit2 typed data for the pinned router', typed.primaryType === 'PermitSingle' && typed.domain.chainId === 8453 && typed.message.spender === TRUEO_UNISWAP.universalRouter && typed.message.details.amount === '5000000' && typed.message.details.nonce === '7' && typed.message.sigDeadline === '1800000600')
+    const tyd = trueoCollateralAt(TRUEO_TYD)!
+    // sqrtPriceX96 of 0.40 TYD per share with the share as currency0: 2^96 · sqrt(4e-13).
+    const price = real ? trueoPriceFromSqrt(50_108_289_675_009_586_237_282n, real.poolKey, tyd) : undefined
+    check(`trueo: price from sqrtPriceX96 (${price})`, price !== undefined && Math.abs(price - 0.4) < 1e-6)
+    check('trueo: refund and claim arithmetic', trueoCancelledRefund(9n * 10n ** 18n, 4n * 10n ** 18n + 5n, tyd) === 6_500_000n
+      && trueoClaimableOf({ rawStatus: 7, winningPosition: 1, collateral: { token: TRUEO_TYD, symbol: 'TYD', decimals: 6 } }, 7n * 10n ** 18n + 123n, 10n ** 30n) === 7_000_000n
+      && trueoClaimableOf({ rawStatus: 2, winningPosition: 1, collateral: { token: TRUEO_TYD, symbol: 'TYD', decimals: 6 } }, 7n * 10n ** 18n, 0n) === 0n)
+    check('trueo: a clone is recognised by its 45 bytes', trueoMastercopyOfCode(trueoCloneCode(TRUEO_MASTERCOPIES[0]!.address))?.version === '2.0.0' && trueoMastercopyOfCode(trueoCloneCode(TRUEO_TYD)) === undefined)
+    const { tx: tTx, own: tOwn } = parseActivityFixture(trueoBuyActivity as unknown as ActivityFixtureJson)
+    check('trueo: describeActivity on a recorded buy', describeTrueoActivity(tTx, { own: tOwn })?.title === 'Bought Yes shares')
   }
   const mv = new MorphoVaultProtocolEvm(evm, { chainId: 1, vault: '0xBEEF01735c132Ada46AA9aA4c54623cAA92A64CB', api: null })
   await tolerates(check, 'morpho vault: getVault (no provider → NetworkError)', () => mv.getVault())
