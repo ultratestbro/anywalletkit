@@ -66,7 +66,9 @@ describe("readPermit2WitnessOrder", () => {
     // Canonical values: mixed-case addresses lowercased, uints as decimal strings, in the declared field order.
     expect((o.message.witness.cosigner as string)).toBe("0x4449cd34d1eb1fedcf02a1be3834ffde8e6a6180");
     expect(Object.keys(o.message.witness)).toEqual(["info", "cosigner", "startingBaseFee", "baseInput", "baseOutputs"]);
-    expect(readPermit2WitnessOrder(typed((t) => { t.witness().cosigner = "0x4449CD34d1eb1fedcf02a1be3834ffde8e6a6180"; t.witness().startingBaseFee = 0 as never; }), expected).message).toEqual(o.message);
+    // The second order takes the first one's deadline: two typed() calls can fall on either side of a second.
+    const deadline = o.message.deadline;
+    expect(readPermit2WitnessOrder(typed((t) => { t.message.deadline = deadline; t.witness().info.deadline = deadline; t.witness().cosigner = "0x4449CD34d1eb1fedcf02a1be3834ffde8e6a6180"; t.witness().startingBaseFee = 0 as never; }), expected).message).toEqual(o.message);
   });
 
   it("refuses this account as the spender", () => {
