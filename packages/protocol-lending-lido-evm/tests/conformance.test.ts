@@ -7,7 +7,7 @@ import { ADDR, FAKE_CHAIN_ID, FAKE_DEPLOYMENT } from './fake-chain.js'
 import { E18, USER, act, makeWorld } from './fixture.js'
 
 // USER on the fake chain with a position on both sides: 20 WETH in the vault, 30 wstETH of active
-// collateral and 5 WETH of debt (the borrower's writes are not built yet: the suite holds them to NotImplementedError).
+// collateral and 5 WETH of debt, so every quote has something to quote.
 const { chain } = makeWorld()
 act.deposit(chain, USER, 20n * E18)
 act.supplyCollateral(chain, USER, 30n * E18)
@@ -29,7 +29,6 @@ describeProtocolModule('protocol-lending-lido-evm', {
     borrow: [{ token: ADDR.weth, amount: E18 }], quoteBorrow: [{ token: ADDR.weth, amount: E18 }],
     repay: [{ token: ADDR.weth, amount: E18 }], quoteRepay: [{ token: ADDR.weth, amount: E18 }],
   },
-  notImplemented: ['borrow', 'repay', 'quoteBorrow', 'quoteRepay'],
-  mustResolve: ['quoteSupply', 'quoteWithdraw'],
+  mustResolve: ['quoteSupply', 'quoteWithdraw', 'quoteBorrow', 'quoteRepay'],
   activity: { fixtures: load('.'), negatives: load('negatives') },
 })

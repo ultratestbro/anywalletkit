@@ -1,6 +1,6 @@
 import {
   InsufficientFundsError, NetworkError, bigintToNumber,
-  type IWalletAccount, type IWalletAccountReadOnly, type LendingQuote, type LendingResult, type SupplyOptions, type WithdrawOptions,
+  type BorrowOptions, type IWalletAccount, type IWalletAccountReadOnly, type LendingQuote, type LendingResult, type RepayOptions, type SupplyOptions, type WithdrawOptions,
 } from '@anywalletkit/core'
 import { decodeFunctionResult, encodeAbiParameters, getAddress, hexToBigInt, isAddress, keccak256, toHex, type Address, type Hex } from 'viem'
 import { CONTROLLER_ABI, CORE_ABI, ERC20_ABI, GUARDIAN_SIGNALS_ABI, IRM_ABI, ORACLE_ABI, VAULT_ABI } from './abi.js'
@@ -8,11 +8,13 @@ import { FALLBACK_GAS, LidoLendBase, toAmount, type LidoLendConfig, type LidoLen
 import { LidoLendError, LidoLendRefusalError, type LidoLendPinIssue } from './errors.js'
 import {
   WAD, accrue, borrowCapacity, collateralValue, compounded, depositOutcome, liquidationPrice, maturityNeedsStart, maturityOf, maxDebt, rateToApyPct, ratio,
-  supplyApyPct, withdrawCollateralBounds,
+  supplyApyPct, toAssetsUp, toSharesDown, toSharesUp, withdrawCollateralBounds, withdrawCollateralOutcome,
   type DepositBucket, type MarketState, type MaturityState,
 } from './math.js'
 import type { LidoLendMarketParams, LidoLendToken } from './pins.js'
 
+/** `repay({ amount: 'max' })` approves the debt plus the interest of this many seconds, then revokes what is left. */
+export const REPAY_MAX_HEADROOM_SECONDS = 3600n
 /** `maxBorrow`, `maxWithdrawCollateral` and a collateral withdrawal from a position with debt leave room for this many seconds of interest. */
 export const INTEREST_HEADROOM_SECONDS = 3600n
 /** A fallback exit is refused when its proof pays, at the oracle rate, less than the burned shares' worth minus this many basis points. */
@@ -189,6 +191,10 @@ export interface LidoLendActivationEstimate {
 
 export interface LidoLendSupplyOptions extends Omit<SupplyOptions, 'token'> { token?: string }
 export interface LidoLendWithdrawOptions extends Omit<WithdrawOptions, 'token' | 'amount'> { token?: string; amount: bigint | number | 'max' }
+export interface LidoLendBorrowOptions extends Omit<BorrowOptions, 'token'> { token?: string }
+export interface LidoLendRepayOptions extends Omit<RepayOptions, 'token' | 'amount'> { token?: string; amount: bigint | number | 'max' }
+export interface LidoLendSupplyCollateralOptions { token?: string; amount: bigint | number }
+export interface LidoLendWithdrawCollateralOptions { token?: string; amount: bigint | number | 'max' }
 export interface LidoLendFallbackExitOptions {
   /** Vault shares to exit with, or `'max'` for all of them. */
   shares: bigint | number | 'max'
@@ -245,6 +251,56 @@ export interface LidoLendFallbackExitQuote extends LendingQuote {
 }
 export interface LidoLendFallbackExitResult extends LidoLendFallbackExitQuote { hash: string }
 
+export interface LidoLendSupplyCollateralQuote extends LendingQuote, LidoLendActivationEstimate {
+  amount: bigint
+  approvals: number
+  proven: LidoLendProof
+  /** What the wallet should tell the user: a restarted timer, dust, a ban or a freeze that keeps the collateral from activating. */
+  warnings: string[]
+}
+export interface LidoLendSupplyCollateralResult extends LendingResult, LidoLendActivationEstimate { amount: bigint; approveHashes: string[]; warnings: string[] }
+
+export interface LidoLendWithdrawCollateralQuote extends LendingQuote {
+  amount: bigint
+  /** Collateral that was not active yet and leaves with this withdrawal. */
+  inactiveCleared: bigint
+  healthAfter: number
+  ltvAfter: number
+  warnings: string[]
+}
+export interface LidoLendWithdrawCollateralResult extends LidoLendWithdrawCollateralQuote { hash: string }
+
+export interface LidoLendBorrowQuote extends LendingQuote {
+  amount: bigint
+  /** Borrow APY in percent at the time of the quote. */
+  borrowApy: number
+  healthAfter: number
+  ltvAfter: number
+  debtAfter: bigint
+}
+export interface LidoLendBorrowResult extends LidoLendBorrowQuote { hash: string }
+
+export interface LidoLendRepayQuote extends LendingQuote {
+  /** Debt before the repayment. */
+  debt: bigint
+  /** Loan tokens repaid: the amount, or for `'max'` the debt at the time of the quote (interest accrues until the transaction is mined). */
+  repaid: bigint
+  /** Approval transactions sent first (0 or 1). */
+  approvals: number
+  /** Transactions sent afterwards to set the allowance back to 0 (`'max'` only: 0 or 1). */
+  revokes: number
+  proven: LidoLendProof
+  warnings: string[]
+}
+export interface LidoLendRepayResult extends LendingResult {
+  debt: bigint
+  repaid: bigint
+  approveHashes: string[]
+  /** Hash of the transaction that set the allowance back to 0 after a `'max'` repayment; absent when none was needed. */
+  revokeHash?: string
+  warnings: string[]
+}
+
 interface AccountReads {
   address: Address
   shares: bigint
@@ -297,14 +353,14 @@ const big = (v: unknown): bigint => BigInt(v as bigint | number)
  *   while the market has free liquidity, and `fallbackExit` is the exit for when it has not: it
  *   pays what liquidity covers in WETH and the rest in wstETH taken from borrowers at the oracle
  *   rate. `fallbackExit` is only ever run by its own explicit call.
- * - Reads: `getMarket`, `getLendPosition`, `getBorrowPosition` (collateral split into active,
- *   activating and dust), `getActivationDelay`. The borrower's writes are not built yet:
- *   `borrow` and `repay` throw `NotImplementedError`.
+ * - Borrower: `supplyCollateral` posts wstETH on the core, `borrow` takes WETH against the
+ *   collateral that has become active, `repay` returns it, `withdrawCollateral` takes wstETH back.
+ * - Reads: `getMarket`, `getLendPosition`, `getBorrowPosition`, `getActivationDelay`.
  *
  * Every address is pinned in `pins.ts` and compared with the chain before every write (see
- * `checkPins`): a difference refuses `supply`, and becomes a warning on `withdraw` and
- * `fallbackExit`. The market's rules are checked before any approval is sent, each as a
- * {@link LidoLendRefusalError} with its own `code`.
+ * `checkPins`): a difference refuses `supply`, `supplyCollateral` and `borrow`, and becomes a
+ * warning on the calls that take money out or reduce debt. The controller's rules are checked
+ * before any approval is sent, each as a {@link LidoLendRefusalError} with its own `code`.
  * Approvals are exact, every transaction is proven with `eth_call` from the account before it is
  * sent, and a read-only account can quote but not write.
  */
@@ -782,5 +838,251 @@ export class LidoLendProtocolEvm extends LidoLendBase {
     this.writable('fallbackExit')
     const { tx, ...plan } = await this.planFallbackExit(o)
     return { ...(await this.send(tx)), ...plan }
+  }
+
+  // ── Borrower ───────────────────────────────────────────────────────────────────────────────
+
+  /** @internal */
+  async planSupplyCollateral(o: LidoLendSupplyCollateralOptions): Promise<{ amount: bigint; balance: bigint; estimate: LidoLendActivationEstimate; warnings: string[]; approvals: Tx[]; tx: Tx }> {
+    const amount = toAmount(o?.amount)
+    const d = this.deployment
+    this.assertToken(o.token, d.collateral, 'collateral token')
+    const me = await this.me()
+    await this.requirePins('The collateral deposit')
+    const { s, pos, estimate } = await this.collateralDeposit(me, amount)
+    const a = s.account!
+    this.assertNotPaused(s)
+    const cfg = s.activation
+    const warnings: string[] = []
+    if (estimate.bucket === 'dust') warnings.push(`The deposit is under the activation threshold of ${cfg.minActivationAmount} ${d.collateral.symbol} base units: it is held as dust, which can be withdrawn but backs no borrow. The next deposit must bring the position to the threshold.`)
+    if (estimate.restartsTimer) warnings.push(`The deposit restarts the activation timer of the ${pos.activating} ${d.collateral.symbol} base units that are already activating: all of it unlocks together.`)
+    if (estimate.bucket === 'activating' && pos.banned) warnings.push('The guardians have banned this account: its collateral does not activate and cannot back a borrow.')
+    if (estimate.bucket === 'activating' && s.isFrozen) warnings.push('The market is frozen: collateral does not activate until it is unfrozen.')
+    const approvals = this.approvalFor(d.collateral.address, d.core.address, amount, a.collateralAllowanceCore)
+    const tx = this.tx(d.core.address, this.encode(CORE_ABI, 'supplyCollateral', [d.marketParams, amount, me, '0x']), approvals.length > 0 ? FALLBACK_GAS.supplyCollateral : undefined)
+    return { amount, balance: a.collateralBalance, estimate, warnings, approvals, tx }
+  }
+
+  /** What `supplyCollateral` would do: where the deposit lands, how long it would activate, and the network fee. Signs nothing. */
+  async quoteSupplyCollateral(o: LidoLendSupplyCollateralOptions): Promise<LidoLendSupplyCollateralQuote> {
+    const plan = await this.planSupplyCollateral(o)
+    const proven = await this.proveQuote(plan, plan.balance >= plan.amount, 'The collateral deposit')
+    return { fee: await this.quoteFee([...plan.approvals, plan.tx]), amount: plan.amount, ...plan.estimate, approvals: plan.approvals.length, proven, warnings: plan.warnings }
+  }
+
+  /**
+   * Posts wstETH as collateral: an exact approval of wstETH to the core when one is needed, then
+   * `supplyCollateral` on the core. New collateral cannot back a borrow at once: under the
+   * activation threshold it is held as dust, and above it it activates after a delay (see
+   * `getActivationDelay`). Refused up front under the minimum deposit, or onto dust that the
+   * deposit does not bring to the threshold.
+   */
+  async supplyCollateral(o: LidoLendSupplyCollateralOptions): Promise<LidoLendSupplyCollateralResult> {
+    this.writable('supplyCollateral')
+    const plan = await this.planSupplyCollateral(o)
+    if (plan.balance < plan.amount) throw new InsufficientFundsError(plan.amount, plan.balance, this.deployment.collateral.symbol)
+    return { ...(await this.execute(plan, 'The collateral deposit')), amount: plan.amount, ...plan.estimate, warnings: plan.warnings }
+  }
+
+  /** @internal */
+  async planWithdrawCollateral(o: LidoLendWithdrawCollateralOptions): Promise<Omit<LidoLendWithdrawCollateralQuote, 'fee'> & { tx: Tx }> {
+    const d = this.deployment
+    const max = o?.amount === 'max'
+    const asked = max ? 0n : toAmount(o?.amount)
+    this.assertToken(o.token, d.collateral, 'collateral token')
+    const me = await this.me()
+    const warnings = await this.pinWarnings()
+    const s = await this.snapshot(me)
+    const pos = await this.position(s)
+    const cfg = s.activation
+    const symbol = d.collateral.symbol
+    this.assertNotPaused(s)
+    if (pos.collateral === 0n) throw new LidoLendRefusalError('NoPosition', 'The account has no collateral on this market.')
+    if (s.isFrozen && pos.borrowShares > 0n) throw new LidoLendRefusalError('MarketFrozen', 'The market is frozen: collateral cannot be withdrawn while the position has debt. Repaying stays possible.')
+    const amount = max ? pos.maxWithdrawCollateral : asked
+    if (amount > pos.collateral) throw new InsufficientFundsError(amount, pos.collateral, `${symbol} collateral`)
+    const lltv = d.marketParams.lltv
+    // With debt, the rules run against the debt an hour of interest ahead, as `maxWithdrawCollateral` does: the withdrawal is mined later than it is planned.
+    const rules = { amount: amount === 0n ? 1n : amount, collateral: pos.collateral, dust: pos.dust, activating: pos.activating, debt: pos.debtAhead, price: s.price, lltv, minActivationAmount: cfg.minActivationAmount }
+    // When the lock's state could not be read, a rule is refused here only if it fails either way; the proof decides the rest.
+    const outcomes = pos.locked === null ? [withdrawCollateralOutcome({ ...rules, locked: false }), withdrawCollateralOutcome({ ...rules, locked: true })] : [withdrawCollateralOutcome({ ...rules, locked: pos.locked })]
+    const outcome = outcomes.find((x) => x.ok) ?? outcomes[0]!
+    if (!outcome.ok || amount === 0n) {
+      const rule = outcome.ok ? 'InsufficientCollateral' : outcome.rule
+      const inactive = pos.dust + pos.activating
+      switch (rule) {
+        case 'ActivatingCollateralLocked':
+          throw new LidoLendRefusalError('ActivatingCollateralLocked', `${pos.activating} ${symbol} base units are still activating and locked: only the ${pos.active} active ones can be withdrawn now.`, { limit: pos.active, requested: amount })
+        case 'InactiveCollateralNotCleared':
+          throw new LidoLendRefusalError('InactiveCollateralNotCleared', `The position holds ${inactive} ${symbol} base units that are not active yet (${pos.activating} activating, ${pos.dust} dust): a withdrawal must take all of them, so at least ${inactive}; got ${amount}.`, { limit: inactive, requested: amount })
+        case 'BelowActivationFloor':
+          throw new LidoLendRefusalError('BelowActivationFloor', `A position with debt must keep at least ${cfg.minActivationAmount} ${symbol} base units of active collateral: at most ${pos.maxWithdrawCollateral} can be withdrawn now. Repay the whole debt to take everything.`, { limit: pos.maxWithdrawCollateral, requested: amount })
+        default:
+          throw new LidoLendRefusalError('InsufficientCollateral', `The active collateral left would not cover the debt of ${pos.debt} ${d.loan.symbol} base units at the market's LLTV: at most ${pos.maxWithdrawCollateral} ${symbol} base units can be withdrawn now.`, { limit: pos.maxWithdrawCollateral, requested: amount })
+      }
+    }
+    const after = outcome.collateralAfter
+    const tx = this.tx(d.core.address, this.encode(CORE_ABI, 'withdrawCollateral', [d.marketParams, amount, me, me]))
+    return {
+      amount, inactiveCleared: outcome.inactiveCleared,
+      healthAfter: pos.debt === 0n ? Number.POSITIVE_INFINITY : ratio(maxDebt(after, s.price, lltv), pos.debt, 0),
+      ltvAfter: ratio(pos.debt, collateralValue(after, s.price), pos.debt === 0n ? 0 : Number.POSITIVE_INFINITY), warnings, tx,
+    }
+  }
+
+  /** What `withdrawCollateral` would do, proven with `eth_call`: the health afterwards and the network fee. */
+  async quoteWithdrawCollateral(o: LidoLendWithdrawCollateralOptions): Promise<LidoLendWithdrawCollateralQuote> {
+    const { tx, ...plan } = await this.planWithdrawCollateral(o)
+    await this.prove(tx, 'The collateral withdrawal')
+    return { fee: await this.quoteFee([tx]), ...plan }
+  }
+
+  /**
+   * Takes wstETH collateral back (`amount`, or `'max'` for everything the rules allow). Refused up
+   * front when the controller would refuse: collateral that is not active yet leaves whole or not
+   * at all, a position with debt keeps the activation threshold of active collateral and enough to
+   * cover the debt, and a frozen market lets no collateral out while debt remains.
+   */
+  async withdrawCollateral(o: LidoLendWithdrawCollateralOptions): Promise<LidoLendWithdrawCollateralResult> {
+    this.writable('withdrawCollateral')
+    const { tx, ...plan } = await this.planWithdrawCollateral(o)
+    await this.prove(tx, 'The collateral withdrawal')
+    return { ...(await this.send(tx)), ...plan }
+  }
+
+  /** @internal */
+  async planBorrow(o: LidoLendBorrowOptions): Promise<Omit<LidoLendBorrowQuote, 'fee'> & { tx: Tx }> {
+    const amount = toAmount(o?.amount)
+    const d = this.deployment
+    this.assertToken(o.token, d.loan, 'loan token')
+    const me = await this.me()
+    this.assertSelf(o.onBehalfOf, me, 'onBehalfOf')
+    await this.requirePins('The borrow')
+    const s = await this.snapshot(me)
+    const pos = await this.position(s)
+    const cfg = s.activation
+    const lltv = d.marketParams.lltv
+    const loan = d.loan.symbol, symbol = d.collateral.symbol
+    this.assertNotPaused(s)
+    if (s.isFrozen) throw new LidoLendRefusalError('MarketFrozen', 'The market is frozen: it takes no new borrowing. Repaying stays possible.')
+    if (pos.banned) throw new LidoLendRefusalError('AddressBanned', 'The guardians of the market have banned this account from borrowing. Repaying and withdrawing collateral stay possible.')
+    const debtAfter = pos.debt + amount
+    const capacity = borrowCapacity(pos.active, s.price, lltv, cfg.minActivationAmount)
+    if (debtAfter > capacity) {
+      // Would the collateral still inside the timer make the difference? `unknown`: only the chain can say, so the proof decides.
+      const pending = pos.activating > 0n
+      const withPending = borrowCapacity(pos.active + pos.activating, s.price, lltv, cfg.minActivationAmount)
+      const undecided = pending && pos.maturity === 'unknown' && debtAfter <= withPending
+      if (!undecided) {
+        if (pending && debtAfter <= withPending) {
+          const why = pos.maturity === 'waiting-guardians' ? 'its unlock time has passed, but the guardians have not scanned past it yet' : pos.maturity === 'frozen' ? 'the market is frozen' : 'its activation delay has not passed'
+          throw new LidoLendRefusalError('CollateralNotMatured', `The borrow needs the ${pos.activating} ${symbol} base units that are still activating (${why}); the ${pos.active} active ones back at most ${capacity > pos.debt ? capacity - pos.debt : 0n} more ${loan} base units.`, { limit: capacity > pos.debt ? capacity - pos.debt : 0n, requested: amount, ...(pos.maturity === 'waiting-time' && pos.unlockTime !== null ? { until: pos.unlockTime } : pos.maturity === 'waiting-guardians' && pos.guardianFallbackTime !== null ? { until: pos.guardianFallbackTime } : {}) })
+        }
+        if (pos.active < cfg.minActivationAmount) {
+          throw new LidoLendRefusalError('BelowActivationFloor', `Borrowing needs at least ${cfg.minActivationAmount} ${symbol} base units of active collateral; the position has ${pos.active} (${pos.activating} activating, ${pos.dust} dust).`, { limit: cfg.minActivationAmount, observed: String(pos.active), requested: amount })
+        }
+        throw new LidoLendRefusalError('InsufficientCollateral', `Borrowing ${amount} would bring the debt to ${debtAfter} ${loan} base units; the active collateral backs at most ${capacity} at the market's LLTV (${capacity > pos.debt ? capacity - pos.debt : 0n} more).`, { limit: capacity > pos.debt ? capacity - pos.debt : 0n, requested: amount })
+      }
+    }
+    if (amount > s.liquidity) throw new LidoLendRefusalError('InsufficientLiquidity', `The market holds only ${s.liquidity} ${loan} base units to borrow right now.`, { limit: s.liquidity, requested: amount })
+    const tx = this.tx(d.core.address, this.encode(CORE_ABI, 'borrow', [d.marketParams, amount, 0n, me, me]))
+    // The debt as the core will count it: the new shares round up, and so does their value (a wei above debt + amount at most).
+    const newShares = toSharesUp(amount, s.state.totalBorrowAssets, s.state.totalBorrowShares)
+    const owed = toAssetsUp(pos.borrowShares + newShares, s.state.totalBorrowAssets + amount, s.state.totalBorrowShares + newShares)
+    return {
+      amount, borrowApy: rateToApyPct(s.borrowRate), debtAfter: owed,
+      healthAfter: ratio(maxDebt(pos.collateral, s.price, lltv), owed, 0), ltvAfter: ratio(owed, pos.collateralValue, Number.POSITIVE_INFINITY), tx,
+    }
+  }
+
+  /** What `borrow` would do, proven with `eth_call`: the health afterwards, the rate and the network fee. */
+  override async quoteBorrow(o: LidoLendBorrowOptions): Promise<LidoLendBorrowQuote> {
+    const { tx, ...plan } = await this.planBorrow(o)
+    await this.prove(tx, 'The borrow')
+    return { fee: await this.quoteFee([tx]), ...plan }
+  }
+
+  /**
+   * Borrows WETH against the account's active wstETH: `borrow(params, amount, 0, account,
+   * account)` on the core. Refused up front when the controller would refuse: a paused or frozen
+   * market, a banned account, collateral that has not matured, active collateral under the
+   * activation threshold or short of the debt at LLTV, or more than the market's liquidity.
+   */
+  override async borrow(o: LidoLendBorrowOptions): Promise<LidoLendBorrowResult> {
+    this.writable('borrow')
+    const { tx, ...plan } = await this.planBorrow(o)
+    await this.prove(tx, 'The borrow')
+    return { ...(await this.send(tx)), ...plan }
+  }
+
+  /** @internal */
+  async planRepay(o: LidoLendRepayOptions): Promise<{ debt: bigint; repaid: bigint; needed: bigint; balance: bigint; all: boolean; warnings: string[]; approvals: Tx[]; tx: Tx; revoke: Tx[] }> {
+    const d = this.deployment
+    const all = o?.amount === 'max'
+    const asked = all ? 0n : toAmount(o?.amount)
+    this.assertToken(o.token, d.loan, 'loan token')
+    const me = await this.me()
+    this.assertSelf(o.onBehalfOf, me, 'onBehalfOf')
+    const warnings = await this.pinWarnings()
+    const s = await this.snapshot(me)
+    const a = s.account!
+    this.assertNotPaused(s)
+    if (a.borrowShares === 0n) throw new LidoLendRefusalError('NoPosition', 'The account has no debt on this market.')
+    const debt = a.stored.debtAssets
+    const core = d.core.address
+    if (all) {
+      // By shares, so no debt is left behind. Interest accrues until the block that mines it: the
+      // allowance covers an hour of it, and what is not used is revoked afterwards.
+      const bound = debt + (debt * compounded(s.borrowRate, REPAY_MAX_HEADROOM_SECONDS)) / WAD + 1n
+      const approvals = this.approvalFor(d.loan.address, core, bound, a.loanAllowanceCore)
+      const tx = this.tx(core, this.encode(CORE_ABI, 'repay', [d.marketParams, 0n, a.borrowShares, me, '0x']), approvals.length > 0 ? FALLBACK_GAS.repay : undefined)
+      const revoke = approvals.length > 0 ? [this.tx(d.loan.address, this.encode(ERC20_ABI, 'approve', [core, 0n]), FALLBACK_GAS.approve)] : []
+      return { debt, repaid: debt, needed: debt, balance: a.loanBalance, all, warnings, approvals, tx, revoke }
+    }
+    // By assets. The core turns them into shares rounded down; more shares than the position holds reverts.
+    if (toSharesDown(asked, s.state.totalBorrowAssets, s.state.totalBorrowShares) > a.borrowShares) {
+      throw new LidoLendRefusalError('ExceedsDebt', `The amount is above the debt of ${debt} ${d.loan.symbol} base units: use 'max' to repay everything.`, { limit: debt, requested: asked })
+    }
+    const approvals = this.approvalFor(d.loan.address, core, asked, a.loanAllowanceCore)
+    const tx = this.tx(core, this.encode(CORE_ABI, 'repay', [d.marketParams, asked, 0n, me, '0x']), approvals.length > 0 ? FALLBACK_GAS.repay : undefined)
+    return { debt, repaid: asked, needed: asked, balance: a.loanBalance, all, warnings, approvals, tx, revoke: [] }
+  }
+
+  /** What `repay` would do: the debt, what is repaid, the transactions it takes and the network fee. Signs nothing. */
+  override async quoteRepay(o: LidoLendRepayOptions): Promise<LidoLendRepayQuote> {
+    const plan = await this.planRepay(o)
+    const proven = await this.proveQuote(plan, plan.balance >= plan.needed, 'The repayment')
+    return { fee: await this.quoteFee([...plan.approvals, plan.tx, ...plan.revoke]), debt: plan.debt, repaid: plan.repaid, approvals: plan.approvals.length, revokes: plan.revoke.length, proven, warnings: plan.warnings }
+  }
+
+  /**
+   * Repays WETH debt on the core. An amount repays exactly that, after an exact approval.
+   * `'max'` repays every borrow share, so nothing is left: because interest accrues until the
+   * transaction is mined, its approval covers the debt plus an hour of interest, and once the
+   * repayment is mined the module sets what is left of that allowance back to 0 with one more
+   * transaction (`revokeHash`). Stays available, with a warning, when the pins no longer match.
+   */
+  override async repay(o: LidoLendRepayOptions): Promise<LidoLendRepayResult> {
+    this.writable('repay')
+    const plan = await this.planRepay(o)
+    if (plan.balance < plan.needed) throw new InsufficientFundsError(plan.needed, plan.balance, this.deployment.loan.symbol)
+    const sent = await this.execute(plan, 'The repayment')
+    const result: LidoLendRepayResult = { ...sent, debt: plan.debt, repaid: plan.repaid, warnings: [...plan.warnings] }
+    if (plan.revoke.length > 0) {
+      // The repayment is sent: nothing below may lose its hash.
+      try {
+        await this.wait(sent.hash)
+        const d = this.deployment
+        const left = await this.client.readContract({ address: d.loan.address, abi: ERC20_ABI, functionName: 'allowance', args: [await this.me(), d.core.address] })
+        if (left > 0n) {
+          const revoked = await this.send(plan.revoke[0]!)
+          result.revokeHash = revoked.hash
+          result.fee += revoked.fee
+        }
+      } catch (e) {
+        result.warnings.push(`The repayment was sent, but the unused part of the ${this.deployment.loan.symbol} allowance to the core could not be set back to 0 (${String((e as Error)?.message ?? e).split('\n')[0]!.slice(0, 160)}): revoke it once the repayment is mined.`)
+      }
+    }
+    return result
   }
 }

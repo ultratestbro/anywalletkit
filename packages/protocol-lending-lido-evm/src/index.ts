@@ -1,8 +1,10 @@
-export { LidoLendProtocolEvm, LidoLendProtocolEvm as default, INTEREST_HEADROOM_SECONDS, FALLBACK_EXIT_VALUE_TOLERANCE_BPS, MAX_FALLBACK_ITERATIONS } from './protocol.js'
+export { LidoLendProtocolEvm, LidoLendProtocolEvm as default, REPAY_MAX_HEADROOM_SECONDS, INTEREST_HEADROOM_SECONDS, FALLBACK_EXIT_VALUE_TOLERANCE_BPS, MAX_FALLBACK_ITERATIONS } from './protocol.js'
 export type {
   LidoLendMarket, LidoLendActivationConfig, LidoLendSettlementConfig, LidoLendLendPosition, LidoLendBorrowPosition, LidoLendActivationEstimate,
-  LidoLendSupplyOptions, LidoLendWithdrawOptions, LidoLendFallbackExitOptions,
+  LidoLendSupplyOptions, LidoLendWithdrawOptions, LidoLendBorrowOptions, LidoLendRepayOptions, LidoLendSupplyCollateralOptions, LidoLendWithdrawCollateralOptions, LidoLendFallbackExitOptions,
   LidoLendSupplyQuote, LidoLendSupplyResult, LidoLendWithdrawQuote, LidoLendWithdrawResult, LidoLendFallbackExitQuote, LidoLendFallbackExitResult,
+  LidoLendSupplyCollateralQuote, LidoLendSupplyCollateralResult, LidoLendWithdrawCollateralQuote, LidoLendWithdrawCollateralResult,
+  LidoLendBorrowQuote, LidoLendBorrowResult, LidoLendRepayQuote, LidoLendRepayResult,
 } from './protocol.js'
 export { LidoLendBase, FALLBACK_GAS, resolveDeployment, toAmount } from './base.js'
 export type { LidoLendConfig, LidoLendProof, EvmProvider, Tx, Read, ReadBlock } from './base.js'
