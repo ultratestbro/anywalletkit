@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { decodeFunctionData, encodeFunctionResult, getAddress, hashTypedData, multicall3Abi, type Hex } from 'viem'
 import { InsufficientFundsError, ReadOnlyAccountError } from '@anywalletkit/core'
 import { createMockAccount } from '@anywalletkit/conformance'
@@ -224,6 +224,50 @@ describe('buy', () => {
     await expect(p.buy({ market: M.open, outcome: 'yes', amount: 10n * E6 })).rejects.toThrow(/The buy would revert: The price moved.*V4TooLittleReceived/)
     expect(sentTo(account).map((t) => t.to)).toEqual([TYD]) // the approval only
     expect(chain.balance(TYD, me)).toBe(10n * E6)
+  })
+
+  it('a receipt read that fails is asked again: the approval is not left without its trade', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
+    try {
+      const { p, chain, account, me } = setup()
+      chain.fund(TYD, me, 10n * E6)
+      const read = account.getTransactionReceipt
+      let refusals = 2
+      account.getTransactionReceipt = async (hash) => { if (refusals-- > 0) throw new Error('HTTP request failed.\nStatus: 403'); return read(hash) }
+      const buying = p.buy({ market: M.open, outcome: 'yes', amount: 10n * E6 })
+      let settled = false
+      void buying.finally(() => { settled = true }).catch(() => {})
+      while (!settled) await vi.advanceTimersByTimeAsync(2000)
+      const res = await buying
+      expect(res.approveHashes).toHaveLength(1)
+      expect(sentTo(account).map((t) => t.to)).toEqual([TYD, ROUTER])
+      expect(chain.balance(chain.market(M.open).yes, me)).toBe(res.shares)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('receipt reads that keep failing end at the timeout with the node\'s reason; a reverted approval ends at once', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] })
+    try {
+      const { p, chain, account, me } = setup({ config: { waitTimeoutMs: 5000 } })
+      chain.fund(TYD, me, 10n * E6)
+      account.getTransactionReceipt = async () => { throw new Error('HTTP request failed.\nStatus: 403') }
+      const buying = p.buy({ market: M.open, outcome: 'yes', amount: 10n * E6 })
+      const failed = expect(buying).rejects.toThrow(/was not mined within 5000 ms\. The last receipt read failed: HTTP request failed\.$/)
+      let settled = false
+      void buying.catch(() => {}).finally(() => { settled = true })
+      while (!settled) await vi.advanceTimersByTimeAsync(2000)
+      await failed
+      expect(sentTo(account).map((t) => t.to)).toEqual([TYD]) // the approval only: the trade was never sent
+    } finally {
+      vi.useRealTimers()
+    }
+    const { p, chain, account, me } = setup()
+    chain.fund(TYD, me, 10n * E6)
+    account.getTransactionReceipt = async (hash) => ({ hash, status: 0 }) as never
+    await expect(p.buy({ market: M.open, outcome: 'yes', amount: 10n * E6 })).rejects.toThrow(/reverted\./)
+    expect(sentTo(account).map((t) => t.to)).toEqual([TYD])
   })
 
   it('refuses without the collateral, and for bad arguments', async () => {
