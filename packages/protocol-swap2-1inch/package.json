@@ -1,6 +1,6 @@
 {
   "name": "@anywalletkit/protocol-swap2-1inch",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "1inch Classic Swap (Aggregation Router V6) same-chain swaps for Any Wallet Kit: exact-input routes on Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism, Gnosis, Linea, Avalanche, Sonic, Unichain, Monad, HyperEVM, Arc and Robinhood Chain, with the router calldata decoded strictly and checked against the request before signing.",
   "license": "Apache-2.0",
   "homepage": "https://docs.anywallet.tech",
