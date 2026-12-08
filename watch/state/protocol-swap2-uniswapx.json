@@ -11,7 +11,7 @@
     "hash": "0b6f9d0466c2e026",
     "chars": 11566
    },
-   "seenAt": "2026-12-07T19:14:02.530Z",
+   "seenAt": "2026-12-08T18:20:09.864Z",
    "changedAt": "2026-12-07T19:14:02.530Z"
   },
   "reactor-dutchv2-ethereum": {
@@ -25,7 +25,7 @@
     "codeHash": "9f58394227196ab7",
     "bytes": 13220
    },
-   "seenAt": "2026-12-07T19:14:02.569Z",
+   "seenAt": "2026-12-08T18:20:09.806Z",
    "changedAt": "2026-12-07T19:14:02.569Z"
   },
   "reactor-dutchv3-ethereum": {
@@ -39,7 +39,7 @@
     "codeHash": "2a127263447c0cd8",
     "bytes": 17206
    },
-   "seenAt": "2026-12-07T19:14:02.607Z",
+   "seenAt": "2026-12-08T18:20:09.811Z",
    "changedAt": "2026-12-07T19:14:02.607Z"
   },
   "reactor-dutchv3-base": {
@@ -53,7 +53,7 @@
     "codeHash": "2a127263447c0cd8",
     "bytes": 17206
    },
-   "seenAt": "2026-12-07T19:14:02.610Z",
+   "seenAt": "2026-12-08T18:20:09.839Z",
    "changedAt": "2026-12-07T19:14:02.610Z"
   },
   "permit2-ethereum": {
@@ -67,7 +67,7 @@
     "codeHash": "6edcbff6f4da0cef",
     "bytes": 9152
    },
-   "seenAt": "2026-12-07T19:14:02.627Z",
+   "seenAt": "2026-12-08T18:20:09.815Z",
    "changedAt": "2026-12-07T19:14:02.627Z"
   },
   "permit2-base": {
@@ -81,7 +81,7 @@
     "codeHash": "597df4c55f25c8ef",
     "bytes": 9152
    },
-   "seenAt": "2026-12-07T19:14:02.670Z",
+   "seenAt": "2026-12-08T18:20:09.844Z",
    "changedAt": "2026-12-07T19:14:02.670Z"
   },
   "reactor-dutchv3-arbitrum": {
@@ -95,7 +95,7 @@
     "codeHash": "7c6c19714e3eed82",
     "bytes": 17621
    },
-   "seenAt": "2026-12-07T19:14:02.681Z",
+   "seenAt": "2026-12-08T18:20:09.841Z",
    "changedAt": "2026-12-07T19:14:02.681Z"
   },
   "permit2-arbitrum": {
@@ -109,7 +109,7 @@
     "codeHash": "6f7371c60f58dcfa",
     "bytes": 9152
    },
-   "seenAt": "2026-12-07T19:14:02.732Z",
+   "seenAt": "2026-12-08T18:20:09.838Z",
    "changedAt": "2026-12-07T19:14:02.732Z"
   },
   "permit2-bnb-chain": {
@@ -123,7 +123,7 @@
     "codeHash": "898031e75fd78eae",
     "bytes": 9152
    },
-   "seenAt": "2026-12-07T19:14:02.745Z",
+   "seenAt": "2026-12-08T18:20:09.895Z",
    "changedAt": "2026-12-07T19:14:02.745Z"
   },
   "reactor-dutchv3-bnb-chain": {
@@ -137,7 +137,7 @@
     "codeHash": "2a127263447c0cd8",
     "bytes": 17206
    },
-   "seenAt": "2026-12-07T19:14:02.747Z",
+   "seenAt": "2026-12-08T18:20:09.875Z",
    "changedAt": "2026-12-07T19:14:02.747Z"
   },
   "reactor-dutchv3-robinhood-chain": {
@@ -151,7 +151,7 @@
     "codeHash": "9bbd7fe6596467d7",
     "bytes": 17206
    },
-   "seenAt": "2026-12-07T19:14:02.790Z",
+   "seenAt": "2026-12-08T18:20:09.897Z",
    "changedAt": "2026-12-07T19:14:02.790Z"
   },
   "permit2-robinhood-chain": {
@@ -165,7 +165,7 @@
     "codeHash": "eb2951865e9b523d",
     "bytes": 9152
    },
-   "seenAt": "2026-12-07T19:14:02.818Z",
+   "seenAt": "2026-12-08T18:20:09.902Z",
    "changedAt": "2026-12-07T19:14:02.818Z"
   },
   "api-spec": {
@@ -173,13 +173,69 @@
    "target": {
     "url": "https://trade-api.gateway.uniswap.org/v1/api.json"
    },
-   "value": "a70bcce5e6452e35d718d21a23b2402c75dba4c0adee8760b0fb4c78739c114b",
+   "value": "98df63a31aae63546e58a3b14edcaf47c67c68cb6725b98067dc8a07feb0ee55",
    "meta": {
-    "hash": "a70bcce5e6452e35",
-    "chars": 397194
+    "hash": "98df63a31aae6354",
+    "chars": 398656
    },
-   "seenAt": "2026-12-07T19:14:03.165Z",
-   "changedAt": "2026-12-07T19:14:03.165Z"
+   "seenAt": "2026-12-08T18:20:10.750Z",
+   "changedAt": "2026-12-08T18:20:10.750Z"
+  },
+  "permit2-avalanche": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 43114,
+    "address": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+   },
+   "value": "0272097335f2fcd9",
+   "meta": {
+    "codeHash": "0272097335f2fcd9",
+    "bytes": 9152
+   },
+   "seenAt": "2026-12-08T18:20:09.909Z",
+   "changedAt": "2026-12-08T18:20:09.909Z"
+  },
+  "reactor-dutchv3-avalanche": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 43114,
+    "address": "0x00000000862ccf095823fc7576fa6c7e6b7385ef"
+   },
+   "value": "2a127263447c0cd8",
+   "meta": {
+    "codeHash": "2a127263447c0cd8",
+    "bytes": 17206
+   },
+   "seenAt": "2026-12-08T18:20:09.913Z",
+   "changedAt": "2026-12-08T18:20:09.913Z"
+  },
+  "reactor-dutchv3-arc": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 5042,
+    "address": "0x0000000015134054ea82ae0bb9fda66b36402c36"
+   },
+   "value": "2a127263447c0cd8",
+   "meta": {
+    "codeHash": "2a127263447c0cd8",
+    "bytes": 17206
+   },
+   "seenAt": "2026-12-08T18:20:09.929Z",
+   "changedAt": "2026-12-08T18:20:09.929Z"
+  },
+  "permit2-arc": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 5042,
+    "address": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+   },
+   "value": "66521f222c80d90f",
+   "meta": {
+    "codeHash": "66521f222c80d90f",
+    "bytes": 9152
+   },
+   "seenAt": "2026-12-08T18:20:09.942Z",
+   "changedAt": "2026-12-08T18:20:09.942Z"
   }
  }
 }

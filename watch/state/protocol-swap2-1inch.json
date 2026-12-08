@@ -12,7 +12,7 @@
     "codeHash": "c6f55844657d7e4e",
     "bytes": 24151
    },
-   "seenAt": "2026-12-07T19:12:37.255Z",
+   "seenAt": "2026-12-08T18:19:26.971Z",
    "changedAt": "2026-12-07T19:12:37.255Z"
   },
   "router-owner-base": {
@@ -28,7 +28,7 @@
     "call": "owner()",
     "result": "0xa4659995dc39d891c1ba9131aaf5f000e5b57224"
    },
-   "seenAt": "2026-12-07T19:12:37.294Z",
+   "seenAt": "2026-12-08T18:19:26.980Z",
    "changedAt": "2026-12-07T19:12:37.294Z"
   },
   "router-owner-ethereum": {
@@ -44,7 +44,7 @@
     "call": "owner()",
     "result": "0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a"
    },
-   "seenAt": "2026-12-07T19:12:37.312Z",
+   "seenAt": "2026-12-08T18:19:26.970Z",
    "changedAt": "2026-12-07T19:12:37.312Z"
   },
   "router-ethereum": {
@@ -58,7 +58,7 @@
     "codeHash": "f6a1bcb19af2678d",
     "bytes": 24294
    },
-   "seenAt": "2026-12-07T19:12:37.334Z",
+   "seenAt": "2026-12-08T18:19:26.972Z",
    "changedAt": "2026-12-07T19:12:37.334Z"
   },
   "router-bnb-chain": {
@@ -72,7 +72,7 @@
     "codeHash": "a325486211f999ea",
     "bytes": 24294
    },
-   "seenAt": "2026-12-07T19:12:37.348Z",
+   "seenAt": "2026-12-08T18:19:26.984Z",
    "changedAt": "2026-12-07T19:12:37.348Z"
   },
   "router-owner-bnb-chain": {
@@ -88,7 +88,7 @@
     "call": "owner()",
     "result": "0x7a4c2f97069f874a355607ebc52aefcc4eac9202"
    },
-   "seenAt": "2026-12-07T19:12:37.352Z",
+   "seenAt": "2026-12-08T18:19:26.981Z",
    "changedAt": "2026-12-07T19:12:37.352Z"
   },
   "router-owner-polygon": {
@@ -104,7 +104,7 @@
     "call": "owner()",
     "result": "0xa154b43eea8905ef684995424ff476656ab50a61"
    },
-   "seenAt": "2026-12-07T19:12:37.383Z",
+   "seenAt": "2026-12-08T18:19:26.991Z",
    "changedAt": "2026-12-07T19:12:37.383Z"
   },
   "router-polygon": {
@@ -118,7 +118,7 @@
     "codeHash": "f96944375fae41e6",
     "bytes": 24294
    },
-   "seenAt": "2026-12-07T19:12:37.384Z",
+   "seenAt": "2026-12-08T18:19:26.994Z",
    "changedAt": "2026-12-07T19:12:37.384Z"
   },
   "fusion-settlement-ethereum": {
@@ -132,7 +132,7 @@
     "codeHash": "536bc2f4330b0180",
     "bytes": 7648
    },
-   "seenAt": "2026-12-07T19:12:37.439Z",
+   "seenAt": "2026-12-08T18:19:27.169Z",
    "changedAt": "2026-12-07T19:12:37.439Z"
   },
   "docs-supported-chains": {
@@ -145,7 +145,7 @@
     "hash": "04aa0a451d5f46ae",
     "chars": 2820
    },
-   "seenAt": "2026-12-07T19:12:37.447Z",
+   "seenAt": "2026-12-08T18:19:27.076Z",
    "changedAt": "2026-12-07T19:12:37.447Z"
   },
   "docs-swap": {
@@ -158,7 +158,7 @@
     "hash": "c450c4b0525337c2",
     "chars": 8930
    },
-   "seenAt": "2026-12-07T19:12:37.463Z",
+   "seenAt": "2026-12-08T18:19:27.116Z",
    "changedAt": "2026-12-07T19:12:37.463Z"
   },
   "fusion-settlement-base": {
@@ -172,7 +172,7 @@
     "codeHash": "4bbd2b7710103723",
     "bytes": 7648
    },
-   "seenAt": "2026-12-07T19:12:37.489Z",
+   "seenAt": "2026-12-08T18:19:27.178Z",
    "changedAt": "2026-12-07T19:12:37.489Z"
   },
   "fusion-settlement-owner-ethereum": {
@@ -188,7 +188,7 @@
     "call": "owner()",
     "result": "0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a"
    },
-   "seenAt": "2026-12-07T19:12:37.491Z",
+   "seenAt": "2026-12-08T18:19:27.171Z",
    "changedAt": "2026-12-07T19:12:37.491Z"
   },
   "router-robinhood-chain": {
@@ -202,7 +202,7 @@
     "codeHash": "12763c1c46c96d2c",
     "bytes": 24542
    },
-   "seenAt": "2026-12-07T19:12:37.499Z",
+   "seenAt": "2026-12-08T18:19:27.038Z",
    "changedAt": "2026-12-07T19:12:37.499Z"
   },
   "fusion-settlement-owner-base": {
@@ -218,7 +218,7 @@
     "call": "owner()",
     "result": "0xa4659995dc39d891c1ba9131aaf5f000e5b57224"
    },
-   "seenAt": "2026-12-07T19:12:37.503Z",
+   "seenAt": "2026-12-08T18:19:27.179Z",
    "changedAt": "2026-12-07T19:12:37.503Z"
   },
   "router-owner-robinhood-chain": {
@@ -234,7 +234,7 @@
     "call": "owner()",
     "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
    },
-   "seenAt": "2026-12-07T19:12:37.516Z",
+   "seenAt": "2026-12-08T18:19:27.037Z",
    "changedAt": "2026-12-07T19:12:37.516Z"
   },
   "fusion-settlement-bnb-chain": {
@@ -248,7 +248,7 @@
     "codeHash": "7406aaa9cf0163e8",
     "bytes": 7648
    },
-   "seenAt": "2026-12-07T19:12:37.533Z",
+   "seenAt": "2026-12-08T18:19:27.184Z",
    "changedAt": "2026-12-07T19:12:37.533Z"
   },
   "fusion-settlement-owner-bnb-chain": {
@@ -264,7 +264,7 @@
     "call": "owner()",
     "result": "0x7a4c2f97069f874a355607ebc52aefcc4eac9202"
    },
-   "seenAt": "2026-12-07T19:12:37.533Z",
+   "seenAt": "2026-12-08T18:19:27.188Z",
    "changedAt": "2026-12-07T19:12:37.533Z"
   },
   "fusion-settlement-owner-polygon": {
@@ -280,7 +280,7 @@
     "call": "owner()",
     "result": "0xa154b43eea8905ef684995424ff476656ab50a61"
    },
-   "seenAt": "2026-12-07T19:12:37.538Z",
+   "seenAt": "2026-12-08T18:19:27.193Z",
    "changedAt": "2026-12-07T19:12:37.538Z"
   },
   "fusion-settlement-polygon": {
@@ -294,7 +294,7 @@
     "codeHash": "e492296be8f026d9",
     "bytes": 7648
    },
-   "seenAt": "2026-12-07T19:12:37.539Z",
+   "seenAt": "2026-12-08T18:19:27.190Z",
    "changedAt": "2026-12-07T19:12:37.539Z"
   },
   "fusion-settlement-robinhood-chain": {
@@ -308,7 +308,7 @@
     "codeHash": "0995652c08900057",
     "bytes": 7648
    },
-   "seenAt": "2026-12-07T19:12:37.558Z",
+   "seenAt": "2026-12-08T18:19:27.196Z",
    "changedAt": "2026-12-07T19:12:37.558Z"
   },
   "fusion-settlement-owner-robinhood-chain": {
@@ -324,7 +324,7 @@
     "call": "owner()",
     "result": "0x4134e66d52efc4c77dd8ccc952d87b9e92e0c352"
    },
-   "seenAt": "2026-12-07T19:12:37.569Z",
+   "seenAt": "2026-12-08T18:19:27.195Z",
    "changedAt": "2026-12-07T19:12:37.569Z"
   },
   "docs-robinhood-router": {
@@ -337,7 +337,7 @@
     "hash": "30b748bf28458d8a",
     "chars": 2529
    },
-   "seenAt": "2026-12-07T19:12:37.591Z",
+   "seenAt": "2026-12-08T18:19:27.296Z",
    "changedAt": "2026-12-07T19:12:37.591Z"
   },
   "fusion-sdk": {
@@ -353,7 +353,7 @@
     "url": "https://github.com/1inch/fusion-sdk/releases/tag/v2.4.16",
     "prerelease": false
    },
-   "seenAt": "2026-12-07T19:12:37.870Z",
+   "seenAt": "2026-12-08T18:19:27.607Z",
    "changedAt": "2026-12-07T19:12:37.870Z"
   },
   "limit-order-sdk": {
@@ -369,8 +369,608 @@
     "url": "https://github.com/1inch/limit-order-sdk/releases/tag/v5.4.4",
     "prerelease": false
    },
-   "seenAt": "2026-12-07T19:12:37.884Z",
+   "seenAt": "2026-12-08T18:19:27.598Z",
    "changedAt": "2026-12-07T19:12:37.884Z"
+  },
+  "router-arbitrum": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 42161,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "2697e2c96046b3e4",
+   "meta": {
+    "codeHash": "2697e2c96046b3e4",
+    "bytes": 24294
+   },
+   "seenAt": "2026-12-08T18:19:27.001Z",
+   "changedAt": "2026-12-08T18:19:27.001Z"
+  },
+  "router-owner-arbitrum": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 42161,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x0f6e3fb5d73afd2e594ac4b962e57e603e650875\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x0f6e3fb5d73afd2e594ac4b962e57e603e650875"
+   },
+   "seenAt": "2026-12-08T18:19:27.005Z",
+   "changedAt": "2026-12-08T18:19:27.005Z"
+  },
+  "router-optimism": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 10,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "afeb1a01347afa70",
+   "meta": {
+    "codeHash": "afeb1a01347afa70",
+    "bytes": 24151
+   },
+   "seenAt": "2026-12-08T18:19:27.019Z",
+   "changedAt": "2026-12-08T18:19:27.019Z"
+  },
+  "router-owner-optimism": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 10,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x5b18c756f4d9b54255a17bf120da2cf74743247f\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x5b18c756f4d9b54255a17bf120da2cf74743247f"
+   },
+   "seenAt": "2026-12-08T18:19:27.030Z",
+   "changedAt": "2026-12-08T18:19:27.030Z"
+  },
+  "router-linea": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 59144,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "bf493308877e0420",
+   "meta": {
+    "codeHash": "bf493308877e0420",
+    "bytes": 24545
+   },
+   "seenAt": "2026-12-08T18:19:27.062Z",
+   "changedAt": "2026-12-08T18:19:27.062Z"
+  },
+  "router-gnosis": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 100,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "9b9f6a923a9b79dc",
+   "meta": {
+    "codeHash": "9b9f6a923a9b79dc",
+    "bytes": 24294
+   },
+   "seenAt": "2026-12-08T18:19:27.063Z",
+   "changedAt": "2026-12-08T18:19:27.063Z"
+  },
+  "router-owner-linea": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 59144,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x9ccf4d6b76976ab11cf9f9219a38ba28983a9a27\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x9ccf4d6b76976ab11cf9f9219a38ba28983a9a27"
+   },
+   "seenAt": "2026-12-08T18:19:27.065Z",
+   "changedAt": "2026-12-08T18:19:27.065Z"
+  },
+  "router-owner-gnosis": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 100,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x9e05fa5a389d782c17369a76d8e59a268973275f\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x9e05fa5a389d782c17369a76d8e59a268973275f"
+   },
+   "seenAt": "2026-12-08T18:19:27.078Z",
+   "changedAt": "2026-12-08T18:19:27.078Z"
+  },
+  "router-owner-avalanche": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 43114,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x3b26f6325868ddd8cb223ac766ce02a2906653a5\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x3b26f6325868ddd8cb223ac766ce02a2906653a5"
+   },
+   "seenAt": "2026-12-08T18:19:27.092Z",
+   "changedAt": "2026-12-08T18:19:27.092Z"
+  },
+  "router-avalanche": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 43114,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "160456f9cb9afe00",
+   "meta": {
+    "codeHash": "160456f9cb9afe00",
+    "bytes": 24545
+   },
+   "seenAt": "2026-12-08T18:19:27.103Z",
+   "changedAt": "2026-12-08T18:19:27.103Z"
+  },
+  "router-owner-sonic": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 146,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x385004992b43f1a73c6cb2f7d2b88b79a3c0120f\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x385004992b43f1a73c6cb2f7d2b88b79a3c0120f"
+   },
+   "seenAt": "2026-12-08T18:19:27.118Z",
+   "changedAt": "2026-12-08T18:19:27.118Z"
+  },
+  "router-sonic": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 146,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "bfb25c945757c6a4",
+   "meta": {
+    "codeHash": "bfb25c945757c6a4",
+    "bytes": 24294
+   },
+   "seenAt": "2026-12-08T18:19:27.119Z",
+   "changedAt": "2026-12-08T18:19:27.119Z"
+  },
+  "router-owner-monad": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 143,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x323d2567433fa40f4de372e53c4b996bf9a7100d\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x323d2567433fa40f4de372e53c4b996bf9a7100d"
+   },
+   "seenAt": "2026-12-08T18:19:27.130Z",
+   "changedAt": "2026-12-08T18:19:27.130Z"
+  },
+  "router-unichain": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 130,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "71264454055b168b",
+   "meta": {
+    "codeHash": "71264454055b168b",
+    "bytes": 24151
+   },
+   "seenAt": "2026-12-08T18:19:27.138Z",
+   "changedAt": "2026-12-08T18:19:27.138Z"
+  },
+  "router-owner-unichain": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 130,
+    "to": "0x111111125421ca6dc452d289314280a0f8842a65",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0xc985620f2f18a6560ca68f1f85107674735cf8e7\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0xc985620f2f18a6560ca68f1f85107674735cf8e7"
+   },
+   "seenAt": "2026-12-08T18:19:27.142Z",
+   "changedAt": "2026-12-08T18:19:27.142Z"
+  },
+  "router-monad": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 143,
+    "address": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "value": "0de6ebb6dca6dbbb",
+   "meta": {
+    "codeHash": "0de6ebb6dca6dbbb",
+    "bytes": 24574
+   },
+   "seenAt": "2026-12-08T18:19:27.159Z",
+   "changedAt": "2026-12-08T18:19:27.159Z"
+  },
+  "router-owner-hyperevm": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 999,
+    "to": "0x5281602adc446a94eb48d055f514a6d8d5bee176",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x323d2567433fa40f4de372e53c4b996bf9a7100d\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x323d2567433fa40f4de372e53c4b996bf9a7100d"
+   },
+   "seenAt": "2026-12-08T18:19:27.162Z",
+   "changedAt": "2026-12-08T18:19:27.162Z"
+  },
+  "router-hyperevm": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 999,
+    "address": "0x5281602adc446a94eb48d055f514a6d8d5bee176"
+   },
+   "value": "1e9ab1487bc450ae",
+   "meta": {
+    "codeHash": "1e9ab1487bc450ae",
+    "bytes": 24574
+   },
+   "seenAt": "2026-12-08T18:19:27.174Z",
+   "changedAt": "2026-12-08T18:19:27.174Z"
+  },
+  "router-arc": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 5042,
+    "address": "0xe08cab0828a67291ec4af1fb3e7f867e206a6bda"
+   },
+   "value": "ccb8c663dad78cea",
+   "meta": {
+    "codeHash": "ccb8c663dad78cea",
+    "bytes": 24574
+   },
+   "seenAt": "2026-12-08T18:19:27.186Z",
+   "changedAt": "2026-12-08T18:19:27.186Z"
+  },
+  "router-owner-arc": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 5042,
+    "to": "0xe08cab0828a67291ec4af1fb3e7f867e206a6bda",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x0bd61d605c64a857c3d94779aef7ca295702b3a2\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
+   },
+   "seenAt": "2026-12-08T18:19:27.189Z",
+   "changedAt": "2026-12-08T18:19:27.189Z"
+  },
+  "fusion-settlement-owner-arbitrum": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 42161,
+    "to": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x0f6e3fb5d73afd2e594ac4b962e57e603e650875\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x0f6e3fb5d73afd2e594ac4b962e57e603e650875"
+   },
+   "seenAt": "2026-12-08T18:19:27.195Z",
+   "changedAt": "2026-12-08T18:19:27.195Z"
+  },
+  "fusion-settlement-arbitrum": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 42161,
+    "address": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5"
+   },
+   "value": "bc72fb57e5802406",
+   "meta": {
+    "codeHash": "bc72fb57e5802406",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-08T18:19:27.201Z",
+   "changedAt": "2026-12-08T18:19:27.201Z"
+  },
+  "fusion-settlement-owner-optimism": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 10,
+    "to": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x5b18c756f4d9b54255a17bf120da2cf74743247f\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x5b18c756f4d9b54255a17bf120da2cf74743247f"
+   },
+   "seenAt": "2026-12-08T18:19:27.204Z",
+   "changedAt": "2026-12-08T18:19:27.204Z"
+  },
+  "fusion-settlement-optimism": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 10,
+    "address": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5"
+   },
+   "value": "4bbd2b7710103723",
+   "meta": {
+    "codeHash": "4bbd2b7710103723",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-08T18:19:27.206Z",
+   "changedAt": "2026-12-08T18:19:27.206Z"
+  },
+  "fusion-settlement-linea": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 59144,
+    "address": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5"
+   },
+   "value": "97d74c2a9d1b9ce9",
+   "meta": {
+    "codeHash": "97d74c2a9d1b9ce9",
+    "bytes": 8084
+   },
+   "seenAt": "2026-12-08T18:19:27.206Z",
+   "changedAt": "2026-12-08T18:19:27.206Z"
+  },
+  "fusion-settlement-gnosis": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 100,
+    "address": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5"
+   },
+   "value": "e2c89da96e4eb10b",
+   "meta": {
+    "codeHash": "e2c89da96e4eb10b",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-08T18:19:27.207Z",
+   "changedAt": "2026-12-08T18:19:27.207Z"
+  },
+  "fusion-settlement-owner-gnosis": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 100,
+    "to": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x9e05fa5a389d782c17369a76d8e59a268973275f\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x9e05fa5a389d782c17369a76d8e59a268973275f"
+   },
+   "seenAt": "2026-12-08T18:19:27.209Z",
+   "changedAt": "2026-12-08T18:19:27.209Z"
+  },
+  "fusion-settlement-owner-linea": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 59144,
+    "to": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x9ccf4d6b76976ab11cf9f9219a38ba28983a9a27\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x9ccf4d6b76976ab11cf9f9219a38ba28983a9a27"
+   },
+   "seenAt": "2026-12-08T18:19:27.222Z",
+   "changedAt": "2026-12-08T18:19:27.222Z"
+  },
+  "fusion-settlement-sonic": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 146,
+    "address": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5"
+   },
+   "value": "804d3bfc343758cf",
+   "meta": {
+    "codeHash": "804d3bfc343758cf",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-08T18:19:27.229Z",
+   "changedAt": "2026-12-08T18:19:27.229Z"
+  },
+  "fusion-settlement-owner-sonic": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 146,
+    "to": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x385004992b43f1a73c6cb2f7d2b88b79a3c0120f\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x385004992b43f1a73c6cb2f7d2b88b79a3c0120f"
+   },
+   "seenAt": "2026-12-08T18:19:27.231Z",
+   "changedAt": "2026-12-08T18:19:27.231Z"
+  },
+  "fusion-settlement-avalanche": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 43114,
+    "address": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5"
+   },
+   "value": "88cafff53aa94208",
+   "meta": {
+    "codeHash": "88cafff53aa94208",
+    "bytes": 8084
+   },
+   "seenAt": "2026-12-08T18:19:27.232Z",
+   "changedAt": "2026-12-08T18:19:27.232Z"
+  },
+  "fusion-settlement-unichain": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 130,
+    "address": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5"
+   },
+   "value": "4bbd2b7710103723",
+   "meta": {
+    "codeHash": "4bbd2b7710103723",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-08T18:19:27.241Z",
+   "changedAt": "2026-12-08T18:19:27.241Z"
+  },
+  "fusion-settlement-owner-unichain": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 130,
+    "to": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0xc985620f2f18a6560ca68f1f85107674735cf8e7\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0xc985620f2f18a6560ca68f1f85107674735cf8e7"
+   },
+   "seenAt": "2026-12-08T18:19:27.241Z",
+   "changedAt": "2026-12-08T18:19:27.241Z"
+  },
+  "fusion-settlement-owner-monad": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 143,
+    "to": "0x65497e56cf49c51f1c1d54dc9005a7b38b98b30f",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x0bd61d605c64a857c3d94779aef7ca295702b3a2\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
+   },
+   "seenAt": "2026-12-08T18:19:27.242Z",
+   "changedAt": "2026-12-08T18:19:27.242Z"
+  },
+  "fusion-settlement-owner-hyperevm": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 999,
+    "to": "0x65497e56cf49c51f1c1d54dc9005a7b38b98b30f",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x0bd61d605c64a857c3d94779aef7ca295702b3a2\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
+   },
+   "seenAt": "2026-12-08T18:19:27.250Z",
+   "changedAt": "2026-12-08T18:19:27.250Z"
+  },
+  "fusion-settlement-owner-avalanche": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 43114,
+    "to": "0x2ad5004c60e16e54d5007c80ce329adde5b51ef5",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x3b26f6325868ddd8cb223ac766ce02a2906653a5\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x3b26f6325868ddd8cb223ac766ce02a2906653a5"
+   },
+   "seenAt": "2026-12-08T18:19:27.251Z",
+   "changedAt": "2026-12-08T18:19:27.251Z"
+  },
+  "fusion-settlement-hyperevm": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 999,
+    "address": "0x65497e56cf49c51f1c1d54dc9005a7b38b98b30f"
+   },
+   "value": "877a51293109c717",
+   "meta": {
+    "codeHash": "877a51293109c717",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-08T18:19:27.252Z",
+   "changedAt": "2026-12-08T18:19:27.252Z"
+  },
+  "fusion-settlement-monad": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 143,
+    "address": "0x65497e56cf49c51f1c1d54dc9005a7b38b98b30f"
+   },
+   "value": "7507b9523beec756",
+   "meta": {
+    "codeHash": "7507b9523beec756",
+    "bytes": 7648
+   },
+   "seenAt": "2026-12-08T18:19:27.262Z",
+   "changedAt": "2026-12-08T18:19:27.262Z"
+  },
+  "fusion-settlement-arc": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 5042,
+    "address": "0x65497e56cf49c51f1c1d54dc9005a7b38b98b30f"
+   },
+   "value": "08ca46acced4c2dc",
+   "meta": {
+    "codeHash": "08ca46acced4c2dc",
+    "bytes": 7347
+   },
+   "seenAt": "2026-12-08T18:19:27.277Z",
+   "changedAt": "2026-12-08T18:19:27.277Z"
+  },
+  "fusion-settlement-owner-arc": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 5042,
+    "to": "0x65497e56cf49c51f1c1d54dc9005a7b38b98b30f",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x0bd61d605c64a857c3d94779aef7ca295702b3a2\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
+   },
+   "seenAt": "2026-12-08T18:19:27.283Z",
+   "changedAt": "2026-12-08T18:19:27.283Z"
   }
  }
 }
