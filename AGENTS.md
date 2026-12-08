@@ -11,7 +11,7 @@ per-package `README.md` (shipped inside each npm package). Do not invent APIs.
 
 An open multichain wallet SDK in TypeScript. One seed (or an external signer) gives accounts on
 EVM (30+ networks), Solana, TON, Tron, Bitcoin, NEAR and Zcash. Protocol modules add swaps and
-bridges (one router over 20 venues), staking, lending, approvals, history and names. React Native
+bridges (one router over 20 venues), staking, lending, prediction markets, approvals, history and names. React Native
 (Hermes) is the primary target; Node ≥ 20 works without polyfills. ESM + CJS, types included.
 
 All packages are `@anywalletkit/*` **on npm** (https://www.npmjs.com/org/anywalletkit), published from
@@ -36,6 +36,7 @@ into the app; never install from GitHub.
 | Hermes polyfills | `runtime-hermes` |
 | Swaps and bridges | `protocol-swap2-router` + providers: `protocol-swap2-{lifi,near-intents,thorchain,chainflip,cctp,usdt0,stargate,uniswap,balancer,curve,cow,wrap,jupiter,omniston,fynd,relay,symbiosis,0x,across,kyberswap,layerswap}`; engine/types in `protocol-swap2-core`; token catalog `swap2-assets` |
 | Earn | `protocol-staking-{lido-evm,ssv-evm,tonstakers-ton,spl-stake-pool-solana,native-solana,native-monad,native-near,liquid-near}`, `protocol-lending-{aave-evm,morpho-evm,mellow-evm,kamino-solana,curve-evm,lido-evm}` |
+| Prediction markets | `protocol-prediction-trueo-evm` (Trueo, Base) |
 | Safety and data | `tx-preview-evm`, `tx-preview-solana`, `shutter`, `protocol-approvals-evm`, `history-evm`, `names-ens`, `networks`, `tokens` |
 | dApp connection | `walletconnect-ton` (WalletConnect for TON dApps); `extension-kit` (browser extension) |
 | Testing your own module | `conformance` (Vitest suites) |
@@ -502,6 +503,37 @@ Reads use final blocks: right after the send they still show the previous unlock
 Writes refuse an unpinned code hash (`unknown-contract-code`) or a paused contract (`contract-paused`), exits included. Never
 `ft_transfer_call` into these contracts (no `ft_on_transfer`: the tokens are lost). The `allowlist` must include the contract.
 
+## Prediction markets (`protocol-prediction-trueo-evm`)
+
+Trueo's binary markets on Base (`eip155:8453`), straight from the contracts: no API key, no backend. Collateral is TYD
+(a vault share over USDC, 6 decimals, rate above 1 and moving); shares have 18 decimals; an outcome id is `'yes'` or `'no'`.
+
+```ts
+import { TrueoPredictionProtocolEvm, TrueoRefusalError } from '@anywalletkit/protocol-prediction-trueo-evm'
+wallet.registerProtocol('trueo', TrueoPredictionProtocolEvm, { chain: 'eip155:8453' })
+const trueo = await wallet.getProtocol<TrueoPredictionProtocolEvm>('trueo')
+const [m] = await trueo.getMarkets({ status: 'trading' })      // newest first; m.id (address), question, closesAt, outcomes[].price, notTradable
+await trueo.getCollateral()                                    // { usdc, tyd, tydInUsdc, usdcPerTyd, redeemable }
+await trueo.depositCollateral({ amount: 50_000_000n })         // USDC → TYD; redeemCollateral({ shares: 'max' }) back
+const q = await trueo.quoteBuy({ market: m.id, outcome: 'yes', amount: 10_000_000n })   // shares, minShares, averagePrice, spotPrice, tradeFees, fee
+await trueo.buy({ market: m.id, outcome: 'yes', amount: 10_000_000n, minShares: q.minShares })   // exact approve → Permit2 signature → one router call
+await trueo.sell({ market: m.id, outcome: 'yes', shares: 5n * 10n ** 18n })
+await trueo.split({ market: m.id, amount: 5_000_000n }); await trueo.merge({ market: m.id, shares: 5n * 10n ** 18n })   // complete sets, at par
+const positions = await trueo.getPositions()                   // [{ market, balances: [{ outcome, shares }], claimable }]
+await trueo.redeem({ market: m.id })                           // once market.status is 'resolved' or 'cancelled'
+```
+
+- Statuses: `trading` | `closed` | `resolving` | `disputed` | `resolved` | `cancelled`. `claimable` is 0 until the result is final.
+- Markets are small: a few TYD move the price by tens of percent and most markets refuse 100 TYD. Show `averagePrice`
+  against `spotPrice`, and `minShares`; pass `minShares` / `minAmount` back so the trade is bound to the quote.
+- Every refusal is a `TrueoRefusalError` with `code` (`TradingClosed`, `PoolPaused`, `FeeAboveCap`,
+  `InsufficientLiquidity`, `PriceMoved`, `UnsupportedCollateral`, `MarketNotFinalized`, `NothingToRedeem` …).
+- The account needs `signTypedData` for the one-signature path (wallet-evm has it); otherwise a `Permit2.approve`
+  transaction is sent. An `allowlist` on Base must name Permit2, the Universal Router `0xd6145b2D3F379919E8CdEda7B97e37c4b2Ca9c40`,
+  TYD, USDC (deposits) and, per market acted on, the market and its two outcome tokens (`market.tokens`).
+- `PredictionProtocol` (core) is the shared interface: `getMarkets`, `getMarket`, `buy`, `sell`, `split`, `merge`,
+  `redeem`, `getPositions`, each write with a `quote*` twin.
+
 ## History, names, networks
 
 - History: `wallet.registerHistorySource(createEvmHistory({ chainId: 1 }))` (`history-evm`; optional explorer keys),
@@ -528,7 +560,7 @@ venue contracts), quote before every write, log hashes and addresses only, call 
 
 ## Writing a protocol module
 
-- Extend a base class from `core`: `StakingProtocol`, `LendingProtocol`, `Swap2Protocol` (or
+- Extend a base class from `core`: `StakingProtocol`, `LendingProtocol`, `PredictionProtocol`, `Swap2Protocol` (or
   `SingleProviderSwap2` / a `CrossChainProvider` for swap venues), `ApprovalsProtocol`. Unimplemented
   methods throw `NotImplementedError`; writes call `this.requireSigningAccount('method')`.
 - Reads: the account interface has no generic contract read. Take an RPC in the config (`provider`,

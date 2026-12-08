@@ -22,7 +22,7 @@ body:
     id: type
     attributes:
       label: Module type
-      options: [swap (same chain), bridge / cross-chain swap, lending, staking / earn, approvals, names, chain (wallet), other]
+      options: [swap (same chain), bridge / cross-chain swap, lending, staking / earn, prediction market, approvals, names, chain (wallet), other]
     validations: { required: true }
   - type: input
     id: chains

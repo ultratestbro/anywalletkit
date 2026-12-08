@@ -1,0 +1,185 @@
+---
+title: Prediction markets
+description: Buy and sell outcome shares, split and merge complete sets, redeem after the result, through one shared interface. First module — Trueo on Base.
+sidebar:
+  order: 3
+---
+
+A prediction market asks a question with a fixed list of outcomes. A share of an outcome pays one
+unit of collateral if that outcome is the result, and nothing otherwise. Every prediction module
+has the same methods:
+
+| Interface | Modules | Flow |
+|---|---|---|
+| `PredictionProtocol` | Trueo (Base) | List markets → buy or sell shares, or split collateral into a complete set → after the result, redeem |
+
+This page uses `@anywalletkit/protocol-prediction-trueo-evm`:
+[Trueo](https://trueo.com) markets on Base, held entirely by contracts. No API key, no backend.
+
+```sh
+npm install @anywalletkit/protocol-prediction-trueo-evm @anywalletkit/wallet-evm
+```
+
+## Set up
+
+```ts
+import { Wallet } from '@anywalletkit/kit'
+import { WalletManagerEvm } from '@anywalletkit/wallet-evm'
+import { TrueoPredictionProtocolEvm } from '@anywalletkit/protocol-prediction-trueo-evm'
+
+const wallet = new Wallet(phrase, { policies })
+wallet.registerWallet('eip155:8453', WalletManagerEvm, { provider: BASE_RPC, chainId: 8453 })
+wallet.registerProtocol('trueo', TrueoPredictionProtocolEvm, { chain: 'eip155:8453' })
+const trueo = await wallet.getProtocol<TrueoPredictionProtocolEvm>('trueo')
+```
+
+The module also constructs over any account: `new TrueoPredictionProtocolEvm(account)`. With a
+read-only account it lists, quotes and reads positions; writes need a signing one.
+[Policies](/concepts/policies/) apply to every approval, signature and transaction the module
+makes.
+
+## Markets
+
+```ts
+const markets = await trueo.getMarkets({ status: 'trading', limit: 20 })   // newest first
+for (const m of markets) {
+  m.id                    // the market's address; every other method takes it
+  m.question              // "Will … ?"
+  m.closesAt              // unix seconds: trading ends
+  m.collateral            // { token, symbol: 'TYD', decimals: 6 }
+  m.outcomes              // [{ id: 'yes', name: 'Yes', token, price: 0.12 }, { id: 'no', … price: 0.89 }]
+  m.notTradable           // undefined, or { code, message } saying why buy / sell would refuse
+}
+const market = await trueo.getMarket(markets[0].id)
+```
+
+`status` is one of `trading`, `closed` (trading ended, no result yet), `resolving` (a result is
+proposed and can be challenged), `disputed`, `resolved` and `cancelled`. `winningOutcome` appears
+as soon as a result is proposed and is final only when the status is `resolved`.
+
+A price is collateral per share: `0.12` means a YES share costs about 0.12 TYD and pays 1 TYD
+if the answer is yes. It is the pool's mid price before fees. Show it as a probability, and use a
+quote for what a trade of a given size really pays.
+
+## Collateral
+
+Most Trueo markets are paid in **TYD**, a share of a vault that holds USDC. Convert first:
+
+```ts
+const c = await trueo.getCollateral()        // { usdc, tyd, tydInUsdc, usdcPerTyd, redeemable, maxDeposit, vault }
+await trueo.quoteDepositCollateral({ amount: 50_000_000n })      // 50 USDC → { shares, fee, approvals }
+await trueo.depositCollateral({ amount: 50_000_000n })           // exact approval, then deposit
+await trueo.redeemCollateral({ shares: 'max' })                  // TYD → USDC
+```
+
+:::caution[TYD is not USDC]
+One TYD is worth a little more than one USDC and the rate moves: the vault lends all its USDC
+through one strategy. A loss there is a loss for every holder, and turning TYD back into USDC
+needs the strategy to pay out. Show the TYD balance with its value in USDC (`tydInUsdc`).
+:::
+
+## Buy and sell
+
+```ts
+const quote = await trueo.quoteBuy({ market: market.id, outcome: 'yes', amount: 10_000_000n })   // 10 TYD
+quote.shares          // shares expected, 18 decimals
+quote.minShares       // the fewest the trade may return: show this figure
+quote.averagePrice    // collateral per share for this size, fees included
+quote.spotPrice       // the pool's price before the trade
+quote.tradeFees       // [{ kind: 'protocol', bps: 80, … }, { kind: 'liquidity', bps: 0.01, … }]
+quote.approvals       // approval transactions the buy sends first (0 or 1)
+quote.permit          // 'signature' | 'transaction' | 'none': how the router gets its allowance
+quote.fee             // network fee, wei
+
+const bought = await trueo.buy({ market: market.id, outcome: 'yes', amount: 10_000_000n, minShares: quote.minShares })
+bought.hash; bought.approveHashes
+
+await trueo.quoteSell({ market: market.id, outcome: 'yes', shares: 5n * 10n ** 18n })
+await trueo.sell({ market: market.id, outcome: 'yes', shares: 5n * 10n ** 18n })
+```
+
+A buy spends exactly `amount`; a sell sells exactly `shares`. The minimum comes from the
+venue's own quote less `slippageBps` (default 50, that is 0.5 %). Pass the quote's `minShares`
+(`minAmount` for a sell) back with the trade: it is then refused if the price moved past what the
+user confirmed, and never accepts less.
+
+:::caution[Small markets]
+Trueo's pools are small. On a typical market a buy of 1 TYD already pays well above the price
+shown, and a buy of 100 TYD is refused. Always show `averagePrice` next to `spotPrice`, and
+`minShares`, before the user confirms.
+:::
+
+What the user is asked for, for one trade:
+
+1. An approval of the exact amount to Permit2, when the allowance is short.
+2. One signature (no gas) that lets Uniswap's router take exactly that amount until the trade's
+   deadline. An account that cannot sign typed data sends a second approval instead.
+3. The trade.
+
+The trade is run with `eth_call` first; if it would revert, nothing is sent and the error says
+why.
+
+:::note[Allowlist policies]
+An `allowlist` on `eip155:8453` must name Permit2 (`0x000000000022D473030F116dDEE9F6B43aC78BA3`), the
+Universal Router (`0xd6145b2D3F379919E8CdEda7B97e37c4b2Ca9c40`), TYD, USDC (for deposits) and, for each
+market the user acts on, the market and its two outcome tokens (`market.tokens`). An approval is a
+call to the token, so the token is a destination as well as the spender. A `confirm` hook sees
+the signature as an approval of the exact amount to the router.
+:::
+
+## Complete sets
+
+```ts
+await trueo.split({ market: market.id, amount: 5_000_000n })        // 5 TYD → 5 YES + 5 NO
+await trueo.merge({ market: market.id, shares: 5n * 10n ** 18n })   // 5 YES + 5 NO → 5 TYD
+```
+
+A YES and a NO share together are always worth one unit of collateral, so splitting and merging
+have no price and no trading fee. Both stay open after trading ends, until the market is final.
+Holding a complete set is how to leave a market whose pools cannot be traded.
+
+## Positions and the result
+
+```ts
+const positions = await trueo.getPositions()
+for (const p of positions) {
+  p.market.question; p.market.status
+  p.balances            // [{ outcome: 'yes', shares }, { outcome: 'no', shares }]
+  p.claimable           // collateral redeem would pay now; 0 until the result is final
+}
+await trueo.quoteRedeem({ market: market.id })     // { amount, burned, fee, approvals }
+await trueo.redeem({ market: market.id })
+```
+
+`getPositions()` looks through every market the protocol lists; pass `markets: [id, …]` to read
+only those. When a market is `resolved`, `redeem` burns the winning shares and pays one unit of
+collateral each; losing shares pay nothing. A `cancelled` market pays half a unit per YES and per
+NO share, and its refund always takes every share the account holds.
+
+Show `claimable` with a **Redeem** button once it is above zero. There is no deadline to redeem.
+
+## Refusals
+
+Every refusal is a `TrueoRefusalError` with a `code`, thrown before anything is approved, signed
+or sent:
+
+| `code` | Meaning |
+|---|---|
+| `NotAMarket`, `UnknownMarketCode`, `ForeignManager` | The address is not a market of the pinned Trueo contracts |
+| `UnsupportedCollateral` | The market is paid in something other than TYD (or USDC for early markets) |
+| `TradingClosed`, `MarketPaused`, `PoolPaused`, `V1NotTradable` | The market, or its pool, does not trade now |
+| `UnknownHook`, `PoolKeyMismatch`, `PoolNotInitialized` | The pool the market names is not the one the module expects |
+| `FeeAboveCap` | The venue's fee is above `maxFeeBps` (2 % by default) |
+| `InsufficientLiquidity`, `AmountTooSmall`, `PriceMoved` | The size or the price does not work |
+| `MarketFinalized`, `MarketNotFinalized`, `NothingToRedeem`, `CancelledRedeemsAll`, `TokenCapExceeded` | The operation does not fit the market's state |
+| `TydVerificationFailed`, `VaultShutdown`, `ExceededMaxDeposit`, `ExceededMaxRedeem` | The collateral vault |
+| `WrongChain` | The account or the RPC is not on Base |
+
+The package's README lists every check, what the module trusts and what it leaves out.
+
+## Activity
+
+`describeActivity` labels the module's transactions in the wallet's [history](/guides/history/):
+`Bought Yes shares`, `Sold No shares`, `Split TYD into YES and NO shares`,
+`Redeemed winning shares for TYD`, `Deposited USDC for TYD`. Trades a user made on trueo.com
+with TYD are labelled too.

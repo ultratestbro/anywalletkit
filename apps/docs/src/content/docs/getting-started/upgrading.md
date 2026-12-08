@@ -10,6 +10,28 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-08: prediction markets, starting with Trueo on Base
+
+Nothing to change in an existing app. `@anywalletkit/core` has a new protocol type and there is one new package.
+
+- **`PredictionProtocol` in core.** Markets on a question with a list of outcomes: `getMarkets` / `getMarket`,
+  `buy` / `sell` (shares of one outcome against collateral), `split` / `merge` (collateral into a complete set and
+  back), `redeem` (after the result), `getPositions`, each write with its `quote…` twin. `ProtocolType` gains
+  `'prediction'`; a `switch` over it that must be exhaustive needs the new case.
+- **`@anywalletkit/protocol-prediction-trueo-evm`.** Trueo's binary markets on Base, straight from the contracts: no
+  API key, no backend. Trades go through the Uniswap Universal Router `@anywalletkit/protocol-swap2-uniswap` pins for
+  Base, with an exact approval to Permit2 and one typed-data signature per trade, so the account needs
+  `signTypedData` (without it the module sends a `Permit2.approve` transaction instead).
+- **Collateral is TYD, not USDC.** Most Trueo markets are paid in TYD, a share of a vault over USDC whose rate moves;
+  `depositCollateral` / `redeemCollateral` convert. Show TYD with its USDC value.
+- **Markets are small.** A buy of a few TYD can move the price by tens of percent, and most markets refuse 100 TYD.
+  Show the quote's `averagePrice` next to `spotPrice`, and `minShares`, before the user confirms.
+- **An `allowlist` policy on Base** must name Permit2, the Universal Router, TYD, USDC (for deposits) and, for each
+  market the user acts on, the market and its two outcome tokens, or those writes are refused.
+- **Conformance.** `describeProtocolModule` accepts `type: 'prediction'`.
+- No transaction with funds was made through the module: it is checked on mainnet by reads and by simulation
+  (`eth_call` and `eth_simulateV1` under a state override). See the package README for what it trusts.
+
 ## 2026-12-08: 1inch on Avalanche, Sonic, Unichain, Monad, HyperEVM and Arc
 
 Nothing to change in an existing app. `@anywalletkit/protocol-swap2-1inch` serves Classic Swap and Fusion on six more

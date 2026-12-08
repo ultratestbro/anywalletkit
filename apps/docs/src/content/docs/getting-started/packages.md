@@ -87,6 +87,12 @@ inside the router.
 | `@anywalletkit/protocol-lending-curve-evm` | Curve Savings crvUSD (crvUSD → scrvUSD on Ethereum) | `LendingProtocol` |
 | `@anywalletkit/protocol-lending-lido-evm` | Lido Lend on Ethereum: lend WETH, borrow against wstETH | `LendingProtocol` |
 
+## Prediction markets
+
+| Package | Protocol | Interface |
+|---|---|---|
+| `@anywalletkit/protocol-prediction-trueo-evm` | Trueo on Base: buy and sell YES / NO shares through Uniswap v4, split and merge complete sets, redeem after the result; USDC ↔ TYD collateral. No key, no backend. See [Prediction markets](/guides/prediction/) | `PredictionProtocol` |
+
 ## Data and safety
 
 | Package | What it does |

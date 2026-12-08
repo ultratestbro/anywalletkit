@@ -6,8 +6,8 @@ description: What Any Wallet Kit is, who it is for and the principles it is buil
 Any Wallet Kit is an open-source SDK for building self-custodial multichain wallets.
 One seed phrase gives you accounts on EVM networks, Bitcoin, Solana, TON, Tron, NEAR and Zcash
 behind a single account interface. Protocol modules — swaps, cross-chain swaps, staking,
-lending, token approvals — are written against that interface, so a wallet picks the blocks
-it needs and nothing else.
+lending, prediction markets, token approvals — are written against that interface, so a wallet
+picks the blocks it needs and nothing else.
 
 :::note[Pre-1.0]
 The packages are on npm under [`@anywalletkit`](https://www.npmjs.com/org/anywalletkit). Versions are `0.x`:
@@ -45,7 +45,7 @@ under the [Apache-2.0](https://github.com/ultratestbro/anywalletkit/blob/main/LI
 |---|---|---|
 | Core | `core`, `conformance` | Signer and account interfaces, protocol base classes, errors, key derivation, test suites every module must pass |
 | Chains | `wallet-evm`, `wallet-btc`, `wallet-solana`, `wallet-ton`, `wallet-tron`, `wallet-near`, `wallet-zcash` | Accounts, balances, transfers, signing and fees per chain family |
-| Protocols | `protocol-swap2-*`, `protocol-staking-*`, `protocol-lending-*`, `protocol-approvals-evm` | Swaps and bridges, staking, lending, approvals |
+| Protocols | `protocol-swap2-*`, `protocol-staking-*`, `protocol-lending-*`, `protocol-prediction-*`, `protocol-approvals-evm` | Swaps and bridges, staking, lending, prediction markets, approvals |
 | Orchestration | `kit`, `keyring` | Register chains and modules, look accounts up by chain, enforce policies before every broadcast; many accounts and imported keys |
 | Data & safety | `tx-preview-evm`, `history-evm`, `names-ens`, `networks` | Pre-sign transaction review, activity history, ENS names, networks and custom RPCs |
 | Runtime | `runtime-hermes` | React Native / Hermes polyfills |
