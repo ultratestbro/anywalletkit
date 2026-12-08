@@ -110,6 +110,7 @@ Building with an AI coding agent? Point it at [AGENTS.md](AGENTS.md) and the
 | `@anywalletkit/protocol-lending-morpho-evm` | Morpho on 13 chains: Vaults (MetaMorpho V1 / Vault V2, ERC-4626) and Blue markets (supply / withdraw / borrow / repay / collateral) as `LendingProtocol`s; vaults verified against the factories, state accrued like the contract, API for listing / APY only |
 | `@anywalletkit/protocol-lending-kamino-solana` | Kamino on Solana: Earn vaults (kVaults: deposit / withdraw, shares, APY) and Lend markets (supply / withdraw / borrow / repay on the wallet's obligation) as `LendingProtocol`s; Kamino's official API builds the transaction, the wallet's serialized guard proves programs and balance effects before signing; positions / rates from the API |
 | `@anywalletkit/protocol-lending-curve-evm` | Curve Savings crvUSD (scrvUSD, a Yearn V3 vault) on Ethereum as a `LendingProtocol`: the vault's clone code, implementation code hash, apiVersion and asset verified before any call, deposits refused into a shut-down vault or one lending to strategies, withdrawals with max_loss 0, APY projected on-chain with the Curve API figure bounded to within max(0.5 pp, 10 %) of it (clamped to that band when it disagrees; the on-chain figure without the API) |
+| `@anywalletkit/protocol-lending-lido-evm` | Lido Lend (lend.lido.fi) on Ethereum as a `LendingProtocol`: lend WETH through the market's ERC-4626 vault, borrow it against wstETH, and the vault's fallback exit for a market without free liquidity (paid partly in wstETH, by its own explicit call). Every address pinned; proxies checked by their EIP-1967 slot and code hashes before every write (an upgrade refuses new money, exits go on with a warning); the controller's rules (delayed collateral activation, dust, bans, freeze, pause, supply cap) refused before any approval |
 | `@anywalletkit/protocol-approvals-evm` | token-approval discovery (ERC-20 / 721 / 1155 / Permit2 / EIP-7702), risk flags, revoke; viem |
 | `@anywalletkit/walletconnect-ton` | WalletConnect for TON (works without a TON wallets-registry listing): the `ton` session namespace with the user-friendly account, the required `ton_getPublicKey` / `ton_getStateInit` session properties, `ton_proof` at connect, `ton_sendMessage` / `ton_signData` parsed by the shared TON Connect parser (`wallet-ton/tonconnect`), reviewed, signed once under the account's policies; no WalletConnect runtime dependency |
 | `@anywalletkit/seed-vault` | encrypted backups of wallet secrets: a versioned, self-describing envelope (XChaCha20-Poly1305 under a random data key) that one or more protectors unlock — a password through Argon2id, or a 32-byte key from a passkey PRF, an iCloud Keychain / Block Store item or a hardware key; metadata authenticated, keys zeroized, strict bounded decode; pure TypeScript, Hermes-safe |
@@ -118,7 +119,7 @@ Building with an AI coding agent? Point it at [AGENTS.md](AGENTS.md) and the
 | `@anywalletkit/extension-kit` | Chromium (MV3) wallet-extension core: scrypt vault with passkey (PRF) unlock, auto-locking session, dApp request router + per-origin permissions + approval queue, signing checks (SIWE, EIP-7702, address poisoning, phishing list), swap / Earn plan review, TON Connect data, chrome adapters; no UI — the extension itself is the wallet's own product |
 
 Every protocol module ships a `module.json`; `pnpm registry` builds
-[registry/modules.json](registry/modules.json) from them (39 modules today). See
+[registry/modules.json](registry/modules.json) from them (40 modules today). See
 [registry/README.md](registry/README.md) for tiers and how to list an external module.
 
 User documentation: [docs.anywallet.tech](https://docs.anywallet.tech) (sources in `apps/docs`).
@@ -147,7 +148,7 @@ Tracked on the SDK board; each lands as its own package behind the conformance g
 
 ## Tests
 
-`pnpm test` runs 8,500+ tests across 68 packages (Node); `pnpm test:hermes` runs 580
+`pnpm test` runs 8,500+ tests across 69 packages (Node); `pnpm test:hermes` runs 580
 checks in the Hermes VM React Native ships. Beyond unit tests the swap layer is
 checked against live providers (running totals, November 2026): 149,728 quote checks
 (13 providers, up to 36 chains, 398 assets), 65,481 builds simulated to the

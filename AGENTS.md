@@ -35,7 +35,7 @@ into the app; never install from GitHub.
 | Encrypted backup file / iCloud backup | `seed-vault`, `backup-cloud` |
 | Hermes polyfills | `runtime-hermes` |
 | Swaps and bridges | `protocol-swap2-router` + providers: `protocol-swap2-{lifi,near-intents,thorchain,chainflip,cctp,usdt0,stargate,uniswap,balancer,curve,cow,wrap,jupiter,omniston,fynd,relay,symbiosis,0x,across,kyberswap,layerswap}`; engine/types in `protocol-swap2-core`; token catalog `swap2-assets` |
-| Earn | `protocol-staking-{lido-evm,ssv-evm,tonstakers-ton,spl-stake-pool-solana,native-solana,native-monad,native-near,liquid-near}`, `protocol-lending-{aave-evm,morpho-evm,mellow-evm,kamino-solana,curve-evm}` |
+| Earn | `protocol-staking-{lido-evm,ssv-evm,tonstakers-ton,spl-stake-pool-solana,native-solana,native-monad,native-near,liquid-near}`, `protocol-lending-{aave-evm,morpho-evm,mellow-evm,kamino-solana,curve-evm,lido-evm}` |
 | Safety and data | `tx-preview-evm`, `tx-preview-solana`, `shutter`, `protocol-approvals-evm`, `history-evm`, `names-ens`, `networks`, `tokens` |
 | dApp connection | `walletconnect-ton` (WalletConnect for TON dApps); `extension-kit` (browser extension) |
 | Testing your own module | `conformance` (Vitest suites) |
@@ -425,6 +425,15 @@ Staking = `stake` → `requestWithdrawal` → wait → `claimWithdrawals` (two-p
 Other modules: SSV (`protocol-staking-ssv-evm`, default export), Tonstakers (TON), SPL stake pool / Jito
 (Solana), Mellow (EarnETH/EarnUSD), Kamino (`KaminoVaultProtocolSolana`, `KaminoMarketProtocolSolana`), Curve
 Savings crvUSD (`ScrvUsdProtocolEvm`, Ethereum: crvUSD → scrvUSD; `withdraw({ amount: 'max' })`, max_loss 0).
+
+Lido Lend (`protocol-lending-lido-evm`, `LidoLendProtocolEvm`, Ethereum, market `'weth-wsteth'`): `supply` / `withdraw`
+WETH through the vault; `supplyCollateral` (wstETH) → `borrow` → `repay` → `withdrawCollateral` on the core; no native
+ETH or stETH. Refusals are `LidoLendRefusalError` with a `code`. Show three things: collateral activates after 2 to 8
+hours (`getBorrowPosition()` → `active` / `activating` / `dust`, `maturity`, `unlockTime`; under 10 wstETH it is dust);
+`withdraw` above free liquidity throws `ExceedsWithdrawable` with `withdrawable`, and the other exit, `fallbackExit`
+(`quoteFallbackExit` first; `minLoanAssets`, `minSharesBurned`), pays partly in wstETH and is never called for the
+user implicitly; `getMarket()` → `isPaused` (everything stops, repayment too), `isFrozen`, `hasBadDebt`, `pinIssues`
+(after a contract upgrade deposits and borrows are refused with `PinMismatch`, exits carry `warnings`).
 
 Native SOL staking (`protocol-staking-native-solana`): the app lists the validators, there is no default.
 

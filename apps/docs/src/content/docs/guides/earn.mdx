@@ -12,7 +12,7 @@ Earn modules come in two shapes, and every module of a shape has the same method
 | Interface | Modules | Flow |
 |---|---|---|
 | `StakingProtocol` | Lido (ETH), SSV Network, Tonstakers (TON), SPL stake pools (Jito on Solana), native SOL staking, native MON staking (Monad), native NEAR staking, liquid NEAR staking (LiNEAR, rNEAR) | Stake → request a withdrawal → wait for the queue → claim |
-| `LendingProtocol` | Aave v3, Morpho, Mellow, Kamino, Curve (Savings crvUSD) | Supply / withdraw, and on markets that allow it, borrow / repay |
+| `LendingProtocol` | Aave v3, Morpho, Mellow, Kamino, Curve (Savings crvUSD), Lido Lend | Supply / withdraw, and on markets that allow it, borrow / repay |
 
 This page uses Lido and Aave on Ethereum. The other modules work the same way, with
 different packages and chains (see [Packages](/getting-started/packages/#earn)). Snippets
@@ -358,6 +358,58 @@ then shows as at most 0.5 %.
 :::note[Policies]
 An Ethereum `allowlist` must include the vault `0x0655977FEb2f289A4aB78af67BAB0d17aAb84367` and
 crvUSD `0xf939E0A03FB07F59A73314E73794Be0E57ac1b4E` (the approval).
+:::
+
+## Lido Lend
+
+`@anywalletkit/protocol-lending-lido-evm` is Lido's own lending market on Ethereum
+([lend.lido.fi](https://lend.lido.fi)): lend WETH through the market's ERC-4626 vault, or borrow
+WETH against wstETH at a liquidation LTV of 98 %.
+
+```sh
+npm install @anywalletkit/protocol-lending-lido-evm @anywalletkit/wallet-evm
+```
+
+```ts
+import { LidoLendProtocolEvm, LidoLendRefusalError } from '@anywalletkit/protocol-lending-lido-evm'
+
+const lend = new LidoLendProtocolEvm(ethereumAccount)        // market 'weth-wsteth'
+await lend.getMarket()                                       // liquidity, rates, isPaused, isFrozen, hasBadDebt
+await lend.quoteSupply({ amount }); await lend.supply({ amount })   // WETH in, vault shares out
+await lend.getLendPosition()                                 // { assets, withdrawable, fallbackOnly }
+await lend.withdraw({ amount: 'max' })                       // ExceedsWithdrawable when the market is lent out
+
+await lend.supplyCollateral({ amount })                      // wstETH; { bucket, unlockTime }
+await lend.getBorrowPosition()                               // { active, activating, dust, maturity, maxBorrow, healthFactor }
+await lend.borrow({ amount }); await lend.repay({ amount: 'max' }); await lend.withdrawCollateral({ amount: 'max' })
+```
+
+Three things differ from the other lending modules, and an app has to show them:
+
+- **Collateral does not count at once.** A deposit of at least 10 wstETH activates after 2 to 8
+  hours (and a guardian's scan); a smaller one is held as "dust" that backs nothing.
+  `getBorrowPosition` splits the collateral into `active`, `activating` and `dust`, with the
+  `maturity` the module computes itself and the `unlockTime`; `borrow` before that is refused
+  with `CollateralNotMatured` and the time.
+- **A withdrawal can be refused for lack of liquidity.** `withdraw` then throws
+  `LidoLendRefusalError` with `code: 'ExceedsWithdrawable'`, the `withdrawable` amount, and
+  `alternative: 'fallbackExit'`. `fallbackExit` is a separate call: it pays what liquidity covers
+  in WETH and **the rest in wstETH**, taken from borrowers at Lido's accounting rate.
+  `quoteFallbackExit` shows the split; pass `minLoanAssets` / `minSharesBurned` as floors.
+- **The market can be paused or frozen, and its contracts upgraded by the Lido DAO.** A pause
+  stops everything, repayment included. The module compares the chain with its pinned addresses
+  and code hashes before every write: after an upgrade it refuses deposits, new collateral and
+  borrows (`PinMismatch`), while withdrawals and repayments go on with a `warnings` entry.
+
+Every rule the market's controller would refuse is refused before an approval is sent, as a
+`LidoLendRefusalError` whose `code` names the rule; the package README lists them and says what
+the module trusts. Native ETH and stETH are not taken: wrap first.
+
+:::note[Policies]
+An Ethereum `allowlist` must include the vault `0xd8765FA896be3D30A49B9a7d95453E34E2c7A056` and
+the core `0x026a770badc7126c7252Ef8d407E5b9C56147491` (calls and approvals), and WETH
+`0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` and wstETH `0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0`
+(the approvals are sent to the tokens).
 :::
 
 ## Module-specific extras

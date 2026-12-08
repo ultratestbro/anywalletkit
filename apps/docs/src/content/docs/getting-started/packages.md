@@ -85,6 +85,7 @@ inside the router.
 | `@anywalletkit/protocol-lending-mellow-evm` | Mellow Core Vaults (EarnETH / EarnUSD) | `LendingProtocol` |
 | `@anywalletkit/protocol-lending-kamino-solana` | Kamino Earn vaults and Lend markets | `LendingProtocol` |
 | `@anywalletkit/protocol-lending-curve-evm` | Curve Savings crvUSD (crvUSD → scrvUSD on Ethereum) | `LendingProtocol` |
+| `@anywalletkit/protocol-lending-lido-evm` | Lido Lend on Ethereum: lend WETH, borrow against wstETH | `LendingProtocol` |
 
 ## Data and safety
 
