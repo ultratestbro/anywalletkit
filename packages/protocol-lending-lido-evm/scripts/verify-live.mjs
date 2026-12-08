@@ -19,9 +19,14 @@
 //      b. A second address posts collateral, waits out the activation delay and borrows almost
 //         all free liquidity (plain calls); the lender is then refused by withdraw and exits by
 //         fallbackExit, paid partly in wstETH.
+//      c. Borrower rules, each compared with what the core itself answers to the same call:
+//         minimum deposit, dust, the activation timer, the 48-hour guardian fallback, the
+//         activation floor with debt, inactive collateral that must leave whole, repay, exit.
+//      d. Collateral, a guardian heartbeat, a borrow; then pause, freeze and ban, applied inside
+//         the simulation from the addresses that hold those powers, and the module's refusals.
 //
 // What the simulation is not: a transaction. Third parties are impersonated inside it where the
-// protocol needs them (a guardian's heartbeat); gas, nonces, signatures
+// protocol needs them (a guardian's heartbeat, the pauser, the freezer); gas, nonces, signatures
 // and a wallet's own checks are not exercised; and the controller's storage cannot be read out of
 // a simulation, so the guardian-fallback timer read is checked against live borrowers instead.
 //
@@ -89,8 +94,12 @@ const EXTRA = parseAbi([
   'function getGuardians() view returns (address[] guardians, address[] delegates)',
   'function settlementBorrowers(uint256 offset, uint256 maxCount) view returns (address[] borrowers, uint256[] keys)',
   'function managedSupplyShares() view returns (uint256)',
+  'function getRoleMember(bytes32 role, uint256 index) view returns (address)', 'function getRoleMemberCount(bytes32 role) view returns (uint256)',
+  'function PAUSER_ROLE() view returns (bytes32)', 'function FREEZER_ROLE() view returns (bytes32)',
+  'function pauseFor(uint256 duration)', 'function freeze()',
   'struct BlockInfo { bytes32 hash; uint40 number; uint40 timestamp; }',
   'function heartbeat(address onBehalf, BlockInfo lastScannedBlock, bytes data)',
+  'function flag(bytes32 marketId, address onBehalf, address[] accounts)',
   'function transfer(address to, uint256 amount) returns (bool)',
 ])
 const enc = (abi, functionName, args = []) => encodeFunctionData({ abi, functionName, args })
@@ -383,11 +392,147 @@ try {
   eq('fallbackExit: wstETH received equals the quote', (await w.balance(WSTETH, me.address)) - wstBefore, fq.collateralSeized)
   eq('fallbackExit: every share is burned', await w.balance(VAULT, me.address), 0n)
 
+  // ── c. Borrower rules ──────────────────────────────────────────────────────────────────────
+  console.log('# c. borrower rules, each against what the core answers to the same call')
+  const w2 = makeWorld()
+  const b = w2.account()
+  await w2.fund(WSTETH, WSTETH_HOLDER, b.address, 40n * E18)
+  await w2.fund(WETH, WETH_HOLDER, b.address, 5n * E18)
+  const raw = (fn, args) => enc(CORE_ABI, fn, args)
+  const approveCore = (amount) => w2.push('approve', b.address, WSTETH, enc(ERC20_ABI, 'approve', [CORE, amount]))
+  await approveCore(100n * E18) // so the core's own answer to a collateral call is about the rule, not the allowance
+  const half = E18 / 2n
+  await refused('supplyCollateral(0.5 wstETH): the module refuses DepositTooSmall', () => b.lend.quoteSupplyCollateral({ amount: half }), 'DepositTooSmall', (x) => `minimum ${fmt(x.limit)}`)
+  eq('… and the core refuses it', await w2.refusalOf(b.address, CORE, raw('supplyCollateral', [params, half, b.address, '0x'])), 'DepositTooSmall')
+  const dq = await b.lend.quoteSupplyCollateral({ amount: 2n * E18 })
+  check('quoteSupplyCollateral(2 wstETH): held as dust, with a warning', dq.bucket === 'dust' && dq.unlockTime === null && dq.warnings.length === 1 && dq.proven === 'call')
+  await b.lend.supplyCollateral({ amount: 2n * E18 })
+  let pos = await w2.read(D.controller.address, CONTROLLER_ABI, 'positionOf', [b.address])
+  check('supplyCollateral(2): the controller holds 2 wstETH as dust', pos.dust === 2n * E18 && pos.activating === 0n && pos.active === 0n)
+  await refused('3 more onto the dust: the module refuses DustNotResolved', () => b.lend.quoteSupplyCollateral({ amount: 3n * E18 }), 'DustNotResolved', (x) => `at least ${fmt(x.limit)}`)
+  eq('… and the core refuses it', await w2.refusalOf(b.address, CORE, raw('supplyCollateral', [params, 3n * E18, b.address, '0x'])), 'DustNotResolved')
+  const aq = await b.lend.quoteSupplyCollateral({ amount: 10n * E18 })
+  await b.lend.supplyCollateral({ amount: 10n * E18 })
+  pos = await w2.read(D.controller.address, CONTROLLER_ABI, 'positionOf', [b.address])
+  check('10 more: dust and deposit enter the timer together (12 wstETH activating)', pos.activating === 12n * E18 && pos.dust === 0n && aq.bucket === 'activating')
+  eq("… the controller's unlock time equals the module's estimate", pos.unlockTime, aq.unlockTime, `delay ${aq.delay} s`)
+  await refused('a partial withdrawal of activating collateral: the module refuses InactiveCollateralNotCleared', () => b.lend.quoteWithdrawCollateral({ amount: E18 }), 'InactiveCollateralNotCleared', (x) => `at least ${fmt(x.limit)}`)
+  eq('… and the core refuses it', await w2.refusalOf(b.address, CORE, raw('withdrawCollateral', [params, E18, b.address, b.address])), 'InactiveCollateralNotCleared')
+
+  // No heartbeat from here on: the guardians' frontier stays where mainnet left it.
+  w2.clock = aq.unlockTime - BASE_TIME + 3600n
+  let bp = await b.lend.getBorrowPosition()
+  check('an hour after the unlock time without a guardian heartbeat the collateral is not active', bp.maturity !== 'matured' && bp.active === 0n && bp.maxBorrow === 0n, `maturity ${bp.maturity} (the simulation cannot serve the controller's storage, so the timer's start is unknown to the module here)`)
+  const early = await b.lend.quoteBorrow({ amount: E18 }).then(() => null, (x) => x)
+  check('… a borrow is refused: by the module, or by its eth_call proof with the core\'s error', early?.code === 'CollateralNotMatured' || early?.code === 'InsufficientActiveCollateral', `code ${early?.code}`)
+  eq('… and the core refuses it', await w2.refusalOf(b.address, CORE, raw('borrow', [params, E18, 0n, b.address, b.address])), 'InsufficientActiveCollateral')
+  w2.clock = aq.unlockTime - aq.delay - BASE_TIME + market.activation.maxGuardiansQuorumDelay + 60n
+  console.log(`# simulated: ${w2.clock} s after the pinned block (the ${market.activation.maxGuardiansQuorumDelay} s guardian fallback has passed), no heartbeat`)
+  const fbq = await b.lend.quoteBorrow({ amount: 2n * E18 })
+  await b.lend.borrow({ amount: 2n * E18 })
+  eq('after the guardian fallback the borrow goes through without a heartbeat', (await w2.balance(WETH, b.address)) - 5n * E18, 2n * E18, `health ${fbq.healthAfter.toFixed(3)}`)
+  pos = await w2.read(D.controller.address, CONTROLLER_ABI, 'positionOf', [b.address])
+  check('… and the controller now counts the 12 wstETH as active', pos.active === 12n * E18 && pos.activating === 0n)
+
+  await refused('withdrawCollateral(5) would leave 7 active with debt: the module refuses BelowActivationFloor', () => b.lend.quoteWithdrawCollateral({ amount: 5n * E18 }), 'BelowActivationFloor', (x) => `at most ${fmt(x.limit)}`)
+  eq('… and the core refuses it', await w2.refusalOf(b.address, CORE, raw('withdrawCollateral', [params, 5n * E18, b.address, b.address])), 'InsufficientActiveCollateral')
+  await refused('borrow above the active collateral: the module refuses InsufficientCollateral', () => b.lend.quoteBorrow({ amount: 13n * E18 }), 'InsufficientCollateral', (x) => `at most ${fmt(x.limit)} more`)
+  eq('… and the core refuses it', await w2.refusalOf(b.address, CORE, raw('borrow', [params, 13n * E18, 0n, b.address, b.address])), 'InsufficientActiveCollateral')
+  bp = await b.lend.getBorrowPosition()
+  eq('getBorrowPosition: at most 2 wstETH can leave (the 10 wstETH floor binds)', bp.maxWithdrawCollateral, 2n * E18)
+  eq('… and the core accepts exactly that', await w2.refusalOf(b.address, CORE, raw('withdrawCollateral', [params, 2n * E18, b.address, b.address])), null)
+
+  // A top-up under the threshold is dust even on a position with active collateral.
+  const tq = await b.lend.quoteSupplyCollateral({ amount: 5n * E18 })
+  await b.lend.supplyCollateral({ amount: 5n * E18 })
+  pos = await w2.read(D.controller.address, CONTROLLER_ABI, 'positionOf', [b.address])
+  check('a 5 wstETH top-up onto 12 active is held as dust, as the module said', tq.bucket === 'dust' && pos.dust === 5n * E18 && pos.active === 12n * E18)
+  await refused('… after which a withdrawal of 1 wstETH is refused (the dust must leave whole)', () => b.lend.quoteWithdrawCollateral({ amount: E18 }), 'InactiveCollateralNotCleared')
+  eq('… and the core refuses it', await w2.refusalOf(b.address, CORE, raw('withdrawCollateral', [params, E18, b.address, b.address])), 'InactiveCollateralNotCleared')
+
+  await refused('repay above the debt: the module refuses ExceedsDebt', () => b.lend.quoteRepay({ amount: 3n * E18 }), 'ExceedsDebt')
+  w2.clock += 30n * 86_400n
+  const rq = await b.lend.quoteRepay({ amount: 'max' })
+  const wethB = await w2.balance(WETH, b.address)
+  const before = b.sent.length
+  const rr = await b.lend.repay({ amount: 'max' })
+  check('30 days later, repay(max): approve, repay by shares, revoke', b.sent.length === before + 3 && rr.revokeHash !== undefined, `debt ${fmt(rq.debt)} WETH`)
+  eq('repay(max): the wallet paid exactly the debt of that block', wethB - (await w2.balance(WETH, b.address)), rq.debt)
+  eq('repay(max): no borrow shares are left', (await w2.read(CORE, CORE_ABI, 'position', [D.marketId, b.address]))[1], 0n)
+  eq('repay(max): no WETH allowance is left to the core', await w2.read(WETH, ERC20_ABI, 'allowance', [b.address, CORE]), 0n)
+  const xq = await b.lend.quoteWithdrawCollateral({ amount: 'max' })
+  await b.lend.withdrawCollateral({ amount: 'max' })
+  check('withdrawCollateral(max) without debt returns all 17 wstETH, dust included', xq.amount === 17n * E18 && xq.inactiveCleared === 5n * E18 && (await w2.balance(WSTETH, b.address)) === 40n * E18)
+
+  // ── d. Pause, freeze, ban ──────────────────────────────────────────────────────────────────
+  console.log('# d. collateral, heartbeat, borrow; then ban, freeze and pause applied inside the simulation by the addresses that hold those powers')
+  const w3 = makeWorld()
+  const g = w3.account()
+  await w3.fund(WSTETH, WSTETH_HOLDER, g.address, 20n * E18)
+  await w3.fund(WETH, WETH_HOLDER, g.address, 20n * E18)
+  await g.lend.supply({ amount: 5n * E18 })
+  const gq = await g.lend.quoteSupplyCollateral({ amount: 20n * E18 })
+  check('quoteSupplyCollateral(20 wstETH): one approval, proven by simulating approval + deposit', gq.approvals === 1 && gq.proven === 'simulated' && gq.bucket === 'activating')
+  await g.lend.supplyCollateral({ amount: 20n * E18 })
+  eq('supplyCollateral: no wstETH allowance is left to the core', await w3.read(WSTETH, ERC20_ABI, 'allowance', [g.address, CORE]), 0n)
+  const unlock = (await g.lend.getBorrowPosition()).unlockTime
+  eq("supplyCollateral: the controller's unlock time equals the module's estimate", unlock, gq.unlockTime, `delay ${gq.delay} s`)
+  await refused('borrow before the delay has passed: the module refuses CollateralNotMatured', () => g.lend.quoteBorrow({ amount: E18 }), 'CollateralNotMatured', (x) => `until ${x.until}`)
+  eq('… and the core refuses it', await w3.refusalOf(g.address, CORE, enc(CORE_ABI, 'borrow', [params, E18, 0n, g.address, g.address])), 'InsufficientActiveCollateral')
+  w3.clock = unlock - BASE_TIME + 60n
+  const signers = await w3.heartbeat()
+  const gp = await g.lend.getBorrowPosition()
+  check('after the delay and a guardian heartbeat the collateral is active for the module', gp.maturity === 'matured' && gp.active === 20n * E18 && gp.maxBorrow > 0n, `could borrow ${fmt(gp.maxBorrow)} WETH`)
+  const gb = await g.lend.quoteBorrow({ amount: 7n * E18 })
+  const wethG = await w3.balance(WETH, g.address)
+  await g.lend.borrow({ amount: 7n * E18 })
+  eq('borrow(7 WETH): the wallet received exactly the amount', (await w3.balance(WETH, g.address)) - wethG, 7n * E18)
+  const gAfter = await w3.read(D.controller.address, CONTROLLER_ABI, 'positionOf', [g.address])
+  eq("borrow: the controller's debt equals the module's debtAfter", gAfter.debtAssets, gb.debtAfter)
+  eq('borrow: the controller applied the maturity (nothing is stored as activating)', gAfter.activating, 0n)
+  check('borrow: healthAfter matches the collateral and debt on chain', Math.abs(gb.healthAfter - Number(maxDebt(20n * E18, (await g.lend.getMarket()).price, params.lltv) * 1_000_000n / gAfter.debtAssets) / 1e6) < 1e-5, `health ${gb.healthAfter.toFixed(4)}, LTV ${(gb.ltvAfter * 100).toFixed(2)} %`)
+  const role = async (name) => read(D.controller.address, EXTRA, 'getRoleMember', [await read(D.controller.address, EXTRA, name), 0n])
+  const freezer = await role('FREEZER_ROLE'), pauser = await role('PAUSER_ROLE')
+  // Ban: the guardians flag the address (quorum reached → banned).
+  const banned = makeWorldFrom(w3)
+  for (const s of signers) await banned.push('flag', s, D.guardianSignals.address, enc(EXTRA, 'flag', [D.marketId, s, [g.address]]))
+  const gl = (world) => new LidoLendProtocolEvm(g.account, { provider: world.provider })
+  check('ban: getBorrowPosition reports it', (await gl(banned).getBorrowPosition()).banned === true)
+  await refused('ban: the module refuses a borrow with AddressBanned', () => gl(banned).quoteBorrow({ amount: E18 }), 'AddressBanned')
+  eq('… and the core refuses it', await banned.refusalOf(g.address, CORE, enc(CORE_ABI, 'borrow', [params, E18, 0n, g.address, g.address])), 'AddressBanned')
+  check('ban: a repayment is still quoted', (await gl(banned).quoteRepay({ amount: E18 })).repaid === E18)
+  // Freeze.
+  const frozen = makeWorldFrom(w3)
+  await frozen.push('freeze', freezer, D.controller.address, enc(EXTRA, 'freeze'))
+  check('freeze: getMarket reports it', (await gl(frozen).getMarket()).isFrozen === true, `frozen by ${freezer}`)
+  await refused('freeze: the module refuses a borrow with MarketFrozen', () => gl(frozen).quoteBorrow({ amount: E18 }), 'MarketFrozen')
+  eq('… and the core refuses it', await frozen.refusalOf(g.address, CORE, enc(CORE_ABI, 'borrow', [params, E18, 0n, g.address, g.address])), 'MarketIsFrozen')
+  await refused('freeze: the module refuses a collateral withdrawal while debt remains', () => gl(frozen).quoteWithdrawCollateral({ amount: E18 }), 'MarketFrozen')
+  eq('… and the core refuses it', await frozen.refusalOf(g.address, CORE, enc(CORE_ABI, 'withdrawCollateral', [params, E18, g.address, g.address])), 'MarketIsFrozen')
+  check('freeze: a withdrawal from the vault is still quoted', (await gl(frozen).quoteWithdraw({ amount: E18 })).assets === E18)
+  // Pause.
+  const paused = makeWorldFrom(w3)
+  await paused.push('pause', pauser, D.controller.address, enc(EXTRA, 'pauseFor', [3600n]))
+  const pm = await gl(paused).getMarket()
+  check('pause: getMarket reports it with its end', pm.isPaused && pm.pausedUntil === BASE_TIME + paused.clock + 3600n && pm.supplyRoom === 0n, `paused by ${pauser}`)
+  for (const [name, run] of [['withdraw', () => gl(paused).quoteWithdraw({ amount: E18 })], ['fallbackExit', () => gl(paused).quoteFallbackExit({ shares: 'max' })], ['repay', () => gl(paused).quoteRepay({ amount: E18 })], ['supply', () => gl(paused).quoteSupply({ amount: E18 })], ['borrow', () => gl(paused).quoteBorrow({ amount: E18 })]]) {
+    await refused(`pause: the module refuses ${name} with MarketPaused`, run, 'MarketPaused')
+  }
+  eq('… and the vault refuses a redeem', await paused.refusalOf(g.address, VAULT, enc(VAULT_ABI, 'redeem', [E18, g.address, g.address])), 'ERC4626ExceededMaxRedeem')
+  eq('… and the core refuses a repayment', await paused.refusalOf(g.address, CORE, enc(CORE_ABI, 'repay', [params, 0n, 1_000_000n, g.address, '0x'])), 'ResumedExpected')
 } catch (e) {
   if (e?.thirdParty) warn(String(e.message))
   else { fail('the simulated run stopped', String(e?.stack ?? e).slice(0, 600)) }
 }
 finish()
+
+/** A world that starts with another world's history and clock (a branch of it). */
+function makeWorldFrom(other) {
+  const w = makeWorld()
+  w.history.push(...other.history)
+  w.clock = other.clock
+  return w
+}
 
 function finish() {
   console.log(`# ${failures === 0 ? 'all checks passed' : `${failures} check(s) FAILED`}${warnings ? `, ${warnings} warning(s)` : ''} · no transaction was sent, nothing was signed`)
