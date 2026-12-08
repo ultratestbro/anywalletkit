@@ -6,6 +6,7 @@ export * from './lending.js'
 export * from './staking.js'
 export * from './approvals.js'
 export * from './fiat.js'
+export * from './prediction.js'
 
 /** Every protocol type the registry knows. */
-export type ProtocolType = 'swap' | 'bridge' | 'swap2' | 'lending' | 'staking' | 'approvals' | 'fiat'
+export type ProtocolType = 'swap' | 'bridge' | 'swap2' | 'lending' | 'staking' | 'approvals' | 'fiat' | 'prediction'

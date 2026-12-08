@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ApprovalsProtocol, BridgeProtocol, FiatProtocol, LendingProtocol, NotImplementedError,
-  ReadOnlyAccountError, StakingProtocol, SwapProtocol, Swap2Protocol,
+  PredictionProtocol, ReadOnlyAccountError, StakingProtocol, SwapProtocol, Swap2Protocol,
   type IWalletAccountReadOnly, type Swap2Quote, type Swap2Result,
 } from '../src/index.js'
 
@@ -19,7 +19,7 @@ const readOnly: IWalletAccountReadOnly = {
 describe('protocol base classes', () => {
   it('every base method throws NotImplementedError, never returns undefined', async () => {
     type AnyCtor = new (account: IWalletAccountReadOnly) => object
-    const bases: AnyCtor[] = [SwapProtocol, BridgeProtocol, Swap2Protocol, LendingProtocol, StakingProtocol, ApprovalsProtocol, FiatProtocol]
+    const bases: AnyCtor[] = [SwapProtocol, BridgeProtocol, Swap2Protocol, LendingProtocol, StakingProtocol, ApprovalsProtocol, FiatProtocol, PredictionProtocol]
     for (const Base of bases) {
       const p = new Base(readOnly) as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>
       const methods = Object.getOwnPropertyNames(Base.prototype).filter((m) => m !== 'constructor')

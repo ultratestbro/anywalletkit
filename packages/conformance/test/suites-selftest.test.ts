@@ -1,5 +1,5 @@
 // The suites must pass against the base classes themselves (everything notImplemented).
-import { LendingProtocol, StakingProtocol } from '@anywalletkit/core'
+import { LendingProtocol, PredictionProtocol, StakingProtocol } from '@anywalletkit/core'
 import { describeProtocolModule } from '../src/index.js'
 
 describeProtocolModule('LendingProtocol base', {
@@ -9,4 +9,8 @@ describeProtocolModule('LendingProtocol base', {
 describeProtocolModule('StakingProtocol base', {
   type: 'staking', Protocol: StakingProtocol,
   notImplemented: ['stake', 'requestWithdrawal', 'claimWithdrawals', 'quoteStake', 'quoteRequestWithdrawal', 'quoteClaimWithdrawals', 'getWithdrawalRequests', 'getStakedBalance', 'getApr'],
+})
+describeProtocolModule('PredictionProtocol base', {
+  type: 'prediction', Protocol: PredictionProtocol,
+  notImplemented: ['buy', 'sell', 'split', 'merge', 'redeem', 'quoteBuy', 'quoteSell', 'quoteSplit', 'quoteMerge', 'quoteRedeem', 'getMarkets', 'getMarket', 'getPositions'],
 })

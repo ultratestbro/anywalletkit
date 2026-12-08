@@ -16,6 +16,7 @@ const SURFACE: Record<ProtocolType, { writes: string[]; reads: string[] }> = {
   staking:   { writes: ['stake', 'requestWithdrawal', 'claimWithdrawals'], reads: ['quoteStake', 'quoteRequestWithdrawal', 'quoteClaimWithdrawals', 'getWithdrawalRequests', 'getStakedBalance', 'getApr'] },
   approvals: { writes: ['revoke', 'revokeAll'], reads: ['getSupportedStandards', 'getApprovals', 'quoteRevoke'] },
   fiat:      { writes: ['buy', 'sell'], reads: ['quoteBuy', 'quoteSell', 'getTransactionDetail', 'getSupportedCryptoAssets', 'getSupportedFiatCurrencies', 'getSupportedCountries'] },
+  prediction: { writes: ['buy', 'sell', 'split', 'merge', 'redeem'], reads: ['quoteBuy', 'quoteSell', 'quoteSplit', 'quoteMerge', 'quoteRedeem', 'getMarkets', 'getMarket', 'getPositions'] },
 }
 
 export interface ProtocolSuiteOptions<P> {
