@@ -3,7 +3,7 @@
 //   - protocol-swap2-lifi: one evm-selectors source per EVM chain in LIFI_CHAIN, at the Diamond diamondFor() trusts there
 //     (LIFI_DIAMONDS, else LIFI_DIAMOND), reading BRIDGE_CALLS + GENERIC_SWAPS from src/calldata.ts;
 //   - protocol-lending-morpho-evm: every Morpho / Vault V1 / Vault V2 factory address in src/chains.ts;
-//   - protocol-lending-lido-evm: every address in src/pins.ts, and the state the module gates on.
+//   - protocol-lending-lido-evm: every address in src/pins.ts, and the state the module gates on;
 //   - protocol-prediction-trueo-evm: every address in src/pins.ts.
 import {test} from "node:test";
 import assert from "node:assert/strict";

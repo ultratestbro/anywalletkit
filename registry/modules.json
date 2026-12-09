@@ -1,7 +1,7 @@
 {
   "$schema": "./modules.schema.json",
   "generatedAt": "2026-12-08",
-  "count": 40,
+  "count": 41,
   "modules": [
     {
       "name": "@anywalletkit/protocol-approvals-evm",
