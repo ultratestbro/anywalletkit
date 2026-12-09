@@ -324,9 +324,18 @@ sender.
 
 ## Status
 
-2026-12-08: built, offline tests green, live read-only verification on Base including the
-simulated executions above. **No transaction with funds was made.** Nothing in this package has
-been sent to the chain by its authors: every figure above is a read or a simulation.
+2026-12-09: built, offline tests green, live read-only verification on Base including the
+simulated executions above, and **one funded round trip on Base mainnet with 1 USDC** through a
+`wallet-evm` account: USDC into TYD, a buy with a signed Permit2 permit, three sells, a split, a
+merge, TYD back into USDC. Sixteen transactions; after every step the balances equalled the
+quote to the base unit and no allowance was left. The first attempt stopped in the middle of a
+sell when a public RPC refused one receipt read after the approval was mined; the wait now asks
+again (see the changelog), and the run was finished from the shares already held.
+
+Not proven with funds, only by simulation:
+
+- `redeem` of a win and the refund of a cancelled market: both need a market that has ended;
+- the `Permit2.approve` path of an account that cannot sign typed data.
 
 Not proven, by simulation or otherwise:
 
@@ -334,9 +343,7 @@ Not proven, by simulation or otherwise:
 - the first redeem of a market, the one that also settles its bonds: every final market found
   with collateral in it had its bonds settled already;
 - `withdrawFromCanceledMarket` as a real transaction: no call of it was found on the cancelled
-  V2 markets since they were finalised, so there is no recorded fixture, only the simulation;
-- anything a simulation cannot show: a transaction really mined, its gas, a wallet's own
-  signing path.
+  V2 markets since they were finalised, so there is no recorded fixture, only the simulation.
 
 ## Activity
 

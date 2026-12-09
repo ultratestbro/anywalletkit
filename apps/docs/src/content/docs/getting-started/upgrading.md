@@ -29,8 +29,9 @@ Nothing to change in an existing app. `@anywalletkit/core` has a new protocol ty
 - **An `allowlist` policy on Base** must name Permit2, the Universal Router, TYD, USDC (for deposits) and, for each
   market the user acts on, the market and its two outcome tokens, or those writes are refused.
 - **Conformance.** `describeProtocolModule` accepts `type: 'prediction'`.
-- No transaction with funds was made through the module: it is checked on mainnet by reads and by simulation
-  (`eth_call` and `eth_simulateV1` under a state override). See the package README for what it trusts.
+- The module is checked on mainnet by reads and by simulation (`eth_call` and `eth_simulateV1` under a state
+  override) and by one funded round trip with 1 USDC (deposit, buy, sells, split, merge, redemption of TYD);
+  `redeem` of a win is proven by simulation only. See the package README for what it trusts.
 
 ## 2026-12-08: 1inch on Avalanche, Sonic, Unichain, Monad, HyperEVM and Arc
 
