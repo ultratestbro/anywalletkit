@@ -19,7 +19,7 @@ import {nordsternOnChain, type NordsternRpcUrls} from "./chain.js";
 import {NORDSTERN_NATIVE, NORDSTERN_SWAP_SELECTOR, nordsternChain} from "./pins.js";
 import {NordsternRefusal, fail, type NordsternRefusalCode} from "./refusal.js";
 
-export {NordsternRefusal, type NordsternRefusalCode};
+export {NordsternRefusal, type NordsternRefusalCode, type NordsternRpcUrls};
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 
