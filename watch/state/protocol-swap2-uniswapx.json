@@ -11,7 +11,7 @@
     "hash": "0b6f9d0466c2e026",
     "chars": 11566
    },
-   "seenAt": "2026-12-08T18:20:09.864Z",
+   "seenAt": "2026-12-09T20:53:56.456Z",
    "changedAt": "2026-12-07T19:14:02.530Z"
   },
   "reactor-dutchv2-ethereum": {
@@ -25,7 +25,7 @@
     "codeHash": "9f58394227196ab7",
     "bytes": 13220
    },
-   "seenAt": "2026-12-08T18:20:09.806Z",
+   "seenAt": "2026-12-09T20:53:56.451Z",
    "changedAt": "2026-12-07T19:14:02.569Z"
   },
   "reactor-dutchv3-ethereum": {
@@ -39,7 +39,7 @@
     "codeHash": "2a127263447c0cd8",
     "bytes": 17206
    },
-   "seenAt": "2026-12-08T18:20:09.811Z",
+   "seenAt": "2026-12-09T20:53:56.459Z",
    "changedAt": "2026-12-07T19:14:02.607Z"
   },
   "reactor-dutchv3-base": {
@@ -53,7 +53,7 @@
     "codeHash": "2a127263447c0cd8",
     "bytes": 17206
    },
-   "seenAt": "2026-12-08T18:20:09.839Z",
+   "seenAt": "2026-12-09T20:53:56.444Z",
    "changedAt": "2026-12-07T19:14:02.610Z"
   },
   "permit2-ethereum": {
@@ -67,7 +67,7 @@
     "codeHash": "6edcbff6f4da0cef",
     "bytes": 9152
    },
-   "seenAt": "2026-12-08T18:20:09.815Z",
+   "seenAt": "2026-12-09T20:53:56.460Z",
    "changedAt": "2026-12-07T19:14:02.627Z"
   },
   "permit2-base": {
@@ -81,7 +81,7 @@
     "codeHash": "597df4c55f25c8ef",
     "bytes": 9152
    },
-   "seenAt": "2026-12-08T18:20:09.844Z",
+   "seenAt": "2026-12-09T20:53:56.479Z",
    "changedAt": "2026-12-07T19:14:02.670Z"
   },
   "reactor-dutchv3-arbitrum": {
@@ -95,7 +95,7 @@
     "codeHash": "7c6c19714e3eed82",
     "bytes": 17621
    },
-   "seenAt": "2026-12-08T18:20:09.841Z",
+   "seenAt": "2026-12-09T20:53:56.554Z",
    "changedAt": "2026-12-07T19:14:02.681Z"
   },
   "permit2-arbitrum": {
@@ -109,7 +109,7 @@
     "codeHash": "6f7371c60f58dcfa",
     "bytes": 9152
    },
-   "seenAt": "2026-12-08T18:20:09.838Z",
+   "seenAt": "2026-12-09T20:53:56.556Z",
    "changedAt": "2026-12-07T19:14:02.732Z"
   },
   "permit2-bnb-chain": {
@@ -123,7 +123,7 @@
     "codeHash": "898031e75fd78eae",
     "bytes": 9152
    },
-   "seenAt": "2026-12-08T18:20:09.895Z",
+   "seenAt": "2026-12-09T20:53:56.562Z",
    "changedAt": "2026-12-07T19:14:02.745Z"
   },
   "reactor-dutchv3-bnb-chain": {
@@ -137,7 +137,7 @@
     "codeHash": "2a127263447c0cd8",
     "bytes": 17206
    },
-   "seenAt": "2026-12-08T18:20:09.875Z",
+   "seenAt": "2026-12-09T20:53:56.567Z",
    "changedAt": "2026-12-07T19:14:02.747Z"
   },
   "reactor-dutchv3-robinhood-chain": {
@@ -151,7 +151,7 @@
     "codeHash": "9bbd7fe6596467d7",
     "bytes": 17206
    },
-   "seenAt": "2026-12-08T18:20:09.897Z",
+   "seenAt": "2026-12-09T20:53:56.699Z",
    "changedAt": "2026-12-07T19:14:02.790Z"
   },
   "permit2-robinhood-chain": {
@@ -165,7 +165,7 @@
     "codeHash": "eb2951865e9b523d",
     "bytes": 9152
    },
-   "seenAt": "2026-12-08T18:20:09.902Z",
+   "seenAt": "2026-12-09T20:53:56.695Z",
    "changedAt": "2026-12-07T19:14:02.818Z"
   },
   "api-spec": {
@@ -173,13 +173,13 @@
    "target": {
     "url": "https://trade-api.gateway.uniswap.org/v1/api.json"
    },
-   "value": "98df63a31aae63546e58a3b14edcaf47c67c68cb6725b98067dc8a07feb0ee55",
+   "value": "e9f7aef7046f18de3e89e014166e444133fa0f14e8d89a2e00303cd8345c3eee",
    "meta": {
-    "hash": "98df63a31aae6354",
-    "chars": 398656
+    "hash": "e9f7aef7046f18de",
+    "chars": 410717
    },
-   "seenAt": "2026-12-08T18:20:10.750Z",
-   "changedAt": "2026-12-08T18:20:10.750Z"
+   "seenAt": "2026-12-09T20:53:57.374Z",
+   "changedAt": "2026-12-09T20:53:57.374Z"
   },
   "permit2-avalanche": {
    "type": "evm-code",
@@ -192,7 +192,7 @@
     "codeHash": "0272097335f2fcd9",
     "bytes": 9152
    },
-   "seenAt": "2026-12-08T18:20:09.909Z",
+   "seenAt": "2026-12-09T20:53:56.726Z",
    "changedAt": "2026-12-08T18:20:09.909Z"
   },
   "reactor-dutchv3-avalanche": {
@@ -206,7 +206,7 @@
     "codeHash": "2a127263447c0cd8",
     "bytes": 17206
    },
-   "seenAt": "2026-12-08T18:20:09.913Z",
+   "seenAt": "2026-12-09T20:53:56.720Z",
    "changedAt": "2026-12-08T18:20:09.913Z"
   },
   "reactor-dutchv3-arc": {
@@ -220,7 +220,7 @@
     "codeHash": "2a127263447c0cd8",
     "bytes": 17206
    },
-   "seenAt": "2026-12-08T18:20:09.929Z",
+   "seenAt": "2026-12-09T20:53:56.592Z",
    "changedAt": "2026-12-08T18:20:09.929Z"
   },
   "permit2-arc": {
@@ -234,7 +234,7 @@
     "codeHash": "66521f222c80d90f",
     "bytes": 9152
    },
-   "seenAt": "2026-12-08T18:20:09.942Z",
+   "seenAt": "2026-12-09T20:53:56.616Z",
    "changedAt": "2026-12-08T18:20:09.942Z"
   }
  }

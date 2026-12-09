@@ -1,0 +1,644 @@
+{
+ "module": "@anywalletkit/protocol-prediction-trueo-evm",
+ "sources": {
+  "manager-paused": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x61a98bef11867c69489b91f340fe545eefc695d7",
+    "signature": "paused()",
+    "decode": "bool"
+   },
+   "value": "false",
+   "meta": {
+    "call": "paused()",
+    "result": false
+   },
+   "seenAt": "2026-12-09T20:52:51.663Z",
+   "changedAt": "2026-12-09T20:52:51.663Z"
+  },
+  "manager-payment-token": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x61a98bef11867c69489b91f340fe545eefc695d7",
+    "signature": "paymentToken()",
+    "decode": "address"
+   },
+   "value": "\"0xb13cf163d916917d9cd6e836905ca5f12a1def4b\"",
+   "meta": {
+    "call": "paymentToken()",
+    "result": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b"
+   },
+   "seenAt": "2026-12-09T20:52:51.665Z",
+   "changedAt": "2026-12-09T20:52:51.665Z"
+  },
+  "manager-v2-mastercopy": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x61a98bef11867c69489b91f340fe545eefc695d7",
+    "signature": "truthMarketV2Mastercopy()",
+    "decode": "address"
+   },
+   "value": "\"0x2ca897f98f6a45729968f0057f1fbf88db3e3409\"",
+   "meta": {
+    "call": "truthMarketV2Mastercopy()",
+    "result": "0x2ca897f98f6a45729968f0057f1fbf88db3e3409"
+   },
+   "seenAt": "2026-12-09T20:52:51.665Z",
+   "changedAt": "2026-12-09T20:52:51.665Z"
+  },
+  "manager-owner": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x61a98bef11867c69489b91f340fe545eefc695d7",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x303a5c7f55cd8477cab1a84519638f68344cea79\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x303a5c7f55cd8477cab1a84519638f68344cea79"
+   },
+   "seenAt": "2026-12-09T20:52:51.665Z",
+   "changedAt": "2026-12-09T20:52:51.665Z"
+  },
+  "manager-implementation": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x7bdae0709f2ecd07e176822b79206b0b67275999"
+   },
+   "value": "c71669b78ac1d648",
+   "meta": {
+    "codeHash": "c71669b78ac1d648",
+    "bytes": 23403
+   },
+   "seenAt": "2026-12-09T20:52:51.694Z",
+   "changedAt": "2026-12-09T20:52:51.694Z"
+  },
+  "manager-v1-mastercopy": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x61a98bef11867c69489b91f340fe545eefc695d7",
+    "signature": "truthMarketMastercopy()",
+    "decode": "address"
+   },
+   "value": "\"0xb7b53c6b219a29afd8f2ebbed1ea2b8867eef3d1\"",
+   "meta": {
+    "call": "truthMarketMastercopy()",
+    "result": "0xb7b53c6b219a29afd8f2ebbed1ea2b8867eef3d1"
+   },
+   "seenAt": "2026-12-09T20:52:51.697Z",
+   "changedAt": "2026-12-09T20:52:51.697Z"
+  },
+  "owner-safe-threshold": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x303a5c7f55cd8477cab1a84519638f68344cea79",
+    "signature": "getThreshold()",
+    "decode": "uint256"
+   },
+   "value": "\"3\"",
+   "meta": {
+    "call": "getThreshold()",
+    "result": "3"
+   },
+   "seenAt": "2026-12-09T20:52:51.698Z",
+   "changedAt": "2026-12-09T20:52:51.698Z"
+  },
+  "owner-safe": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x303a5c7f55cd8477cab1a84519638f68344cea79"
+   },
+   "value": "c7404fa90f9417f2",
+   "meta": {
+    "codeHash": "c7404fa90f9417f2",
+    "bytes": 171
+   },
+   "seenAt": "2026-12-09T20:52:51.698Z",
+   "changedAt": "2026-12-09T20:52:51.698Z"
+  },
+  "manager-market-count": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x61a98bef11867c69489b91f340fe545eefc695d7",
+    "signature": "numberOfActiveMarkets()",
+    "decode": "uint256"
+   },
+   "value": "\"1517\"",
+   "meta": {
+    "call": "numberOfActiveMarkets()",
+    "result": "1517"
+   },
+   "seenAt": "2026-12-09T20:52:51.699Z",
+   "changedAt": "2026-12-09T20:52:51.699Z"
+  },
+  "manager-proxy": {
+   "type": "evm-proxy",
+   "target": {
+    "chainId": 8453,
+    "address": "0x61a98bef11867c69489b91f340fe545eefc695d7"
+   },
+   "value": "{\"admin\":null,\"beacon\":null,\"codeHash\":\"b88ab48efdf8d4e4\",\"impl\":\"0x7bdae0709f2ecd07e176822b79206b0b67275999\",\"implCodeHash\":\"c71669b78ac1d648\"}",
+   "meta": {
+    "codeHash": "b88ab48efdf8d4e4",
+    "impl": "0x7bdae0709f2ecd07e176822b79206b0b67275999",
+    "admin": null,
+    "beacon": null,
+    "implCodeHash": "c71669b78ac1d648"
+   },
+   "seenAt": "2026-12-09T20:52:51.728Z",
+   "changedAt": "2026-12-09T20:52:51.728Z"
+  },
+  "market-v2-mastercopy": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x2ca897f98f6a45729968f0057f1fbf88db3e3409"
+   },
+   "value": "7dc6a814a968d479",
+   "meta": {
+    "codeHash": "7dc6a814a968d479",
+    "bytes": 20441
+   },
+   "seenAt": "2026-12-09T20:52:51.729Z",
+   "changedAt": "2026-12-09T20:52:51.729Z"
+  },
+  "hook-2-0-0": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x3e83479b2276ecfb7c7181f67b5d092d3511e0c4"
+   },
+   "value": "fbf2746b6a9ebd92",
+   "meta": {
+    "codeHash": "fbf2746b6a9ebd92",
+    "bytes": 6959
+   },
+   "seenAt": "2026-12-09T20:52:51.731Z",
+   "changedAt": "2026-12-09T20:52:51.731Z"
+  },
+  "hook-1-1-0": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x1cfead8e66cebc5e51093dfd247ad34f841740c4"
+   },
+   "value": "bc9688b3795b1e35",
+   "meta": {
+    "codeHash": "bc9688b3795b1e35",
+    "bytes": 6179
+   },
+   "seenAt": "2026-12-09T20:52:51.732Z",
+   "changedAt": "2026-12-09T20:52:51.732Z"
+  },
+  "market-v1-mastercopy-1-2-0": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0xb7b53c6b219a29afd8f2ebbed1ea2b8867eef3d1"
+   },
+   "value": "b458e49f215a8e91",
+   "meta": {
+    "codeHash": "b458e49f215a8e91",
+    "bytes": 20223
+   },
+   "seenAt": "2026-12-09T20:52:51.733Z",
+   "changedAt": "2026-12-09T20:52:51.733Z"
+  },
+  "market-v1-mastercopy-1-1-0": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0xd511918d3ab9813005ee44f76da3bbf1bc7720e2"
+   },
+   "value": "ad809036119b2869",
+   "meta": {
+    "codeHash": "ad809036119b2869",
+    "bytes": 19997
+   },
+   "seenAt": "2026-12-09T20:52:51.733Z",
+   "changedAt": "2026-12-09T20:52:51.733Z"
+  },
+  "hook-2-0-0-fee": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x3e83479b2276ecfb7c7181f67b5d092d3511e0c4",
+    "signature": "feeNumerator()",
+    "decode": "uint256"
+   },
+   "value": "\"80\"",
+   "meta": {
+    "call": "feeNumerator()",
+    "result": "80"
+   },
+   "seenAt": "2026-12-09T20:52:51.761Z",
+   "changedAt": "2026-12-09T20:52:51.761Z"
+  },
+  "hook-1-1-0-fee": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x1cfead8e66cebc5e51093dfd247ad34f841740c4",
+    "signature": "feeNumerator()",
+    "decode": "uint256"
+   },
+   "value": "\"20\"",
+   "meta": {
+    "call": "feeNumerator()",
+    "result": "20"
+   },
+   "seenAt": "2026-12-09T20:52:51.762Z",
+   "changedAt": "2026-12-09T20:52:51.762Z"
+  },
+  "hook-2-0-0-swap-validator": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x3e83479b2276ecfb7c7181f67b5d092d3511e0c4",
+    "signature": "swapValidator()",
+    "decode": "address"
+   },
+   "value": "\"0x55e26cf92b924c069db4d8da7b0b36154374dd38\"",
+   "meta": {
+    "call": "swapValidator()",
+    "result": "0x55e26cf92b924c069db4d8da7b0b36154374dd38"
+   },
+   "seenAt": "2026-12-09T20:52:51.763Z",
+   "changedAt": "2026-12-09T20:52:51.763Z"
+  },
+  "hook-2-0-0-order-manager": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x3e83479b2276ecfb7c7181f67b5d092d3511e0c4",
+    "signature": "orderManager()",
+    "decode": "address"
+   },
+   "value": "\"0x1cdb1c43eb64e99780ea9d3c7162c23432c59a1a\"",
+   "meta": {
+    "call": "orderManager()",
+    "result": "0x1cdb1c43eb64e99780ea9d3c7162c23432c59a1a"
+   },
+   "seenAt": "2026-12-09T20:52:51.765Z",
+   "changedAt": "2026-12-09T20:52:51.765Z"
+  },
+  "hook-2-0-0-fee-collector": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x3e83479b2276ecfb7c7181f67b5d092d3511e0c4",
+    "signature": "feeCollector()",
+    "decode": "address"
+   },
+   "value": "\"0x8c6c622a7de8cebd1a43e2fb8363ebbe9120134f\"",
+   "meta": {
+    "call": "feeCollector()",
+    "result": "0x8c6c622a7de8cebd1a43e2fb8363ebbe9120134f"
+   },
+   "seenAt": "2026-12-09T20:52:51.765Z",
+   "changedAt": "2026-12-09T20:52:51.765Z"
+  },
+  "hook-2-0-0-admin": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0x3e83479b2276ecfb7c7181f67b5d092d3511e0c4",
+    "signature": "hasRole(bytes32,address)",
+    "args": [
+     "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "0xa9d19Dd30540fB39C8e058E81DaA21FfCcfB4a57"
+    ],
+    "decode": "bool"
+   },
+   "value": "true",
+   "meta": {
+    "call": "hasRole(bytes32,address) [0x0000000000000000000000000000000000000000000000000000000000000000, 0xa9d19Dd30540fB39C8e058E81DaA21FfCcfB4a57]",
+    "result": true
+   },
+   "seenAt": "2026-12-09T20:52:51.766Z",
+   "changedAt": "2026-12-09T20:52:51.766Z"
+  },
+  "tyd-vault": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b"
+   },
+   "value": "cdafbbe45c78393e",
+   "meta": {
+    "codeHash": "cdafbbe45c78393e",
+    "bytes": 45
+   },
+   "seenAt": "2026-12-09T20:52:51.794Z",
+   "changedAt": "2026-12-09T20:52:51.794Z"
+  },
+  "tyd-api-version": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+    "signature": "apiVersion()",
+    "decode": "string"
+   },
+   "value": "\"3.0.4\"",
+   "meta": {
+    "call": "apiVersion()",
+    "result": "3.0.4"
+   },
+   "seenAt": "2026-12-09T20:52:51.796Z",
+   "changedAt": "2026-12-09T20:52:51.796Z"
+  },
+  "tyd-implementation": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0xd8063123bba3b480569244ae66bfe72b6c84b00d"
+   },
+   "value": "ccaff188f029d5de",
+   "meta": {
+    "codeHash": "ccaff188f029d5de",
+    "bytes": 23754
+   },
+   "seenAt": "2026-12-09T20:52:51.797Z",
+   "changedAt": "2026-12-09T20:52:51.797Z"
+  },
+  "tyd-asset": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+    "signature": "asset()",
+    "decode": "address"
+   },
+   "value": "\"0x833589fcd6edb6e08f4c7c32d4f71b54bda02913\"",
+   "meta": {
+    "call": "asset()",
+    "result": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+   },
+   "seenAt": "2026-12-09T20:52:51.797Z",
+   "changedAt": "2026-12-09T20:52:51.797Z"
+  },
+  "tyd-is-shutdown": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+    "signature": "isShutdown()",
+    "decode": "bool"
+   },
+   "value": "false",
+   "meta": {
+    "call": "isShutdown()",
+    "result": false
+   },
+   "seenAt": "2026-12-09T20:52:51.798Z",
+   "changedAt": "2026-12-09T20:52:51.798Z"
+  },
+  "tyd-role-manager": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+    "signature": "role_manager()",
+    "decode": "address"
+   },
+   "value": "\"0xea3481244024e2321cc13acaa80df1050f1fd456\"",
+   "meta": {
+    "call": "role_manager()",
+    "result": "0xea3481244024e2321cc13acaa80df1050f1fd456"
+   },
+   "seenAt": "2026-12-09T20:52:51.798Z",
+   "changedAt": "2026-12-09T20:52:51.798Z"
+  },
+  "tyd-default-queue": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+    "signature": "get_default_queue()",
+    "decode": "raw"
+   },
+   "value": "\"0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f115c134c23c7a05fbd489a8be3116ebf54b0d9f\"",
+   "meta": {
+    "call": "get_default_queue()",
+    "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f115c134c23c7a05fbd489a8be3116ebf54b0d9f"
+   },
+   "seenAt": "2026-12-09T20:52:51.826Z",
+   "changedAt": "2026-12-09T20:52:51.826Z"
+  },
+  "tyd-accountant": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+    "signature": "accountant()",
+    "decode": "address"
+   },
+   "value": "\"0x500bfcf4a08bbeacda7eb14ab323c100c802c31e\"",
+   "meta": {
+    "call": "accountant()",
+    "result": "0x500bfcf4a08bbeacda7eb14ab323c100c802c31e"
+   },
+   "seenAt": "2026-12-09T20:52:51.828Z",
+   "changedAt": "2026-12-09T20:52:51.828Z"
+  },
+  "usdc": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+   },
+   "value": "4b935fa5e6a80e4d",
+   "meta": {
+    "codeHash": "4b935fa5e6a80e4d",
+    "bytes": 1852
+   },
+   "seenAt": "2026-12-09T20:52:51.830Z",
+   "changedAt": "2026-12-09T20:52:51.830Z"
+  },
+  "tyd-deposit-limit": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 8453,
+    "to": "0xb13cf163d916917d9cd6e836905ca5f12a1def4b",
+    "signature": "deposit_limit()",
+    "decode": "uint256"
+   },
+   "value": "\"100000000000000\"",
+   "meta": {
+    "call": "deposit_limit()",
+    "result": "100000000000000"
+   },
+   "seenAt": "2026-12-09T20:52:51.830Z",
+   "changedAt": "2026-12-09T20:52:51.830Z"
+  },
+  "legacy-universal-router": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x6ff5693b99212da76ad316178a184ab56d299b43"
+   },
+   "value": "cfc73ff39011b8ef",
+   "meta": {
+    "codeHash": "cfc73ff39011b8ef",
+    "bytes": 19499
+   },
+   "seenAt": "2026-12-09T20:52:51.832Z",
+   "changedAt": "2026-12-09T20:52:51.832Z"
+  },
+  "universal-router": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0xd6145b2d3f379919e8cdeda7b97e37c4b2ca9c40"
+   },
+   "value": "34c0514aa4a2ef8d",
+   "meta": {
+    "codeHash": "34c0514aa4a2ef8d",
+    "bytes": 24380
+   },
+   "seenAt": "2026-12-09T20:52:51.832Z",
+   "changedAt": "2026-12-09T20:52:51.832Z"
+  },
+  "v4-quoter": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0xe1a6c5803e3c44368b171bd680c7d32dfc92ca47"
+   },
+   "value": "51739cd5621981b1",
+   "meta": {
+    "codeHash": "51739cd5621981b1",
+    "bytes": 6118
+   },
+   "seenAt": "2026-12-09T20:52:51.860Z",
+   "changedAt": "2026-12-09T20:52:51.860Z"
+  },
+  "v4-state-view": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0xa3c0c9b65bad0b08107aa264b0f3db444b867a71"
+   },
+   "value": "1ade69b1e3fd0cb8",
+   "meta": {
+    "codeHash": "1ade69b1e3fd0cb8",
+    "bytes": 3531
+   },
+   "seenAt": "2026-12-09T20:52:51.860Z",
+   "changedAt": "2026-12-09T20:52:51.860Z"
+  },
+  "permit2": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+   },
+   "value": "597df4c55f25c8ef",
+   "meta": {
+    "codeHash": "597df4c55f25c8ef",
+    "bytes": 9152
+   },
+   "seenAt": "2026-12-09T20:52:51.863Z",
+   "changedAt": "2026-12-09T20:52:51.863Z"
+  },
+  "multicall3": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0xca11bde05977b3631167028862be2a173976ca11"
+   },
+   "value": "0fb6a9dbcc4e1709",
+   "meta": {
+    "codeHash": "0fb6a9dbcc4e1709",
+    "bytes": 3808
+   },
+   "seenAt": "2026-12-09T20:52:51.864Z",
+   "changedAt": "2026-12-09T20:52:51.864Z"
+  },
+  "v4-pool-manager": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 8453,
+    "address": "0x498581ff718922c3f8e6a244956af099b2652b2b"
+   },
+   "value": "695584a22395f8dd",
+   "meta": {
+    "codeHash": "695584a22395f8dd",
+    "bytes": 24009
+   },
+   "seenAt": "2026-12-09T20:52:51.864Z",
+   "changedAt": "2026-12-09T20:52:51.864Z"
+  },
+  "integration-guide": {
+   "type": "github-file",
+   "target": {
+    "repo": "trueo-protocol/trueo-contracts",
+    "path": "doc/integration-guide.md",
+    "ref": "main"
+   },
+   "value": "153a0888400dd7821c3105793b048294d20da3bc",
+   "meta": {
+    "sha": "153a088840",
+    "url": "https://github.com/trueo-protocol/trueo-contracts/blob/main/doc/integration-guide.md"
+   },
+   "seenAt": "2026-12-09T20:52:52.018Z",
+   "changedAt": "2026-12-09T20:52:52.018Z"
+  },
+  "network-config": {
+   "type": "github-file",
+   "target": {
+    "repo": "trueo-protocol/trueo-contracts",
+    "path": "network_config.json",
+    "ref": "main"
+   },
+   "value": "86a904ef3037bfd45269638ce448db604d4c0c14",
+   "meta": {
+    "sha": "86a904ef30",
+    "url": "https://github.com/trueo-protocol/trueo-contracts/blob/main/network_config.json"
+   },
+   "seenAt": "2026-12-09T20:52:52.018Z",
+   "changedAt": "2026-12-09T20:52:52.018Z"
+  },
+  "market-v2-source": {
+   "type": "github-file",
+   "target": {
+    "repo": "trueo-protocol/trueo-contracts",
+    "path": "src/TruthMarketV2.sol",
+    "ref": "main"
+   },
+   "value": "434a97058f4eeb3fa40bcd7102fb3168c4c5a5d8",
+   "meta": {
+    "sha": "434a97058f",
+    "url": "https://github.com/trueo-protocol/trueo-contracts/blob/main/src/TruthMarketV2.sol"
+   },
+   "seenAt": "2026-12-09T20:52:52.019Z",
+   "changedAt": "2026-12-09T20:52:52.019Z"
+  },
+  "hook-source": {
+   "type": "github-file",
+   "target": {
+    "repo": "trueo-protocol/trueo-contracts",
+    "path": "src/TruthMarketHook.sol",
+    "ref": "main"
+   },
+   "value": "35d1adf8b6d37ca8b0238f98e13ade63edbb00ef",
+   "meta": {
+    "sha": "35d1adf8b6",
+    "url": "https://github.com/trueo-protocol/trueo-contracts/blob/main/src/TruthMarketHook.sol"
+   },
+   "seenAt": "2026-12-09T20:52:52.023Z",
+   "changedAt": "2026-12-09T20:52:52.023Z"
+  }
+ }
+}

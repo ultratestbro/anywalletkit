@@ -1,0 +1,815 @@
+{
+ "module": "@anywalletkit/protocol-lending-lido-evm",
+ "sources": {
+  "core-implementation": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0xa40bd2281f54a2d3845f9535b74d2abd946e1911"
+   },
+   "value": "9d2ec0d5eefabec4",
+   "meta": {
+    "codeHash": "9d2ec0d5eefabec4",
+    "bytes": 20548
+   },
+   "seenAt": "2026-12-09T20:52:47.112Z",
+   "changedAt": "2026-12-09T20:52:47.112Z"
+  },
+  "core-proxy": {
+   "type": "evm-proxy",
+   "target": {
+    "chainId": 1,
+    "address": "0x026a770badc7126c7252ef8d407e5b9c56147491"
+   },
+   "value": "{\"admin\":\"0x3e40d73eb977dc6a537af587d48316fee66e9c8c\",\"beacon\":null,\"codeHash\":\"8aa401bdd2f5443a\",\"impl\":\"0xa40bd2281f54a2d3845f9535b74d2abd946e1911\",\"implCodeHash\":\"9d2ec0d5eefabec4\"}",
+   "meta": {
+    "codeHash": "8aa401bdd2f5443a",
+    "impl": "0xa40bd2281f54a2d3845f9535b74d2abd946e1911",
+    "admin": "0x3e40d73eb977dc6a537af587d48316fee66e9c8c",
+    "beacon": null,
+    "implCodeHash": "9d2ec0d5eefabec4"
+   },
+   "seenAt": "2026-12-09T20:52:47.176Z",
+   "changedAt": "2026-12-09T20:52:47.176Z"
+  },
+  "vault-implementation": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x8549736900bf3e643d7660e6dfdd09b0fba2e286"
+   },
+   "value": "d4e59a7e39ed9aa4",
+   "meta": {
+    "codeHash": "d4e59a7e39ed9aa4",
+    "bytes": 13311
+   },
+   "seenAt": "2026-12-09T20:52:47.205Z",
+   "changedAt": "2026-12-09T20:52:47.205Z"
+  },
+  "oracle-proxy": {
+   "type": "evm-proxy",
+   "target": {
+    "chainId": 1,
+    "address": "0x20a078f9940dc05c46de4153d1bcbd54d2b5b151"
+   },
+   "value": "{\"admin\":\"0x3e40d73eb977dc6a537af587d48316fee66e9c8c\",\"beacon\":null,\"codeHash\":\"8aa401bdd2f5443a\",\"impl\":\"0xea67847d37069bf385983c6f58e59dd6011a59a0\",\"implCodeHash\":\"2bbf2b57aa5ce5ce\"}",
+   "meta": {
+    "codeHash": "8aa401bdd2f5443a",
+    "impl": "0xea67847d37069bf385983c6f58e59dd6011a59a0",
+    "admin": "0x3e40d73eb977dc6a537af587d48316fee66e9c8c",
+    "beacon": null,
+    "implCodeHash": "2bbf2b57aa5ce5ce"
+   },
+   "seenAt": "2026-12-09T20:52:47.216Z",
+   "changedAt": "2026-12-09T20:52:47.216Z"
+  },
+  "oracle-implementation": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0xea67847d37069bf385983c6f58e59dd6011a59a0"
+   },
+   "value": "2bbf2b57aa5ce5ce",
+   "meta": {
+    "codeHash": "2bbf2b57aa5ce5ce",
+    "bytes": 338
+   },
+   "seenAt": "2026-12-09T20:52:47.218Z",
+   "changedAt": "2026-12-09T20:52:47.218Z"
+  },
+  "controller-implementation": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x69136ab2be05194c0b2773f6e2cb944bceb1d6b8"
+   },
+   "value": "fc03fd4aa9967aba",
+   "meta": {
+    "codeHash": "fc03fd4aa9967aba",
+    "bytes": 24482
+   },
+   "seenAt": "2026-12-09T20:52:47.221Z",
+   "changedAt": "2026-12-09T20:52:47.221Z"
+  },
+  "vault-proxy": {
+   "type": "evm-proxy",
+   "target": {
+    "chainId": 1,
+    "address": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056"
+   },
+   "value": "{\"admin\":\"0x3e40d73eb977dc6a537af587d48316fee66e9c8c\",\"beacon\":null,\"codeHash\":\"8aa401bdd2f5443a\",\"impl\":\"0x8549736900bf3e643d7660e6dfdd09b0fba2e286\",\"implCodeHash\":\"d4e59a7e39ed9aa4\"}",
+   "meta": {
+    "codeHash": "8aa401bdd2f5443a",
+    "impl": "0x8549736900bf3e643d7660e6dfdd09b0fba2e286",
+    "admin": "0x3e40d73eb977dc6a537af587d48316fee66e9c8c",
+    "beacon": null,
+    "implCodeHash": "d4e59a7e39ed9aa4"
+   },
+   "seenAt": "2026-12-09T20:52:47.243Z",
+   "changedAt": "2026-12-09T20:52:47.243Z"
+  },
+  "irm-router-implementation": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x683ea34c29658fb6cdecc92eb4b4e7f766979868"
+   },
+   "value": "d76b2b04dc63ecf7",
+   "meta": {
+    "codeHash": "d76b2b04dc63ecf7",
+    "bytes": 3764
+   },
+   "seenAt": "2026-12-09T20:52:47.257Z",
+   "changedAt": "2026-12-09T20:52:47.257Z"
+  },
+  "controller-proxy": {
+   "type": "evm-proxy",
+   "target": {
+    "chainId": 1,
+    "address": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88"
+   },
+   "value": "{\"admin\":\"0x3e40d73eb977dc6a537af587d48316fee66e9c8c\",\"beacon\":null,\"codeHash\":\"8aa401bdd2f5443a\",\"impl\":\"0x69136ab2be05194c0b2773f6e2cb944bceb1d6b8\",\"implCodeHash\":\"fc03fd4aa9967aba\"}",
+   "meta": {
+    "codeHash": "8aa401bdd2f5443a",
+    "impl": "0x69136ab2be05194c0b2773f6e2cb944bceb1d6b8",
+    "admin": "0x3e40d73eb977dc6a537af587d48316fee66e9c8c",
+    "beacon": null,
+    "implCodeHash": "fc03fd4aa9967aba"
+   },
+   "seenAt": "2026-12-09T20:52:47.265Z",
+   "changedAt": "2026-12-09T20:52:47.265Z"
+  },
+  "guardian-signals-implementation": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x66afc8bb3ab2f01127fddeb05425bad77923091f"
+   },
+   "value": "b8aa6c6ae34289c2",
+   "meta": {
+    "codeHash": "b8aa6c6ae34289c2",
+    "bytes": 12526
+   },
+   "seenAt": "2026-12-09T20:52:47.265Z",
+   "changedAt": "2026-12-09T20:52:47.265Z"
+  },
+  "rate-model": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0xf6f1565f4fd3d29e6bdab86764a50bcde381422f"
+   },
+   "value": "55e0881054aa8a56",
+   "meta": {
+    "codeHash": "55e0881054aa8a56",
+    "bytes": 3627
+   },
+   "seenAt": "2026-12-09T20:52:47.285Z",
+   "changedAt": "2026-12-09T20:52:47.285Z"
+  },
+  "irm-router-proxy": {
+   "type": "evm-proxy",
+   "target": {
+    "chainId": 1,
+    "address": "0x81b7cc9523b30429110282d90db2fa90ff443d91"
+   },
+   "value": "{\"admin\":\"0x3e40d73eb977dc6a537af587d48316fee66e9c8c\",\"beacon\":null,\"codeHash\":\"8aa401bdd2f5443a\",\"impl\":\"0x683ea34c29658fb6cdecc92eb4b4e7f766979868\",\"implCodeHash\":\"d76b2b04dc63ecf7\"}",
+   "meta": {
+    "codeHash": "8aa401bdd2f5443a",
+    "impl": "0x683ea34c29658fb6cdecc92eb4b4e7f766979868",
+    "admin": "0x3e40d73eb977dc6a537af587d48316fee66e9c8c",
+    "beacon": null,
+    "implCodeHash": "d76b2b04dc63ecf7"
+   },
+   "seenAt": "2026-12-09T20:52:47.287Z",
+   "changedAt": "2026-12-09T20:52:47.287Z"
+  },
+  "guardian-signals-proxy": {
+   "type": "evm-proxy",
+   "target": {
+    "chainId": 1,
+    "address": "0xc8a8cbbf4c55980f85332fd8470df0fc52d690ac"
+   },
+   "value": "{\"admin\":\"0x3e40d73eb977dc6a537af587d48316fee66e9c8c\",\"beacon\":null,\"codeHash\":\"8aa401bdd2f5443a\",\"impl\":\"0x66afc8bb3ab2f01127fddeb05425bad77923091f\",\"implCodeHash\":\"b8aa6c6ae34289c2\"}",
+   "meta": {
+    "codeHash": "8aa401bdd2f5443a",
+    "impl": "0x66afc8bb3ab2f01127fddeb05425bad77923091f",
+    "admin": "0x3e40d73eb977dc6a537af587d48316fee66e9c8c",
+    "beacon": null,
+    "implCodeHash": "b8aa6c6ae34289c2"
+   },
+   "seenAt": "2026-12-09T20:52:47.305Z",
+   "changedAt": "2026-12-09T20:52:47.305Z"
+  },
+  "weth": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+   },
+   "value": "a9817472fdcc178e",
+   "meta": {
+    "codeHash": "a9817472fdcc178e",
+    "bytes": 3124
+   },
+   "seenAt": "2026-12-09T20:52:47.305Z",
+   "changedAt": "2026-12-09T20:52:47.305Z"
+  },
+  "wsteth": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+   },
+   "value": "c361abf8e258e4f5",
+   "meta": {
+    "codeHash": "c361abf8e258e4f5",
+    "bytes": 6492
+   },
+   "seenAt": "2026-12-09T20:52:47.307Z",
+   "changedAt": "2026-12-09T20:52:47.307Z"
+  },
+  "multicall3": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0xca11bde05977b3631167028862be2a173976ca11"
+   },
+   "value": "0fb6a9dbcc4e1709",
+   "meta": {
+    "codeHash": "0fb6a9dbcc4e1709",
+    "bytes": 3808
+   },
+   "seenAt": "2026-12-09T20:52:47.326Z",
+   "changedAt": "2026-12-09T20:52:47.326Z"
+  },
+  "bundler3": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x0056b888e90a1b783311351b54b782de5de61e87"
+   },
+   "value": "f46eccaecffd9a70",
+   "meta": {
+    "codeHash": "f46eccaecffd9a70",
+    "bytes": 1365
+   },
+   "seenAt": "2026-12-09T20:52:47.329Z",
+   "changedAt": "2026-12-09T20:52:47.329Z"
+  },
+  "vault-adapter": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0xb1a64663b5390ecf1a582df7e19d0a6753d1b84a"
+   },
+   "value": "3f74551e90e8d3ae",
+   "meta": {
+    "codeHash": "3f74551e90e8d3ae",
+    "bytes": 2179
+   },
+   "seenAt": "2026-12-09T20:52:47.346Z",
+   "changedAt": "2026-12-09T20:52:47.346Z"
+  },
+  "core-market-params": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+    "signature": "idToMarketParams(bytes32)",
+    "args": [
+     "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+    ],
+    "decode": "(address,address,address,address,uint256)"
+   },
+   "value": "[\"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2\",\"0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0\",\"0x20a078f9940dc05c46de4153d1bcbd54d2b5b151\",\"0x81b7cc9523b30429110282d90db2fa90ff443d91\",\"980000000000000000\"]",
+   "meta": {
+    "call": "idToMarketParams(bytes32) [0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29]",
+    "result": [
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+     "0x20a078f9940dc05c46de4153d1bcbd54d2b5b151",
+     "0x81b7cc9523b30429110282d90db2fa90ff443d91",
+     "980000000000000000"
+    ]
+   },
+   "seenAt": "2026-12-09T20:52:47.351Z",
+   "changedAt": "2026-12-09T20:52:47.351Z"
+  },
+  "general-adapter": {
+   "type": "evm-code",
+   "target": {
+    "chainId": 1,
+    "address": "0x0c6151f0205a6edf143b42c4f7b4e97a8f099260"
+   },
+   "value": "40171394d87f3e30",
+   "meta": {
+    "codeHash": "40171394d87f3e30",
+    "bytes": 13148
+   },
+   "seenAt": "2026-12-09T20:52:47.353Z",
+   "changedAt": "2026-12-09T20:52:47.353Z"
+  },
+  "core-market-controller": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+    "signature": "marketController(bytes32)",
+    "args": [
+     "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+    ],
+    "decode": "address"
+   },
+   "value": "\"0xcf1b266d320ca9c0d4e13ef2c46465962f040e88\"",
+   "meta": {
+    "call": "marketController(bytes32) [0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29]",
+    "result": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88"
+   },
+   "seenAt": "2026-12-09T20:52:47.368Z",
+   "changedAt": "2026-12-09T20:52:47.368Z"
+  },
+  "core-settlement-enabled": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+    "signature": "isSettlementEnabled(bytes32)",
+    "args": [
+     "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+    ],
+    "decode": "bool"
+   },
+   "value": "true",
+   "meta": {
+    "call": "isSettlementEnabled(bytes32) [0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29]",
+    "result": true
+   },
+   "seenAt": "2026-12-09T20:52:47.370Z",
+   "changedAt": "2026-12-09T20:52:47.370Z"
+  },
+  "dao-agent": {
+   "type": "evm-proxy",
+   "target": {
+    "chainId": 1,
+    "address": "0x3e40d73eb977dc6a537af587d48316fee66e9c8c"
+   },
+   "value": "{\"admin\":null,\"beacon\":null,\"codeHash\":\"6865d8c003f1b261\",\"impl\":\"0x3a93c17fc82cc33420d1809dda9fb715cc89dd37\",\"implCodeHash\":\"aa7eb2889a013319\",\"implVia\":\"implementation()\"}",
+   "meta": {
+    "codeHash": "6865d8c003f1b261",
+    "impl": "0x3a93c17fc82cc33420d1809dda9fb715cc89dd37",
+    "admin": null,
+    "beacon": null,
+    "implProbe": true,
+    "implVia": "implementation()",
+    "implCodeHash": "aa7eb2889a013319"
+   },
+   "seenAt": "2026-12-09T20:52:47.386Z",
+   "changedAt": "2026-12-09T20:52:47.386Z"
+  },
+  "core-owner": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+    "signature": "owner()",
+    "decode": "address"
+   },
+   "value": "\"0x85378a1073e8f338e11a97e090e47e2f0fdd3d5a\"",
+   "meta": {
+    "call": "owner()",
+    "result": "0x85378a1073e8f338e11a97e090e47e2f0fdd3d5a"
+   },
+   "seenAt": "2026-12-09T20:52:47.387Z",
+   "changedAt": "2026-12-09T20:52:47.387Z"
+  },
+  "core-fee-recipient": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0x026a770badc7126c7252ef8d407e5b9c56147491",
+    "signature": "feeRecipient()",
+    "decode": "address"
+   },
+   "value": "\"0x3e40d73eb977dc6a537af587d48316fee66e9c8c\"",
+   "meta": {
+    "call": "feeRecipient()",
+    "result": "0x3e40d73eb977dc6a537af587d48316fee66e9c8c"
+   },
+   "seenAt": "2026-12-09T20:52:47.391Z",
+   "changedAt": "2026-12-09T20:52:47.391Z"
+  },
+  "vault-core": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+    "signature": "LIDO_LEND()",
+    "decode": "address"
+   },
+   "value": "\"0x026a770badc7126c7252ef8d407e5b9c56147491\"",
+   "meta": {
+    "call": "LIDO_LEND()",
+    "result": "0x026a770badc7126c7252ef8d407e5b9c56147491"
+   },
+   "seenAt": "2026-12-09T20:52:47.394Z",
+   "changedAt": "2026-12-09T20:52:47.394Z"
+  },
+  "vault-market-id": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+    "signature": "marketId()",
+    "decode": "bytes32"
+   },
+   "value": "\"0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29\"",
+   "meta": {
+    "call": "marketId()",
+    "result": "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+   },
+   "seenAt": "2026-12-09T20:52:47.409Z",
+   "changedAt": "2026-12-09T20:52:47.409Z"
+  },
+  "vault-controller": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+    "signature": "controller()",
+    "decode": "address"
+   },
+   "value": "\"0xcf1b266d320ca9c0d4e13ef2c46465962f040e88\"",
+   "meta": {
+    "call": "controller()",
+    "result": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88"
+   },
+   "seenAt": "2026-12-09T20:52:47.410Z",
+   "changedAt": "2026-12-09T20:52:47.410Z"
+  },
+  "vault-asset": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xd8765fa896be3d30a49b9a7d95453e34e2c7a056",
+    "signature": "asset()",
+    "decode": "address"
+   },
+   "value": "\"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2\"",
+   "meta": {
+    "call": "asset()",
+    "result": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+   },
+   "seenAt": "2026-12-09T20:52:47.426Z",
+   "changedAt": "2026-12-09T20:52:47.426Z"
+  },
+  "controller-core": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88",
+    "signature": "LIDO_LEND()",
+    "decode": "address"
+   },
+   "value": "\"0x026a770badc7126c7252ef8d407e5b9c56147491\"",
+   "meta": {
+    "call": "LIDO_LEND()",
+    "result": "0x026a770badc7126c7252ef8d407e5b9c56147491"
+   },
+   "seenAt": "2026-12-09T20:52:47.427Z",
+   "changedAt": "2026-12-09T20:52:47.427Z"
+  },
+  "controller-market-id": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88",
+    "signature": "marketId()",
+    "decode": "bytes32"
+   },
+   "value": "\"0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29\"",
+   "meta": {
+    "call": "marketId()",
+    "result": "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+   },
+   "seenAt": "2026-12-09T20:52:47.430Z",
+   "changedAt": "2026-12-09T20:52:47.430Z"
+  },
+  "controller-guardian-signals": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88",
+    "signature": "guardianSignals()",
+    "decode": "address"
+   },
+   "value": "\"0xc8a8cbbf4c55980f85332fd8470df0fc52d690ac\"",
+   "meta": {
+    "call": "guardianSignals()",
+    "result": "0xc8a8cbbf4c55980f85332fd8470df0fc52d690ac"
+   },
+   "seenAt": "2026-12-09T20:52:47.437Z",
+   "changedAt": "2026-12-09T20:52:47.437Z"
+  },
+  "controller-paused": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88",
+    "signature": "isPaused()",
+    "decode": "bool"
+   },
+   "value": "false",
+   "meta": {
+    "call": "isPaused()",
+    "result": false
+   },
+   "seenAt": "2026-12-09T20:52:47.449Z",
+   "changedAt": "2026-12-09T20:52:47.449Z"
+  },
+  "controller-frozen": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88",
+    "signature": "isFrozen()",
+    "decode": "bool"
+   },
+   "value": "false",
+   "meta": {
+    "call": "isFrozen()",
+    "result": false
+   },
+   "seenAt": "2026-12-09T20:52:47.452Z",
+   "changedAt": "2026-12-09T20:52:47.452Z"
+  },
+  "controller-supply-cap": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88",
+    "signature": "supplyCap()",
+    "decode": "uint256"
+   },
+   "value": "\"5000000000000000000000\"",
+   "meta": {
+    "call": "supplyCap()",
+    "result": "5000000000000000000000"
+   },
+   "seenAt": "2026-12-09T20:52:47.466Z",
+   "changedAt": "2026-12-09T20:52:47.466Z"
+  },
+  "controller-bad-debt": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88",
+    "signature": "hasBadDebt()",
+    "decode": "bool"
+   },
+   "value": "false",
+   "meta": {
+    "call": "hasBadDebt()",
+    "result": false
+   },
+   "seenAt": "2026-12-09T20:52:47.467Z",
+   "changedAt": "2026-12-09T20:52:47.467Z"
+  },
+  "controller-activation-config": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88",
+    "signature": "collateralActivationConfig()",
+    "decode": "(uint40,uint40,uint128,uint128,uint40,uint128,uint40,uint40,uint40)"
+   },
+   "value": "[\"7200\",\"28800\",\"1000000000000000000000\",\"1000000000000000000\",\"0\",\"10000000000000000000\",\"172800\",\"43200\",\"43200\"]",
+   "meta": {
+    "call": "collateralActivationConfig()",
+    "result": [
+     "7200",
+     "28800",
+     "1000000000000000000000",
+     "1000000000000000000",
+     "0",
+     "10000000000000000000",
+     "172800",
+     "43200",
+     "43200"
+    ]
+   },
+   "seenAt": "2026-12-09T20:52:47.470Z",
+   "changedAt": "2026-12-09T20:52:47.470Z"
+  },
+  "controller-settlement-config": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88",
+    "signature": "settlementConfig()",
+    "decode": "(uint16,uint96,uint96,uint16)"
+   },
+   "value": "[\"100\",\"10000000000000000000\",\"10000000000000000000\",\"100\"]",
+   "meta": {
+    "call": "settlementConfig()",
+    "result": [
+     "100",
+     "10000000000000000000",
+     "10000000000000000000",
+     "100"
+    ]
+   },
+   "seenAt": "2026-12-09T20:52:47.477Z",
+   "changedAt": "2026-12-09T20:52:47.477Z"
+  },
+  "irm-router-core": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0x81b7cc9523b30429110282d90db2fa90ff443d91",
+    "signature": "MORPHO()",
+    "decode": "address"
+   },
+   "value": "\"0x026a770badc7126c7252ef8d407e5b9c56147491\"",
+   "meta": {
+    "call": "MORPHO()",
+    "result": "0x026a770badc7126c7252ef8d407e5b9c56147491"
+   },
+   "seenAt": "2026-12-09T20:52:47.489Z",
+   "changedAt": "2026-12-09T20:52:47.489Z"
+  },
+  "irm-router-market-irm": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0x81b7cc9523b30429110282d90db2fa90ff443d91",
+    "signature": "marketIrm(bytes32)",
+    "args": [
+     "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+    ],
+    "decode": "address"
+   },
+   "value": "\"0xf6f1565f4fd3d29e6bdab86764a50bcde381422f\"",
+   "meta": {
+    "call": "marketIrm(bytes32) [0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29]",
+    "result": "0xf6f1565f4fd3d29e6bdab86764a50bcde381422f"
+   },
+   "seenAt": "2026-12-09T20:52:47.491Z",
+   "changedAt": "2026-12-09T20:52:47.491Z"
+  },
+  "rate-model-curve-config": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xf6f1565f4fd3d29e6bdab86764a50bcde381422f",
+    "signature": "marketCurveConfig(bytes32)",
+    "args": [
+     "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+    ],
+    "decode": "address"
+   },
+   "value": "\"0x6076f89f5cd68c526c73ea1f730d9ce8f05301a6\"",
+   "meta": {
+    "call": "marketCurveConfig(bytes32) [0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29]",
+    "result": "0x6076f89f5cd68c526c73ea1f730d9ce8f05301a6"
+   },
+   "seenAt": "2026-12-09T20:52:47.506Z",
+   "changedAt": "2026-12-09T20:52:47.506Z"
+  },
+  "oracle-token": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0x20a078f9940dc05c46de4153d1bcbd54d2b5b151",
+    "signature": "WSTETH()",
+    "decode": "address"
+   },
+   "value": "\"0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0\"",
+   "meta": {
+    "call": "WSTETH()",
+    "result": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+   },
+   "seenAt": "2026-12-09T20:52:47.507Z",
+   "changedAt": "2026-12-09T20:52:47.507Z"
+  },
+  "guardian-quorum": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xc8a8cbbf4c55980f85332fd8470df0fc52d690ac",
+    "signature": "getQuorum()",
+    "decode": "uint256"
+   },
+   "value": "\"1\"",
+   "meta": {
+    "call": "getQuorum()",
+    "result": "1"
+   },
+   "seenAt": "2026-12-09T20:52:47.509Z",
+   "changedAt": "2026-12-09T20:52:47.509Z"
+  },
+  "guardian-count": {
+   "type": "evm-call",
+   "target": {
+    "chainId": 1,
+    "to": "0xc8a8cbbf4c55980f85332fd8470df0fc52d690ac",
+    "signature": "getGuardianCount()",
+    "decode": "uint256"
+   },
+   "value": "\"1\"",
+   "meta": {
+    "call": "getGuardianCount()",
+    "result": "1"
+   },
+   "seenAt": "2026-12-09T20:52:47.517Z",
+   "changedAt": "2026-12-09T20:52:47.517Z"
+  },
+  "indexer-markets": {
+   "type": "http-json",
+   "target": {
+    "url": "https://lend-indexer.lido.fi/api/markets",
+    "path": "items"
+   },
+   "value": "[\"0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29\"]",
+   "meta": {
+    "count": 1,
+    "keys": [
+     "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
+    ]
+   },
+   "seenAt": "2026-12-09T20:52:47.671Z",
+   "changedAt": "2026-12-09T20:52:47.671Z"
+  },
+  "docs-deployed-contracts": {
+   "type": "http-text",
+   "target": {
+    "url": "https://docs.lido.fi/lend/deployed-contracts"
+   },
+   "value": "7abb07957f9042f6c52259cd9e1466ee86c21f882df759510c044fd51f367d64",
+   "meta": {
+    "hash": "7abb07957f9042f6",
+    "chars": 4780
+   },
+   "seenAt": "2026-12-09T20:52:47.802Z",
+   "changedAt": "2026-12-09T20:52:47.802Z"
+  },
+  "docs-market": {
+   "type": "http-text",
+   "target": {
+    "url": "https://docs.lido.fi/lend/markets/weth-wsteth"
+   },
+   "value": "42d4209c087db13cf44b704c43e9f5bbaec9b0b409688cc7caea4041facdac05",
+   "meta": {
+    "hash": "42d4209c087db13c",
+    "chars": 4064
+   },
+   "seenAt": "2026-12-09T20:52:47.806Z",
+   "changedAt": "2026-12-09T20:52:47.806Z"
+  },
+  "lend-irm-repo": {
+   "type": "github-releases",
+   "target": {
+    "repo": "lidofinance/lend-irm"
+   },
+   "value": "v1.0.1",
+   "meta": {
+    "tag": "v1.0.1",
+    "name": "v1.0.1",
+    "at": "2026-11-11",
+    "url": "https://github.com/lidofinance/lend-irm/releases/tag/v1.0.1",
+    "prerelease": false
+   },
+   "seenAt": "2026-12-09T20:52:47.844Z",
+   "changedAt": "2026-12-09T20:52:47.844Z"
+  },
+  "lend-repo": {
+   "type": "github-releases",
+   "target": {
+    "repo": "lidofinance/lend"
+   },
+   "value": "v1.0.0",
+   "meta": {
+    "tag": "v1.0.0",
+    "url": "https://github.com/lidofinance/lend/releases/tag/v1.0.0",
+    "note": "tags only"
+   },
+   "seenAt": "2026-12-09T20:52:47.963Z",
+   "changedAt": "2026-12-09T20:52:47.963Z"
+  },
+  "lend-markets-repo": {
+   "type": "github-releases",
+   "target": {
+    "repo": "lidofinance/lend-markets"
+   },
+   "value": "cfc464c641e7670794b3cac1aa486c2ec7df03a9",
+   "meta": {
+    "tag": "commit cfc464c",
+    "at": "2026-11-27",
+    "url": "https://github.com/lidofinance/lend-markets/commit/cfc464c641e7670794b3cac1aa486c2ec7df03a9",
+    "note": "default branch: Merge pull request #38 from lidofinance/develop"
+   },
+   "seenAt": "2026-12-09T20:52:48.353Z",
+   "changedAt": "2026-12-09T20:52:48.353Z"
+  }
+ }
+}
