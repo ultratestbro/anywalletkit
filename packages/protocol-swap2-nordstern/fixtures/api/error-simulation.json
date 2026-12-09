@@ -1,0 +1,17 @@
+{
+  "note": "Nordstern GET /aggregator/42220 recorded 2026-12-09T13:13:47.517Z for a throwaway recipient (no key, no headers). 422: Nordstern's own simulation of the route reverted (Celo, USDC → the native sentinel).",
+  "request": {
+    "chainId": 42220,
+    "src": "0xcebA9300f2b948710d2653dD7B07f33A8B32118C",
+    "dst": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+    "amount": "20000000",
+    "recipient": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "slippage": "0.50"
+  },
+  "answer": {
+    "status": 422,
+    "body": {
+      "error": "swap route found but its on-chain simulation reverted at the chain's per-transaction gas cap (30000000 gas): execution reverted"
+    }
+  }
+}

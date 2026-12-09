@@ -1,0 +1,68 @@
+{
+  "note": "Nordstern swap sent straight to the pinned router on Robinhood Chain (public tx, read 2026-12-09; the sender is `own`)",
+  "own": [
+    "0xf901ff6f7514a7845e44005a89676cd60bebaf17"
+  ],
+  "tx": {
+    "chain": "eip155:4663",
+    "hash": "0x68e064c4e34072b4df9f9c50b8918d4ad58ba94bb140d7399c2789edd5d9b295",
+    "time": 1796822210,
+    "status": "confirmed",
+    "address": "0xf901ff6f7514a7845e44005a89676cd60bebaf17",
+    "from": "0xf901ff6f7514a7845e44005a89676cd60bebaf17",
+    "to": "0x603206d6105217dd972e4ab30676a220ca393346",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": "0x117cc2133c37b721f49de2a7a74833232b3b4c0c",
+        "from": "0xf901ff6f7514a7845e44005a89676cd60bebaf17",
+        "to": "0xe6eeda550918638529c6cf2ea14f9ea0572d6f88",
+        "amount": "345300000000000000",
+        "standard": "erc20"
+      },
+      {
+        "token": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "from": "0xe6eeda550918638529c6cf2ea14f9ea0572d6f88",
+        "to": "0xf901ff6f7514a7845e44005a89676cd60bebaf17",
+        "amount": "250115189",
+        "standard": "erc20"
+      }
+    ],
+    "fee": "21684573684000",
+    "call": {
+      "to": "0x603206d6105217dd972e4ab30676a220ca393346",
+      "selector": "0x3f0bde25",
+      "data": "0x3f0bde253bc6e6eeda550918638529c6cf2ea14f9ea0572d6f88000000000000000004cac08540f140000000000000000000000000000ee8434b08e6eeda550918638529c6cf2ea14f9ea0572d6f88f901ff6f7514a7845e44005a89676cd60bebaf17117cc2133c37b721f49de2a7a74833232b3b4c0c5fc5360d0400a0fd4f2af552add042d716f1d168ddcbba3666f578e3f09516f21ff85bfee859ab5e0bd7d308f8e1639fab988df18a8011f41eacad738366a39cc670b4001a1121b8f6a443a643e409512bfd1fc5e25a8f55c2e849492ad7966ea8a0dd9e4c04020d636905fa06005003000000000000000000000000000000000000000094641b97010608c3827fb058074889f19868ff33b85138cbcae0f7dde777138392f44fd0c995d4c0f500f48f790001000bb800003c02f7018c01fffa0600660494641b97010608c3827fb058074889f19868ff338366a39cc670b4001a1121b8f6a443a643e409515fc5360d0400a0fd4f2af552add042d716f1d168e5e702641ea86f4ae6cc3cdaed2b886f976be044f5007100018e7802000000000000c803f7028c02fffa06006604117cc2133c37b721f49de2a7a74833232b3b4c0c8366a39cc670b4001a1121b8f6a443a643e409515fc5360d0400a0fd4f2af552add042d716f1d1680000000000000000000000000000000000000000f5007100018e79000200006400000103f7028c02fff904dd3948db0307710301ff"
+    },
+    "block": "133916572"
+  },
+  "expect": {
+    "kind": "swap",
+    "title": "Swapped",
+    "assetsOut": [
+      {
+        "token": "0x117cc2133c37b721f49de2a7a74833232b3b4c0c",
+        "amount": "345300000000000000"
+      }
+    ],
+    "assetsIn": [
+      {
+        "token": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "amount": "250115189"
+      }
+    ],
+    "counterparty": "0x603206d6105217dd972e4ab30676a220ca393346"
+  },
+  "trades": [
+    {
+      "id": 15302,
+      "user": "0xf901ff6f7514a7845e44005a89676cd60bebaf17",
+      "tokenIn": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+      "tokenOut": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "executor": "0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88",
+      "amountIn": "345300000000000000",
+      "amountOut": "250115189",
+      "minAmountOut": "250102603"
+    }
+  ]
+}

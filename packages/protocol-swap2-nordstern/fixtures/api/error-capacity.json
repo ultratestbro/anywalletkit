@@ -1,0 +1,17 @@
+{
+  "note": "Nordstern GET /aggregator/8453 recorded 2026-12-09T13:13:46.315Z for a throwaway recipient (no key, no headers). 422: more input than the pools can take.",
+  "request": {
+    "chainId": 8453,
+    "src": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+    "dst": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "amount": "170141183460469231731687303715884105728",
+    "recipient": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "slippage": "0.50"
+  },
+  "answer": {
+    "status": 422,
+    "body": {
+      "error": "no executable swap route: the request needs 170141183460469231731687303715884105728 input through uniswap_v3 liquidity whose published capacity is 15983729393513537732608; reduce the amount or allow more pool types / splits"
+    }
+  }
+}

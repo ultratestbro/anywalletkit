@@ -1,0 +1,67 @@
+{
+  "note": "Nordstern swap sent straight to the pinned router on Polygon (public tx, read 2026-12-09; the sender is `own`)",
+  "own": [
+    "0x2af72cb9218ddfd55b7b8ebd47b702038690f8a0"
+  ],
+  "tx": {
+    "chain": "eip155:137",
+    "hash": "0xb1b94fa35462cdfe07f2ea16d9088d62b931c2f3950b32769c807e804977d0de",
+    "time": 1796818540,
+    "status": "confirmed",
+    "address": "0x2af72cb9218ddfd55b7b8ebd47b702038690f8a0",
+    "from": "0x2af72cb9218ddfd55b7b8ebd47b702038690f8a0",
+    "to": "0x99ba7d569ea69671b399a7cc488b687515f7ec23",
+    "nativeValue": "16976000000000000000",
+    "transfers": [
+      {
+        "token": null,
+        "from": "0x2af72cb9218ddfd55b7b8ebd47b702038690f8a0",
+        "to": "0x99ba7d569ea69671b399a7cc488b687515f7ec23",
+        "amount": "16976000000000000000"
+      },
+      {
+        "token": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+        "from": "0x9a972d8c3a8dd27e5811cbcb75ebdac924fb53a1",
+        "to": "0x2af72cb9218ddfd55b7b8ebd47b702038690f8a0",
+        "amount": "1022250",
+        "standard": "erc20"
+      }
+    ],
+    "fee": "110149650000000000",
+    "call": {
+      "to": "0x99ba7d569ea69671b399a7cc488b687515f7ec23",
+      "selector": "0x3f0bde25",
+      "data": "0x3f0bde25224a9a972d8c3a8dd27e5811cbcb75ebdac924fb53a10000000000000000eb96de0eab080000000000000000000000000000000f658f0b9a972d8c3a8dd27e5811cbcb75ebdac924fb53a12af72cb9218ddfd55b7b8ebd47b702038690f8a0eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeec2132d05d31c914a87c6611c10748aeb04b58e8f0d500b1d8e8ef31e21c99d1db9a6444d3adf1270b5a0c302000221d660e31e792e5d8a6a0b12fc97d2ff598fbeef861e67c063be8b527bcf5b54f2b628bf6006d87de7f44445905aa4f5cb8c0d8cba02cbf4ab00b6aa19b4d5d29c7c3508b393a1c01fe32bfd1fc5e25a8f55c2e849492ad7966ea8a0dd9eb3bb232dad8868309fc9e2eb6cf18b263d8db7e374047104050e06040a0708f9000fb400900300730309005773030a015f710301ff"
+    },
+    "block": "98742024"
+  },
+  "expect": {
+    "kind": "swap",
+    "title": "Swapped",
+    "assetsOut": [
+      {
+        "token": null,
+        "amount": "16976000000000000000"
+      }
+    ],
+    "assetsIn": [
+      {
+        "token": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+        "amount": "1022250"
+      }
+    ],
+    "counterparty": "0x99ba7d569ea69671b399a7cc488b687515f7ec23"
+  },
+  "trades": [
+    {
+      "id": 8778,
+      "user": "0x2af72cb9218ddfd55b7b8ebd47b702038690f8a0",
+      "tokenIn": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+      "tokenOut": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
+      "executor": "0x9a972D8C3a8DD27E5811CbCB75EbdaC924FB53a1",
+      "amountIn": "16976000000000000000",
+      "amountOut": "1022250",
+      "minAmountOut": "1009039"
+    }
+  ]
+}

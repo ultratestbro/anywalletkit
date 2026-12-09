@@ -1,0 +1,67 @@
+{
+  "note": "Nordstern GET /aggregator/1 recorded 2026-12-09T13:13:34.303Z for a throwaway recipient (no key, no headers). ERC-20 in, native coin out. simulated: the swap run for the recipient right after the answer, at the latest block, never sent.",
+  "build": "B",
+  "request": {
+    "chainId": 1,
+    "src": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+    "dst": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+    "amount": "14656912",
+    "recipient": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "slippageBps": 50,
+    "query": "src=0xdAC17F958D2ee523a2206206994597C13D831ec7&dst=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE&amount=14656912&recipient=0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2&slippage=0.50"
+  },
+  "answer": {
+    "status": 200,
+    "body": {
+      "dst": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+      "fromAmount": "14656912",
+      "gasEstimate": "143250",
+      "minToAmount": "9904206371253538",
+      "simulationBlock": 26592851,
+      "src": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+      "swaps": [
+        {
+          "amountIn": "14656912",
+          "amountOut": "9953976252516118",
+          "gasUnits": 143250,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "14656912",
+              "amountOut": "9953976252516118",
+              "direction": "1_0",
+              "pool": "0xc7bBeC68d12a0d1830360F8Ec58fA599bA1b0e9b",
+              "tokenIn": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+              "tokenOut": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+              "type": "uniswap_v3"
+            }
+          ]
+        }
+      ],
+      "toAmount": "9953976252516118",
+      "tx": {
+        "data": "0x3f0bde25c0f3e6eeda550918638529c6cf2ea14f9ea0572d6f8800000000000000000000000000dfa590000000000000000000232fd2be8a6d2207e6eeda550918638529c6cf2ea14f9ea0572d6f88624a2afc5e24f4780d49cb5dc79515b49e1f8fa2dac17f958d2ee523a2206206994597c13d831ec7eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeec7bbec68d12a0d1830360f8ec58fa599ba1b0e9bc02aaa39b223fe8d0a0e5c4f27ead9083c756cc22bfd1fc5e25a8f55c2e849492ad7966ea8a0dd9e440402f91e1ae8b6db050669059201ff",
+        "to": "0xa929c559E5e6537359680F39CB4E3708E1a14dd1",
+        "value": "0"
+      }
+    }
+  },
+  "chain": {
+    "head": 26592851,
+    "routerCodeHash": "0x881d4feedb636f36bc1bf2a40e65088653490ac02711c628aced65d5a68624c7",
+    "executor": "0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88",
+    "executorCodeHash": "0xf62462f55af820dc8659dfd7808ee7ff42db74c3a1ed9e457fd1abe9c60bb752",
+    "executorSize": 18084
+  },
+  "simulated": {
+    "method": "eth_simulateV1",
+    "steps": [
+      "native-in swap",
+      "approve(router, amount)",
+      "this swap"
+    ],
+    "sender": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "out": "9953596312036605",
+    "gasUsed": 157172
+  }
+}

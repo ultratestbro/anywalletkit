@@ -1,0 +1,587 @@
+{
+  "note": "Nordstern GET /aggregator/8453 recorded 2026-12-09T13:13:41.510Z for a throwaway recipient (no key, no headers). Native coin in. simulated: the swap run for the recipient right after the answer, at the latest block, never sent.",
+  "build": "A",
+  "request": {
+    "chainId": 8453,
+    "src": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+    "dst": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "amount": "300000000000000000000",
+    "recipient": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "slippageBps": 50,
+    "query": "src=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE&dst=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amount=300000000000000000000&recipient=0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2&slippage=0.50"
+  },
+  "answer": {
+    "status": 200,
+    "body": {
+      "dst": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "fromAmount": "300000000000000000000",
+      "gasEstimate": "6458482",
+      "minToAmount": "439582763855",
+      "simulationBlock": 68158228,
+      "src": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+      "swaps": [
+        {
+          "amountIn": "56718948448779120",
+          "amountOut": "83513881",
+          "gasUnits": 501303.1903558766,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "56718948448779120",
+              "amountOut": "83513881",
+              "direction": "0_1",
+              "pool": "0x82dbe18346a8656dBB5E76F74bf3AE279cC16B29",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "70684016296825252",
+          "amountOut": "104066841",
+          "gasUnits": 94336.25793225864,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "70684016296825252",
+              "amountOut": "104066841",
+              "direction": "0_1",
+              "pool": "0xB775272E537cc670C65DC852908aD47015244EaF",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "91196226797832723",
+          "amountOut": "134294383",
+          "gasUnits": 266991.736068997,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "91196226797832723",
+              "amountOut": "270919",
+              "direction": "0_1",
+              "pool": "0x7C7420DD105E2779316423Ba3E973f434315EFA9",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "type": "uniswap_v3"
+            },
+            {
+              "amountIn": "270919",
+              "amountOut": "134294383",
+              "direction": "1_0",
+              "pool": "0xe7a490d18f32a6558Cef81a9e663A69a29CE51B4",
+              "tokenIn": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "metric_pmm_v2"
+            }
+          ]
+        },
+        {
+          "amountIn": "117448076051687884",
+          "amountOut": "172918021",
+          "gasUnits": 273157.82697128336,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "117448076051687884",
+              "amountOut": "173208493",
+              "direction": "0_1",
+              "pool": "0x2DBe0E264C7C246e05c6614794899937f264cf7b",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+              "type": "uniswap_v3"
+            },
+            {
+              "amountIn": "173208493",
+              "amountOut": "172918021",
+              "direction": "1_0",
+              "pool": "0x498581fF718922c3f8E6416B38f81672a17fe3Dc",
+              "tokenIn": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v4"
+            }
+          ]
+        },
+        {
+          "amountIn": "154461566576203973",
+          "amountOut": "227468778",
+          "gasUnits": 266991.736068997,
+          "hops": 3,
+          "route": [
+            {
+              "amountIn": "154461566576203973",
+              "amountOut": "154459909379380800",
+              "direction": "1_0",
+              "pool": "0xEEEEEeeEeeEeeeEEEEeeEEEEEeEeEEEeEEeeEe00",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+              "type": "native_wrapping"
+            },
+            {
+              "amountIn": "154459909379380800",
+              "amountOut": "458880",
+              "direction": "0_1",
+              "pool": "0xA0FFb9C1cE1FE56963B08E1e5206fd23cd6fE2dB",
+              "tokenIn": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+              "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "type": "uniswap_v4"
+            },
+            {
+              "amountIn": "458880",
+              "amountOut": "227468778",
+              "direction": "1_0",
+              "pool": "0xe7a490d18f32a6558Cef81a9e663A69a29CE51B4",
+              "tokenIn": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "metric_pmm_v2"
+            }
+          ]
+        },
+        {
+          "amountIn": "166882011869513694",
+          "amountOut": "245755655",
+          "gasUnits": 62277.51811309168,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "166882011869513694",
+              "amountOut": "245755655",
+              "direction": "0_1",
+              "pool": "0xb4CB800910B228ED3d0834cF79D697127BBB00e5",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "181227981683318504",
+          "amountOut": "266835501",
+          "gasUnits": 295355.754219514,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "181227981683318504",
+              "amountOut": "4313106966",
+              "direction": "1_0",
+              "pool": "0xab07dE353E15b80fa3B4224D5C8fDF3Ac9F50670",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x311935Cd80B76769bF2ecC9D8Ab7635b2139cf82",
+              "type": "uniswap_v3"
+            },
+            {
+              "amountIn": "4313106966",
+              "amountOut": "266835501",
+              "direction": "0_1",
+              "pool": "0x868Eed6BAD4bD368cd053b766F84CC727697589A",
+              "tokenIn": "0x311935Cd80B76769bF2ecC9D8Ab7635b2139cf82",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "460057906789702506",
+          "amountOut": "677363913",
+          "gasUnits": 425470.13800319866,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "460057906789702506",
+              "amountOut": "2092828200722350211072",
+              "direction": "1_0",
+              "pool": "0xc85D5CB72d1aaD6f152A8decAd228AE4A59Ac9B3",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee",
+              "type": "uniswap_v3"
+            },
+            {
+              "amountIn": "2092828200722350211072",
+              "amountOut": "677363913",
+              "direction": "0_1",
+              "pool": "0x422dF9aa896e883c9CDcBad309C0785b7364A1cF",
+              "tokenIn": "0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "687822315287194441",
+          "amountOut": "1012968353",
+          "gasUnits": 119005.5544141257,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "687822315287194441",
+              "amountOut": "1012968353",
+              "direction": "0_1",
+              "pool": "0xb2cc224c1c9feE385f8ad6a55b4d94E92359DC59",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "1299979999677658166",
+          "amountOut": "1913962651",
+          "gasUnits": 115937.30758114802,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "1299979999677658166",
+              "amountOut": "1913962651",
+              "direction": "0_1",
+              "pool": "0xDfc939963d5324aC9E3D7e16d57bD33a155a4fD8",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "liquidfi"
+            }
+          ]
+        },
+        {
+          "amountIn": "1513288034197099538",
+          "amountOut": "2228637771",
+          "gasUnits": 110363.16140548121,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "1513288034197099538",
+              "amountOut": "2228637771",
+              "direction": "0_1",
+              "pool": "0x72AB388E2E2F6FaceF59E3C3FA2C4E29011c2D38",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "1636830116456338378",
+          "amountOut": "2409823114",
+          "gasUnits": 75842.91809812156,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "1636830116456338378",
+              "amountOut": "2409823114",
+              "direction": "0_1",
+              "pool": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "3877293972063032036",
+          "amountOut": "5709742193",
+          "gasUnits": 307061.4611884143,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "3877293972063032036",
+              "amountOut": "11519038",
+              "direction": "0_1",
+              "pool": "0xC211e1f853A898Bd1302385CCdE55f33a8C4B3f3",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "type": "uniswap_v3"
+            },
+            {
+              "amountIn": "11519038",
+              "amountOut": "5709742193",
+              "direction": "1_0",
+              "pool": "0xe7a490d18f32a6558Cef81a9e663A69a29CE51B4",
+              "tokenIn": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "metric_pmm_v2"
+            }
+          ]
+        },
+        {
+          "amountIn": "19048320102243898599",
+          "amountOut": "28048252448",
+          "gasUnits": 450721.5134662416,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "19048320102243898599",
+              "amountOut": "56590420",
+              "direction": "0_1",
+              "pool": "0xeC3c3755b9DED4a2960ef50C9b48C1694CE274C2",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "type": "uniswap_v3"
+            },
+            {
+              "amountIn": "56590420",
+              "amountOut": "28048252448",
+              "direction": "1_0",
+              "pool": "0xe7a490d18f32a6558Cef81a9e663A69a29CE51B4",
+              "tokenIn": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "metric_pmm_v2"
+            }
+          ]
+        },
+        {
+          "amountIn": "17501872549736809808",
+          "amountOut": "25774295094",
+          "gasUnits": 384127.7317215495,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "17501872549736809808",
+              "amountOut": "51999162",
+              "direction": "0_1",
+              "pool": "0xE0ED70e10B408A641059eb4808060023aEA43766",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "type": "metric_pmm_v2"
+            },
+            {
+              "amountIn": "51999162",
+              "amountOut": "25774295094",
+              "direction": "1_0",
+              "pool": "0xC1b13606Fc722708440eeD33bfF71B54BDA02913",
+              "tokenIn": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "elfomofi"
+            }
+          ]
+        },
+        {
+          "amountIn": "5026743336897962488",
+          "amountOut": "7400505505",
+          "gasUnits": 323714.8394973092,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "5026743336897962488",
+              "amountOut": "14933221",
+              "direction": "0_1",
+              "pool": "0xE0ED70e10B408A641059eb4808060023aEA43766",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "type": "metric_pmm_v2"
+            },
+            {
+              "amountIn": "14933221",
+              "amountOut": "7400505505",
+              "direction": "1_0",
+              "pool": "0xe7a490d18f32a6558Cef81a9e663A69a29CE51B4",
+              "tokenIn": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "metric_pmm_v2"
+            }
+          ]
+        },
+        {
+          "amountIn": "3000592613626263012",
+          "amountOut": "4418256353",
+          "gasUnits": 345917.6996182617,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "3000592613626263012",
+              "amountOut": "8913701",
+              "direction": "0_1",
+              "pool": "0xE0ED70e10B408A641059eb4808060023aEA43766",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "type": "metric_pmm_v2"
+            },
+            {
+              "amountIn": "8913701",
+              "amountOut": "4418256353",
+              "direction": "1_0",
+              "pool": "0x42609aA1E58C5dD7E5a012DC74118fFf975F0Eac",
+              "tokenIn": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "930022678318564565",
+          "amountOut": "1369201962",
+          "gasUnits": 220129.4452116211,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "930022678318564565",
+              "amountOut": "2762592",
+              "direction": "0_1",
+              "pool": "0xE0ED70e10B408A641059eb4808060023aEA43766",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "type": "metric_pmm_v2"
+            },
+            {
+              "amountIn": "2762592",
+              "amountOut": "1369201962",
+              "direction": "1_0",
+              "pool": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+              "tokenIn": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "170155931790892591",
+          "amountOut": "250527553",
+          "gasUnits": 604271.9755513361,
+          "hops": 3,
+          "route": [
+            {
+              "amountIn": "170155931790892591",
+              "amountOut": "505443",
+              "direction": "0_1",
+              "pool": "0xE0ED70e10B408A641059eb4808060023aEA43766",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "type": "metric_pmm_v2"
+            },
+            {
+              "amountIn": "505443",
+              "amountOut": "370917526",
+              "direction": "1_0",
+              "pool": "0x988B949de9d3A3d2172F22C19694c7a5148c9E87",
+              "tokenIn": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "tokenOut": "0xb2000000000000000000004884b426556b92883d",
+              "type": "uniswap_v3"
+            },
+            {
+              "amountIn": "370917526",
+              "amountOut": "250527553",
+              "direction": "1_0",
+              "pool": "0x66DCd42E6314B287110922AE36cB2a8bdEECc153",
+              "tokenIn": "0xb2000000000000000000004884b426556b92883d",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "76394522321515792",
+          "amountOut": "112486178",
+          "gasUnits": 263297.0144003471,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "76394522321515792",
+              "amountOut": "226926",
+              "direction": "0_1",
+              "pool": "0xE0ED70e10B408A641059eb4808060023aEA43766",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "type": "metric_pmm_v2"
+            },
+            {
+              "amountIn": "226926",
+              "amountOut": "112486178",
+              "direction": "1_0",
+              "pool": "0xb94b22332ABf5f89877A14Cc88f2aBC48c34B3Df",
+              "tokenIn": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        },
+        {
+          "amountIn": "50642921703057433568",
+          "amountOut": "74594907573",
+          "gasUnits": 434872.1934110049,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "50642921703057433568",
+              "amountOut": "74594907573",
+              "direction": "0_1",
+              "pool": "0x62AfF80B3D2AfE0e497f00000000000000000006",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "kipseli"
+            }
+          ]
+        },
+        {
+          "amountIn": "55211769243605410273",
+          "amountOut": "81316197695",
+          "gasUnits": 193674.44880445194,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "55211769243605410273",
+              "amountOut": "81316197695",
+              "direction": "0_1",
+              "pool": "0xFF72Ee7c432C2B2F3D2762752362a29e7F5a338E",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "metric_pmm_v2"
+            }
+          ]
+        },
+        {
+          "amountIn": "58192364832039294997",
+          "amountOut": "85703294849",
+          "gasUnits": 185540.14168615584,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "58192364832039294997",
+              "amountOut": "85703294849",
+              "direction": "0_1",
+              "pool": "0xc1b13606fC7227000000000006F71b54BDa02913",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "elfomofi"
+            }
+          ]
+        },
+        {
+          "amountIn": "79884951314166768092",
+          "amountOut": "117616446202",
+          "gasUnits": 138120.43621121324,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "79884951314166768092",
+              "amountOut": "117616446202",
+              "direction": "0_1",
+              "pool": "0x5520385bFcf07Ec87c4c00000000000000000006",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "woofi"
+            }
+          ]
+        }
+      ],
+      "toAmount": "441791722467",
+      "tx": {
+        "data": "0x3f0bde25dc50939e398d2c31b0757d009222de99c6e461d3de15000000000000001043561a8829300000000000000000000000000066592cab4f26939e398d2c31b0757d009222de99c6e461d3de15624a2afc5e24f4780d49cb5dc79515b49e1f8fa2eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee833589fcd6edb6e08f4c7c32d4f71b54bda029134200000000000000000000000000000000000006e0ed70e10b408a641059eb4808060023aea43766cbb7c0000ab88b473b1f5afd9ef808440eed33bff0f0f0f0fb0d738452efd03a28e8be14c76d5f73ff72ee7c432c2b2f3d2762752362a29e7f5a338e7c7420dd105e2779316423ba3e973f434315efa9238a358808379702088667322f80ac48bad5e6c4c211e1f853a898bd1302385ccde55f33a8c4b3f3ec3c3755b9ded4a2960ef50c9b48c1694ce274c2e7a490d18f32a6558cef81a9e663a69a29ce51b482dbe18346a8656dbb5e76f74bf3ae279cc16b29b775272e537cc670c65dc852908ad47015244eaf2dbe0e264c7c246e05c6614794899937f264cf7b498581ff718922c3f8e6a244956af099b2652b2bb4cb800910b228ed3d0834cf79d697127bbb00e5ab07de353e15b80fa3b4224d5c8fdf3ac9f50670868eed6bad4bd368cd053b766f84cc727697589a311935cd80b76769bf2ecc9d8ab7635b2139cf82c85d5cb72d1aad6f152a8decad228ae4a59ac9b3422df9aa896e883c9cdcbad309c0785b7364a1cf3f5bf3edac59d650d8fdf9657a71f2f904a3a4eeb2cc224c1c9fee385f8ad6a55b4d94e92359dc59114b11ae066a7785452c4570b42fff1b7fa5b00172ab388e2e2f6facef59e3c3fa2c4e29011c2d38d0b53d9277642d899df5c87a3966a349a798f22442609aa1e58c5dd7e5a012dc74118fff975f0eacfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef988b949de9d3a3d2172f22c19694c7a5148c9e8766dcd42e6314b287110922ae36cb2a8bdeecc153b2000000000000000000004884b426556b92883db94b22332abf5f89877a14cc88f2abc48c34b3df71c2ed90cc288229be59f26b8b3eef3c07d7ab995520385bfcf07ec87c4c53a7d8d65595dff69fa42bfd1fc5e25a8f55c2e849492ad7966ea8a0dd9e7404f805f304f216c990020124e24f0884000000000000000000000000939e398d2c31b0757d009222de99c6e461d3de1500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000019d37ac04b054200000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000730607a7c6ed060300f808f304f233b790020124e24f0884000000000000000000000000939e398d2c31b0757d009222de99c6e461d3de1500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000019d37ac04b054200000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000730407444fed0403004e090400256d04003fe90a006b040000000000000000000000000000000000000000a0ffb9c1ce1fe56963b0321b32e7a0302114058bcbb7c0000ab88b473b1f5afd9ef808440eed33bf238a358808379702088667322f80ac48bad5e6c4f500f48ff8018300020000002f000001000003f803e8028c02ff4e0b0406374e0c041f4ef80df306f2def890020124e24f0884000000000000000000000000939e398d2c31b0757d009222de99c6e461d3de1500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000019d37ac04b05cbb7c0000ab88b473b1f5afd9ef808440eed33bf0000000000000000000000000000000000000000000000000000000000000000000000000000004e0e04001b4e0f0400214e10040038fa11006604fde4c96c8593536e31f229ea8f37b2ada2699bb2498581ff718922c3f8e6a244956af099b2652b2b833589fcd6edb6e08f4c7c32d4f71b54bda029130000000000000000000000000000000000000000f5007100018e78020000000600000103f7028c02ff4e120400504c130400574614154c160400dd4617184e1904014cf81af104f304f20277900200a400799aff0000000000000000000000004200000000000000000000000000000000000006000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000939e398d2c31b0757d009222de99c6e461d3de154e1b0402e54e1c04032b4c1d06b7e44c1e06ca5a4c1f06b0ac442021442206f823f104f304f26352eb04036b19540532828b0041a541f93cc441e0dd52e1b9233ebacee2a1a7e93a904d04c0a631456159e1102d0a4f5482a17a1999edb94890076ba1a748af8c2f127486e57aedade7e85ee7e11c710424ef04030025f90f9b735bdb0325710301ff",
+        "to": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "value": "300000000000000000000"
+      }
+    }
+  },
+  "chain": {
+    "head": 68158234,
+    "routerCodeHash": "0x82283131c353db5424a182420658a0bdbf9c9f9e9ab8224686078053f38ece8d",
+    "executor": "0x939E398d2c31b0757d009222de99c6e461d3de15",
+    "executorCodeHash": "0xef4f32ad23a03d9b230864f701e7ac16c37b2dcd771ceaefb2d156f6dfe1dc90",
+    "executorSize": 18084
+  },
+  "simulated": {
+    "method": "eth_call (sender funded by a state override)",
+    "sender": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "out": "441791725568"
+  }
+}

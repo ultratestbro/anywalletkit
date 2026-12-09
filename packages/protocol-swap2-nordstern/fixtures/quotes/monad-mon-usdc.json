@@ -1,0 +1,70 @@
+{
+  "note": "Nordstern GET /aggregator/143 recorded 2026-12-09T13:13:40.309Z for a throwaway recipient (no key, no headers). Native coin in. simulated: the swap run for the recipient right after the answer, at the latest block, never sent.",
+  "build": "A2",
+  "request": {
+    "chainId": 143,
+    "src": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+    "dst": "0x754704Bc059F8C67012fEd69BC8A327a5aafb603",
+    "amount": "1000000000000000000000",
+    "recipient": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "slippageBps": 50,
+    "query": "src=0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE&dst=0x754704Bc059F8C67012fEd69BC8A327a5aafb603&amount=1000000000000000000000&recipient=0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2&slippage=0.50"
+  },
+  "answer": {
+    "status": 200,
+    "body": {
+      "dst": "0x754704Bc059F8C67012fEd69BC8A327a5aafb603",
+      "fromAmount": "1000000000000000000000",
+      "gasEstimate": "253670",
+      "minToAmount": "7319051",
+      "simulationBlock": 129303859,
+      "src": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+      "swaps": [
+        {
+          "amountIn": "1000000000000000000000",
+          "amountOut": "7355830",
+          "gasUnits": 253670,
+          "hops": 2,
+          "route": [
+            {
+              "amountIn": "1000000000000000000000",
+              "amountOut": "1000010033500175204352",
+              "direction": "1_0",
+              "pool": "0xEEEEEeeEeeEeeeEEEEeeEEEEEeEeEEEeEEeeEe00",
+              "tokenIn": "0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A",
+              "tokenOut": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+              "type": "native_wrapping"
+            },
+            {
+              "amountIn": "1000010033500175204352",
+              "amountOut": "7355830",
+              "direction": "0_1",
+              "pool": "0x188D586dDcf52439676C26a85ba9A3a79c549954",
+              "tokenIn": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+              "tokenOut": "0x754704Bc059F8C67012fEd69BC8A327a5aafb603",
+              "type": "uniswap_v4"
+            }
+          ]
+        }
+      ],
+      "toAmount": "7355830",
+      "tx": {
+        "data": "0x3f0bde2550b8e6eeda550918638529c6cf2ea14f9ea0572d6f88000000000000003635c9adc5dea00000000000000000000000000000006fae0b07e6eeda550918638529c6cf2ea14f9ea0572d6f88624a2afc5e24f4780d49cb5dc79515b49e1f8fa2eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee754704bc059f8c67012fed69bc8a327a5aafb6033bd359c1119da7da1d913d1c4d2b7c461115433a188d586ddcf52439676ca21a244753fa19f9ea8e2bfd1fc5e25a8f55c2e849492ad7966ea8a0dd9e74046904fa05003c020000000000000000000000000000000000000000754704bc059f8c67012fed69bc8a327a5aafb603f500f48f7900010001f400000a00f7018c01fff900703db6db0306710301ff",
+        "to": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "value": "1000000000000000000000"
+      }
+    }
+  },
+  "chain": {
+    "head": 129303860,
+    "routerCodeHash": "0x10508111f2e0c4d5c7cc9c87c7dd6f5066a472bde300c4a3cd0e29556ad7487d",
+    "executor": "0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88",
+    "executorCodeHash": "0xf62462f55af820dc8659dfd7808ee7ff42db74c3a1ed9e457fd1abe9c60bb752",
+    "executorSize": 18084
+  },
+  "simulated": {
+    "method": "eth_call (sender funded by a state override)",
+    "sender": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "out": "7355683"
+  }
+}

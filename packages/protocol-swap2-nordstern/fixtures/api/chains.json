@@ -1,0 +1,485 @@
+{
+  "note": "GET /chains, recorded 2026-12-09T13:13:24.581Z (no key, no headers).",
+  "request": {
+    "path": "/chains"
+  },
+  "answer": {
+    "status": 200,
+    "body": {
+      "1": {
+        "ChainID": "1",
+        "ChainName": "ethereum",
+        "RouterAddress": "0xa929c559E5e6537359680F39CB4E3708E1a14dd1",
+        "DefillamaName": "ethereum"
+      },
+      "10": {
+        "ChainID": "10",
+        "ChainName": "optimism",
+        "RouterAddress": "0xa575f37e869e6887564F87c07e2885e08D542C4a",
+        "DefillamaName": "optimism"
+      },
+      "14": {
+        "ChainID": "14",
+        "ChainName": "flare",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "flare"
+      },
+      "19": {
+        "ChainID": "19",
+        "ChainName": "songbird",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "songbird"
+      },
+      "30": {
+        "ChainID": "30",
+        "ChainName": "rootstock",
+        "RouterAddress": "0x63d3C7Ab37ca36A2A0A338076C163fF60c72527c",
+        "DefillamaName": "rsk"
+      },
+      "40": {
+        "ChainID": "40",
+        "ChainName": "telos",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "telos"
+      },
+      "50": {
+        "ChainID": "50",
+        "ChainName": "xdc",
+        "RouterAddress": "0x0EE6f0900990b23A2a96a6F41EB56693c9076031",
+        "DefillamaName": "xdc"
+      },
+      "56": {
+        "ChainID": "56",
+        "ChainName": "bsc",
+        "RouterAddress": "0x1a3304cBef66de00FbE1548CC4C6585aD22FbCFf",
+        "DefillamaName": "bsc"
+      },
+      "96": {
+        "ChainID": "96",
+        "ChainName": "kub",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "kub"
+      },
+      "100": {
+        "ChainID": "100",
+        "ChainName": "gnosis",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "gnosis"
+      },
+      "109": {
+        "ChainID": "109",
+        "ChainName": "shibarium",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "shibarium"
+      },
+      "130": {
+        "ChainID": "130",
+        "ChainName": "unichain",
+        "RouterAddress": "0x3FFc2315A992b01dc4B3f79C8EEa1921091Ee24f",
+        "DefillamaName": "unichain"
+      },
+      "137": {
+        "ChainID": "137",
+        "ChainName": "polygon",
+        "RouterAddress": "0x99bA7d569EA69671B399A7cC488b687515F7EC23",
+        "DefillamaName": "polygon"
+      },
+      "143": {
+        "ChainID": "143",
+        "ChainName": "monad",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "monad"
+      },
+      "146": {
+        "ChainID": "146",
+        "ChainName": "sonic",
+        "RouterAddress": "0x0a354845411CC1212cfb33Acc6A52Fcd4A80e3Ae",
+        "DefillamaName": "sonic"
+      },
+      "169": {
+        "ChainID": "169",
+        "ChainName": "mantapacific",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "manta"
+      },
+      "177": {
+        "ChainID": "177",
+        "ChainName": "hashkey",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "hsk"
+      },
+      "199": {
+        "ChainID": "199",
+        "ChainName": "bittorrent",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "bittorrent"
+      },
+      "204": {
+        "ChainID": "204",
+        "ChainName": "opbnb",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "op_bnb"
+      },
+      "223": {
+        "ChainID": "223",
+        "ChainName": "b2",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "b2"
+      },
+      "252": {
+        "ChainID": "252",
+        "ChainName": "fraxtal",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "fraxtal"
+      },
+      "288": {
+        "ChainID": "288",
+        "ChainName": "boba",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "boba"
+      },
+      "321": {
+        "ChainID": "321",
+        "ChainName": "kcc",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "kcc"
+      },
+      "360": {
+        "ChainID": "360",
+        "ChainName": "shape",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "shape"
+      },
+      "466": {
+        "ChainID": "466",
+        "ChainName": "appchain",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "appchain"
+      },
+      "480": {
+        "ChainID": "480",
+        "ChainName": "worldchain",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "worldchain"
+      },
+      "747": {
+        "ChainID": "747",
+        "ChainName": "flowevm",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "flowevm"
+      },
+      "813": {
+        "ChainID": "813",
+        "ChainName": "qitmeer",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "meer"
+      },
+      "888": {
+        "ChainID": "888",
+        "ChainName": "wanchain",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "wan"
+      },
+      "999": {
+        "ChainID": "999",
+        "ChainName": "hyperevm",
+        "RouterAddress": "0x2fF506ed9729580EF8Bf04429614beB1baE5F76D",
+        "DefillamaName": "hyperliquid"
+      },
+      "1088": {
+        "ChainID": "1088",
+        "ChainName": "metis",
+        "RouterAddress": "0x3FFc2315A992b01dc4B3f79C8EEa1921091Ee24f",
+        "DefillamaName": "metis"
+      },
+      "1111": {
+        "ChainID": "1111",
+        "ChainName": "wemix",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "wemix"
+      },
+      "1116": {
+        "ChainID": "1116",
+        "ChainName": "core",
+        "RouterAddress": "0x3FFc2315A992b01dc4B3f79C8EEa1921091Ee24f",
+        "DefillamaName": "core"
+      },
+      "1231": {
+        "ChainID": "1231",
+        "ChainName": "ultron",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "ultron"
+      },
+      "1329": {
+        "ChainID": "1329",
+        "ChainName": "seiv2",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "sei"
+      },
+      "1480": {
+        "ChainID": "1480",
+        "ChainName": "vana",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "vana"
+      },
+      "1514": {
+        "ChainID": "1514",
+        "ChainName": "story",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "sty"
+      },
+      "1672": {
+        "ChainID": "1672",
+        "ChainName": "pharos",
+        "RouterAddress": "0x2Ca37ff95caF25366eF16fc2E655b78a165D125F",
+        "DefillamaName": "pharos"
+      },
+      "1729": {
+        "ChainID": "1729",
+        "ChainName": "reya",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "reya"
+      },
+      "1868": {
+        "ChainID": "1868",
+        "ChainName": "soneium",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "soneium"
+      },
+      "2020": {
+        "ChainID": "2020",
+        "ChainName": "ronin",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "ronin"
+      },
+      "2345": {
+        "ChainID": "2345",
+        "ChainName": "goat",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "goat"
+      },
+      "2818": {
+        "ChainID": "2818",
+        "ChainName": "morphl2",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "morph"
+      },
+      "4217": {
+        "ChainID": "4217",
+        "ChainName": "tempo",
+        "RouterAddress": "0x6C51Ee632b1695F2227B7903BBA2082792426127",
+        "DefillamaName": "tempo"
+      },
+      "4337": {
+        "ChainID": "4337",
+        "ChainName": "beam",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "beam"
+      },
+      "4663": {
+        "ChainID": "4663",
+        "ChainName": "robinhood",
+        "RouterAddress": "0x603206D6105217DD972E4Ab30676A220CA393346",
+        "DefillamaName": "robinhood"
+      },
+      "5000": {
+        "ChainID": "5000",
+        "ChainName": "mantle",
+        "RouterAddress": "0x3FFc2315A992b01dc4B3f79C8EEa1921091Ee24f",
+        "DefillamaName": "mantle"
+      },
+      "7560": {
+        "ChainID": "7560",
+        "ChainName": "cyber",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "cyber"
+      },
+      "8217": {
+        "ChainID": "8217",
+        "ChainName": "kaia",
+        "RouterAddress": "0xb4FE60CD05A3e68668007Cee83DDFD9A50A45B36",
+        "DefillamaName": "kaia"
+      },
+      "8453": {
+        "ChainID": "8453",
+        "ChainName": "base",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "base"
+      },
+      "9745": {
+        "ChainID": "9745",
+        "ChainName": "plasma",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "plasma"
+      },
+      "13371": {
+        "ChainID": "13371",
+        "ChainName": "immutablezkevm",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "immutablezkevm"
+      },
+      "16661": {
+        "ChainID": "16661",
+        "ChainName": "zerog",
+        "RouterAddress": "0x9E6d21E759A7A288b80eef94E4737D313D31c13f",
+        "DefillamaName": "zerog"
+      },
+      "22776": {
+        "ChainID": "22776",
+        "ChainName": "mapprotocol",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "map"
+      },
+      "32520": {
+        "ChainID": "32520",
+        "ChainName": "bitgert",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "bitgert"
+      },
+      "33139": {
+        "ChainID": "33139",
+        "ChainName": "apechain",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "apechain"
+      },
+      "33979": {
+        "ChainID": "33979",
+        "ChainName": "funki",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "funki"
+      },
+      "34443": {
+        "ChainID": "34443",
+        "ChainName": "mode",
+        "RouterAddress": "0x3FFc2315A992b01dc4B3f79C8EEa1921091Ee24f",
+        "DefillamaName": "mode"
+      },
+      "35441": {
+        "ChainID": "35441",
+        "ChainName": "qnetwork",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "qnetwork"
+      },
+      "42161": {
+        "ChainID": "42161",
+        "ChainName": "arbitrum",
+        "RouterAddress": "0x57f96440f1b1cAD53B40A8924BD540b1279A491c",
+        "DefillamaName": "arbitrum"
+      },
+      "42170": {
+        "ChainID": "42170",
+        "ChainName": "arbitrumnova",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "arbitrum_nova"
+      },
+      "42220": {
+        "ChainID": "42220",
+        "ChainName": "celo",
+        "RouterAddress": "0x911a744ab8eccB504173fBCAbBD7C34648F2A773",
+        "DefillamaName": "celo"
+      },
+      "43111": {
+        "ChainID": "43111",
+        "ChainName": "hemi",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "hemi"
+      },
+      "43114": {
+        "ChainID": "43114",
+        "ChainName": "avalanche",
+        "RouterAddress": "0xa575f37e869e6887564F87c07e2885e08D542C4a",
+        "DefillamaName": "avax"
+      },
+      "48900": {
+        "ChainID": "48900",
+        "ChainName": "zircuit",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "zircuit"
+      },
+      "52014": {
+        "ChainID": "52014",
+        "ChainName": "electroneum",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "electroneum"
+      },
+      "57073": {
+        "ChainID": "57073",
+        "ChainName": "ink",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "ink"
+      },
+      "59144": {
+        "ChainID": "59144",
+        "ChainName": "linea",
+        "RouterAddress": "0x2fF506ed9729580EF8Bf04429614beB1baE5F76D",
+        "DefillamaName": "linea"
+      },
+      "60808": {
+        "ChainID": "60808",
+        "ChainName": "bob",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "bob"
+      },
+      "80094": {
+        "ChainID": "80094",
+        "ChainName": "bera",
+        "RouterAddress": "0x3FFc2315A992b01dc4B3f79C8EEa1921091Ee24f",
+        "DefillamaName": "berachain"
+      },
+      "88888": {
+        "ChainID": "88888",
+        "ChainName": "chilizchain",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "chz"
+      },
+      "99901": {
+        "ChainID": "99901",
+        "ChainName": "elysium",
+        "RouterAddress": "0x6af335771d1DdF7dD1501eCC89e978455Fe5c6Dd",
+        "DefillamaName": "elysium"
+      },
+      "167000": {
+        "ChainID": "167000",
+        "ChainName": "taiko",
+        "RouterAddress": "0x63d3C7Ab37ca36A2A0A338076C163fF60c72527c",
+        "DefillamaName": "taiko"
+      },
+      "200901": {
+        "ChainID": "200901",
+        "ChainName": "bitlayer",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "btr"
+      },
+      "210425": {
+        "ChainID": "210425",
+        "ChainName": "platon",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "platon"
+      },
+      "534352": {
+        "ChainID": "534352",
+        "ChainName": "scroll",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "scroll"
+      },
+      "685689": {
+        "ChainID": "685689",
+        "ChainName": "gensyn",
+        "RouterAddress": "0x9E6d21E759A7A288b80eef94E4737D313D31c13f",
+        "DefillamaName": "gensyn"
+      },
+      "747474": {
+        "ChainID": "747474",
+        "ChainName": "katana",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "katana"
+      },
+      "7777777": {
+        "ChainID": "7777777",
+        "ChainName": "zora",
+        "RouterAddress": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "DefillamaName": "zora"
+      }
+    }
+  }
+}

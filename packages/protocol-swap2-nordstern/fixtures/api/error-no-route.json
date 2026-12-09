@@ -1,0 +1,17 @@
+{
+  "note": "Nordstern GET /aggregator/14 recorded 2026-12-09T13:13:45.113Z for a throwaway recipient (no key, no headers). 422: no route for the pair and amount (Flare, FLR → USDT0, 2026-12-09).",
+  "request": {
+    "chainId": 14,
+    "src": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+    "dst": "0xe7cd86e13AC4309349F30B3435a9d337750fC82D",
+    "amount": "1500000000000000000000",
+    "recipient": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "slippage": "0.50"
+  },
+  "answer": {
+    "status": 422,
+    "body": {
+      "error": "no swap route found for the requested pair and amount"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "note": "NOT this module's: the exact approval of USDC to the router that precedes a swap — a call to the token, not to the router (public tx, read 2026-12-09)",
+  "own": [
+    "0xd0ba3e21928c061e912bf3c7e67ee9588c04e238"
+  ],
+  "tx": {
+    "chain": "eip155:8453",
+    "hash": "0xb7966dfbba56d8dc57876c70ab4fd50287efd3d979b608c772131cd12aefbf13",
+    "time": 1796735780,
+    "status": "confirmed",
+    "address": "0xd0ba3e21928c061e912bf3c7e67ee9588c04e238",
+    "from": "0xd0ba3e21928c061e912bf3c7e67ee9588c04e238",
+    "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "nativeValue": "0",
+    "transfers": [],
+    "fee": "356374756377",
+    "call": {
+      "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "selector": "0x095ea7b3",
+      "data": "0x095ea7b3000000000000000000000000c87de04e2ec1f4282dff2933a2d58199f688fc3d0000000000000000000000000000000000000000000000000000000000c65d40"
+    },
+    "block": "67727023"
+  },
+  "expect": {
+    "kind": "contract"
+  }
+}

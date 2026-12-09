@@ -1,0 +1,17 @@
+{
+  "note": "Nordstern GET /aggregator/8453 recorded 2026-12-09T13:13:49.917Z for a throwaway recipient (no key, no headers). 400: an invalid parameter.",
+  "request": {
+    "chainId": 8453,
+    "src": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+    "dst": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "amount": "0",
+    "recipient": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "slippage": "0.50"
+  },
+  "answer": {
+    "status": 400,
+    "body": {
+      "error": "amount must be positive"
+    }
+  }
+}

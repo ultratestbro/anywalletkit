@@ -1,0 +1,52 @@
+{
+  "note": "Nordstern GET /aggregator/8453 recorded 2026-12-09T13:13:42.711Z for a throwaway recipient (no key, no headers). A 200 answer WITH an integrator fee (0.5 %, recipient the dead address). The module asks for no fee and must refuse an answer that carries one.",
+  "request": {
+    "chainId": 8453,
+    "src": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+    "dst": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "amount": "10000000000000000",
+    "recipient": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "slippage": "0.50",
+    "convenienceFee": "0.5",
+    "convenienceFeeRecipient": "0x000000000000000000000000000000000000dEaD"
+  },
+  "answer": {
+    "status": 200,
+    "body": {
+      "convenienceFee": 0.5,
+      "convenienceFeeAmount": "73670",
+      "convenienceFeeRecipient": "0x000000000000000000000000000000000000dEaD",
+      "dst": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "fromAmount": "10000000000000000",
+      "gasEstimate": "168780",
+      "minToAmount": "14587207",
+      "simulationBlock": 68158236,
+      "src": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+      "swaps": [
+        {
+          "amountIn": "10000000000000000",
+          "amountOut": "14734179",
+          "gasUnits": 168780,
+          "hops": 1,
+          "route": [
+            {
+              "amountIn": "10000000000000000",
+              "amountOut": "14734179",
+              "direction": "0_1",
+              "pool": "0x72AB388E2E2F6FaceF59E3C3FA2C4E29011c2D38",
+              "tokenIn": "0x4200000000000000000000000000000000000006",
+              "tokenOut": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "type": "uniswap_v3"
+            }
+          ]
+        }
+      ],
+      "toAmount": "14660509",
+      "tx": {
+        "data": "0x3f0bde254c7b939e398d2c31b0757d009222de99c6e461d3de150000000000000000002386f26fc1000000000000000000000000000000de954708939e398d2c31b0757d009222de99c6e461d3de15624a2afc5e24f4780d49cb5dc79515b49e1f8fa2eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee833589fcd6edb6e08f4c7c32d4f71b54bda02913420000000000000000000000000000000000000672ab388e2e2f6facef59e3c3fa2c4e29011c2d382bfd1fc5e25a8f55c2e849492ad7966ea8a0dd9e000000000000000000000000000000000000dead7404460504f900e0d363db030673030600417303070106710301ff",
+        "to": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+        "value": "10000000000000000"
+      }
+    }
+  }
+}

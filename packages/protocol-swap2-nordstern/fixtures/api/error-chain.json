@@ -1,0 +1,15 @@
+{
+  "note": "Nordstern GET /aggregator/5042 recorded 2026-12-09T13:13:51.119Z for a throwaway recipient (no key, no headers). 404: a chain Nordstern does not serve (Arc); the body is not JSON.",
+  "request": {
+    "chainId": 5042,
+    "src": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+    "dst": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "amount": "1",
+    "recipient": "0x624A2aFC5E24F4780d49cB5DC79515B49e1f8Fa2",
+    "slippage": "0.50"
+  },
+  "answer": {
+    "status": 404,
+    "text": ""
+  }
+}
