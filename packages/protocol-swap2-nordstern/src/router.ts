@@ -25,7 +25,7 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 
 /** Bytes of the fixed header, selector included: 4 + 2 + 20 + 16 + 16 + 1 + 20 + 20 + 20 + 20. */
 export const NORDSTERN_HEADER_BYTES = 139;
-/** At most this much calldata is accepted (the largest split route recorded was under 3 KB). */
+/** At most this much calldata is accepted (the largest route recorded, 24 legs, is 2,339 bytes). */
 export const NORDSTERN_MAX_CALLDATA_BYTES = 64 * 1024;
 /** `amountIn` and `minAmountOut` are uint128 in the header. */
 const UINT128_MAX = (1n << 128n) - 1n;
@@ -43,7 +43,7 @@ export interface NordsternHeader {
   executor: string;
   amountIn: bigint;
   minAmountOut: bigint;
-  /** Byte 58, which the router does not read (the executor does; 0x06–0x0a in the recordings). */
+  /** Byte 58, which the router does not read (the executor does; 0x06 to 0x26 in the recordings, growing with the route). */
   skipped: number;
   /** Where the router sends an ERC-20 input first: the executor, or a pool. For a native input the router requires the executor. */
   firstTokenReceiver: string;
