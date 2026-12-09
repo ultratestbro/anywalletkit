@@ -1,0 +1,41 @@
+{
+  "name": "@anywalletkit/protocol-swap2-nordstern",
+  "type": "swap2",
+  "chains": [
+    "eip155:1",
+    "eip155:10",
+    "eip155:100",
+    "eip155:130",
+    "eip155:1329",
+    "eip155:137",
+    "eip155:14",
+    "eip155:143",
+    "eip155:146",
+    "eip155:2818",
+    "eip155:42161",
+    "eip155:42220",
+    "eip155:43114",
+    "eip155:4663",
+    "eip155:480",
+    "eip155:5000",
+    "eip155:534352",
+    "eip155:56",
+    "eip155:57073",
+    "eip155:59144",
+    "eip155:747474",
+    "eip155:80094",
+    "eip155:8453",
+    "eip155:9745",
+    "eip155:999",
+    "eip155:99901"
+  ],
+  "tier": "core",
+  "maintainers": [
+    "@ultratestbro"
+  ],
+  "conformance": "0.x",
+  "repo": "https://github.com/ultratestbro/anywalletkit",
+  "path": "packages/protocol-swap2-nordstern",
+  "description": "Nordstern (nordstern.finance) same-chain swaps: keyless API, settled through Nordstern's ownerless router only; the packed calldata header decoded and held to the request (router, selector, amount, tokens, recipient, minimum, value), the router's code hash and the executor's code read on-chain, the swap simulated before signing. No integrator fee; off until enabled.",
+  "addedAt": "2026-12-09"
+}
