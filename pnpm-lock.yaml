@@ -337,6 +337,9 @@ importers:
       '@anywalletkit/protocol-swap2-near-intents':
         specifier: workspace:*
         version: link:../../packages/protocol-swap2-near-intents
+      '@anywalletkit/protocol-swap2-nordstern':
+        specifier: workspace:*
+        version: link:../../packages/protocol-swap2-nordstern
       '@anywalletkit/protocol-swap2-omniston':
         specifier: workspace:*
         version: link:../../packages/protocol-swap2-omniston

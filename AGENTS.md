@@ -11,7 +11,7 @@ per-package `README.md` (shipped inside each npm package). Do not invent APIs.
 
 An open multichain wallet SDK in TypeScript. One seed (or an external signer) gives accounts on
 EVM (30+ networks), Solana, TON, Tron, Bitcoin, NEAR and Zcash. Protocol modules add swaps and
-bridges (one router over 20 venues), staking, lending, prediction markets, approvals, history and names. React Native
+bridges (one router over 21 venues), staking, lending, prediction markets, approvals, history and names. React Native
 (Hermes) is the primary target; Node ≥ 20 works without polyfills. ESM + CJS, types included.
 
 All packages are `@anywalletkit/*` **on npm** (https://www.npmjs.com/org/anywalletkit), published from
@@ -34,7 +34,7 @@ into the app; never install from GitHub.
 | Seed on the phone (Face ID / passcode) | `secure-storage-react-native` (Expo module: dev build, not Expo Go) |
 | Encrypted backup file / iCloud backup | `seed-vault`, `backup-cloud` |
 | Hermes polyfills | `runtime-hermes` |
-| Swaps and bridges | `protocol-swap2-router` + providers: `protocol-swap2-{lifi,near-intents,thorchain,chainflip,cctp,usdt0,stargate,uniswap,balancer,curve,cow,wrap,jupiter,omniston,fynd,relay,symbiosis,0x,across,kyberswap,layerswap}`; engine/types in `protocol-swap2-core`; token catalog `swap2-assets` |
+| Swaps and bridges | `protocol-swap2-router` + providers: `protocol-swap2-{lifi,near-intents,thorchain,chainflip,cctp,usdt0,stargate,uniswap,balancer,curve,cow,wrap,jupiter,omniston,fynd,relay,symbiosis,0x,across,kyberswap,layerswap,nordstern}`; engine/types in `protocol-swap2-core`; token catalog `swap2-assets` |
 | Earn | `protocol-staking-{lido-evm,ssv-evm,tonstakers-ton,spl-stake-pool-solana,native-solana,native-monad,native-near,liquid-near}`, `protocol-lending-{aave-evm,morpho-evm,mellow-evm,kamino-solana,curve-evm,lido-evm}` |
 | Prediction markets | `protocol-prediction-trueo-evm` (Trueo, Base) |
 | Safety and data | `tx-preview-evm`, `tx-preview-solana`, `shutter`, `protocol-approvals-evm`, `history-evm`, `names-ens`, `networks`, `tokens` |
@@ -314,6 +314,15 @@ const { status, transactions } = await swaps.getSwap2Status(id)   // poll every 
   the swap (unfunded swaps expire after 6 h); the swap record is read back and held to the request before the build and
   before the signature. Layerswap holds the funds until it pays out or refunds the source address. Behind a backend:
   `remoteProvider({ name: 'layerswap', baseUrl, ...layerswapPins })`.
+- Nordstern (`nordsternProvider({ enabled: true, rpcUrls, referer? })`, **off by default**, no key): same-chain exact-input
+  swaps on 26 EVM chains from Nordstern's API, through its ownerless router (pinned per chain by address and code hash).
+  The packed calldata header is held to the request on the device (router, `IceCreamSwap()` selector, amount, tokens,
+  recipient, minimum, value), the router's code hash and the executor's code are read over `rpcUrls`, and the swap is
+  simulated before any approval and again before signing; refusals are `NordsternRefusal` with a `code` and a reason.
+  No fee is ever sent, and an answer with a fee field is refused. The executor is closed-source and named by the API per
+  quote, and Nordstern keeps output above the quote: judge its price against other providers (run it in the router, or
+  pass `minAmountOut`). `referer` is sent as the `Referer` header only when set. Behind a backend:
+  `remoteProvider({ name: 'nordstern', baseUrl, ...nordsternRemotePins({ rpcUrls }) })`.
 - 0x (`zeroExProvider({ apiKey, rpcUrls })` on your server, `zeroExRemoteProvider({ baseUrl, rpcUrls })` in the app;
   conventional env names `ZEROEX_ENABLED` / `ZEROEX_API_KEY`): same-chain exact-input swaps on Ethereum, Base,
   Arbitrum, Optimism, Polygon, Avalanche, BNB Smart Chain and Monad (in the default table since 0.2.0: drop a

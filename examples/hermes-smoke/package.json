@@ -45,6 +45,7 @@
     "@anywalletkit/protocol-swap2-layerzero": "workspace:*",
     "@anywalletkit/protocol-swap2-lifi": "workspace:*",
     "@anywalletkit/protocol-swap2-near-intents": "workspace:*",
+    "@anywalletkit/protocol-swap2-nordstern": "workspace:*",
     "@anywalletkit/protocol-swap2-omniston": "workspace:*",
     "@anywalletkit/protocol-swap2-relay": "workspace:*",
     "@anywalletkit/protocol-swap2-router": "workspace:*",

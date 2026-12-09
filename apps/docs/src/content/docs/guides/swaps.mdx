@@ -55,6 +55,7 @@ app, and each provider also works on its own without the router.
 | `layerswap` | Solver bridge (Layerswap) | From 45 EVM chains, Solana, TON, Tron and Bitcoin to any chain Layerswap serves — USDT between TON, Tron and EVM chains, BTC into WBTC, USDC between EVM chains and Solana; every swap read back and its deposit checked on the device; no key needed ([below](#layerswap)) |
 | `zeroex` | EVM aggregator (0x Swap API v2) | Same-chain swaps on Ethereum, Base, Arbitrum, Optimism, Polygon, Avalanche, BNB Smart Chain and Monad through Permit2 and the 0x Settler; needs a 0x API key on your backend, and an RPC for the chain ([below](#0x)) |
 | `kyberswap` | EVM aggregator (KyberSwap) | Same-chain swaps on 18 EVM chains through MetaAggregationRouterV2, no integrator fee; keyless or an API key on your backend; the calldata is checked on the device and simulated before any approval ([below](#kyberswap)) |
+| `nordstern` | EVM aggregator (Nordstern) | Same-chain swaps on 26 EVM chains through Nordstern's ownerless router, keyless, no integrator fee; off until `enabled`; the calldata header, the router's code hash and a simulation are checked on the device ([below](#nordstern)) |
 | `oneinch` | EVM aggregator (1inch Classic) | Same-chain swaps on fifteen EVM chains (Ethereum, Base, BNB Chain, Polygon, Arbitrum, Optimism, Gnosis, Linea, Avalanche, Sonic, Unichain, Monad, HyperEVM, Arc and Robinhood Chain) through Aggregation Router V6; API key on your backend; the calldata is checked on the device and simulated before it is signed; 1inch's fee is its own line |
 | `oneinch_fusion` | Gasless orders (1inch Fusion) | The same fifteen chains; an ERC-20 input, one signature, a resolver fills the order and pays the gas; the order is built and checked on the device; API key on your backend |
 | `uniswapx` | Gasless orders (UniswapX) | Ethereum, Base, Arbitrum, BNB Chain, Robinhood Chain, Avalanche and Arc; an ERC-20 input, one Permit2 signature, a filler pays the gas; on Arc the output is an ERC-20 too (its native coin is USDC: ask for `0x3600…0000`); the Trading API quotes an order only above about 300 to 400 USD of input, smaller swaps get no route from it; API key on your backend |
@@ -406,6 +407,39 @@ const kyber = kyberswapProvider({ apiKey: process.env.KYBERSWAP_API_KEY, rpcUrls
   order that no longer fills is refused as `quote_expired` before signing. Checks are unchanged. For an app
   with an approval before the swap, use `limitOrders: 'include'` and leave RFQ out; the package README has the
   measurements.
+
+### Nordstern
+
+`@anywalletkit/protocol-swap2-nordstern` routes a same-chain swap through [Nordstern](https://nordstern.finance)'s
+keyless API on 26 EVM chains and settles it through Nordstern's router. No integrator fee is ever asked for. The
+provider is **off until `enabled: true`**.
+
+```ts
+import { nordsternProvider } from '@anywalletkit/protocol-swap2-nordstern'
+
+const nordstern = nordsternProvider({
+  enabled: true,
+  rpcUrls: { 8453: ['https://base.example/rpc'] },
+  referer: 'https://your-wallet.example', // optional: sent as the Referer header, never invented
+})
+// Behind your server: remoteProvider({ name: 'nordstern', baseUrl, ...nordsternRemotePins({ rpcUrls }) })
+```
+
+- **What the chain guarantees.** The router is pinned per chain by address and by the hash of its code: 60 lines,
+  no owner, no proxy. It pulls the input from the sender only and reverts unless the recipient gained the minimum
+  the calldata names.
+- **What the device checks.** The calldata's packed header is held to the request before any approval: the pinned
+  router, the `IceCreamSwap()` selector, the amount, both tokens, the recipient, a minimum within your slippage and
+  at or above your floor, and the value. The router's code hash and the executor's code are read over `rpcUrls`.
+  Every refusal is a `NordsternRefusal` with a `code` (the check) and a refusal reason.
+- **Simulated first.** A native input is simulated with a funded sender. A token input's approval and swap run as
+  one simulated block before any approval is sent. Everything runs again right before signing.
+- **What it cannot check.** The executor that runs the route is closed-source and named by the API for each quote,
+  and there is no published audit. The module cannot tell whether the quoted output is a fair price, and Nordstern
+  keeps output above the quote. Run it in the router next to other providers, or pass `minAmountOut` from a source
+  you trust. The package README lists this in full.
+- **Referer.** Nordstern asks callers to name themselves in the `Referer` header and limits those without one more
+  tightly. Set `referer` to your own URL if you want that; the module sends nothing by default.
 
 ### CoW Protocol
 

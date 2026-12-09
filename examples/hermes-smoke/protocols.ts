@@ -41,6 +41,12 @@ import { FYND_PREVIOUS_ROUTERS } from '@anywalletkit/protocol-swap2-fynd/activit
 import { kyberswapProvider } from '@anywalletkit/protocol-swap2-kyberswap/provider'
 import { KyberswapSwap2Protocol } from '@anywalletkit/protocol-swap2-kyberswap/protocol'
 import { KYBER_EXECUTOR, KYBER_NATIVE, KYBER_ROUTER_ABI, KYBER_ROUTER_V2, KYBER_ROUTER_V3, checkKyberTransaction, kyberMinimum } from '@anywalletkit/protocol-swap2-kyberswap/router'
+import { nordsternProvider, readNordsternAnswer } from '@anywalletkit/protocol-swap2-nordstern/provider'
+import { NordsternSwap2Protocol } from '@anywalletkit/protocol-swap2-nordstern/protocol'
+import { NordsternRefusal, checkNordsternTransaction, decodeNordsternHeader, nordsternMinimum } from '@anywalletkit/protocol-swap2-nordstern/router'
+import { NORDSTERN_CHAINS, NORDSTERN_ROUTER_BUILDS } from '@anywalletkit/protocol-swap2-nordstern/pins'
+import nordsternSale from '../../packages/protocol-swap2-nordstern/fixtures/quotes/ethereum-usdt-eth.json'
+import nordsternRouterB from '../../packages/protocol-swap2-nordstern/fixtures/router-code/B.json'
 import { zeroExProvider } from '@anywalletkit/protocol-swap2-0x/provider'
 import { ZeroExSwap2Protocol } from '@anywalletkit/protocol-swap2-0x/protocol'
 import { UNISWAPX_REACTORS, uniswapXOrderHash, uniswapXProvider } from '@anywalletkit/protocol-swap2-uniswapx/provider'
@@ -184,7 +190,7 @@ export async function smokeProtocols(check: Check): Promise<void> {
   // TON is a hand-suspended 1Click corridor (HOT bridge dark since 2026-10-16) and LI.FI has no Bitcoin, so
   // Bitcoin can only have come from the near-intents provider.
   check('router: capabilities come from the passed providers', chains.includes('eip155:1') && chains.includes('bitcoin:mainnet'), chains.join(','))
-  for (const [name, P] of [['near-intents', NearIntentsSwap2Protocol], ['lifi', LifiSwap2Protocol], ['thorchain', ThorchainSwap2Protocol], ['omniston', OmnistonSwap2Protocol], ['cctp', CctpSwap2Protocol], ['usdt0', Usdt0Swap2Protocol], ['chainflip', ChainflipSwap2Protocol], ['symbiosis', SymbiosisSwap2Protocol], ['jupiter', JupiterSwap2Protocol], ['fynd', FyndSwap2Protocol], ['kyberswap', KyberswapSwap2Protocol], ['zeroex', ZeroExSwap2Protocol], ['oneinch', OneInchSwap2Protocol]] as const) {
+  for (const [name, P] of [['near-intents', NearIntentsSwap2Protocol], ['lifi', LifiSwap2Protocol], ['thorchain', ThorchainSwap2Protocol], ['omniston', OmnistonSwap2Protocol], ['cctp', CctpSwap2Protocol], ['usdt0', Usdt0Swap2Protocol], ['chainflip', ChainflipSwap2Protocol], ['symbiosis', SymbiosisSwap2Protocol], ['jupiter', JupiterSwap2Protocol], ['fynd', FyndSwap2Protocol], ['kyberswap', KyberswapSwap2Protocol], ['zeroex', ZeroExSwap2Protocol], ['oneinch', OneInchSwap2Protocol], ['nordstern', NordsternSwap2Protocol]] as const) {
     const p = new (P as never as new (a: unknown, c: unknown) => { getSupportedChains(): Promise<unknown>; quoteSwap2(o: unknown): Promise<unknown> })(evm, swap2Cfg)
     check(`${name}: constructs`, typeof p.quoteSwap2 === 'function')
     await tolerates(check, `${name}: getSupportedChains`, () => p.getSupportedChains())
@@ -536,6 +542,36 @@ export async function smokeProtocols(check: Check): Promise<void> {
     check('kyberswap: refuses router V3 and swapGeneric', /V3 not supported/.test(refusedBy(enc(desc), KYBER_ROUTER_V3)) && /swapGeneric/.test(refusedBy(`0x59e50fed${enc(desc).slice(10)}`)))
     check('kyberswap: native input needs an empty split and value = amount; Arc native refused', /must not split/.test(refusedBy(enc({ ...desc, srcToken: KYBER_NATIVE }), KYBER_ROUTER_V2, { tokenIn: '0x0000000000000000000000000000000000000000' }, 10n ** 9n))
       && /native coin on Arc/.test(refusedBy(enc(desc), KYBER_ROUTER_V2, { chainId: 5042, tokenOut: '0x0000000000000000000000000000000000000000' })))
+  }
+  {
+    // Nordstern: the packed IceCreamSwap() header of a REAL recorded answer (Ethereum, USDT → ETH) read under Hermes —
+    // 128-bit amounts as bigint from hex, addresses checksummed — and held to the request; the pinned build's code hash
+    // (keccak over 1,305 bytes); the API's rounding of the minimum on bigints.
+    const off = nordsternProvider({}), nordstern = nordsternProvider({ enabled: true })
+    const weth = '0x4200000000000000000000000000000000000006'
+    check('nordstern: off until enabled; same-chain on pinned chains, never native ↔ wrapped, no native coin on Celo', !off.enabled() && nordstern.enabled() && nordstern.ownGasEstimate === true
+      && nordstern.supportsRoute({ chain: 'eip155:8453', token: 'USDC' }, { chain: 'eip155:8453', token: weth }) && nordstern.supportsChain!('eip155:747474')
+      && !nordstern.supportsRoute({ chain: 'eip155:8453', token: 'USDC' }, { chain: 'eip155:1', token: 'USDC' }) && !nordstern.supportsRoute({ chain: 'eip155:8453', token: 'ETH' }, { chain: 'eip155:8453', token: weth })
+      && !nordstern.supportsRoute({ chain: 'eip155:42220', token: 'USDC' }, { chain: 'eip155:42220', token: '0x0000000000000000000000000000000000000000' }))
+    check('nordstern: the recorded router code hashes to the pinned build (keccak under Hermes)', keccak256(nordsternRouterB.code as `0x${string}`) === NORDSTERN_ROUTER_BUILDS.B.codeHash && NORDSTERN_CHAINS[1]!.build === 'B')
+    const rec = nordsternSale as unknown as { request: { src: string; amount: string; recipient: string }; answer: { body: Record<string, unknown> & { toAmount: string; minToAmount: string } } }
+    const zero = '0x0000000000000000000000000000000000000000'
+    const amountIn = BigInt(rec.request.amount)
+    const answer = readNordsternAnswer(rec.answer.body, { tokenIn: rec.request.src, tokenOut: zero, amountIn })
+    const header = decodeNordsternHeader(answer.tx.data)
+    check('nordstern: reads the header of a real answer (amounts as bigint, the recipient, the native sentinel)', header.amountIn === amountIn && header.minAmountOut === BigInt(rec.answer.body.minToAmount)
+      && header.recipient === rec.request.recipient && header.tokenIn === rec.request.src && header.tokenOut === '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' && header.firstTokenReceiver === header.executor)
+    check('nordstern: the minimum is ceil(toAmount × (10000 − bps) / 10000) on bigints', nordsternMinimum(answer.toAmount, 50) === answer.minToAmount && nordsternMinimum(14_696_355n, 50) === 14_622_874n && nordsternMinimum((1n << 127n) + 1n, 1) === ((1n << 127n) + 1n) * 9_999n / 10_000n + 1n)
+    const expected = { chainId: 1, tokenIn: rec.request.src, tokenOut: zero, amountIn, recipient: rec.request.recipient, slippageMinimum: nordsternMinimum(answer.toAmount, 50), minToAmount: answer.minToAmount }
+    const codeOf = (over: Partial<typeof expected>, tx: Partial<typeof answer.tx> = {}) => { try { checkNordsternTransaction({ ...answer.tx, ...tx }, { ...expected, ...over }); return '' } catch (e) { return e instanceof NordsternRefusal ? e.code : 'x' } }
+    check('nordstern: the real answer passes the header check for its request', codeOf({}) === '')
+    check('nordstern: refuses another recipient, amount, token, router, selector, a value on a token sale and a higher floor — each by its own code',
+      codeOf({ recipient: '0x1111111111111111111111111111111111111111' }) === 'recipient' && codeOf({ amountIn: amountIn + 1n }) === 'amount-in' && codeOf({ tokenOut: weth }) === 'token-out'
+      && codeOf({ chainId: 8453 }) === 'router-mismatch' && codeOf({}, { data: `0xdeadbeef${answer.tx.data.slice(10)}` }) === 'selector' && codeOf({}, { value: 1n }) === 'token-value'
+      && codeOf({ floor: answer.minToAmount + 1n }) === 'minimum-floor' && codeOf({ slippageMinimum: answer.minToAmount + 1n }) === 'minimum-slippage')
+    let feeRefused = false
+    try { readNordsternAnswer({ ...rec.answer.body, convenienceFee: 0.5 }, { tokenIn: rec.request.src, tokenOut: zero, amountIn }) } catch (e) { feeRefused = e instanceof NordsternRefusal && e.code === 'fee-field' }
+    check('nordstern: an answer with a fee field is refused', feeRefused)
   }
   {
     // UniswapX: the key refused under Hermes; the SDK's V2 / V3 orders decoded, re-hashed (order hash and the
