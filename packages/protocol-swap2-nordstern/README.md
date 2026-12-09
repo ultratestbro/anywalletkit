@@ -7,7 +7,7 @@ Ink, Morph, Katana, Flare, Robinhood Chain and Elysium.
 
 No key. No integrator fee is ever asked for, and an answer that carries one is refused.
 
-**Status: off until `enabled: true`.** Every chain was checked read-only on 2026-12-09 (pins on chain, 51 live swaps
+**Status: off until `enabled: true`.** Every chain was checked read-only on 2026-12-09 (pins on chain, 50 live swaps
 simulated for throwaway addresses); no swap has been sent with funds yet. Read [What this module trusts](#what-this-module-trusts)
 before you turn it on.
 
@@ -262,7 +262,8 @@ All read-only: nothing is signed or sent, no key, no `Referer`, throwaway addres
   - **It proves**, for one small swap each way per chain at the time of the run: the pins still hold on chain; the
     API's answer passes every check of the module; the swap would execute at the latest block for an account that
     holds the input, paying the named recipient at least the minimum and within a few basis points of the quote
-    (2026-12-09: 26 chains, 51 swaps, −2.5 to +1.3 bps).
+    (2026-12-09, three full runs: 26 chains, 50 swaps each — 24 native-in, 26 token sales — from 4.5 bps under the
+    quote to 1.3 bps over it).
   - **It does not prove**: that the quote is a fair price; that other tokens, sizes or routes behave the same; that a
     transaction sent later lands (a moved price, a stale oracle pool, gas); that tomorrow's executor is today's; or
     anything about a real wallet's signature, nonce or approval transaction. The RPCs that ran the simulations are
