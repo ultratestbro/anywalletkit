@@ -1,6 +1,6 @@
 {
   "name": "@anywalletkit/protocol-swap2-nordstern",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Nordstern (nordstern.finance) same-chain swaps for Any Wallet Kit: exact-input routes from Nordstern's keyless API on 26 EVM chains, settled through its ownerless router, with the packed calldata header decoded and held to the request, the router's code hash checked and the swap simulated before signing.",
   "license": "Apache-2.0",
   "homepage": "https://docs.anywallet.tech",
