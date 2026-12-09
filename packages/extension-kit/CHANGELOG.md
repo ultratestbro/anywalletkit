@@ -1,5 +1,19 @@
 # @anywalletkit/extension-kit
 
+## 0.9.2
+
+### Patch Changes
+
+- Updated dependencies [9f4c120]
+  - @anywalletkit/core@0.12.0
+  - @anywalletkit/bunker@0.1.1
+  - @anywalletkit/keyring@0.4.1
+  - @anywalletkit/kit@0.9.5
+  - @anywalletkit/protocol-swap2-core@0.21.1
+  - @anywalletkit/swap2-assets@0.3.0
+  - @anywalletkit/wallet-evm@0.9.2
+  - @anywalletkit/wallet-ton@0.8.5
+
 ## 0.9.1
 
 ### Patch Changes

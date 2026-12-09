@@ -1,6 +1,6 @@
 {
   "name": "@anywalletkit/conformance",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Conformance suites and golden vectors every Any Wallet Kit chain and protocol module must pass.",
   "keywords": [
     "anywalletkit"

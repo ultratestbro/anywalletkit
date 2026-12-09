@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-staking-lido-evm
 
+## 0.3.15
+
+### Patch Changes
+
+- Updated dependencies [9f4c120]
+  - @anywalletkit/core@0.12.0
+
 ## 0.3.14
 
 ### Patch Changes

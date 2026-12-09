@@ -10,7 +10,7 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
-## 2026-12-08: prediction markets, starting with Trueo on Base
+## 2026-12-09: prediction markets, starting with Trueo on Base
 
 Nothing to change in an existing app. `@anywalletkit/core` has a new protocol type and there is one new package.
 

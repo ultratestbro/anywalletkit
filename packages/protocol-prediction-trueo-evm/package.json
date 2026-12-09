@@ -1,6 +1,6 @@
 {
   "name": "@anywalletkit/protocol-prediction-trueo-evm",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Trueo (trueo.com) for @anywalletkit/wallet-evm accounts: on-chain binary prediction markets on Base as a PredictionProtocol. Buy and sell YES / NO shares through the pinned Uniswap v4 Universal Router (Permit2, exact input, minimum from Uniswap's quoter), split and merge complete sets on the market, redeem after the result, and USDC to TYD on the collateral vault. Every address is pinned; a market is used only when the pinned manager lists it and its code is the clone of a pinned implementation.",
   "license": "Apache-2.0",
   "homepage": "https://docs.anywallet.tech",

@@ -1,5 +1,13 @@
 # @anywalletkit/tokens
 
+## 0.2.8
+
+### Patch Changes
+
+- Updated dependencies [9f4c120]
+  - @anywalletkit/core@0.12.0
+  - @anywalletkit/swap2-assets@0.3.0
+
 ## 0.2.7
 
 ### Patch Changes

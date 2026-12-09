@@ -1,5 +1,13 @@
 # @anywalletkit/protocol-staking-native-near
 
+## 0.2.5
+
+### Patch Changes
+
+- Updated dependencies [9f4c120]
+  - @anywalletkit/core@0.12.0
+  - @anywalletkit/wallet-near@0.4.6
+
 ## 0.2.4
 
 ### Patch Changes

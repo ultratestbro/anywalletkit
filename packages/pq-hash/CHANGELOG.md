@@ -1,5 +1,12 @@
 # @anywalletkit/pq-hash
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [9f4c120]
+  - @anywalletkit/core@0.12.0
+
 ## 0.1.0
 
 ### Minor Changes

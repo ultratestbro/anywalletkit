@@ -1,5 +1,12 @@
 # @anywalletkit/wallet-tron
 
+## 0.6.7
+
+### Patch Changes
+
+- Updated dependencies [9f4c120]
+  - @anywalletkit/core@0.12.0
+
 ## 0.6.6
 
 ### Patch Changes

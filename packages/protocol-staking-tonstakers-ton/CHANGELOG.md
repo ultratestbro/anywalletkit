@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-staking-tonstakers-ton
 
+## 0.3.5
+
+### Patch Changes
+
+- Updated dependencies [9f4c120]
+  - @anywalletkit/core@0.12.0
+
 ## 0.3.4
 
 ### Patch Changes

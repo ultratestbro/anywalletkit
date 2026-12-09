@@ -1,6 +1,6 @@
 {
   "name": "@anywalletkit/pq-hash",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Hash-based post-quantum signatures for Any Wallet Kit: leanSPHINCS (Lean Ethereum, Keccak-256 only) in TypeScript, checked against the EthLib reference vectors; a PqSigner that verifies every signature before releasing it; key derivation from the existing BIP-39 seed; the digest and commitment helpers of RFC 0001. EXPERIMENTAL and unaudited: testnets only.",
   "license": "Apache-2.0",
   "homepage": "https://docs.anywallet.tech",

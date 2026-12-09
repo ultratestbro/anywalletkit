@@ -1,6 +1,6 @@
 {
   "name": "@anywalletkit/pq-hash-react-native",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Native leanSPHINCS key generation and signing for React Native wallets on Any Wallet Kit: one portable C file (Keccak-f[1600] and the scheme) behind an Expo module, because the pure-TypeScript signer takes tens of seconds on Hermes. A PqSigner whose every native signature is verified in TypeScript by @anywalletkit/pq-hash before it is released. EXPERIMENTAL and unaudited: testnets only.",
   "license": "Apache-2.0",
   "homepage": "https://docs.anywallet.tech",

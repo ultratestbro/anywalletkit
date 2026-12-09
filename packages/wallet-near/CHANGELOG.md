@@ -1,5 +1,12 @@
 # @anywalletkit/wallet-near
 
+## 0.4.6
+
+### Patch Changes
+
+- Updated dependencies [9f4c120]
+  - @anywalletkit/core@0.12.0
+
 ## 0.4.5
 
 ### Patch Changes

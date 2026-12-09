@@ -1,5 +1,14 @@
 # @anywalletkit/protocol-swap2-omniston
 
+## 0.5.19
+
+### Patch Changes
+
+- Updated dependencies [9f4c120]
+  - @anywalletkit/core@0.12.0
+  - @anywalletkit/protocol-swap2-core@0.21.1
+  - @anywalletkit/swap2-assets@0.3.0
+
 ## 0.5.18
 
 ### Patch Changes

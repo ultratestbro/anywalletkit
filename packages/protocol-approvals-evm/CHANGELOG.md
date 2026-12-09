@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-approvals-evm
 
+## 0.6.4
+
+### Patch Changes
+
+- Updated dependencies [9f4c120]
+  - @anywalletkit/core@0.12.0
+
 ## 0.6.3
 
 ### Patch Changes
