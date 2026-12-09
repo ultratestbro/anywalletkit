@@ -1,6 +1,6 @@
 {
   "name": "@anywalletkit/protocol-lending-lido-evm",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Lido Lend (lend.lido.fi) for @anywalletkit/wallet-evm accounts: the WETH / wstETH market on Ethereum as a LendingProtocol. Lend WETH through the market's ERC-4626 vault, borrow WETH against wstETH on the core, and exit through the vault's fallback path when liquidity is short. Every address is pinned and checked on chain (EIP-1967 implementation slots, code hashes, wiring); the controller's rules (delayed collateral activation, dust, bans, freeze, pause, supply cap) are checked before anything is approved, and every write is proven with eth_call first.",
   "license": "Apache-2.0",
   "homepage": "https://docs.anywallet.tech",
