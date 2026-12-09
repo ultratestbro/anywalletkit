@@ -145,11 +145,25 @@ export function nordsternOnChain(rpcUrls: NordsternRpcUrls | undefined) {
     const approve = (n: bigint) => ({from: sender, to: token, data: encodeFunctionData({abi: ERC20, functionName: "approve", args: [router as Hex, n]})});
     // A token that refuses to change a non-zero allowance (USDT) is reset first, as the wallet's own approval does.
     const calls = [...(allowance > 0n ? [approve(0n)] : []), approve(amount), {from: sender, to: router, data, value: "0x0"}];
+    // The simulated block is the next one, one second after the head — not a node's default of twelve: a route through
+    // an oracle-priced pool (metric_pmm_v2) runs only while its price is seconds old, and reverted in a block dated
+    // 12 s on although the same call ran at the head (Arbitrum and Base, 2026-12-09).
+    const simulate = async (): Promise<unknown> => {
+      const head = (await rpc(chainId, "eth_getBlockByNumber", ["latest", false]).catch(() => null)) as {timestamp?: unknown} | null;
+      const time = word(head?.timestamp);
+      return rpc(chainId, "eth_simulateV1", [{blockStateCalls: [{...(time !== null ? {blockOverrides: {time: hex(time + 1n)}} : {}), calls}], validation: false}, "latest"]);
+    };
     let result: unknown;
     try {
-      result = await rpc(chainId, "eth_simulateV1", [{blockStateCalls: [{calls}], validation: false}, "latest"]);
-    } catch {
-      return null;
+      result = await simulate();
+    } catch (e) {
+      // -38021: the head moved past the time just read ("block timestamps must be in order"); asked once more.
+      if (!(e instanceof Error) || !/-38021/.test(e.message)) return null;
+      try {
+        result = await simulate();
+      } catch {
+        return null;
+      }
     }
     type Call = {status?: unknown; returnData?: unknown; error?: {message?: unknown; data?: unknown}};
     const ran = (Array.isArray(result) ? (result[0] as {calls?: Call[]} | undefined)?.calls : undefined) ?? [];

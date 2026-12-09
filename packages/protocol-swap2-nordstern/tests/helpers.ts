@@ -88,7 +88,9 @@ export interface Stub {
   allowance?: bigint;
   nativeBalance?: bigint;
   /** eth_simulateV1 (approval + swap in one block): the swap's outcome, an approval that fails, or no such method. */
-  simulate?: "ok" | "revert-min" | "revert-other" | "approve-fails" | "unsupported" | "odd-shape";
+  simulate?: "ok" | "revert-min" | "revert-other" | "approve-fails" | "unsupported" | "odd-shape" | "head-moved-once" | "head-moves";
+  /** The head block's timestamp (eth_getBlockByNumber "latest"); default 1,796,820,000. `null`: the node names none. */
+  headTime?: number | null;
   /** eth_getTransactionReceipt. */
   receipt?: unknown;
   calls?: {url: string; method: string; body?: Record<string, unknown>; headers: Record<string, string>}[];
@@ -120,8 +122,11 @@ function rpc(o: Stub, url: string, body: {method: string; params: unknown[]}, pa
     if (o.ethCall === "odd-shape") return rpcResult("0x");
     return rpcResult(word(paid));
   }
+  if (body.method === "eth_getBlockByNumber") return rpcResult(o.headTime === null ? {number: "0x10"} : {number: "0x10", timestamp: `0x${(o.headTime ?? 1_796_820_000).toString(16)}`});
   if (body.method === "eth_simulateV1") {
     if (o.simulate === "unsupported") return rpcError({code: -32601, message: "the method eth_simulateV1 does not exist/is not available"});
+    // The head moved on between the two calls: the node refuses a block dated at or before its parent.
+    if (o.simulate === "head-moves" || (o.simulate === "head-moved-once" && !o.calls?.slice(0, -1).some((c) => (c.body as {method?: string} | undefined)?.method === "eth_simulateV1"))) return rpcError({code: -38021, message: "block timestamps must be in order: 1796820001 <= 1796820001"});
     const calls = (body.params[0] as {blockStateCalls: [{calls: unknown[]}]}).blockStateCalls[0].calls;
     const revert = (msg: string) => ({status: "0x0", returnData: revertData(msg), error: {code: 3, message: "execution reverted"}});
     const swap = o.simulate === "revert-min" ? revert("Insufficient output") : o.simulate === "revert-other" ? revert("TRANSFER_FROM_FAILED") : {status: "0x1", returnData: o.simulate === "odd-shape" ? "0x" : word(paid)};

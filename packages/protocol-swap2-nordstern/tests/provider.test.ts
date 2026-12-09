@@ -354,6 +354,26 @@ describe("nordsternProvider.getQuote — execution", () => {
     expect(await quote(exec(), {allowance: 0n, simulate: "odd-shape"})).toMatchObject({q: null, code: "simulation-output", reason: "simulation_failed"});
   });
 
+  it("dates the simulated block one second after the head, not a node's default twelve (oracle-priced pools run only on a fresh price)", async () => {
+    const calls: NonNullable<Stub["calls"]> = [];
+    const ok = await quote(exec(), {calls, allowance: 0n, headTime: 1_796_823_925});
+    expect(ok.q!.providerData!.simulated).toBe("approve+swap");
+    const block = (rpcCalls(calls, "eth_simulateV1")[0]!.body as {params: [{blockStateCalls: [{blockOverrides?: {time: string}}]}, string]}).params;
+    expect(block[0].blockStateCalls[0].blockOverrides).toEqual({time: `0x${(1_796_823_926).toString(16)}`});
+    expect(block[1]).toBe("latest");
+    // A node that names no head time: the block is simulated as the node dates it.
+    const bare: NonNullable<Stub["calls"]> = [];
+    expect((await quote(exec(), {calls: bare, allowance: 0n, headTime: null})).q!.providerData!.simulated).toBe("approve+swap");
+    expect((rpcCalls(bare, "eth_simulateV1")[0]!.body as {params: [{blockStateCalls: [Record<string, unknown>]}]}).params[0].blockStateCalls[0]).not.toHaveProperty("blockOverrides");
+    // The head moved past the time just read: asked once more, then the early check is skipped (never a refusal).
+    const moved: NonNullable<Stub["calls"]> = [];
+    expect((await quote(exec(), {calls: moved, allowance: 0n, simulate: "head-moved-once"})).q!.providerData!.simulated).toBe("approve+swap");
+    expect(rpcCalls(moved, "eth_simulateV1")).toHaveLength(2);
+    const moving: NonNullable<Stub["calls"]> = [];
+    expect((await quote(exec(), {calls: moving, allowance: 0n, simulate: "head-moves"})).q!.providerData!.simulated).toBe("none");
+    expect(rpcCalls(moving, "eth_simulateV1")).toHaveLength(2);
+  });
+
   it("resets a partial allowance first (USDT-style tokens), and uses a plain call when the allowance is already there", async () => {
     const calls: NonNullable<Stub["calls"]> = [];
     await quote(exec(), {calls, allowance: 5n});
