@@ -4,7 +4,9 @@
 //     (LIFI_DIAMONDS, else LIFI_DIAMOND), reading BRIDGE_CALLS + GENERIC_SWAPS from src/calldata.ts;
 //   - protocol-lending-morpho-evm: every Morpho / Vault V1 / Vault V2 factory address in src/chains.ts;
 //   - protocol-lending-lido-evm: every address in src/pins.ts, and the state the module gates on;
-//   - protocol-prediction-trueo-evm: every address in src/pins.ts.
+//   - protocol-prediction-trueo-evm: every address in src/pins.ts;
+//   - protocol-swap2-nordstern: every router in src/pins.ts on its own chain (severity high), every executor recorded
+//     there, and the API's /chains list the pins were taken from.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -105,4 +107,28 @@ test("Trueo: every address src/pins.ts pins has an on-chain source on Base", () 
   for (const want of ["0x61a98bef11867c69489b91f340fe545eefc695d7 owner()", "0x61a98bef11867c69489b91f340fe545eefc695d7 truthMarketV2Mastercopy()", "0x3e83479b2276ecfb7c7181f67b5d092d3511e0c4 feeNumerator()", "0x1cfead8e66cebc5e51093dfd247ad34f841740c4 feeNumerator()", "0xb13cf163d916917d9cd6e836905ca5f12a1def4b isShutdown()"]) {
     assert.ok(calls.has(want), `watch.json reads ${want}`);
   }
+});
+
+test("Nordstern: every pinned router and every recorded executor has an on-chain source on its own chain, and /chains is watched", () => {
+  const pins = read("packages/protocol-swap2-nordstern/src/pins.ts");
+  // `  8453: pin("Base", "0x…", "A"),` and `  8453: seen("0x…", …),` — table rows, never an address quoted in a comment.
+  const routers = [...pins.matchAll(/^\s*(\d+): pin\("[^"]+", "(0x[0-9a-fA-F]{40})", "(?:A|A2|B|C)"\),$/gm)].map((m) => `${m[1]} ${m[2].toLowerCase()}`);
+  const executors = [...pins.matchAll(/^\s*(\d+): seen\("(0x[0-9a-fA-F]{40})", /gm)].map((m) => `${m[1]} ${m[2].toLowerCase()}`);
+  assert.equal(routers.length, 26, `${routers.length} routers parsed`);
+  assert.equal(executors.length, 26, `${executors.length} executors parsed`);
+  const sources = manifest("protocol-swap2-nordstern").sources;
+  const code = sources.filter((s) => s.type === "evm-code");
+  const at = (s) => `${s.chainId} ${s.address.toLowerCase()}`;
+  // The same address is a router on one chain and an executor on another: a source is matched with its chain id.
+  assert.deepEqual(code.filter((s) => s.id.startsWith("router-")).map(at).sort(), [...routers].sort());
+  assert.deepEqual(code.filter((s) => s.id.startsWith("executor-")).map(at).sort(), [...executors].sort());
+  assert.equal(code.length, 52, "nothing else is watched as code");
+  // A pinned router is held to its code hash by the module: a change there stops every swap on the chain.
+  for (const s of code) assert.equal(s.severity, s.id.startsWith("router-") ? "high" : "low", s.id);
+  // The list the router addresses came from, at the base URL the provider requests.
+  const provider = read("packages/protocol-swap2-nordstern/src/provider.ts");
+  const base = /const PUBLIC_BASE_URL = "(https:\/\/[^"]+)"/.exec(provider)?.[1];
+  assert.ok(base, "PUBLIC_BASE_URL is a literal");
+  const chains = sources.find((s) => s.id === "chains");
+  assert.deepEqual({type: chains?.type, url: chains?.url, severity: chains?.severity}, {type: "http-json", url: `${base}/chains`, severity: "high"});
 });

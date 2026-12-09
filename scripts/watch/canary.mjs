@@ -122,6 +122,13 @@ for (const chainId of [1, 8453, 42161]) jobs.push({id: `cow:${chainId}`, module:
 // KyberSwap: router and executor code and build on all 18 chains, then an execution quote each way per chain (routes +
 // build, the calldata checked, a native input simulated). Keyless; KYBERSWAP_API_KEY is passed through when set.
 if (existsSync(pkg("protocol-swap2-kyberswap"))) jobs.push({id: "kyberswap", module: "kyberswap", script: pkg("protocol-swap2-kyberswap"), args: [], timeoutS: 300});
+// Nordstern: /chains against the pins, every router's code hash and EIP-1967 slots on all 26 chains, then a live swap
+// each way per chain through the provider (every check of the module on a real answer) simulated for throwaway
+// addresses made in the run: native in by eth_call with a funded sender, the token sale as one eth_simulateV1 block or
+// with storage overrides, the recipient's gain compared with the quote. Keyless, no Referer, at most one API request per
+// 1.2 s (about 2.5 minutes). An executor the pins file has not recorded is a WARN line, not a failure. Our RPCs go in
+// as the script's RPC_<chainId> overrides where they are set, each followed by the script's public endpoints.
+if (existsSync(pkg("protocol-swap2-nordstern"))) jobs.push({id: "nordstern", module: "nordstern", script: pkg("protocol-swap2-nordstern"), args: [], env: rpcOverrides(env, RPC_ENV), timeoutS: 420});
 const selected = jobs.filter((j) => !ONLY || ONLY.has(j.module) || ONLY.has(j.id));
 function run(job) {
   return new Promise((done) => {

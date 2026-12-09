@@ -33,7 +33,8 @@ export const PUBLIC_RPC = {
   534352: ["https://rpc.scroll.io", "https://scroll-rpc.publicnode.com"],
   747474: ["https://rpc.katana.network", "https://katana.drpc.org"],
 };
-export const rpcUrlsFor = (id) => [...(process.env[`RPC_${id}`] ? [process.env[`RPC_${id}`]] : []), ...(PUBLIC_RPC[id] ?? [])];
+/** The endpoints of a chain: RPC_<chainId> (one URL, or several separated by commas) first, then the public ones. */
+export const rpcUrlsFor = (id) => [...new Set([...(process.env[`RPC_${id}`] ?? "").split(",").map((u) => u.trim()).filter(Boolean), ...(PUBLIC_RPC[id] ?? [])])];
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const hex = (n) => `0x${BigInt(n).toString(16)}`;
 

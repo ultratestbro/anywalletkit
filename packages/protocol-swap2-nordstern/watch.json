@@ -1,0 +1,458 @@
+{
+  "module": "@anywalletkit/protocol-swap2-nordstern",
+  "sources": [
+    {
+      "id": "chains",
+      "type": "http-json",
+      "url": "https://api.nordstern.finance/chains",
+      "severity": "high",
+      "label": "Nordstern API · /chains: every chain it serves with its router address (a pinned chain leaving, or its RouterAddress changing, touches NORDSTERN_CHAINS; a new catalog chain can be added)"
+    },
+    {
+      "id": "docs-swap-route",
+      "type": "http-text",
+      "url": "https://docs.nordstern.finance/swap-route.md",
+      "label": "Nordstern docs · GET /aggregator/{chainId}: parameters, the answer, minToAmount rounding, convenience fees, positive slippage"
+    },
+    {
+      "id": "docs-contracts",
+      "type": "http-text",
+      "url": "https://docs.nordstern.finance/contracts.md",
+      "label": "Nordstern docs · router (Guard Contract) addresses per chain"
+    },
+    {
+      "id": "docs-security",
+      "type": "http-text",
+      "url": "https://docs.nordstern.finance/security.md",
+      "label": "Nordstern docs · what the router guarantees, audits, disclosure"
+    },
+    {
+      "id": "docs-errors",
+      "type": "http-text",
+      "url": "https://docs.nordstern.finance/errors.md",
+      "label": "Nordstern docs · HTTP statuses and error bodies the provider classifies"
+    },
+    {
+      "id": "docs-rate-limits",
+      "type": "http-text",
+      "url": "https://docs.nordstern.finance/rate-limits.md",
+      "label": "Nordstern docs · rate limits and the Referer header"
+    },
+    {
+      "id": "router-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0xa929c559E5e6537359680F39CB4E3708E1a14dd1",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build B) · Ethereum — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-optimism",
+      "type": "evm-code",
+      "chainId": 10,
+      "address": "0xa575f37e869e6887564F87c07e2885e08D542C4a",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Optimism — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-flare",
+      "type": "evm-code",
+      "chainId": 14,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Flare — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-bnb-smart-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0x1a3304cBef66de00FbE1548CC4C6585aD22FbCFf",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · BNB Smart Chain — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-gnosis",
+      "type": "evm-code",
+      "chainId": 100,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Gnosis — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-unichain",
+      "type": "evm-code",
+      "chainId": 130,
+      "address": "0x3FFc2315A992b01dc4B3f79C8EEa1921091Ee24f",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Unichain — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-polygon",
+      "type": "evm-code",
+      "chainId": 137,
+      "address": "0x99bA7d569EA69671B399A7cC488b687515F7EC23",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Polygon — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-monad",
+      "type": "evm-code",
+      "chainId": 143,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A2) · Monad — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-sonic",
+      "type": "evm-code",
+      "chainId": 146,
+      "address": "0x0a354845411CC1212cfb33Acc6A52Fcd4A80e3Ae",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Sonic — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-world-chain",
+      "type": "evm-code",
+      "chainId": 480,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · World Chain — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-hyperevm",
+      "type": "evm-code",
+      "chainId": 999,
+      "address": "0x2fF506ed9729580EF8Bf04429614beB1baE5F76D",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · HyperEVM — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-sei",
+      "type": "evm-code",
+      "chainId": 1329,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Sei — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-morph",
+      "type": "evm-code",
+      "chainId": 2818,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Morph — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-robinhood-chain",
+      "type": "evm-code",
+      "chainId": 4663,
+      "address": "0x603206D6105217DD972E4Ab30676A220CA393346",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build C) · Robinhood Chain — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-mantle",
+      "type": "evm-code",
+      "chainId": 5000,
+      "address": "0x3FFc2315A992b01dc4B3f79C8EEa1921091Ee24f",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Mantle — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Base — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-plasma",
+      "type": "evm-code",
+      "chainId": 9745,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A2) · Plasma — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0x57f96440f1b1cAD53B40A8924BD540b1279A491c",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Arbitrum — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-celo",
+      "type": "evm-code",
+      "chainId": 42220,
+      "address": "0x911a744ab8eccB504173fBCAbBD7C34648F2A773",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Celo — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-avalanche",
+      "type": "evm-code",
+      "chainId": 43114,
+      "address": "0xa575f37e869e6887564F87c07e2885e08D542C4a",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Avalanche — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-ink",
+      "type": "evm-code",
+      "chainId": 57073,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Ink — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-linea",
+      "type": "evm-code",
+      "chainId": 59144,
+      "address": "0x2fF506ed9729580EF8Bf04429614beB1baE5F76D",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Linea — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-berachain",
+      "type": "evm-code",
+      "chainId": 80094,
+      "address": "0x3FFc2315A992b01dc4B3f79C8EEa1921091Ee24f",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Berachain — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-elysium",
+      "type": "evm-code",
+      "chainId": 99901,
+      "address": "0x6af335771d1DdF7dD1501eCC89e978455Fe5c6Dd",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build C) · Elysium — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-scroll",
+      "type": "evm-code",
+      "chainId": 534352,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Scroll — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "router-katana",
+      "type": "evm-code",
+      "chainId": 747474,
+      "address": "0xC87De04e2EC1F4282dFF2933A2D58199f688fC3d",
+      "severity": "high",
+      "label": "Nordstern router (AggregatorGuard, build A) · Katana — pinned by code hash: a change refuses every swap on the chain"
+    },
+    {
+      "id": "executor-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Ethereum"
+    },
+    {
+      "id": "executor-optimism",
+      "type": "evm-code",
+      "chainId": 10,
+      "address": "0x603206D6105217DD972E4Ab30676A220CA393346",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Optimism"
+    },
+    {
+      "id": "executor-flare",
+      "type": "evm-code",
+      "chainId": 14,
+      "address": "0xE578184bC88EB48485Bba23a37B5509578d2aE38",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Flare"
+    },
+    {
+      "id": "executor-bnb-smart-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · BNB Smart Chain"
+    },
+    {
+      "id": "executor-gnosis",
+      "type": "evm-code",
+      "chainId": 100,
+      "address": "0xE578184bC88EB48485Bba23a37B5509578d2aE38",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Gnosis"
+    },
+    {
+      "id": "executor-unichain",
+      "type": "evm-code",
+      "chainId": 130,
+      "address": "0x2fF506ed9729580EF8Bf04429614beB1baE5F76D",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Unichain"
+    },
+    {
+      "id": "executor-polygon",
+      "type": "evm-code",
+      "chainId": 137,
+      "address": "0x9a972D8C3a8DD27E5811CbCB75EbdaC924FB53a1",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Polygon"
+    },
+    {
+      "id": "executor-monad",
+      "type": "evm-code",
+      "chainId": 143,
+      "address": "0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Monad"
+    },
+    {
+      "id": "executor-sonic",
+      "type": "evm-code",
+      "chainId": 146,
+      "address": "0xFABbD5f4a53725266a4fA84D4140276794572cD6",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Sonic"
+    },
+    {
+      "id": "executor-world-chain",
+      "type": "evm-code",
+      "chainId": 480,
+      "address": "0xf8ac4BEB2F75d2cFFb588c63251347fdD629B92c",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · World Chain"
+    },
+    {
+      "id": "executor-hyperevm",
+      "type": "evm-code",
+      "chainId": 999,
+      "address": "0x683AEf20fcE9Ba3b2c56B6126433a2BA0404AE39",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · HyperEVM"
+    },
+    {
+      "id": "executor-sei",
+      "type": "evm-code",
+      "chainId": 1329,
+      "address": "0xE578184bC88EB48485Bba23a37B5509578d2aE38",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Sei"
+    },
+    {
+      "id": "executor-morph",
+      "type": "evm-code",
+      "chainId": 2818,
+      "address": "0xE578184bC88EB48485Bba23a37B5509578d2aE38",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Morph"
+    },
+    {
+      "id": "executor-robinhood-chain",
+      "type": "evm-code",
+      "chainId": 4663,
+      "address": "0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Robinhood Chain"
+    },
+    {
+      "id": "executor-mantle",
+      "type": "evm-code",
+      "chainId": 5000,
+      "address": "0xa575f37e869e6887564F87c07e2885e08D542C4a",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Mantle"
+    },
+    {
+      "id": "executor-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x939E398d2c31b0757d009222de99c6e461d3de15",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Base"
+    },
+    {
+      "id": "executor-plasma",
+      "type": "evm-code",
+      "chainId": 9745,
+      "address": "0x939E398d2c31b0757d009222de99c6e461d3de15",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Plasma"
+    },
+    {
+      "id": "executor-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Arbitrum"
+    },
+    {
+      "id": "executor-celo",
+      "type": "evm-code",
+      "chainId": 42220,
+      "address": "0xf9e41C21F27AEA8780b39Eca105FfAF328f1879a",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Celo"
+    },
+    {
+      "id": "executor-avalanche",
+      "type": "evm-code",
+      "chainId": 43114,
+      "address": "0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Avalanche"
+    },
+    {
+      "id": "executor-ink",
+      "type": "evm-code",
+      "chainId": 57073,
+      "address": "0xE578184bC88EB48485Bba23a37B5509578d2aE38",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Ink"
+    },
+    {
+      "id": "executor-linea",
+      "type": "evm-code",
+      "chainId": 59144,
+      "address": "0x0a354845411CC1212cfb33Acc6A52Fcd4A80e3Ae",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Linea"
+    },
+    {
+      "id": "executor-berachain",
+      "type": "evm-code",
+      "chainId": 80094,
+      "address": "0xa575f37e869e6887564F87c07e2885e08D542C4a",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Berachain"
+    },
+    {
+      "id": "executor-elysium",
+      "type": "evm-code",
+      "chainId": 99901,
+      "address": "0x939E398d2c31b0757d009222de99c6e461d3de15",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Elysium"
+    },
+    {
+      "id": "executor-scroll",
+      "type": "evm-code",
+      "chainId": 534352,
+      "address": "0xf8ac4BEB2F75d2cFFb588c63251347fdD629B92c",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Scroll"
+    },
+    {
+      "id": "executor-katana",
+      "type": "evm-code",
+      "chainId": 747474,
+      "address": "0xE578184bC88EB48485Bba23a37B5509578d2aE38",
+      "severity": "low",
+      "label": "Nordstern executor observed 2026-12-09 (closed source, not pinned) · Katana"
+    }
+  ]
+}
