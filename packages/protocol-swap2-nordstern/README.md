@@ -60,7 +60,8 @@ Read this part before anything else.
   the output the same answer states*. It cannot check that this output is the market's. An API that answers a low
   `toAmount` passes every check here, and the route program — which the module cannot read — may send the difference
   anywhere. The defences are outside this module: other providers' quotes in the router's auction, the caller's
-  `minAmountOut`, and the app's bad-value warning. Example of what a single quote can be worth: on 2026-12-09 the API
+  `minAmountOut` (the engine refuses to execute a swap without one, and the calldata's minimum is held to it), and
+  the app's bad-value warning. Example of what a single quote can be worth: on 2026-12-09 the API
   answered 10.12 USDT for 20 USDC on Celo.
 - **The executor is closed.** The contract that runs the route is named in the calldata by the API, per quote. No
   source is published for any of them (twelve addresses with nine different codes were seen on the 26 chains on

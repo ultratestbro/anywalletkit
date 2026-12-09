@@ -481,6 +481,9 @@ describe("nordsternProvider.preflightDeposit", () => {
     await expect(p.preflightDeposit!(q, tx)).rejects.toSatisfy(refusedWith("simulation-minimum", "price_check_failed"));
     vi.stubGlobal("fetch", stub({ethCall: "revert-other"}));
     await expect(p.preflightDeposit!(q, tx)).rejects.toSatisfy(refusedWith("simulation-reverted", "simulation_failed"));
+    // The router's own "Insufficient output" is the price even when an allowance read comes back short: the input was pulled.
+    vi.stubGlobal("fetch", stub({ethCall: "revert-min", allowance: 0n}));
+    await expect(p.preflightDeposit!(q, tx)).rejects.toSatisfy(refusedWith("simulation-minimum", "price_check_failed"));
     vi.stubGlobal("fetch", stub({ethCall: "revert-other", balance: 1n}));
     await expect(p.preflightDeposit!(q, tx)).rejects.toThrow(/the wallet's balance is below the amount \(1 < 1000000000\)\. Nothing was sent \[simulation-input\]/);
     vi.stubGlobal("fetch", stub({ethCall: "revert-other", allowance: 0n}));

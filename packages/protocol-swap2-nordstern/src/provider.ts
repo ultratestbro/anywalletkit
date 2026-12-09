@@ -372,7 +372,10 @@ export function nordsternProvider(config: NordsternProviderConfig = {}): CrossCh
       try {
         out = await chain.callSwap(chainId, sender, pinned.router, quoted.data, value, false);
       } catch (e) {
-        // The wallet's own input comes first: a node answers a call the sender cannot fund without running it.
+        // The router's own minimum check ran, so the input was there: it is the price.
+        if (e instanceof NordsternRevert && /insufficient output/i.test(revertString(e) ?? "")) throw revertRefusal(e);
+        // Otherwise the wallet's own input comes first: a token reverts on a missing balance or allowance, and a node
+        // answers a call the sender cannot fund without running it.
         const lack = e instanceof NordsternRevert || (e instanceof NordsternRefusal && e.code === "rpc-unavailable") ? await chain.inputShortfall(chainId, sender, nativeIn ? null : header.tokenIn, header.amountIn, pinned.router).catch(() => null) : null;
         if (lack) throw fail("simulation-input", `${lack}. Nothing was sent`, "simulation_failed");
         if (e instanceof NordsternRevert) throw revertRefusal(e);
