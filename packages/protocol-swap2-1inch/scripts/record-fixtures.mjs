@@ -91,7 +91,12 @@ for (const [name, chainId, tokenIn, tokenOut, amountIn] of (args.includes("--ref
   });
 }
 
-// Fusion: the quoter's answer for a token sale (Fusion takes no native-coin input here), as the module asks it.
+// Fusion: the quoter's answer for a token sale (Fusion takes no native-coin input here), as the module asks it: with the
+// case's own slippage (150 bps → `slippage=1.5`), the first request of a quote. The recordings of 2026-12-03 and
+// 2026-12-08 were asked for 10 bps less, as the module then did (`slippage=1.4` for 150 bps, nothing for Base's 50):
+// tests/fusion-provider.test.ts replays each for the caller whose slippage is the one in its recorded query, and pins
+// which of them end past the floor (its first test). When an answer ends past the floor the module asks again,
+// tighter; that second answer is not recorded here.
 const fusionOut = fileURLToPath(new URL("../fixtures/fusion/", import.meta.url));
 mkdirSync(fusionOut, {recursive: true});
 const FUSION_CASES = [
@@ -119,9 +124,10 @@ const FUSION_CASES = [
   ["arc-usdc-eurc", 5042, "0x3600000000000000000000000000000000000000", "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1", "50000000", 150],
 ];
 /**
- * Real answers the provider refuses, kept as they were recorded so the refusal stays tested on them
- * (tests/fusion-provider.test.ts). Recorded only with `--refused`: a later answer may well be one the provider accepts.
- * - Avalanche, 100 USDC at 1.5 % (2026-12-08): asked for 1.4 %, the quoter ended the auction 1.61 % under its start.
+ * Real answers the provider does not take as they are, kept as they were recorded so that stays tested on them
+ * (tests/fusion-provider.test.ts): the provider asks the quoter again, tighter, and refuses when the answer does not
+ * move. Recorded only with `--refused`: a later answer may well be one the provider accepts at once.
+ * - Avalanche, 100 USDC (2026-12-08): asked for 1.4 %, the quoter ended the auction 1.61 % under its start.
  *   On top of the slippage it lowers the end by the order's gas cost (`gasBumpEstimate` 21154, 0.21 % at this size).
  *   The same day it answered 1.63 % for 100 USDC on Ethereum, 1.40 % for 10,000 USDC on Avalanche, and 1.40 % at any
  *   size on Sonic, Polygon and BNB Chain, where it prices no gas.
@@ -134,7 +140,8 @@ const REFUSED = args.includes("--refused");
 if (REFUSED) mkdirSync(refusedOut, {recursive: true});
 for (const [name, chainId, tokenIn, tokenOut, amountIn, slippageBps] of (REFUSED ? FUSION_REFUSED_CASES : FUSION_CASES).filter(wanted)) {
   await record(`fusion ${name}`, async () => {
-    const quoteQuery = {fromTokenAddress: tokenIn, toTokenAddress: tokenOut, amount: amountIn, walletAddress: ME, enableEstimate: "true", surplus: "true", ...(slippageBps >= 110 ? {slippage: String((slippageBps - 10) / 100)} : {})};
+    // The module's own first request (fusion-provider.ts getQuote): the caller's slippage as it is, in percent.
+    const quoteQuery = {fromTokenAddress: tokenIn, toTokenAddress: tokenOut, amount: amountIn, walletAddress: ME, enableEstimate: "true", surplus: "true", slippage: String(slippageBps / 100)};
     const quote = await get(`https://api.1inch.com/fusion/quoter/v2.0/${chainId}/quote/receive?${new URLSearchParams(quoteQuery)}`);
     await sleep(1_100);
     const recording = {
