@@ -209,8 +209,9 @@ describe("Fusion on real quoter answers the provider does not take (fixtures/fus
       const under = ((dest - end) * 10_000n) / dest;
       expect(bps).toBe(140);
       expect(centiBpsUnder(dest, end)).toBe(16086);
-      // The recorded answer, whatever is asked: three requests, each tighter by the 21 bps the last answer overshot
-      // what it was asked (20.86, rounded up), then the refusal. Never a quote at the recorded end.
+      // The recorded answer, whatever is asked: three requests, each 21 bps tighter than the one before (the end stays
+      // 160.86 bps under the quote: 20.86 past the first request, 41.86 past the second), then the refusal. Never a
+      // quote at the recorded end.
       const {q, w, why} = await quote(r, {slippageBps: bps});
       expect(w.asked[0]!.query).toEqual({...r.request.quoteQuery, walletAddress: ME});
       expect(w.asked.map((a) => a.query.slippage)).toEqual(["1.4", "1.19", "0.98"]);
