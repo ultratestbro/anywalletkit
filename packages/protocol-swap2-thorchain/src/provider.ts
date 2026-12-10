@@ -2,6 +2,7 @@ import {thorchain as thorCfg} from "./config.js";
 import {describeThorchainActivity} from "./activity.js";
 import {decodeFunctionData, encodeFunctionData} from "viem";
 import {timeoutSignal} from "@anywalletkit/protocol-swap2-core/util";
+import {slippageFloor} from "@anywalletkit/protocol-swap2-core/validate";
 import {combinedRefusal, httpRefusal, refusal, refusalNotes, refusalOf, withReason, type Swap2RefusalInfo, type Swap2RefusalReason} from "@anywalletkit/protocol-swap2-core/errors";
 import {ccAsset, ccAssetByToken} from "@anywalletkit/swap2-assets";
 import type {Asset, CrossChainProvider, IntentRef, IntentStatus, Quote, QuoteParams, RemotePins, UnsignedTx} from "@anywalletkit/protocol-swap2-core/types";
@@ -813,13 +814,14 @@ export function thorchainProvider(config: ThorchainProviderConfig = {}): CrossCh
         params.onRefusal?.(`thorchain: slippage ${String(params.slippageBps)} bps is outside 0–${MAX_TOLERANCE_BPS} bps`, {reason: "policy_refused"});
         return null;
       }
-      // An explicit slippage → `liquidity_tolerance_bps`. The node floors LIM in
-      // 1e8 units; for a destination with more than 8 decimals that floor lands
-      // a hair below expected × (1 − slippage) in base units, so ask 1 bp
-      // tighter there (never looser). 0 bp cannot carry a LIM that way: such a
-      // request goes out as `tolerance_bps` and the node's answer stands.
+      // An explicit slippage → `liquidity_tolerance_bps`, exactly as asked. The node floors LIM in 1e8 units; for a
+      // destination with more than 8 decimals that floor lands a hair below expected × (1 − slippage) in base units
+      // (under 1e-8 of a token), which is inside the rounding the engine's slippage floor allows every venue. This
+      // used to ask for 1 bp less there to win that hair back, which made the minimum a basis point tighter than
+      // the user chose and ranked the route ahead of others on it. 0 bp cannot carry a LIM that way: such a request
+      // goes out as `tolerance_bps` and the node's answer stands.
       const explicitSlippage = params.slippageBps !== undefined;
-      const liquidityBps = explicitSlippage ? (dst.decimals > 8 ? requestedTolerance - 1 : requestedTolerance) : 0;
+      const liquidityBps = explicitSlippage ? requestedTolerance : 0;
       const limitMode = liquidityBps > 0 ? "liquidity_tolerance_bps" : "tolerance_bps";
       // The HTTP status of the last quote answer, and whether it came without a JSON body (classifies a rejection).
       let quoteStatus = 0;
@@ -1019,12 +1021,11 @@ export function thorchainProvider(config: ThorchainProviderConfig = {}): CrossCh
         params.onRefusal?.(`thorchain: memo limit ${limit1e8} inconsistent with expected output ${q.expected_amount_out}`, {reason: "price_check_failed"});
         return null;
       }
-      // The caller's slippage is measured from the quoted output, as validQuote
-      // does for every provider. A memo LIM below that floor would only be
-      // dropped later as an anonymous validation failure — name it here.
+      // The caller's slippage is measured from the quoted output, by the same floor validQuote holds every provider
+      // to (it leaves one basis point for a venue's rounding: here, the node's 1e8 LIM). A memo LIM below that floor
+      // would only be dropped later as an anonymous validation failure — name it here.
       if (params.slippageBps !== undefined) {
-        const slippageFloor = (outUnits * BigInt(10_000 - params.slippageBps)) / 10_000n;
-        if (minUnits < slippageFloor) {
+        if (minUnits < slippageFloor(outUnits, params.slippageBps)) {
           params.onRefusal?.(`thorchain: memo limit ${limit1e8} is below expected ${q.expected_amount_out} minus ${params.slippageBps} bps slippage (1e8 units)`, {reason: "price_check_failed"});
           return null;
         }

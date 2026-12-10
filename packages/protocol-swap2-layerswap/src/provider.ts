@@ -79,10 +79,15 @@ export function etaSeconds(value: unknown): number | null {
   return Math.min(Math.max(1, Math.ceil(s)), 7 * 86_400);
 }
 
-/** Slippage as Layerswap takes it (a fraction), one basis point tighter than asked so its float minimum never lands under ours. */
+/**
+ * Slippage as Layerswap takes it (a fraction): exactly what was asked. Layerswap rounds its minimum to the token's
+ * decimals, eight at most; on live quotes (2026-12-10, 0.05 ETH at 9, 10, 49, 50 and 100 bps) it lands within a
+ * thousandth of a basis point of `receive × (1 − slippage)`, inside the rounding the engine's slippage floor allows
+ * every venue. Until 0.1.5 this asked for one basis point less, which made the transfer's minimum tighter than the
+ * user chose.
+ */
 export function slippageText(bps: number): string {
-  const tight = Math.max(0, Math.floor(bps) - 1);
-  return unitsToDecimal(BigInt(tight), 4);
+  return unitsToDecimal(BigInt(Math.max(0, Math.floor(bps))), 4);
 }
 
 const NETWORK_NAME = /^[A-Z][A-Z0-9_]{1,47}$/;

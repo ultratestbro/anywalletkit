@@ -105,23 +105,36 @@ describe("THORChain fees vs the caller's slippage", () => {
     expect(validQuote(q!, params, "thorchain")).toBe(true);
   });
 
-  it("asks 1 bp tighter for a destination with more than 8 decimals, so the 1e8 LIM never lands under the slippage floor", async () => {
+  it("asks for exactly the slippage for a destination with more than 8 decimals too: the 1e8 LIM is inside the engine's rounding, not worth a basis point", async () => {
     // Live 2026-10-24: 500 ETH.USDC → BASE.ETH (18 decimals) at 1%.
-    replies.push(quote("20713241", `=:BASE.ETH:${EVM_DEST}:20508179`, ETH_ROUTER)); // floor(20713241 × 0.9901)
+    replies.push(quote("20713241", `=:BASE.ETH:${EVM_DEST}:20506108`, ETH_ROUTER)); // floor(20713241 × 0.99)
     const params: QuoteParams = {
       sourceChain: "eip155:1", sourceToken: "USDC", destChain: "eip155:8453", destToken: NATIVE,
       amountIn: "500000000", destAddress: EVM_DEST, slippageBps: 100,
     };
     const q = await thorchainProvider({nodeUrl: NODE}).getQuote(params);
     expect(q).not.toBeNull();
-    expect(quoteUrls.map(limitParams)).toEqual([{tolerance: null, liquidity: "99"}]);
-    expect(q!.minDestAmount).toBe("20508179" + "0".repeat(10));
+    // Until this change the node was asked for 99: a minimum 1 bp tighter than the user chose, which ranked
+    // THORChain ahead of other routes on its guarantee alone.
+    expect(quoteUrls.map(limitParams)).toEqual([{tolerance: null, liquidity: "100"}]);
+    expect(q!.minDestAmount).toBe("20506108" + "0".repeat(10));
+    // The 1e8 floor lands 5.9e9 wei under the exact 18-decimal floor (205061085900000000): inside the one basis point
+    // of provider rounding validQuote allows; a minimum past that is still refused.
+    expect(205061085900000000n - BigInt(q!.minDestAmount)).toBe(5_900_000_000n);
     expect(validQuote(q!, params, "thorchain")).toBe(true);
-    // liquidity_tolerance_bps=100 would have floored to 20506108 — under the exact
-    // 18-decimal floor (205061085900000000) by 5.9e9 wei, inside validQuote's 1 bp of
-    // provider rounding; a minimum past that is still refused.
-    expect(validQuote({...q!, minDestAmount: "20506108" + "0".repeat(10)}, params, "thorchain")).toBe(true);
     expect(validQuote({...q!, minDestAmount: "20484000" + "0".repeat(10)}, params, "thorchain")).toBe(false);
+  });
+
+  it("a node that answers a LIM more than the rounding under the slippage floor is refused by name", async () => {
+    // 98 bps of room where 100 was asked would pass; 102 (LIM 20501965 = floor(20713241 × 0.9898)) does not.
+    replies.push(quote("20713241", `=:BASE.ETH:${EVM_DEST}:20501965`, ETH_ROUTER));
+    const reasons: string[] = [];
+    const q = await thorchainProvider({nodeUrl: NODE}).getQuote({
+      sourceChain: "eip155:1", sourceToken: "USDC", destChain: "eip155:8453", destToken: NATIVE,
+      amountIn: "500000000", destAddress: EVM_DEST, slippageBps: 100, onRefusal: (r) => reasons.push(r),
+    });
+    expect(q).toBeNull();
+    expect(reasons.join("; ")).toMatch(/memo limit 20501965 is below expected 20713241 minus 100 bps slippage/);
   });
 
   it("THORChain fees above 5%: no route, a named reason (from the node's fees.total_bps)", async () => {
@@ -163,7 +176,7 @@ describe("THORChain fees vs the caller's slippage", () => {
     expect(reasons).toEqual(["thorchain: memo limit 610000 is below expected 616464 minus 100 bps slippage (1e8 units)"]);
   });
 
-  it("zero slippage (or 1 bp to an 18-decimal destination) cannot carry a liquidity LIM: tolerance_bps as asked, never widened", async () => {
+  it("zero slippage cannot carry a liquidity LIM: tolerance_bps as asked, never widened; 1 bp to an 18-decimal destination is a liquidity LIM of 1 bp", async () => {
     const provider = thorchainProvider({nodeUrl: NODE});
     replies.push(priceLimit(616464, 627387));
     await expect(provider.getQuote(usdcBaseToBtc({slippageBps: 0}))).resolves.toBeNull();
@@ -172,7 +185,7 @@ describe("THORChain fees vs the caller's slippage", () => {
       sourceChain: "eip155:1", sourceToken: "USDC", destChain: "eip155:8453", destToken: NATIVE,
       amountIn: "500000000", destAddress: EVM_DEST, slippageBps: 1,
     })).resolves.toBeNull();
-    expect(quoteUrls.map(limitParams)).toEqual([{tolerance: "0", liquidity: null}, {tolerance: "1", liquidity: null}]);
+    expect(quoteUrls.map(limitParams)).toEqual([{tolerance: "0", liquidity: null}, {tolerance: null, liquidity: "1"}]);
   });
 
   it("without a caller slippage (legacy): tolerance_bps 300, widened once to what the pool needs", async () => {

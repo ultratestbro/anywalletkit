@@ -30,12 +30,14 @@ async function quoted(w: World, params: QuoteParams = base()) {
 }
 
 describe("helpers", () => {
-  it("reads .NET durations and writes slippage one bp tighter", () => {
+  it("reads .NET durations and writes the slippage asked for, not a basis point tighter", () => {
     expect(etaSeconds("00:00:04.7804163")).toBe(5);
     expect(etaSeconds("00:16:25.8345500")).toBe(986);
     expect(etaSeconds("1.02:00:00")).toBe(93_600);
     expect(etaSeconds("soon")).toBeNull();
-    expect(slippageText(50)).toBe("0.0049");
+    expect(slippageText(50)).toBe("0.005");
+    expect(slippageText(5)).toBe("0.0005");
+    expect(slippageText(1)).toBe("0.0001");
     expect(slippageText(0)).toBe("0");
   });
 });
@@ -48,7 +50,7 @@ describe("display quote", () => {
     expect(q!.intentId.startsWith("dry:")).toBe(true);
     const call = w.calls.find((c) => c.url.includes("/quote"))!;
     const u = new URL(call.url);
-    expect(Object.fromEntries(u.searchParams)).toEqual({source_network: "BASE_MAINNET", source_token: "USDC", destination_network: "ARBITRUM_MAINNET", destination_token: "USDC", amount: "25", use_depository: "true", slippage: "0.0099"});
+    expect(Object.fromEntries(u.searchParams)).toEqual({source_network: "BASE_MAINNET", source_token: "USDC", destination_network: "ARBITRUM_MAINNET", destination_token: "USDC", amount: "25", use_depository: "true", slippage: "0.01"});
     expect(w.calls.some((c) => c.method === "POST")).toBe(false);
   });
   it("refuses a route this module does not serve without a request", async () => {
@@ -67,7 +69,7 @@ describe("execution quote: EVM through the Depository", () => {
     // 1 base unit = 0.000001 USDC, written as a literal (no exponent, no float).
     const created = w.calls.find((c) => c.method === "POST")!;
     expect(created.body).toContain('"amount":0.000001');
-    expect(JSON.parse(created.body!)).toMatchObject({source_network: "BASE_MAINNET", destination_network: "ARBITRUM_MAINNET", source_address: EVM_SENDER, refund_address: EVM_SENDER, destination_address: EVM_RECIPIENT, use_depository: true, refuel: false, slippage: "0.0049"});
+    expect(JSON.parse(created.body!)).toMatchObject({source_network: "BASE_MAINNET", destination_network: "ARBITRUM_MAINNET", source_address: EVM_SENDER, refund_address: EVM_SENDER, destination_address: EVM_RECIPIENT, use_depository: true, refuel: false, slippage: "0.005"});
     // The action in this world is for 25 USDC, not 1 base unit: refused.
     expect(q).toBeNull();
   });

@@ -10,7 +10,7 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
-## 2026-12-10: KyberSwap's minimum is held to the slippage you asked for
+## 2026-12-10: KyberSwap's, THORChain's and Layerswap's minimum is held to the slippage you asked for
 
 Nothing to change in your code. Until `@anywalletkit/protocol-swap2-kyberswap` 0.3.5 the module asked KyberSwap
 for one basis point less slippage than the request named, so a KyberSwap quote's `minDestAmount` sat one basis
@@ -24,6 +24,8 @@ KyberSwap ahead of routes that quoted more, and the tighter minimum made it the 
   upgrade can be refused once as a floor breach; a fresh quote passes.
 - Tiny outputs (under 10,000 base units, where one unit is more than a basis point) are asked for less slippage as
   before.
+- The same one-basis-point habit is gone from `protocol-swap2-thorchain` (destinations with more than 8 decimals) and
+  `protocol-swap2-layerswap`: both now send the slippage you asked for.
 
 ## 2026-12-09: prediction markets, starting with Trueo on Base
 
