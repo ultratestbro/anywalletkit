@@ -396,7 +396,7 @@ describe("router", () => {
     expect((p as unknown as Record<string, unknown>).buildClaim).toBeUndefined();
     expect(router.supportsChainPair("eip155:42161", "eip155:8453")).toBe(true);
     expect(router.supportsChainPair("eip155:42161", "eip155:14")).toBe(false);
-    const params = paramsOf(f);
+    const params = paramsOf(f, {slippageBps: 200});
     const best = await router.getBestQuote(params);
     expect(params.reasons).toEqual([]);
     expect(best?.provider).toBe("relay");
