@@ -284,9 +284,10 @@ order is built, signed or placed. For eight pairs (seven of the measured ones, a
 order's gas is about 0.2 %) and 1, 5, 10, 47, 50, 110 and 150 bps it does what the provider does, with the module's
 own rule from `dist`, and prints each slippage sent, how far under the quote the answer ended, whether a retry was
 needed, and where the returned minimum sits; a first row per pair sends no slippage and shows the quoter's own
-spread. `--only REGEX`, `--slippages 5,50` and `--pace MS` narrow it. It exits 1 when a request failed. Two rows probe
-what the measurement did not cover: 1 bp (0.05 % was the lowest slippage asked: if the quoter does not take 0.01 %,
-that row says so) and 47 bps (every slippage asked was a multiple of 0.05 %, and a retry asks for values like 0.47 %).
+spread. `--every-chain` adds one pair on each of the other nine pinned chains, `--only REGEX`, `--slippages 5,50` and
+`--pace MS` narrow it. It exits 1 when a request failed. Two rows probe what the measurement did not cover: 1 bp
+(0.05 % was the lowest slippage asked: if the quoter does not take 0.01 %, that row says so) and 47 bps (every
+slippage asked was a multiple of 0.05 %, and a retry asks for values like 0.47 %).
 
 ## Tests
 
@@ -405,7 +406,8 @@ or route a user's calls to the same one.
   requested, and up to 7.6 bps on the Arbitrum pair, where the overshoot fell between two requests. Not measured:
   slippages under 0.05 %, slippages that are not a multiple of 0.05 % (a retry asks for those), the other ten chains
   under 1 %, and the module's own request shape (`enableEstimate=true`; the measurement asked with `false`).
-  [`scripts/verify-fusion-slippage.mjs`](#fusion-slippage-read-only) reads them live.
+  [`scripts/verify-fusion-slippage.mjs`](#fusion-slippage-read-only) reads each of them live (`--every-chain` for all
+  ten chains).
 - A request that names no slippage sends none, as before: the quoter chooses its own spread (2026-12-10: 0 to 2 bps
   between stablecoins, 50 to 54 bps for USDC and WETH) and the end is held to `defaultSlippageBps`
   (`FUSION_DEFAULT_SLIPPAGE_BPS`, 1 %), in one request: the quoter's end amount is never taken as is. A

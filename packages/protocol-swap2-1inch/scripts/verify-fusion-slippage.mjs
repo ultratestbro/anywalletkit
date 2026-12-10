@@ -13,12 +13,14 @@
 // sits. A first row per pair sends no slippage: the quoter's own spread, held to FUSION_DEFAULT_SLIPPAGE_BPS.
 //
 //   pnpm build
-//   ONEINCH_API_KEY=… node scripts/verify-fusion-slippage.mjs [--only REGEX] [--slippages 1,5,10,47,50,110,150] [--pace 1150]
+//   ONEINCH_API_KEY=… node scripts/verify-fusion-slippage.mjs [--every-chain] [--only REGEX] [--slippages 1,5,10,47,50,110,150] [--pace 1150]
 //
-// `--only` keeps the pairs whose label matches (case-insensitive): `--only 'ethereum|avalanche'`. `--slippages` is a
-// list of basis points. The default list has two probes of what the measurement of 2026-12-10 did not cover: 1 bp
-// (0.05 % was the lowest slippage asked) and 47 bps (every slippage asked was a multiple of 0.05 %; a retry asks for
-// values like 0.47 %). Requests are paced (`--pace`, milliseconds between them; the provider itself does not pace).
+// By default: eight pairs on six chains. `--every-chain` adds one pair on each of the other nine pinned chains (the
+// cases of scripts/record-fixtures.mjs), none of which the measurement of 2026-12-10 covered. `--only` keeps the pairs
+// whose label matches (case-insensitive): `--only 'ethereum|avalanche'`. `--slippages` is a list of basis points. The
+// default list has two probes of what that measurement did not cover: 1 bp (0.05 % was the lowest slippage asked) and
+// 47 bps (every slippage asked was a multiple of 0.05 %; a retry asks for values like 0.47 %). Requests are paced
+// (`--pace`, milliseconds between them; the provider itself does not pace).
 // Exits 1 when a request failed or an answer named an unpinned settlement or no quote id, 2 without a key.
 import {slippageFloor} from "@anywalletkit/protocol-swap2-core/validate";
 import {
@@ -51,14 +53,30 @@ const USDT = {1: "0xdAC17F958D2ee523a2206206994597C13D831ec7", 56: "0x55d398326f
 // native coin, which the order pays as that wrapped coin, unwrapped. All but Avalanche's are pairs of the measurement
 // of 2026-12-10 (the overshoot was steady on Ethereum, jumped on Arbitrum, and was about nothing on Base and Polygon);
 // Avalanche for 100 USDC is the recording kept in fixtures/fusion-refused (the order's gas was 0.21 % of it).
-const CASES = [
+const DEFAULT_CASES = [
   [1, "wrapped", 1_000], [1, "USDT", 1_000], [1, "USDT", 200_000], [8453, "wrapped", 1_000], [42161, "wrapped", 1_000],
   [56, "USDT", 1_000], [43114, "native", 100], [137, "wrapped", 1_000],
 ].map(([chainId, buy, usd]) => {
   const chain = ONEINCH_CHAINS[chainId], [usdc, decimals] = USDC[chainId];
   const to = buy === "wrapped" ? chain.wrappedNative : buy === "native" ? ONEINCH_NATIVE : USDT[chainId];
   return {chainId, label: `${chain.name} USDC → ${buy === "USDT" ? "USDT" : buy === "native" ? "native coin" : "wrapped native"} ${usd.toLocaleString("en-US")}`, from: usdc, to, amount: (BigInt(usd) * 10n ** BigInt(decimals)).toString()};
-}).filter((c) => !ONLY || ONLY.test(c.label));
+});
+// `--every-chain`: the other nine pinned chains, each with the case scripts/record-fixtures.mjs records there (the
+// chain's stablecoin for the native coin; USDC for EURC on Arc, which has no native coin in the catalog). All of these
+// stablecoins count 6 decimals.
+const EURC_ARC = "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1";
+const OTHER_CASES = [
+  [10, "USDC", "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", ONEINCH_NATIVE, "native coin", 100],
+  [100, "USDC.e", "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0", ONEINCH_NATIVE, "native coin", 50],
+  [59144, "USDC", "0x176211869cA2b568f2A7D4EE941E073a821EE1ff", ONEINCH_NATIVE, "native coin", 50],
+  [146, "USDC", "0x29219dd400f2Bf60E5a23d13Be72B486D4038894", ONEINCH_NATIVE, "native coin", 50],
+  [130, "USDC", "0x078D782b760474a361dDA0AF3839290b0EF57AD6", ONEINCH_NATIVE, "native coin", 50],
+  [143, "USDC", "0x754704Bc059F8C67012fEd69BC8A327a5aafb603", ONEINCH_NATIVE, "native coin", 50],
+  [999, "USDC", "0xb88339CB7199b77E23DB6E890353E22632Ba630f", ONEINCH_NATIVE, "native coin", 50],
+  [5042, "USDC", "0x3600000000000000000000000000000000000000", EURC_ARC, "EURC", 50],
+  [4663, "USDG", "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", ONEINCH_NATIVE, "native coin", 20],
+].map(([chainId, sell, from, to, buy, usd]) => ({chainId, label: `${ONEINCH_CHAINS[chainId].name} ${sell} → ${buy} ${usd}`, from, to, amount: (BigInt(usd) * 10n ** 6n).toString()}));
+const CASES = [...DEFAULT_CASES, ...(args.includes("--every-chain") ? OTHER_CASES : [])].filter((c) => !ONLY || ONLY.test(c.label));
 
 let requests = 0, failed = 0;
 /** How far `end` is under `dest`, in basis points to two decimals. */
