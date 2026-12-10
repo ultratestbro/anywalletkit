@@ -73,6 +73,17 @@ KyberSwap ahead of routes that quoted more, and the tighter minimum made it the 
   before.
 - The same one-basis-point habit is gone from `protocol-swap2-thorchain` (destinations with more than 8 decimals) and
   `protocol-swap2-layerswap`: both now send the slippage you asked for.
+- 1inch Fusion had the same habit, ten times larger. Until `@anywalletkit/protocol-swap2-1inch` 0.3.1 it asked the
+  quoter for 10 bps less than your slippage from 1.1 %, and for nothing under 1.1 %, where the quoter chose its own
+  spread (0 to 2 bps between stablecoins: a minimum almost at the quote, whatever you asked). From 0.3.2 it asks for
+  exactly your slippage at every value (5 bps → `0.05`), so a Fusion quote's `minDestAmount` is about 10 bps lower
+  than before from 1.1 %, and lower by up to your whole slippage on a stablecoin pair under it. A minimum kept from
+  before the upgrade can be refused once as a floor breach, as for KyberSwap.
+- On a small order the Fusion quoter ends its auction a few basis points further than asked, by the order's gas. Such
+  an answer is never returned: the module asks again, tighter by that overshoot rounded up to a basis point, at most
+  three requests for one quote, then refuses. Budget one to three API requests for a Fusion quote (220 for 180 quotes
+  when measured on 2026-12-10). An app behind a backend whose provider sets `defaultSlippageBps`, and whose requests
+  name no slippage, uses `oneInchFusionRemotePins({defaultSlippageBps})` in place of `oneInchFusionPins`.
 
 ## 2026-12-09: prediction markets, starting with Trueo on Base
 

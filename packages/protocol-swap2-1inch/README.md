@@ -258,7 +258,8 @@ With the key, the same day (`scripts/verify-live.mjs`, read-only):
   `fixtures/fusion`). On Avalanche, as on Ethereum, the quoter lowers the auction's end by the order's gas cost on top
   of the slippage it is asked for. For 100 USDC at 1.5 % it ended 1.61 % under the start and the provider refused it
   (kept in `fixtures/fusion-refused`); for 5,000 USDC it ended 1.41 % under. On Sonic, Unichain, Monad, HyperEVM and
-  Arc the quoter priced no gas and ended about 1.40 % under.
+  Arc the quoter priced no gas and ended about 1.40 % under. (The module then asked for 1.4 % at 1.5 %. Since 0.3.2 it
+  asks for the slippage itself, and again, tighter, after such an answer: [Fusion](#fusion).)
 
 Chain notes:
 
@@ -276,14 +277,31 @@ Chain notes:
 
 No swap with funds was made on these six chains.
 
+### Fusion slippage (read-only)
+
+`ONEINCH_API_KEY=… node scripts/verify-fusion-slippage.mjs` (after `pnpm build`) calls only the Fusion quoter: no
+order is built, signed or placed. For eight pairs (seven of the measured ones, and 100 USDC on Avalanche, where the
+order's gas is about 0.2 %) and 1, 5, 10, 47, 50, 110 and 150 bps it does what the provider does, with the module's
+own rule from `dist`, and prints each slippage sent, how far under the quote the answer ended, whether a retry was
+needed, and where the returned minimum sits; a first row per pair sends no slippage and shows the quoter's own
+spread. `--only REGEX`, `--slippages 5,50` and `--pace MS` narrow it. It exits 1 when a request failed. Two rows probe
+what the measurement did not cover: 1 bp (0.05 % was the lowest slippage asked: if the quoter does not take 0.01 %,
+that row says so) and 47 bps (every slippage asked was a multiple of 0.05 %, and a retry asks for values like 0.47 %).
+
 ## Tests
 
 `tests/fixtures.test.ts` runs the module on real answers (`fixtures/quotes/*.json`: the request and the `/swap` and
 `/quote` answers, verbatim, no key), on all fifteen chains: the provider must ask exactly the recorded request and accept
 the answers. `tests/fusion-provider.test.ts` does the same with recorded Fusion quotes (`fixtures/fusion/*.json`), and
-runs a Fusion swap through the swap2 engine with an account that signs with a real key. A real quoter answer the
-provider refuses is kept in `fixtures/fusion-refused` (Avalanche, 100 USDC: the auction ends beyond the slippage), and
-the test holds the provider to that refusal. Re-record with
+runs a Fusion swap through the swap2 engine with an account that signs with a real key. Each Fusion recording is
+replayed for the caller whose slippage is the one the quoter was asked with (1.4 % in fourteen of them, none in
+Base's), so the provider's first request is the recorded one. Two of them, Ethereum and Avalanche, end past the floor
+for that slippage, and the test holds the provider to the tighter request it then makes (1.37 % and 1.38 %); no
+recording answers that request, so the test answers it with the recorded auction ending higher by the tightening. A
+real quoter answer far past its slippage is kept in `fixtures/fusion-refused` (Avalanche, 100 USDC: 160.86 bps under
+the quote at 1.4 %): the provider must not return it, must ask for 1.19 %, and must refuse after three such answers.
+The rule itself (the slippage sent, when a retry happens, by how much, how often) is tested on a fake quoter that
+honours the slippage it is asked for. Re-record with
 `ONEINCH_API_KEY=… node scripts/record-fixtures.mjs` (read-only; `--only 'avalanche|sonic'` records the cases whose
 name or chain id matches and leaves the others). `examples/hermes-smoke`
 runs the key refusal, the calldata checks, the fee parsing and a CREATE2 pool proof in the Hermes VM.
@@ -302,6 +320,12 @@ month (business.1inch.com/pricing, 2026-12), fine for development; production
 belongs on a paid plan. Over a limit the API answers 429 (`X-RateLimit-Retry-After`), reported as `rate_limited` with
 the wait when it is stated. Dry quotes for the same request are reused for 5 seconds.
 
+A Fusion quote, dry or for execution, is one request to the quoter, and a second or a third when the answer ends
+past the floor for the requested slippage ([Fusion](#fusion)): 220 requests for 180 quotes in the measurement of
+2026-12-10, a sample of mostly small orders. The module does not pace its requests, for Classic or for Fusion. A
+Fusion retry goes out when the answer before it has arrived; one that is answered 429 is reported as `rate_limited`
+like any other request, and nothing is asked again for that quote.
+
 ## Fusion
 
 `oneInchFusionProvider({apiKey})` (`/fusion-provider`) and `OneInchFusionSwap2Protocol`: a gasless order — the account
@@ -312,7 +336,11 @@ once; a whitelisted resolver fills it in a Dutch auction and pays the gas. Behin
 minimum within its own slippage under the amount shown (`FUSION_DEFAULT_SLIPPAGE_BPS`, 1 %, when it names none). Like
 Classic, Fusion approves exactly the input to the router whatever the app's allowance settings (`exactAllowanceOnly`):
 the router is the Limit Order Protocol. `oneInchFusionVerifyQuote` (the stub's `verifyQuote`) drops a quote whose spread
-is wider than the app allows before it is shown.
+is wider than the app allows before it is shown. Both checks hold the minimum to the bound the provider itself uses
+(the engine's `slippageFloor` of the amount shown). A backend whose provider runs another `defaultSlippageBps` needs
+the app to pass its own slippage, or `oneInchFusionRemotePins({defaultSlippageBps})` in place of `oneInchFusionPins`:
+with a wider default on the backend and the plain pins, an app that names no slippage refuses the backend's quotes as
+"more slippage than requested".
 
 What a backend still chooses in a Fusion order: the resolver whitelist, the protocol fee recipient and the surplus
 estimate. The app binds the minimum, so the user never gets less than it, but a compromised backend could keep what a
@@ -350,12 +378,38 @@ or route a user's calls to the same one.
   at most 60 s after it (the builder: 12 s), and behind a backend at the expiry the quote states; no integrator fee; the
   resolver fee at most 1 % (`maxResolverFeeBps`, live 0.30 %).
 - The expected amount is the auction's start (1inch's amount net of its token fee, never above the market estimate);
-  the minimum is its end. The quoter is asked for 10 bps less than the user's slippage from 1.1 %. On Ethereum and
-  Avalanche its auction lands further, by the order's gas cost: a few basis points on a large order, about 0.2 % on
-  100 USDC (2026-12-08), so a small order at a tight slippage is refused there. Under 1.1 % it picks its own (live:
-  0.5 % on Base and Robinhood Chain, about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon pairs), and a quote whose
-  auction ends beyond the user's slippage is refused. A request that names no slippage is held to `defaultSlippageBps` (`FUSION_DEFAULT_SLIPPAGE_BPS`, 1 %): the
-  quoter's end amount is never taken as is.
+  the minimum is its end.
+- **The slippage asked of the quoter is the request's own**, at every value this module accepts (1 to 1999 bps),
+  written as the API takes it, in percent to a hundredth: 5 bps → `slippage=0.05`, 150 bps → `1.5`. The quoter ends
+  the auction that far under the quote, so the minimum sits the requested slippage under the amount shown, not
+  tighter. (Until 0.3.1 the quoter was asked for 10 bps less from 1.1 %, and for nothing under 1.1 %, where it chose
+  its own spread: almost none between stablecoins, about 0.5 % for USDC and WETH.)
+- **When the answer ends further than asked**, the quoter is asked again. On a small order it lowers the end by the
+  order's gas on top of the slippage: a few basis points on 1,000 USDC on Ethereum, about 0.2 % on 100 USDC on
+  Avalanche. An answer whose end is past the engine's floor for the requested slippage (`slippageFloor`: the slippage
+  plus one basis point for a venue's rounding) is never returned. The next request is the requested slippage less
+  what that answer overshot, rounded up to a whole basis point and nothing more (`fusionTighterSlippageBps`): 2.5 bps
+  over at 50 bps → `0.47`. Three requests at most for one quote (`FUSION_QUOTER_TRIES`), one after the other, under
+  the one `timeoutMs`. A retried minimum sits under one basis point tighter than requested when the overshoot is
+  steady. If the last answer is still past the floor, or the slippage it would take is under 0.01 %, the quote is
+  refused with the figures: "the auction ends 52 bps under the quote, beyond the 50 bps slippage (the quoter was asked
+  for 0.5 %, then 0.47 %, then 0.44 %)". A request that fails, a 429 included, ends the quote; it is not repeated.
+- Measured on 2026-12-10 (read-only; Ethereum, Base, Arbitrum, BNB Chain and Polygon; USDC → USDT at 1,000 and
+  200,000, USDC → WETH at 1,000, WETH → USDC at 0.5; slippage 0.05 % to 5 %; 180 answers): the quoter honours a
+  slippage from 0.05 % up, and its end landed within 0.1 bp of it in 129 answers, within 1 bp in 16 more, and 1 to
+  11.84 bps further in 35. The overshoot is about nothing at 200,000, a steady 2.15 to 2.81 bps for 1,000 USDC → WETH
+  on Ethereum at every slippage, and between 2.4 and 11.8 bps from one request to the next for the same order on
+  Arbitrum. Replayed over those answers in the order they came (each as a first request, the pair's next answers as
+  its retries, the pair's last continuing with its first), the rule returns 145 quotes from one request, 30 from two
+  and 4 from three, and refuses one: 220 requests for 180 quotes. A retried minimum sat a median 0.85 bps tighter than
+  requested, and up to 7.6 bps on the Arbitrum pair, where the overshoot fell between two requests. Not measured:
+  slippages under 0.05 %, slippages that are not a multiple of 0.05 % (a retry asks for those), the other ten chains
+  under 1 %, and the module's own request shape (`enableEstimate=true`; the measurement asked with `false`).
+  [`scripts/verify-fusion-slippage.mjs`](#fusion-slippage-read-only) reads them live.
+- A request that names no slippage sends none, as before: the quoter chooses its own spread (2026-12-10: 0 to 2 bps
+  between stablecoins, 50 to 54 bps for USDC and WETH) and the end is held to `defaultSlippageBps`
+  (`FUSION_DEFAULT_SLIPPAGE_BPS`, 1 %), in one request: the quoter's end amount is never taken as is. A
+  `defaultSlippageBps` is a bound only, never what the quoter is asked.
 - `registerSignedOrder` submits to `POST /fusion/relayer/v2.0/{chain}/order/submit` only a signature that recovers to
   the maker; `GET /fusion/orders/v2.0/{chain}/order/status/{orderHash}` → `pending` / `completed` / `partial` (expired or
   cancelled after some fills) / `expired` / `cancelled` / `failed`.
