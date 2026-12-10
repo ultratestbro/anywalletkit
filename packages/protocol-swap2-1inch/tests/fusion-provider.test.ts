@@ -13,7 +13,7 @@ import {slippageFloor} from "@anywalletkit/protocol-swap2-core/validate";
 import {checkFusionOrder, decodeFusionExtension, type ExpectedFusionOrder, type LopOrder} from "../src/fusion.js";
 import {
   FUSION_QUOTER_TRIES, FUSION_SETTLEMENTS, fusionIntentStatus, fusionQuoterSlippage, fusionTighterSlippageBps, fusionWhitelist, oneInchFusionPins,
-  oneInchFusionProvider,
+  oneInchFusionProvider, oneInchFusionRemotePins,
 } from "../src/fusion-provider.js";
 import {OneInchFusionSwap2Protocol} from "../src/fusion-protocol.js";
 import {ONEINCH_CHAINS, ONEINCH_ROUTER_ARC} from "../src/router.js";
@@ -618,6 +618,38 @@ describe("Fusion: the slippage asked of the quoter", () => {
     expect(next(10_050, 50, 50)).toBeNull();
     expect(next(5250, 50, 51)).toBeNull();
     expect(fusionTighterSlippageBps({destAmount: 0n, auctionEnd: 0n, slippageBps: 50, askedBps: 50})).toBeNull();
+  });
+
+  it("remote: an app that names no slippage holds a backend with its own default through oneInchFusionRemotePins({defaultSlippageBps})", async () => {
+    // The backend's provider holds a request without a slippage to its own default, 300 bps here: an auction that ends
+    // 250 bps under the quote is a quote it returns.
+    const end = (dest * 9_750n) / 10_000n;
+    const w = world(base);
+    w.quote = endingAt(base, end);
+    const {p, q} = await quote(base, {slippageBps: undefined}, w, {apiKey: KEY, defaultSlippageBps: 300});
+    expect(q!.minDestAmount).toBe(end.toString());
+    const tx = await p.buildDeposit(q!);
+    const unnamed = paramsOf(base, {slippageBps: undefined}) as never;
+    // The plain pins hold it to the provider's own default, 100 bps: the backend's quote and order are refused.
+    expect(oneInchFusionPins.verifyQuote!(unnamed, q!)).toMatch(/more slippage than requested/);
+    expect(oneInchFusionPins.verifyBuild!(q!, tx, unnamed)).toMatch(/more slippage than requested/);
+    expect(oneInchFusionRemotePins().verifyQuote!(unnamed, q!)).toMatch(/more slippage than requested/);
+    // Told the backend's default, the app holds it to the same bound as the backend did.
+    const pins = oneInchFusionRemotePins({defaultSlippageBps: 300});
+    expect(pins.verifyQuote!(unnamed, q!)).toBeNull();
+    expect(await pins.verifyBuild!(q!, tx, unnamed)).toBeNull();
+    expect(oneInchFusionRemotePins({defaultSlippageBps: 200}).verifyQuote!(unnamed, q!)).toMatch(/more slippage than requested/);
+    // A slippage the request names is the bound either way.
+    const named = paramsOf(base, {slippageBps: 100}) as never;
+    expect(pins.verifyQuote!(named, q!)).toMatch(/more slippage than requested/);
+    expect(await pins.verifyBuild!(q!, tx, named)).toMatch(/more slippage than requested/);
+    // Everything else is oneInchFusionPins.
+    expect(pins.spenders("eip155:8453")).toEqual(oneInchFusionPins.spenders("eip155:8453"));
+    expect(pins.callTargets("eip155:8453")).toEqual([]);
+    expect(pins.exactAllowanceOnly!("eip155:8453")).toBe(true);
+    expect(pins.reasonOf?.("the quote's minimum allows more slippage than requested")).toMatchObject({reason: "price_check_failed"});
+    expect(() => oneInchFusionRemotePins({defaultSlippageBps: 2_000})).toThrow(/defaultSlippageBps/);
+    expect(() => oneInchFusionRemotePins({defaultSlippageBps: 0.5})).toThrow(/defaultSlippageBps/);
   });
 });
 

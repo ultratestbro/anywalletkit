@@ -123,7 +123,8 @@ export interface OneInchFusionProviderConfig {
   maxResolverFeeBps?: number;
   /**
    * The slippage the auction's end is held to when the request names none (default {@link FUSION_DEFAULT_SLIPPAGE_BPS}).
-   * A bound only: the quoter is then asked for no slippage and chooses its own spread.
+   * A bound only: the quoter is then asked for no slippage and chooses its own spread. Behind `remoteProvider`, an app
+   * whose requests name no slippage needs the same value in {@link oneInchFusionRemotePins}.
    */
   defaultSlippageBps?: number;
   /** How long one quote may take, all its quoter requests together, and any other API request (default 10 000 ms). */
@@ -586,14 +587,27 @@ function validSlippage(bps: number): boolean {
   return Number.isInteger(bps) && bps > 0 && bps < ONEINCH_MAX_SLIPPAGE_BPS;
 }
 
+/** What the app's checks of a backend's Fusion quote and order may be told about that backend. */
+export interface OneInchFusionRemotePinsOptions {
+  /**
+   * The slippage a quote's minimum is held to when the request names none (default {@link FUSION_DEFAULT_SLIPPAGE_BPS},
+   * the provider's own default). Set it to the backend's `defaultSlippageBps` when that differs, or pass a slippage:
+   * a backend with a wider default returns minimums this check would refuse. Under `ONEINCH_MAX_SLIPPAGE_BPS`, as the
+   * provider accepts.
+   */
+  defaultSlippageBps?: number;
+}
+
 /**
  * The app's own check of a Fusion quote a backend returned (`remoteProvider` `verifyQuote`), before it is shown: the
  * exact input, and a minimum within the app's own slippage under the amount shown, so a quote that would fail at build
- * time never wins the route list. The reason it fails, or null.
+ * time never wins the route list. The bound is the provider's own: `slippageFloor` of the amount shown, at the
+ * request's slippage, or at `opts.defaultSlippageBps` (default {@link FUSION_DEFAULT_SLIPPAGE_BPS}) when it names none.
+ * The reason it fails, or null.
  */
-export function oneInchFusionVerifyQuote(params: QuoteParams, quote: Quote): string | null {
+export function oneInchFusionVerifyQuote(params: QuoteParams, quote: Quote, opts: OneInchFusionRemotePinsOptions = {}): string | null {
   if (quote.sourceAmount !== params.amountIn) return fusionNotes.note("the quote prices another amount", "price_check_failed");
-  const bps = params.slippageBps ?? FUSION_DEFAULT_SLIPPAGE_BPS;
+  const bps = params.slippageBps ?? opts.defaultSlippageBps ?? FUSION_DEFAULT_SLIPPAGE_BPS;
   if (!validSlippage(bps)) return fusionNotes.note("invalid slippage", "price_check_failed");
   let min: bigint, out: bigint;
   try {
@@ -616,10 +630,11 @@ const routerOf = (chain: string): readonly string[] => {
 /**
  * The app's own check of a Fusion order a backend built (`remoteProvider` `verifyBuild`): the typed data and the
  * extension it carries are decoded and held by {@link checkFusionOrder} to this app's request — the domain, the maker
- * (the signing account), the input, the receiver, the minimum, the settlement and every extension field. The reason it
- * fails, or null.
+ * (the signing account), the input, the receiver, the minimum, the settlement and every extension field. The minimum
+ * is held to the same slippage as in {@link oneInchFusionVerifyQuote} (`opts.defaultSlippageBps` when the request names
+ * none). The reason it fails, or null.
  */
-export function oneInchFusionVerifyBuild(quote: Quote, tx: UnsignedTx, params?: QuoteParams): string | null {
+export function oneInchFusionVerifyBuild(quote: Quote, tx: UnsignedTx, params?: QuoteParams, opts: OneInchFusionRemotePinsOptions = {}): string | null {
   if (!params) return fusionNotes.note("the build cannot be matched to this app's request", "policy_refused");
   try {
     const chainId = chainIdOfCaip(params.sourceChain);
@@ -656,7 +671,7 @@ export function oneInchFusionVerifyBuild(quote: Quote, tx: UnsignedTx, params?: 
     const min = BigInt(quote.minDestAmount), out = BigInt(quote.destAmount);
     if (params.minAmountOut !== undefined && min < BigInt(params.minAmountOut)) return fusionNotes.note("the order's minimum is under the floor", "price_check_failed");
     // The backend's minimum is held to the app's slippage under the amount it shows, as for Classic.
-    const bps = params.slippageBps ?? FUSION_DEFAULT_SLIPPAGE_BPS;
+    const bps = params.slippageBps ?? opts.defaultSlippageBps ?? FUSION_DEFAULT_SLIPPAGE_BPS;
     if (!validSlippage(bps)) return fusionNotes.note("invalid slippage", "price_check_failed");
     if (min <= 0n || min > out || min < slippageFloor(out, bps)) {
       return fusionNotes.note("the order's minimum allows more slippage than requested", "price_check_failed");
@@ -692,7 +707,26 @@ export const oneInchFusionPins: RemotePins = Object.freeze({
   callTargets: (_chain: string): readonly string[] => [],
   spenders: routerOf,
   exactAllowanceOnly: oneInchExactAllowanceOnly,
-  verifyQuote: oneInchFusionVerifyQuote,
-  verifyBuild: oneInchFusionVerifyBuild,
+  verifyQuote: (params: QuoteParams, quote: Quote) => oneInchFusionVerifyQuote(params, quote),
+  verifyBuild: (quote: Quote, tx: UnsignedTx, params?: QuoteParams) => oneInchFusionVerifyBuild(quote, tx, params),
   reasonOf: (refusalText: string) => fusionNotes.reasonOf(refusalText),
 });
+
+/**
+ * {@link oneInchFusionPins} for a backend whose provider runs another `defaultSlippageBps`:
+ * `remoteProvider({name: "oneinch_fusion", baseUrl, ...oneInchFusionRemotePins({defaultSlippageBps})})`. A request
+ * that names no slippage is then held to that default by the app too, as the backend's provider holds it; with a
+ * wider default on the backend and plain `oneInchFusionPins` in the app, the app refuses the backend's quotes as
+ * "more slippage than requested". A request that names a slippage is held to it either way.
+ */
+export function oneInchFusionRemotePins(opts: OneInchFusionRemotePinsOptions = {}): RemotePins {
+  if (opts.defaultSlippageBps !== undefined && !validSlippage(opts.defaultSlippageBps)) {
+    throw new Error(`1inch fusion: defaultSlippageBps must be an integer from 1 to ${ONEINCH_MAX_SLIPPAGE_BPS - 1}`);
+  }
+  const held: OneInchFusionRemotePinsOptions = opts.defaultSlippageBps !== undefined ? {defaultSlippageBps: opts.defaultSlippageBps} : {};
+  return Object.freeze({
+    ...oneInchFusionPins,
+    verifyQuote: (params: QuoteParams, quote: Quote) => oneInchFusionVerifyQuote(params, quote, held),
+    verifyBuild: (quote: Quote, tx: UnsignedTx, params?: QuoteParams) => oneInchFusionVerifyBuild(quote, tx, params, held),
+  });
+}
