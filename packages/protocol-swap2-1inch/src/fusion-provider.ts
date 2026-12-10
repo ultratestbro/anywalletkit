@@ -7,6 +7,9 @@
  * - The order is built on the device from those values exactly as 1inch's SDK builds it (`fusion.ts`), and checked
  *   (`checkFusionOrder`) before it is shown: a pinned settlement, the user as maker and as receiver, the minimum, no
  *   extra call. The minimum is the auction's end amount: the contracts never pay the receiver less.
+ * - The quoter is asked for the slippage the request names, as it is. An answer whose auction ends past the engine's
+ *   floor for that slippage is not taken: the quoter is asked again, tighter by what the answer overshot
+ *   ({@link fusionTighterSlippageBps}), at most {@link FUSION_QUOTER_TRIES} requests in all.
  * - `registerSignedOrder` sends it to `POST /fusion/relayer/v2.0/{chain}/order/submit` only when the signature recovers
  *   to the maker; `GET /fusion/orders/v2.0/{chain}/order/status/{orderHash}` tracks it.
  *
@@ -78,9 +81,24 @@ export const FUSION_SETTLEMENTS: Readonly<Record<number, readonly string[]>> = O
 const EXPIRATION_DELAY = 12n;
 /**
  * The slippage an order's minimum is held to when the request names none: the quoter's own auction spread when it is
- * not asked for one (live 2026-12-03: 0.5 % on Base, about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon pairs).
+ * not asked for one (live 2026-12-03: 0.5 % on Base, about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon pairs;
+ * live 2026-12-10 on Ethereum, Base, Arbitrum, BNB Chain and Polygon: 0 to 2 bps between stablecoins, 50 to 54 bps for
+ * USDC and WETH).
  */
 export const FUSION_DEFAULT_SLIPPAGE_BPS = 100;
+/**
+ * How many times the quoter is asked for one quote, at most: once for the caller's own slippage, then at most twice
+ * more, each time tighter ({@link fusionTighterSlippageBps}). A request that names no slippage is asked once.
+ *
+ * Why three (the 180 answers of 2026-12-10 described at {@link fusionTighterSlippageBps}, replayed in the order they
+ * came: each as a first request, the pair's next answers as its retries, the pair's last continuing with its first):
+ * 145 are within the floor at once, the second request brings in 30 of the other 35, the third 4 of the last 5. A
+ * fourth would add a request for the one answer left, on the one pair whose overshoot jumped between requests
+ * (Arbitrum, 1,000 USDC to WETH). That is 220 requests for 180 quotes on a sample made of small orders. The tries
+ * share one deadline, go out one after the other, and nothing is asked again after a request that failed, a 429
+ * included.
+ */
+export const FUSION_QUOTER_TRIES = 3;
 /**
  * The longest a Fusion order may stay fillable from now: its auction ends within 15 minutes, and it expires within
  * `FUSION_MAX_EXPIRY_AFTER_AUCTION_S` of that end (the builder: 12 s).
@@ -103,8 +121,12 @@ export interface OneInchFusionProviderConfig {
   preset?: FusionPreset;
   /** The highest resolver fee accepted, in basis points (default 100 = 1 %). */
   maxResolverFeeBps?: number;
-  /** The slippage the auction's end is held to when the request names none (default {@link FUSION_DEFAULT_SLIPPAGE_BPS}). */
+  /**
+   * The slippage the auction's end is held to when the request names none (default {@link FUSION_DEFAULT_SLIPPAGE_BPS}).
+   * A bound only: the quoter is then asked for no slippage and chooses its own spread.
+   */
   defaultSlippageBps?: number;
+  /** How long one quote may take, all its quoter requests together, and any other API request (default 10 000 ms). */
   timeoutMs?: number;
 }
 
@@ -181,6 +203,47 @@ export function fusionWhitelist(resolvers: readonly string[], now: bigint, aucti
       sum += delay;
       return {addressHalf: v.addressHalf, delay};
     });
+}
+
+/**
+ * The quoter's `slippage` for `bps` basis points: percent, as the API takes it, to a hundredth (one basis point):
+ * 5 → "0.05", 50 → "0.5", 150 → "1.5".
+ */
+export function fusionQuoterSlippage(bps: number): string {
+  return (bps / 100).toString();
+}
+
+/**
+ * The slippage to ask the quoter for next, in basis points, after its answer to `askedBps` ended the auction
+ * (`auctionEnd`) past the engine's floor for the caller's `slippageBps` under `destAmount`. Null when the answer is
+ * within the floor, or when nothing tighter can be asked (it would be under one basis point, the quoter's unit here).
+ *
+ * The answer overshot what it was asked by `under − askedBps`, `under` being how far its end sits below `destAmount`.
+ * The next request is the caller's slippage less that overshoot, rounded up to a whole basis point:
+ * `slippageBps + askedBps − ceil(under)`. On the first retry that is the caller's slippage less `ceil(overshoot)`;
+ * on a later one it is still the caller's slippage less the overshoot last seen, never the sum of both.
+ *
+ * No margin is added on top. Rounding up leaves up to one basis point, and the engine's floor (`slippageFloor`) leaves
+ * one more for a venue's rounding, so the next answer passes unless its overshoot grew by more than one to two basis
+ * points in between; another basis point of margin would make every retried minimum that much tighter than the caller
+ * asked. A retried minimum sits under one basis point tighter than the caller's slippage when the overshoot is steady.
+ *
+ * Measured 2026-12-10 (read-only, 180 answers with a slippage asked: Ethereum, Base, Arbitrum, BNB Chain, Polygon;
+ * USDC to USDT at 1,000 and 200,000, USDC to WETH at 1,000, WETH to USDC at 0.5; 0.05 to 5 %): the quoter honours a
+ * slippage from 0.05 % up, and ends the auction that far under the quote within 0.1 bp in 129 answers, within 1 bp in
+ * 16 more, and 1 to 11.84 bps further in 35. The overshoot is the order's gas, priced into the end: about nothing at
+ * 200,000, a steady 2.15 to 2.81 bps for 1,000 USDC to WETH on Ethereum at every slippage, and 2.4 to 11.8 bps from
+ * one request to the next for the same order on Arbitrum.
+ */
+export function fusionTighterSlippageBps(answer: {destAmount: bigint; auctionEnd: bigint; slippageBps: number; askedBps: number}): number | null {
+  const {destAmount, auctionEnd, slippageBps, askedBps} = answer;
+  if (!Number.isInteger(slippageBps) || !Number.isInteger(askedBps) || askedBps < 1 || askedBps > slippageBps) return null;
+  if (destAmount <= 0n || auctionEnd < 0n || auctionEnd >= slippageFloor(destAmount, slippageBps)) return null;
+  // How far the end is under the amount shown, in whole basis points, rounded up.
+  const under = ((destAmount - auctionEnd) * 10_000n + destAmount - 1n) / destAmount;
+  const next = BigInt(slippageBps) + BigInt(askedBps) - under;
+  // At least one basis point and under the slippage just asked (two integers under 10 000): exact as a Number.
+  return next >= 1n && next < BigInt(askedBps) ? Number(next.toString()) : null;
 }
 
 export interface BuildFusionOrderInput {
@@ -276,13 +339,14 @@ export function oneInchFusionProvider(config: OneInchFusionProviderConfig = {}):
   };
 
   type Answer = {ok: true; body: unknown} | {ok: false; why: string; info?: Swap2RefusalReason | Swap2RefusalInfo};
-  async function api(path: string, init: {method: "GET" | "POST"; body?: unknown}, signal?: AbortSignal): Promise<Answer> {
+  /** One API request. `signal` is the caller's; without one it runs under `deadline` (one for all the requests of a quote), else under its own timeout. */
+  async function api(path: string, init: {method: "GET" | "POST"; body?: unknown}, signal?: AbortSignal, deadline?: AbortSignal): Promise<Answer> {
     const key = readKey(config.apiKey);
     if (!key) return {ok: false, why: "no API key configured", info: "policy_refused"};
     let res: Response;
     try {
       res = await fetch(`${origin}${path}`, {
-        method: init.method, redirect: "error", signal: signal ?? timeoutSignal(timeoutMs),
+        method: init.method, redirect: "error", signal: signal ?? deadline ?? timeoutSignal(timeoutMs),
         headers: {authorization: `Bearer ${key}`, accept: "application/json", ...(init.body !== undefined ? {"content-type": "application/json"} : {})},
         ...(init.body !== undefined ? {body: JSON.stringify(init.body)} : {}),
       });
@@ -363,36 +427,73 @@ export function oneInchFusionProvider(config: OneInchFusionProviderConfig = {}):
       const makerRaw = isAddr(params.sender) ? params.sender : isAddr(params.refundAddress) ? params.refundAddress : params.destAddress;
       const maker = getAddress(makerRaw), receiver = getAddress(params.destAddress);
 
-      const q = new URLSearchParams({
-        fromTokenAddress: tokenIn, toTokenAddress: nativeOut ? ONEINCH_NATIVE : tokenOut, amount: amountIn.toString(), walletAddress: maker,
-        enableEstimate: "true", surplus: "true",
-      });
-      // The quoter takes a slippage of 1 to 50 %: where the auction ends under its start. It lands that much under the
-      // start, plus a few basis points on Ethereum (live 2026-12-03: 152 bps for 1.5 %), so it is asked for 10 bps less
-      // than the user allows; under 1.1 % it chooses its own (the minimum is held to the user's slippage below either way).
-      if (params.slippageBps !== undefined && Number.isInteger(bps) && bps >= 110 && bps <= 5000) q.set("slippage", String((bps - 10) / 100));
-      const r = await api(`/fusion/quoter/v2.0/${chainId}/quote/receive?${q}`, {method: "GET"}, signal);
-      if (!r.ok) return refuse(`quote: ${r.why}`, r.info);
-      const body = r.body as QuoterResponse | null;
-      if (!body || typeof body !== "object" || !body.presets || !body.fee) return refuse("malformed quote", "upstream_unavailable");
-      if (typeof body.quoteId !== "string" || !body.quoteId) return refuse("the quote has no id (it cannot be placed)", "upstream_unavailable");
-      if (!isAddr(body.settlementAddress) || !FUSION_SETTLEMENTS[chainId]!.some((s) => same(s, body.settlementAddress))) return refuse(`the quote names settlement ${short(body.settlementAddress)}, not a pinned one`, "vault_mismatch");
-      if ((body.integratorFee ?? 0) !== 0) return refuse("the quote carries an integrator fee — this module asks for none", "policy_refused");
-      if (!Array.isArray(body.whitelist) || !body.whitelist.length || !body.whitelist.every(isAddr) || body.whitelist.length > 64) return refuse("malformed resolver whitelist", "upstream_unavailable");
-      const presetName = config.preset && config.preset !== "recommended" ? config.preset : body.recommended_preset;
-      const preset = body.presets[presetName];
-      if (!preset || uintOf(preset.auctionEndAmount) === null || uintOf(preset.auctionStartAmount) === null) return refuse(`the quote has no ${presetName} preset`, "upstream_unavailable");
-      const takingAmount = BigInt(preset.auctionEndAmount);
-      // What the user can expect: the auction's start (1inch's amount net of its token fee), never above the market
-      // estimate; the end is the minimum, so the gap between them is the slippage the order spends.
-      const market = uintOf(body.toTokenAmount);
-      const start = BigInt(preset.auctionStartAmount);
-      const top = market !== null && market < start ? market : start;
-      const destAmount = top > takingAmount ? top : takingAmount;
-      if (takingAmount <= 0n) return refuse("the auction pays nothing", "no_route");
+      type Priced = {ok: true; body: QuoterResponse; quoteId: string; presetName: string; preset: PresetData; takingAmount: bigint; destAmount: bigint};
+      type Unpriced = {ok: false; why: string; info?: Swap2RefusalReason | Swap2RefusalInfo};
+      const no = (why: string, info?: Swap2RefusalReason | Swap2RefusalInfo): Unpriced => ({ok: false, why, ...(info !== undefined ? {info} : {})});
+      // Every request of this quote answers within the one timeout a quote had when it was a single request.
+      const deadline = signal ? undefined : timeoutSignal(timeoutMs);
+      /** One quoter request, for `slippage` basis points (its own spread when undefined), and what its answer must hold on its own. */
+      const price = async (slippage: number | undefined): Promise<Priced | Unpriced> => {
+        const q = new URLSearchParams({
+          fromTokenAddress: tokenIn, toTokenAddress: nativeOut ? ONEINCH_NATIVE : tokenOut, amount: amountIn.toString(), walletAddress: maker,
+          enableEstimate: "true", surplus: "true",
+        });
+        if (slippage !== undefined) q.set("slippage", fusionQuoterSlippage(slippage));
+        const r = await api(`/fusion/quoter/v2.0/${chainId}/quote/receive?${q}`, {method: "GET"}, signal, deadline);
+        if (!r.ok) return no(`quote: ${r.why}`, r.info);
+        const body = r.body as QuoterResponse | null;
+        if (!body || typeof body !== "object" || !body.presets || !body.fee) return no("malformed quote", "upstream_unavailable");
+        const quoteId = body.quoteId;
+        if (typeof quoteId !== "string" || !quoteId) return no("the quote has no id (it cannot be placed)", "upstream_unavailable");
+        if (!isAddr(body.settlementAddress) || !FUSION_SETTLEMENTS[chainId]!.some((s) => same(s, body.settlementAddress))) return no(`the quote names settlement ${short(body.settlementAddress)}, not a pinned one`, "vault_mismatch");
+        if ((body.integratorFee ?? 0) !== 0) return no("the quote carries an integrator fee — this module asks for none", "policy_refused");
+        if (!Array.isArray(body.whitelist) || !body.whitelist.length || !body.whitelist.every(isAddr) || body.whitelist.length > 64) return no("malformed resolver whitelist", "upstream_unavailable");
+        const presetName = config.preset && config.preset !== "recommended" ? config.preset : body.recommended_preset;
+        const preset = body.presets[presetName];
+        if (!preset || uintOf(preset.auctionEndAmount) === null || uintOf(preset.auctionStartAmount) === null) return no(`the quote has no ${presetName} preset`, "upstream_unavailable");
+        const takingAmount = BigInt(preset.auctionEndAmount);
+        // What the user can expect: the auction's start (1inch's amount net of its token fee), never above the market
+        // estimate; the end is the minimum, so the gap between them is the slippage the order spends.
+        const market = uintOf(body.toTokenAmount);
+        const start = BigInt(preset.auctionStartAmount);
+        const top = market !== null && market < start ? market : start;
+        const destAmount = top > takingAmount ? top : takingAmount;
+        if (takingAmount <= 0n) return no("the auction pays nothing", "no_route");
+        return {ok: true, body, quoteId, presetName, preset, takingAmount, destAmount};
+      };
+      const underOf = (a: Priced): bigint => ((a.destAmount - a.takingAmount) * 10_000n) / a.destAmount;
+      const percent = (b: number): string => `${fusionQuoterSlippage(b)} %`;
+
+      // The quoter is asked for the slippage the request names, exactly (it honours 0.05 % and up, live 2026-12-10), and
+      // nothing when the request names none: it then chooses its own spread. Its answer mostly ends the auction that far
+      // under the quote, and sometimes further, by the order's gas. An answer past the engine's floor for the caller's
+      // slippage is never returned: the quoter is asked again, tighter by what that answer overshot and no more
+      // (fusionTighterSlippageBps), FUSION_QUOTER_TRIES requests at most, one after the other. A request that fails
+      // (a 429 included) ends the quote: it is reported, not repeated.
+      const sent: number[] = [];
+      let slippage: number | undefined = params.slippageBps !== undefined ? bps : undefined;
+      let got: Priced | undefined;
+      for (;;) {
+        const a = await price(slippage);
+        if (!a.ok) {
+          // The first request fails as it always did; a later one says what it was for.
+          if (!got || slippage === undefined) return refuse(a.why, a.info);
+          // Without a reason of its own (the API refused the tighter value) it is the slippage that could not be met;
+          // the caller's own abort stays unclassified.
+          return refuse(`${a.why}, when asked again for ${percent(slippage)} after an auction that ended ${underOf(got)} bps under the quote, beyond the ${bps} bps slippage`, a.info ?? (signal?.aborted ? undefined : "price_check_failed"));
+        }
+        got = a;
+        if (slippage === undefined) break;
+        sent.push(slippage);
+        if (a.takingAmount >= slippageFloor(a.destAmount, bps) || sent.length >= FUSION_QUOTER_TRIES) break;
+        const tighter = fusionTighterSlippageBps({destAmount: a.destAmount, auctionEnd: a.takingAmount, slippageBps: bps, askedBps: slippage});
+        if (tighter === null) break;
+        slippage = tighter;
+      }
+      const {body, quoteId, presetName, preset, takingAmount, destAmount} = got;
       if (params.minAmountOut !== undefined && takingAmount < BigInt(params.minAmountOut)) return refuse("the auction ends under the caller's floor", "price_check_failed");
       if (takingAmount < slippageFloor(destAmount, bps)) {
-        return refuse(`the auction ends ${((destAmount - takingAmount) * 10_000n) / destAmount} bps under the quote, beyond the ${bps} bps slippage`, "price_check_failed");
+        return refuse(`the auction ends ${underOf(got)} bps under the quote, beyond the ${bps} bps slippage${sent.length ? ` (the quoter was asked for ${sent.map(percent).join(", then ")})` : ""}`, "price_check_failed");
       }
 
       let built: {order: LopOrder; extension: Hex};
@@ -413,7 +514,7 @@ export function oneInchFusionProvider(config: OneInchFusionProviderConfig = {}):
       const intentId = `${ONEINCH_FUSION_PROVIDER}:${chainId}:${checked.orderHash}`;
       if (!dry) {
         for (const [k, v] of contexts) if (Date.now() - v.at > MAX_LIFETIME_S * 1000) contexts.delete(k);
-        contexts.set(intentId, {chainId, router: chain.router, order: built.order, extension: built.extension, orderHash: checked.orderHash, quoteId: body.quoteId, placed: false, at: Date.now()});
+        contexts.set(intentId, {chainId, router: chain.router, order: built.order, extension: built.extension, orderHash: checked.orderHash, quoteId, placed: false, at: Date.now()});
         while (contexts.size > MAX_CONTEXTS) contexts.delete(contexts.keys().next().value!);
       }
       const auctionEnd = Number(preset.startAuctionIn) + Number(preset.auctionDuration);
@@ -435,7 +536,7 @@ export function oneInchFusionProvider(config: OneInchFusionProviderConfig = {}):
         // A unix time in seconds (40 bits): exact as a Number.
         validUntilMs: Math.min(Date.now() + 60_000, Number(checked.expiration.toString()) * 1000),
         providerData: {
-          quoteId: body.quoteId, preset: presetName, settlement: checked.extension.settlement, orderHash: checked.orderHash, maker,
+          quoteId, preset: presetName, settlement: checked.extension.settlement, orderHash: checked.orderHash, maker,
           resolverFeeBps: String(body.fee.bps), surplusFeePercent: String(body.surplusFee ?? 0), expiration: checked.expiration.toString(),
         },
       };

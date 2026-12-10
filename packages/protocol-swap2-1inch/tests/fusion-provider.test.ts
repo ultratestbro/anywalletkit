@@ -1,6 +1,7 @@
 // The Fusion provider on real quoter answers (fixtures/fusion, recorded by scripts/record-fixtures.mjs): the request it
 // asks, the order it builds and checks, the signed order it submits, the status it follows; and through the swap2
-// engine with an account that signs typed data with a real key.
+// engine with an account that signs typed data with a real key. Then on a quoter that honours the slippage it is asked
+// for (the recorded answer with its auction's end moved): the slippage the provider asks, and when it asks again.
 import {readdirSync, readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {afterEach, describe, expect, it, vi} from "vitest";
@@ -8,8 +9,12 @@ import {keccak256, recoverTypedDataAddress, stringToHex, type Hex} from "viem";
 import {privateKeyToAccount} from "viem/accounts";
 import {describeProtocolModule} from "@anywalletkit/conformance";
 import type {Swap2ExecutionPlan} from "@anywalletkit/protocol-swap2-core/swap2/base";
+import {slippageFloor} from "@anywalletkit/protocol-swap2-core/validate";
 import {checkFusionOrder, decodeFusionExtension, type ExpectedFusionOrder, type LopOrder} from "../src/fusion.js";
-import {FUSION_SETTLEMENTS, fusionIntentStatus, fusionWhitelist, oneInchFusionPins, oneInchFusionProvider} from "../src/fusion-provider.js";
+import {
+  FUSION_QUOTER_TRIES, FUSION_SETTLEMENTS, fusionIntentStatus, fusionQuoterSlippage, fusionTighterSlippageBps, fusionWhitelist, oneInchFusionPins,
+  oneInchFusionProvider,
+} from "../src/fusion-provider.js";
 import {OneInchFusionSwap2Protocol} from "../src/fusion-protocol.js";
 import {ONEINCH_CHAINS, ONEINCH_ROUTER_ARC} from "../src/router.js";
 
@@ -34,19 +39,29 @@ const tokenOf = (t: string) => (t.toLowerCase() === NATIVE.toLowerCase() ? ZERO 
 
 interface World {
   quote: Record<string, unknown>;
+  /** The quoter's answer to its n-th request (from 0), when it is not `quote` every time: a body, or a whole response. */
+  answer?: (query: Record<string, string>, n: number) => Record<string, unknown> | Response;
   asked: {path: string; query: Record<string, string>}[];
+  /** The abort signal each request ran under. */
+  signals: (AbortSignal | undefined)[];
   submitted: Record<string, unknown>[];
   status: Record<string, unknown>;
   submitStatus?: number;
 }
 function world(r: Recording = base, tamper: (q: Record<string, unknown>) => Record<string, unknown> = (q) => q): World {
-  return {quote: tamper(structuredClone(r.quote)), asked: [], submitted: [], status: {status: "pending", fills: []}};
+  return {quote: tamper(structuredClone(r.quote)), asked: [], signals: [], submitted: [], status: {status: "pending", fills: []}};
 }
 function stub(w: World): typeof fetch {
-  return vi.fn(async (url: string, init: {method?: string; body?: string} = {}) => {
+  let quoted = 0;
+  return vi.fn(async (url: string, init: {method?: string; body?: string; signal?: AbortSignal} = {}) => {
     const u = new URL(url);
-    w.asked.push({path: u.pathname, query: Object.fromEntries(u.searchParams)});
-    if (u.pathname.includes("/quoter/")) return new Response(JSON.stringify(w.quote));
+    const query = Object.fromEntries(u.searchParams);
+    w.asked.push({path: u.pathname, query});
+    w.signals.push(init.signal);
+    if (u.pathname.includes("/quoter/")) {
+      const a = w.answer ? w.answer(query, quoted++) : w.quote;
+      return a instanceof Response ? a : new Response(JSON.stringify(a));
+    }
     if (u.pathname.endsWith("/order/submit")) {
       w.submitted.push(JSON.parse(init.body ?? "{}") as Record<string, unknown>);
       return new Response("", {status: w.submitStatus ?? 201});
@@ -59,13 +74,46 @@ const paramsOf = (r: Recording, over: Record<string, unknown> = {}) => ({
   sourceChain: `eip155:${r.request.chainId}`, destChain: `eip155:${r.request.chainId}`, sourceToken: r.request.tokenIn, destToken: tokenOf(r.request.tokenOut),
   amountIn: r.request.amountIn, destAddress: ME, refundAddress: ME, sender: ME, slippageBps: r.request.slippageBps, dry: false, ...over,
 });
-async function quote(r: Recording, over: Record<string, unknown> = {}, w: World = world(r), config: Record<string, unknown> = {apiKey: KEY}) {
+async function quote(r: Recording, over: Record<string, unknown> = {}, w: World = world(r), config: Record<string, unknown> = {apiKey: KEY}, signal?: AbortSignal) {
   vi.stubGlobal("fetch", stub(w));
   const why: string[] = [];
+  const info: unknown[] = [];
   const p = oneInchFusionProvider(config);
-  const q = await p.getQuote({...paramsOf(r, over), onRefusal: (x: string) => why.push(x)} as never);
-  return {p, q, w, why: why.join("; ")};
+  const q = await p.getQuote({...paramsOf(r, over), onRefusal: (x: string, i: unknown) => { why.push(x); info.push(i); }} as never, signal);
+  return {p, q, w, why: why.join("; "), info};
 }
+
+/** What the provider shows for a quoter answer: the recommended auction's start, never above the market estimate, and its end. */
+function amountsOf(q: Recording["quote"]): {dest: bigint; end: bigint} {
+  const preset = q.presets[q.recommended_preset]!;
+  const start = BigInt(preset.auctionStartAmount), end = BigInt(preset.auctionEndAmount), market = BigInt(q.toTokenAmount as string);
+  const top = market < start ? market : start;
+  return {dest: top > end ? top : end, end};
+}
+/** How far `min` is under `dest`, in hundredths of a basis point (rounded down). */
+const centiBpsUnder = (dest: bigint, min: bigint): number => Number(((dest - min) * 1_000_000n) / dest);
+/**
+ * The caller's slippage for which the module asks exactly the recorded request: the recorded `slippage` (1.4 % is a
+ * caller who allows 140 bps), and none when the request carries none. `request.slippageBps` in the files is the
+ * slippage the recorder had in mind while the module still asked the quoter for 10 bps less than that.
+ */
+const callerBpsOf = (r: Recording): number | undefined => (r.request.quoteQuery.slippage === undefined ? undefined : Math.round(Number(r.request.quoteQuery.slippage) * 100));
+/** The recorded answer with its recommended auction ending at `end` (and another quote id, when given). */
+function endingAt(r: Recording, end: bigint, quoteId?: string): Recording["quote"] {
+  const q = structuredClone(r.quote);
+  q.presets[q.recommended_preset]!.auctionEndAmount = end.toString();
+  return quoteId === undefined ? q : {...q, quoteId};
+}
+/**
+ * A quoter that honours the slippage it is asked for: the recorded answer, its auction ending `slippage + overshoot`
+ * under the amount shown. `overshoot(n)` is in hundredths of a basis point, for its n-th request (from 0). Asked for
+ * no slippage it answers the recording as it is. Each answer has its own quote id (`answer-n`).
+ */
+const honouring = (r: Recording, overshoot: (n: number) => number) => (query: Record<string, string>, n: number): Record<string, unknown> => {
+  if (query.slippage === undefined) return r.quote;
+  const centi = Math.round(Number(query.slippage) * 10_000) + overshoot(n);
+  return endingAt(r, (amountsOf(r.quote).dest * BigInt(1_000_000 - centi)) / 1_000_000n, `answer-${n}`);
+};
 
 describe("Fusion on real quoter answers (fixtures/fusion)", () => {
   it("pins one settlement on every chain of ONEINCH_CHAINS", () => {
@@ -82,27 +130,70 @@ describe("Fusion on real quoter answers (fixtures/fusion)", () => {
     for (const r of RECORDINGS) expect(FUSION_SETTLEMENTS[r.request.chainId]!.map((s) => s.toLowerCase())).toContain(r.quote.settlementAddress.toLowerCase());
   });
 
+  // The module asks the quoter for the caller's own slippage, so a recording answers the caller whose slippage is the
+  // one it was asked with (callerBpsOf). An answer that ends past the engine's floor for that slippage is not taken as
+  // it is: the provider asks again, tighter by the overshoot rounded up to a basis point (tighterOf, worked out here
+  // on its own: the slippage asked, less how far past it the end is, rounded up).
+  const tighterOf = (r: Recording): string | undefined => {
+    const bps = callerBpsOf(r);
+    const {dest, end} = amountsOf(r.quote);
+    if (bps === undefined || end >= slippageFloor(dest, bps)) return undefined;
+    return String((bps - (Math.ceil(Number(((dest - end) * 10n ** 9n) / dest) / 100_000) - bps)) / 100);
+  };
+
+  // What today's recordings are (re-recording changes this test, not the ones below): fourteen were asked with
+  // `slippage=1.4`, so they answer a caller who allows 140 bps; Base's was asked without one and is held to the
+  // default. Two of the fourteen end past the floor for the 1.4 % they were asked, by the order's gas: Avalanche
+  // 141.22 bps under the quote, Ethereum 142.73.
+  it("the recordings were asked with 1.4 %, Base's with no slippage; Ethereum's and Avalanche's end past the floor for it", () => {
+    expect(RECORDINGS.filter((r) => callerBpsOf(r) === undefined).map((r) => r.name)).toEqual(["base-usdc-eth"]);
+    expect(RECORDINGS.filter((r) => callerBpsOf(r) !== undefined).map((r) => callerBpsOf(r))).toEqual(Array(14).fill(140));
+    const past = RECORDINGS.filter((r) => tighterOf(r) !== undefined);
+    expect(Object.fromEntries(past.map((r) => [r.name, [centiBpsUnder(amountsOf(r.quote).dest, amountsOf(r.quote).end), tighterOf(r)]]))).toEqual({
+      "avalanche-usdc-avax": [14122, "1.38"],
+      "ethereum-usdc-eth": [14273, "1.37"],
+    });
+  });
+
   for (const r of RECORDINGS) {
-    it(`${r.name}: asks the recorded request, builds an order that passes its own check, signed in the chain's router domain`, async () => {
-      const {p, q, w} = await quote({...r, quote: {...r.quote}});
+    const tighter = tighterOf(r);
+    it(`${r.name}: asks the recorded request${tighter ? `, then ${tighter} % because the answer ends past the floor,` : ","} builds an order that passes its own check, signed in the chain's router domain`, async () => {
+      const bps = callerBpsOf(r);
+      const {dest, end} = amountsOf(r.quote);
+      const w = world(r);
+      // No recording answers the tighter request. It is answered here with the recorded auction ending higher by what
+      // the request tightened: the gas the quoter priced into the end stays as recorded.
+      if (tighter) w.answer = (query, n) => (n === 0 ? r.quote : endingAt(r, end + (dest * BigInt(bps! - Math.round(Number(query.slippage) * 100))) / 10_000n));
+      const {p, q} = await quote(r, {slippageBps: bps}, w);
       expect(w.asked[0]!.query).toEqual({...r.request.quoteQuery, walletAddress: ME});
+      expect(w.asked.map((a) => a.query.slippage)).toEqual(tighter ? [r.request.quoteQuery.slippage, tighter] : [r.request.quoteQuery.slippage]);
       const preset = r.quote.presets[r.quote.recommended_preset]!;
-      expect(q).toMatchObject({provider: "oneinch_fusion", gasless: true, minDestAmount: preset.auctionEndAmount, sourceAmount: r.request.amountIn, fees: []});
+      expect(q).toMatchObject({provider: "oneinch_fusion", gasless: true, sourceAmount: r.request.amountIn, destAmount: dest.toString(), fees: []});
+      const min = BigInt(q!.minDestAmount);
+      if (tighter) {
+        // Inside the floor, and less than a basis point tighter than the 140 bps the caller allows.
+        expect(min).toBeGreaterThanOrEqual(slippageFloor(dest, bps!));
+        expect(centiBpsUnder(dest, min)).toBeGreaterThan((bps! - 1) * 100);
+        expect(centiBpsUnder(dest, min)).toBeLessThanOrEqual(bps! * 100);
+      } else {
+        expect(q!.minDestAmount).toBe(preset.auctionEndAmount);
+      }
       const tx = await p.buildDeposit(q!);
       const td = JSON.parse(tx.typedData!) as {domain: {verifyingContract: string; chainId: number}; message: Record<string, string>};
       const router = ONEINCH_CHAINS[r.request.chainId]!.router;
       expect(td.domain).toMatchObject({chainId: r.request.chainId, verifyingContract: router});
       expect(tx.approvalAddress).toBe(router);
-      expect(td.message).toMatchObject({maker: ME, makingAmount: r.request.amountIn, takingAmount: preset.auctionEndAmount});
+      expect(td.message).toMatchObject({maker: ME, makingAmount: r.request.amountIn, takingAmount: q!.minDestAmount});
       const ext = decodeFusionExtension(tx.orderExtension!);
       expect(ext.settlement.toLowerCase()).toBe(r.quote.settlementAddress.toLowerCase());
       expect(BigInt(td.message.salt!) & ((1n << 160n) - 1n)).toBe(BigInt(keccak256(tx.orderExtension as Hex)) & ((1n << 160n) - 1n));
-      expect(oneInchFusionPins.verifyBuild!(q!, tx, paramsOf(r) as never)).toBeNull();
+      expect(oneInchFusionPins.verifyQuote!(paramsOf(r, {slippageBps: bps}) as never, q!)).toBeNull();
+      expect(oneInchFusionPins.verifyBuild!(q!, tx, paramsOf(r, {slippageBps: bps}) as never)).toBeNull();
     });
   }
 });
 
-describe("Fusion on real quoter answers the provider refuses (fixtures/fusion-refused)", () => {
+describe("Fusion on real quoter answers the provider does not take (fixtures/fusion-refused)", () => {
   const refusedDir = fileURLToPath(new URL("../fixtures/fusion-refused/", import.meta.url));
   const REFUSED: Recording[] = readdirSync(refusedDir).filter((f) => f.endsWith(".json")).sort().map((f) => ({name: f.slice(0, -5), ...(JSON.parse(readFileSync(`${refusedDir}${f}`, "utf8")) as Omit<Recording, "name">)}));
 
@@ -112,19 +203,32 @@ describe("Fusion on real quoter answers the provider refuses (fixtures/fusion-re
   });
 
   for (const r of REFUSED) {
-    it(`${r.name}: the quoter ends the auction further under its start than the slippage allows (it prices the order's gas), so no order is built`, async () => {
-      const preset = r.quote.presets[r.quote.recommended_preset]!;
-      const start = BigInt(preset.auctionStartAmount), end = BigInt(preset.auctionEndAmount);
-      const under = ((start - end) * 10_000n) / start;
-      expect(Number(under)).toBeGreaterThanOrEqual(r.request.slippageBps);
-      const {q, w, why} = await quote(r);
+    it(`${r.name}: the quoter ends the auction further under its start than the slippage it was asked for (it prices the order's gas): the answer is not taken, the quoter is asked again tighter by that much, and one that keeps answering so is refused`, async () => {
+      const bps = callerBpsOf(r)!;
+      const {dest, end} = amountsOf(r.quote);
+      const under = ((dest - end) * 10_000n) / dest;
+      expect(bps).toBe(140);
+      expect(centiBpsUnder(dest, end)).toBe(16086);
+      // The recorded answer, whatever is asked: three requests, each tighter by the 21 bps the last answer overshot
+      // what it was asked (20.86, rounded up), then the refusal. Never a quote at the recorded end.
+      const {q, w, why} = await quote(r, {slippageBps: bps});
       expect(w.asked[0]!.query).toEqual({...r.request.quoteQuery, walletAddress: ME});
+      expect(w.asked.map((a) => a.query.slippage)).toEqual(["1.4", "1.19", "0.98"]);
       expect(q).toBeNull();
-      expect(why).toMatch(new RegExp(`the auction ends ${under} bps under the quote, beyond the ${r.request.slippageBps} bps slippage`));
-      // The same answer is an order once the request allows that much: the refusal is the slippage and nothing else.
+      expect(why).toContain(`the auction ends ${under} bps under the quote, beyond the ${bps} bps slippage (the quoter was asked for 1.4 %, then 1.19 %, then 0.98 %)`);
+      // A quoter that prices the same gas into the tighter request (the recorded end, higher by the 21 bps): an order
+      // at the caller's slippage, from the second request.
+      const follows = world(r);
+      follows.answer = (query, n) => (n === 0 ? r.quote : endingAt(r, end + (dest * BigInt(bps - Math.round(Number(query.slippage) * 100))) / 10_000n));
+      const second = await quote(r, {slippageBps: bps}, follows);
+      expect(follows.asked.map((a) => a.query.slippage)).toEqual(["1.4", "1.19"]);
+      expect(BigInt(second.q!.minDestAmount)).toBeGreaterThanOrEqual(slippageFloor(dest, bps));
+      expect(centiBpsUnder(dest, BigInt(second.q!.minDestAmount))).toBe(13986);
+      // The recorded answer is an order as it is once the request allows that much: the refusal is the slippage and nothing else.
       const wide = await quote(r, {slippageBps: Number(under) + 10});
-      expect(wide.q).toMatchObject({provider: "oneinch_fusion", minDestAmount: preset.auctionEndAmount, sourceAmount: r.request.amountIn});
-      expect(oneInchFusionPins.verifyQuote!(paramsOf(r) as never, wide.q!)).toMatch(/more slippage than requested/);
+      expect(wide.w.asked).toHaveLength(1);
+      expect(wide.q).toMatchObject({provider: "oneinch_fusion", minDestAmount: r.quote.presets[r.quote.recommended_preset]!.auctionEndAmount, sourceAmount: r.request.amountIn});
+      expect(oneInchFusionPins.verifyQuote!(paramsOf(r, {slippageBps: bps}) as never, wide.q!)).toMatch(/more slippage than requested/);
     });
   }
 });
@@ -161,9 +265,11 @@ describe("oneInchFusionProvider", () => {
     expect((await quote(base, {}, world(base), {})).why).toMatch(/no API key/);
   });
 
-  it("asks the quoter 10 bps under the user's slippage from 1.1 %, and its own under that", async () => {
-    expect((await quote(base, {slippageBps: 150})).w.asked[0]!.query.slippage).toBe("1.4");
-    expect((await quote(base, {slippageBps: 100})).w.asked[0]!.query.slippage).toBeUndefined();
+  it("asks the quoter for the user's own slippage, above 1.1 % and under it, and for none when the request names none", async () => {
+    // It asked for 10 bps less from 1.1 % ("1.4" for 150 bps) and sent nothing under that.
+    expect((await quote(base, {slippageBps: 150})).w.asked[0]!.query.slippage).toBe("1.5");
+    expect((await quote(base, {slippageBps: 100})).w.asked[0]!.query.slippage).toBe("1");
+    expect("slippage" in (await quote(base, {slippageBps: undefined})).w.asked[0]!.query).toBe(false);
   });
 
   it("keeps no order for a dry quote, and builds none twice", async () => {
@@ -282,6 +388,236 @@ describe("oneInchFusionProvider", () => {
     });
     expect((await quote(base, {slippageBps: undefined}, wide)).why).toMatch(/beyond the 100 bps slippage/);
     expect((await quote(base, {slippageBps: undefined})).q).not.toBeNull();
+  });
+});
+
+describe("Fusion: the slippage asked of the quoter", () => {
+  const {dest} = amountsOf(base.quote);
+  /** A quote of Base's recording from a quoter that honours the slippage asked, plus `overshoot(n)` hundredths of a basis point. */
+  const run = async (slippageBps: number | undefined, overshoot: (n: number) => number, over: Record<string, unknown> = {}, config?: Record<string, unknown>, signal?: AbortSignal) => {
+    const w = world(base);
+    w.answer = honouring(base, overshoot);
+    const r = await quote(base, {slippageBps, ...over}, w, config, signal);
+    return {...r, sent: w.asked.map((a) => a.query.slippage)};
+  };
+  const ASKED: readonly [number, string][] = [[5, "0.05"], [10, "0.1"], [30, "0.3"], [50, "0.5"], [110, "1.1"], [150, "1.5"], [500, "5"]];
+
+  it("writes basis points as the percent the API takes, to a hundredth of a percent", () => {
+    expect(ASKED.map(([bps]) => fusionQuoterSlippage(bps))).toEqual(ASKED.map(([, text]) => text));
+    for (let bps = 1; bps < 2000; bps++) {
+      const text = fusionQuoterSlippage(bps);
+      expect(text).toMatch(/^(?:0|[1-9][0-9]?)(?:\.[0-9]{1,2})?$/);
+      expect(Math.round(Number(text) * 100)).toBe(bps);
+    }
+  });
+
+  for (const [bps, text] of ASKED) {
+    it(`${bps} bps: the request carries the caller's own slippage (${text} %), and an answer that ends that far under the quote is returned as it is, from one request`, async () => {
+      const {q, sent} = await run(bps, () => 0);
+      expect(sent).toEqual([text]);
+      expect(q).toMatchObject({destAmount: dest.toString(), providerData: {quoteId: "answer-0"}});
+      // The minimum is the caller's slippage under the amount shown: not 10 bps tighter, not the quoter's own spread.
+      expect(centiBpsUnder(dest, BigInt(q!.minDestAmount))).toBe(bps * 100);
+      expect(oneInchFusionPins.verifyQuote!(paramsOf(base, {slippageBps: bps}) as never, q!)).toBeNull();
+    });
+  }
+
+  it("an answer inside the floor is returned as it is, from one request: up to a basis point past the slippage asked is rounding", async () => {
+    for (const centi of [-1, 5, 90, 100]) {
+      const {q, sent} = await run(50, () => centi);
+      expect(sent).toEqual(["0.5"]);
+      expect(centiBpsUnder(dest, BigInt(q!.minDestAmount))).toBe(5000 + centi);
+    }
+  });
+
+  it("an answer 2.5 bps past the slippage asked is not returned: one tighter request, by the overshoot rounded up to a basis point and no more", async () => {
+    const {p, q, sent, w} = await run(50, () => 250);
+    expect(sent).toEqual(["0.5", "0.47"]);
+    expect(w.asked).toHaveLength(2);
+    const min = BigInt(q!.minDestAmount);
+    // The second answer as it is: 47 + 2.5 bps under the amount shown. Inside the floor for 50 bps…
+    expect(q!.providerData).toMatchObject({quoteId: "answer-1"});
+    expect(centiBpsUnder(dest, min)).toBe(4950);
+    expect(min).toBeGreaterThanOrEqual(slippageFloor(dest, 50));
+    // …and no tighter than the overshoot requires: under one basis point inside the caller's 50 bps. The first answer
+    // (52.5 bps under) is past the floor and never returned.
+    expect(5000 - centiBpsUnder(dest, min)).toBeLessThan(100);
+    expect((dest * 994_750n) / 1_000_000n).toBeLessThan(slippageFloor(dest, 50));
+    // The order kept for signing is the second answer's.
+    const tx = await p.buildDeposit(q!);
+    expect((JSON.parse(tx.typedData!) as {message: {takingAmount: string}}).message.takingAmount).toBe(q!.minDestAmount);
+    expect(oneInchFusionPins.verifyQuote!(paramsOf(base, {slippageBps: 50}) as never, q!)).toBeNull();
+    expect(oneInchFusionPins.verifyBuild!(q!, tx, paramsOf(base, {slippageBps: 50}) as never)).toBeNull();
+  });
+
+  it("the tighter request is the caller's slippage less the overshoot, rounded up to a whole basis point", async () => {
+    // An overshoot of up to 1 bp is inside the floor (above). 1.01 and 1.99 → 2 bps tighter, 2.01 and 2.5 → 3, 11.84 → 12.
+    for (const [centi, second] of [[101, "0.48"], [199, "0.48"], [201, "0.47"], [250, "0.47"], [1184, "0.38"]] as const) {
+      const {q, sent} = await run(50, () => centi);
+      expect(sent).toEqual(["0.5", second]);
+      expect(BigInt(q!.minDestAmount)).toBeGreaterThanOrEqual(slippageFloor(dest, 50));
+      expect(centiBpsUnder(dest, BigInt(q!.minDestAmount))).toBe(Math.round(Number(second) * 10_000) + centi);
+    }
+    // 5 bps on a small order (Ethereum, 1,000 USDC to WETH: 2.54 bps of gas): asked for 0.05 %, then 0.02 %.
+    const small = await run(5, () => 254);
+    expect(small.sent).toEqual(["0.05", "0.02"]);
+    expect(centiBpsUnder(dest, BigInt(small.q!.minDestAmount))).toBe(454);
+  });
+
+  it("a second retry is the caller's slippage less the overshoot last seen, not the sum of both", async () => {
+    // 2.5 bps over, then 4.4 over what it was asked: 0.5 %, 0.47 %, then 0.45 % (50 − 5), whose answer is returned.
+    const seen = [250, 440, 440];
+    const {q, sent} = await run(50, (n) => seen[n]!);
+    expect(sent).toEqual(["0.5", "0.47", "0.45"]);
+    expect(q!.providerData).toMatchObject({quoteId: "answer-2"});
+    expect(centiBpsUnder(dest, BigInt(q!.minDestAmount))).toBe(4940);
+  });
+
+  it("an answer that keeps overshooting is refused after three requests, each tighter than the last, with the figures", async () => {
+    // Each answer overshoots what it was asked by 3 bps more than the one before: 2.5, 5.5, 8.5.
+    const {q, sent, why, info, w} = await run(50, (n) => 250 + 300 * n);
+    expect(q).toBeNull();
+    expect(sent).toEqual(["0.5", "0.47", "0.44"]);
+    expect(w.asked).toHaveLength(3);
+    expect(FUSION_QUOTER_TRIES).toBe(3);
+    expect(why).toBe("1inch fusion: the auction ends 52 bps under the quote, beyond the 50 bps slippage (the quoter was asked for 0.5 %, then 0.47 %, then 0.44 %)");
+    expect(info).toEqual([{reason: "price_check_failed"}]);
+    // A quoter that ignores the slippage (Base's recording whatever is asked, 50.67 bps under) is refused the same way.
+    const deaf = await quote(base, {slippageBps: 40});
+    expect(deaf.q).toBeNull();
+    expect(deaf.w.asked.map((a) => a.query.slippage)).toEqual(["0.4", "0.29", "0.18"]);
+    expect(deaf.why).toMatch(/the auction ends 50 bps under the quote, beyond the 40 bps slippage \(the quoter was asked for 0\.4 %, then 0\.29 %, then 0\.18 %\)/);
+  });
+
+  it("nothing under one basis point is asked: a 2 bps request answered 2.5 bps further is refused after its one request", async () => {
+    const {q, sent, why} = await run(2, () => 250);
+    expect(q).toBeNull();
+    expect(sent).toEqual(["0.02"]);
+    expect(why).toBe("1inch fusion: the auction ends 4 bps under the quote, beyond the 2 bps slippage (the quoter was asked for 0.02 %)");
+  });
+
+  it("unchanged: a request that names no slippage sends none and is asked once, held to the default", async () => {
+    const own = await run(undefined, () => 0);
+    expect(own.w.asked).toHaveLength(1);
+    expect("slippage" in own.w.asked[0]!.query).toBe(false);
+    // The quoter's own spread on the recording (50.67 bps) is inside the default 100 bps: returned as it is.
+    expect(own.q!.minDestAmount).toBe(amountsOf(base.quote).end.toString());
+    // Past the bound (a provider default of 30 bps): refused, and nothing is asked again — there is no slippage to tighten.
+    const tight = await run(undefined, () => 0, {}, {apiKey: KEY, defaultSlippageBps: 30});
+    expect(tight.q).toBeNull();
+    expect(tight.w.asked).toHaveLength(1);
+    expect("slippage" in tight.w.asked[0]!.query).toBe(false);
+    expect(tight.why).toBe("1inch fusion: the auction ends 50 bps under the quote, beyond the 30 bps slippage");
+  });
+
+  it("the provider's default is a bound, not what the quoter is asked: a named slippage is sent as it is", async () => {
+    expect((await run(70, () => 0, {}, {apiKey: KEY, defaultSlippageBps: 30})).sent).toEqual(["0.7"]);
+    expect((await run(70, () => 0, {}, {apiKey: KEY, defaultSlippageBps: 300})).sent).toEqual(["0.7"]);
+  });
+
+  it("a tighter request that fails ends the quote with its reason; nothing is asked a third time", async () => {
+    const failing = async (response: () => Response) => {
+      const w = world(base);
+      const honour = honouring(base, () => 250);
+      w.answer = (query, n) => (n === 0 ? honour(query, n) : response());
+      return quote(base, {slippageBps: 50}, w);
+    };
+    const limited = await failing(() => new Response("{}", {status: 429, headers: {"x-ratelimit-retry-after": "2"}}));
+    expect(limited.q).toBeNull();
+    expect(limited.w.asked.map((a) => a.query.slippage)).toEqual(["0.5", "0.47"]);
+    expect(limited.why).toBe("1inch fusion: quote: rate limited (HTTP 429), when asked again for 0.47 % after an auction that ended 52 bps under the quote, beyond the 50 bps slippage");
+    expect(limited.info).toEqual([expect.objectContaining({reason: "rate_limited", retryAfterMs: 2000})]);
+    // A refusal of the tighter value itself (no classification of its own) is the slippage that could not be met.
+    const refused = await failing(() => new Response(JSON.stringify({description: "slippage out of range"}), {status: 400}));
+    expect(refused.w.asked).toHaveLength(2);
+    expect(refused.why).toMatch(/^1inch fusion: quote: HTTP 400: slippage out of range, when asked again for 0\.47 % after an auction that ended 52 bps under the quote/);
+    expect(refused.info).toEqual([{reason: "price_check_failed"}]);
+    // The caller's own abort between two requests stays unclassified, as on a first request.
+    const caller = new AbortController();
+    const aborted = world(base);
+    const honour = honouring(base, () => 250);
+    aborted.answer = (query, n) => {
+      if (n > 0) throw new DOMException("aborted", "AbortError");
+      caller.abort();
+      return honour(query, n);
+    };
+    const gone = await quote(base, {slippageBps: 50}, aborted, undefined, caller.signal);
+    expect(gone.w.asked).toHaveLength(2);
+    expect(gone.why).toMatch(/^1inch fusion: quote: API unreachable \(AbortError\), when asked again for 0\.47 %/);
+    expect(gone.info).toEqual([undefined]);
+    // The first request fails as it always did.
+    const first = world(base);
+    first.answer = () => new Response("{}", {status: 429});
+    const at = await quote(base, {slippageBps: 50}, first);
+    expect(at.w.asked).toHaveLength(1);
+    expect(at.why).toBe("1inch fusion: quote: rate limited (HTTP 429)");
+  });
+
+  it("what an answer must hold on its own is checked on every answer: a tighter answer naming another settlement is refused", async () => {
+    const w = world(base);
+    const honour = honouring(base, () => 250);
+    w.answer = (query, n) => (n === 0 ? honour(query, n) : {...honour(query, n), settlementAddress: "0x4444444444444444444444444444444444444444"});
+    const {q, why, info} = await quote(base, {slippageBps: 50}, w);
+    expect(q).toBeNull();
+    expect(w.asked).toHaveLength(2);
+    expect(why).toMatch(/not a pinned one/);
+    expect(info).toEqual([{reason: "vault_mismatch"}]);
+  });
+
+  it("the caller's floor is held on the answer that is returned, after the slippage", async () => {
+    const second = (dest * 995_050n) / 1_000_000n;
+    // The first answer (52.5 bps under) is under this floor and past the slippage; the tighter one meets both.
+    const met = await run(50, () => 250, {minAmountOut: second.toString()});
+    expect(met.sent).toEqual(["0.5", "0.47"]);
+    expect(met.q?.minDestAmount).toBe(second.toString());
+    const above = await run(50, () => 250, {minAmountOut: (second + 1n).toString()});
+    expect(above.sent).toEqual(["0.5", "0.47"]);
+    expect(above.why).toBe("1inch fusion: the auction ends under the caller's floor");
+    // Inside the slippage and under the floor: refused from the one request, as before.
+    const inside = await run(50, () => 0, {minAmountOut: dest.toString()});
+    expect(inside.sent).toEqual(["0.5"]);
+    expect(inside.why).toBe("1inch fusion: the auction ends under the caller's floor");
+  });
+
+  it("unchanged: a dry quote and an execution quote ask the same requests and show the same amounts — with a retry too", async () => {
+    for (const centi of [0, 250]) {
+      const dry = await run(50, () => centi, {dry: true});
+      const wet = await run(50, () => centi, {dry: false});
+      expect(dry.sent).toEqual(wet.sent);
+      expect(dry.w.asked.map((a) => a.query)).toEqual(wet.w.asked.map((a) => a.query));
+      expect({destAmount: dry.q!.destAmount, minDestAmount: dry.q!.minDestAmount}).toEqual({destAmount: wet.q!.destAmount, minDestAmount: wet.q!.minDestAmount});
+      await expect(dry.p.buildDeposit(dry.q!)).rejects.toThrow(/not one this provider built/);
+      expect((await wet.p.buildDeposit(wet.q!)).typedData).toBeDefined();
+    }
+  });
+
+  it("the requests of one quote share one deadline: the caller's signal, or one timeout for all of them", async () => {
+    const own = await run(50, () => 250);
+    expect(own.w.signals).toHaveLength(2);
+    expect(own.w.signals[0]).toBeInstanceOf(AbortSignal);
+    expect(own.w.signals[1]).toBe(own.w.signals[0]);
+    const caller = new AbortController();
+    const given = await run(50, () => 250, {}, undefined, caller.signal);
+    expect(given.w.signals).toEqual([caller.signal, caller.signal]);
+  });
+
+  it("fusionTighterSlippageBps: the next slippage, or null inside the floor and under one basis point", () => {
+    const d = 10n ** 18n;
+    const end = (centi: number) => (d * BigInt(1_000_000 - centi)) / 1_000_000n;
+    const next = (centi: number, slippageBps: number, askedBps: number) => fusionTighterSlippageBps({destAmount: d, auctionEnd: end(centi), slippageBps, askedBps});
+    expect(next(5000, 50, 50)).toBeNull();
+    expect(next(5100, 50, 50)).toBeNull();
+    expect(next(5101, 50, 50)).toBe(48);
+    expect(next(5250, 50, 50)).toBe(47);
+    // After a request for 47 bps that ended 51.4 under: 4.4 over what it was asked, so 50 − 5.
+    expect(next(5140, 50, 47)).toBe(45);
+    // Always tighter than the request before, by two basis points or more.
+    for (let centi = 5101; centi < 6000; centi += 7) expect(next(centi, 50, 50)!).toBeLessThanOrEqual(48);
+    // Under one basis point there is nothing to ask.
+    expect(next(450, 2, 2)).toBeNull();
+    expect(next(10_050, 50, 50)).toBeNull();
+    expect(next(5250, 50, 51)).toBeNull();
+    expect(fusionTighterSlippageBps({destAmount: 0n, auctionEnd: 0n, slippageBps: 50, askedBps: 50})).toBeNull();
   });
 });
 
