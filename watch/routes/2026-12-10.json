@@ -1,10 +1,20 @@
 {
  "date": "2026-12-10",
  "counts": {
-  "no-route": 7,
-  "quoting": 50
+  "quoting": 51,
+  "no-route": 6
  },
- "transitions": [],
+ "transitions": [
+  {
+   "id": "cow:base-eth>base-usdc",
+   "provider": "cow",
+   "from": "no-route",
+   "to": "quoting",
+   "note": "out 72.4035 USDC",
+   "suspended": false,
+   "hint": "out 72.4035 USDC"
+  }
+ ],
  "down": [
   {
    "id": "th:eth-usdt>avax",
@@ -31,12 +41,6 @@
    "suspended": false
   },
   {
-   "id": "cow:base-eth>base-usdc",
-   "status": "no-route",
-   "note": "cow: rate limited (HTTP 429)",
-   "suspended": false
-  },
-  {
    "id": "bal:eth-usdc>eth-eth",
    "status": "no-route",
    "note": "balancer: The operation was aborted due to timeout",
@@ -51,339 +55,346 @@
  ],
  "results": [
   {
-   "id": "th:eth-usdt>avax",
-   "provider": "thorchain",
-   "status": "no-route",
-   "ms": 226,
-   "note": "thorchain: failed to simulate swap: failed to simulate handler: trading is halted, can't process swap: invalid request"
-  },
-  {
-   "id": "cctp:eth-usdc>base-usdc",
-   "provider": "cctp",
-   "status": "quoting",
-   "ms": 388,
-   "note": "out 99.9890 USDC"
-  },
-  {
    "id": "wrap:base-eth>base-weth",
    "provider": "wrap",
    "status": "quoting",
-   "ms": 408,
+   "ms": 159,
    "note": "out 0.0500000 WETH"
-  },
-  {
-   "id": "cctp:base-usdc>arb-usdc",
-   "provider": "cctp",
-   "status": "quoting",
-   "ms": 156,
-   "note": "out 99.9857 USDC"
-  },
-  {
-   "id": "th:tron-usdt>eth",
-   "provider": "thorchain",
-   "status": "no-route",
-   "ms": 383,
-   "note": "thorchain: failed to simulate swap: failed to simulate handler: trading is halted, can't process swap: invalid request"
   },
   {
    "id": "relay:arb-usdc>base-usdc",
    "provider": "relay",
    "status": "quoting",
-   "ms": 619,
-   "note": "out 99.9694 USDC"
+   "ms": 256,
+   "note": "out 99.9684 USDC"
   },
   {
-   "id": "th:eth>btc",
+   "id": "cctp:eth-usdc>base-usdc",
+   "provider": "cctp",
+   "status": "quoting",
+   "ms": 277,
+   "note": "out 99.9890 USDC"
+  },
+  {
+   "id": "th:eth-usdt>avax",
    "provider": "thorchain",
    "status": "no-route",
-   "ms": 56,
+   "ms": 309,
+   "note": "thorchain: failed to simulate swap: failed to simulate handler: trading is halted, can't process swap: invalid request"
+  },
+  {
+   "id": "wrap:elysium-hype>whype",
+   "provider": "wrap",
+   "status": "quoting",
+   "ms": 145,
+   "note": "out 1.00000 WHYPE"
+  },
+  {
+   "id": "uni:base-usdc>base-eth",
+   "provider": "uniswap",
+   "status": "quoting",
+   "ms": 324,
+   "note": "out 0.0689393 ETH"
+  },
+  {
+   "id": "curve:eth-usdc>eth-usdt",
+   "provider": "curve",
+   "status": "quoting",
+   "ms": 358,
+   "note": "out 100.056 USDT"
+  },
+  {
+   "id": "curve:eth-usdc>eth-crvusd",
+   "provider": "curve",
+   "status": "quoting",
+   "ms": 83,
+   "note": "out 100.241 crvUSD"
+  },
+  {
+   "id": "cctp:base-usdc>arb-usdc",
+   "provider": "cctp",
+   "status": "quoting",
+   "ms": 176,
+   "note": "out 99.9857 USDC"
+  },
+  {
+   "id": "relay:arb-usdc>ely-hype",
+   "provider": "relay",
+   "status": "quoting",
+   "ms": 243,
+   "note": "out 1.65773 HYPE"
+  },
+  {
+   "id": "curve:eth-eth>eth-steth",
+   "provider": "curve",
+   "status": "quoting",
+   "ms": 79,
+   "note": "out 0.0500165 stETH"
+  },
+  {
+   "id": "th:tron-usdt>eth",
+   "provider": "thorchain",
+   "status": "no-route",
+   "ms": 225,
    "note": "thorchain: failed to simulate swap: failed to simulate handler: trading is halted, can't process swap: invalid request"
   },
   {
    "id": "ni:eth-usdc>base-usdc",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 753,
-   "note": "out 99.9676 USDC"
-  },
-  {
-   "id": "uni:base-usdc>base-eth",
-   "provider": "uniswap",
-   "status": "quoting",
-   "ms": 721,
-   "note": "out 0.0674002 ETH"
-  },
-  {
-   "id": "relay:arb-usdc>ely-hype",
-   "provider": "relay",
-   "status": "quoting",
-   "ms": 183,
-   "note": "out 1.58875 HYPE"
-  },
-  {
-   "id": "wrap:elysium-hype>whype",
-   "provider": "wrap",
-   "status": "quoting",
-   "ms": 504,
-   "note": "out 1.00000 WHYPE"
-  },
-  {
-   "id": "relay:base-eth>arb-eth",
-   "provider": "relay",
-   "status": "quoting",
-   "ms": 146,
-   "note": "out 0.0499812 ETH"
-  },
-  {
-   "id": "curve:eth-usdc>eth-usdt",
-   "provider": "curve",
-   "status": "quoting",
-   "ms": 959,
-   "note": "out 100.040 USDT"
-  },
-  {
-   "id": "relay:eth-usdt>base-usdc",
-   "provider": "relay",
-   "status": "quoting",
-   "ms": 161,
-   "note": "out 99.9027 USDC"
-  },
-  {
-   "id": "curve:eth-usdc>eth-crvusd",
-   "provider": "curve",
-   "status": "quoting",
-   "ms": 169,
-   "note": "out 100.200 crvUSD"
-  },
-  {
-   "id": "relay:linea-eth>base-eth",
-   "provider": "relay",
-   "status": "quoting",
-   "ms": 124,
-   "note": "out 0.0499513 ETH"
-  },
-  {
-   "id": "curve:eth-eth>eth-steth",
-   "provider": "curve",
-   "status": "quoting",
-   "ms": 117,
-   "note": "out 0.0500138 stETH"
-  },
-  {
-   "id": "uni4:monad-mon>monad-ausd",
-   "provider": "uniswap_v4",
-   "status": "quoting",
-   "ms": 1271,
-   "note": "out 0.742393 AUSD"
-  },
-  {
-   "id": "ni:base-usdc>arb-usdc",
-   "provider": "near_intents",
-   "status": "quoting",
-   "ms": 590,
-   "note": "out 99.9853 USDC"
+   "ms": 618,
+   "note": "out 99.9701 USDC"
   },
   {
    "id": "curve:eth-crvusd>eth-scrvusd",
    "provider": "curve",
    "status": "quoting",
-   "ms": 113,
-   "note": "out 89.3890 scrvUSD"
+   "ms": 79,
+   "note": "out 89.3756 scrvUSD"
   },
   {
-   "id": "lifi:eth-usdc>base-usdc",
-   "provider": "lifi",
+   "id": "th:eth>btc",
+   "provider": "thorchain",
+   "status": "no-route",
+   "ms": 100,
+   "note": "thorchain: failed to simulate swap: failed to simulate handler: trading is halted, can't process swap: invalid request"
+  },
+  {
+   "id": "uni4:monad-mon>monad-ausd",
+   "provider": "uniswap_v4",
    "status": "quoting",
-   "ms": 1598,
-   "note": "out 99.7375 USDC"
+   "ms": 661,
+   "note": "out 0.685613 AUSD"
+  },
+  {
+   "id": "relay:base-eth>arb-eth",
+   "provider": "relay",
+   "status": "quoting",
+   "ms": 161,
+   "note": "out 0.0499809 ETH"
   },
   {
    "id": "curve:arb-usdc>arb-usdt0",
    "provider": "curve",
    "status": "quoting",
-   "ms": 293,
-   "note": "out 100.030 USDT0"
+   "ms": 212,
+   "note": "out 100.053 USDT0"
+  },
+  {
+   "id": "relay:eth-usdt>base-usdc",
+   "provider": "relay",
+   "status": "quoting",
+   "ms": 195,
+   "note": "out 99.8888 USDC"
   },
   {
    "id": "curve:base-usdc>base-crvusd",
    "provider": "curve",
    "status": "quoting",
-   "ms": 122,
-   "note": "out 100.230 crvUSD"
+   "ms": 90,
+   "note": "out 100.279 crvUSD"
+  },
+  {
+   "id": "relay:linea-eth>base-eth",
+   "provider": "relay",
+   "status": "quoting",
+   "ms": 194,
+   "note": "out 0.0499510 ETH"
+  },
+  {
+   "id": "ni:base-usdc>arb-usdc",
+   "provider": "near_intents",
+   "status": "quoting",
+   "ms": 500,
+   "note": "out 99.9745 USDC"
+  },
+  {
+   "id": "lifi:eth-usdc>base-usdc",
+   "provider": "lifi",
+   "status": "quoting",
+   "ms": 1441,
+   "note": "out 99.7375 USDC"
   },
   {
    "id": "ni:btc>base-usdc",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 490,
-   "note": "out 97.8112 USDC"
+   "ms": 501,
+   "note": "out 93.8208 USDC"
   },
   {
    "id": "ni:sol>base-usdc",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 526,
-   "note": "out 30.3981 USDC"
+   "ms": 506,
+   "note": "out 29.0661 USDC"
   },
   {
    "id": "ni:tron-usdt>base-usdc",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 587,
-   "note": "out 149.742 USDC"
+   "ms": 629,
+   "note": "out 149.738 USDC"
   },
   {
    "id": "lifi:base-eth>arb-eth",
    "provider": "lifi",
    "status": "quoting",
-   "ms": 1443,
+   "ms": 1563,
    "note": "out 0.0498717 ETH"
   },
   {
    "id": "om:ton-usdt>base-usdc",
    "provider": "omniston",
    "status": "quoting",
-   "ms": 3112,
-   "note": "out 19.9512 USDC"
+   "ms": 3067,
+   "note": "out 19.9515 USDC"
   },
   {
    "id": "ni:base-usdc>plasma-usdt0",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 472,
-   "note": "out 99.8286 USDT0"
-  },
-  {
-   "id": "cow:eth-usdc>eth-weth",
-   "provider": "cow",
-   "status": "quoting",
-   "ms": 3992,
-   "note": "out 0.0674450 WETH"
-  },
-  {
-   "id": "cow:base-usdc>base-weth",
-   "provider": "cow",
-   "status": "no-route",
-   "ms": 100,
-   "note": "cow: rate limited (HTTP 429)"
+   "ms": 479,
+   "note": "out 99.8428 USDT0"
   },
   {
    "id": "ni:base-usdc>ton-usdt",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 747,
-   "note": "out 99.9870 USDT"
+   "ms": 776,
+   "note": "out 100.002 USDT"
+  },
+  {
+   "id": "cow:eth-usdc>eth-weth",
+   "provider": "cow",
+   "status": "quoting",
+   "ms": 4169,
+   "note": "out 0.0689226 WETH"
+  },
+  {
+   "id": "cow:base-usdc>base-weth",
+   "provider": "cow",
+   "status": "no-route",
+   "ms": 25,
+   "note": "cow: rate limited (HTTP 429)"
   },
   {
    "id": "lifi:polygon-usdc>base-usdc",
    "provider": "lifi",
    "status": "quoting",
-   "ms": 1275,
+   "ms": 1228,
    "note": "out 99.7500 USDC"
   },
   {
    "id": "ni:gram>ton-usdt",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 787,
-   "note": "out 15.3208 USDT"
+   "ms": 801,
+   "note": "out 14.7644 USDT"
   },
   {
    "id": "lifi:base-usdc>base-eth",
    "provider": "lifi",
    "status": "quoting",
-   "ms": 727,
-   "note": "out 0.0673239 ETH"
+   "ms": 780,
+   "note": "out 0.0688512 ETH"
   },
   {
    "id": "ni:ton-usdt>base-usdc",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 769,
-   "note": "out 99.9093 USDC"
+   "ms": 780,
+   "note": "out 99.8978 USDC"
   },
   {
    "id": "om:base-usdc>ton-usdt",
    "provider": "omniston",
    "status": "quoting",
    "ms": 3001,
-   "note": "out 19.9623 USDT"
+   "note": "out 19.9664 USDT"
   },
   {
    "id": "ni:base-usdc>op-usdc",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 846,
+   "ms": 848,
    "note": "out 99.9696 USDC"
   },
   {
    "id": "ni:base-usdc>polygon-usdc",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 460,
+   "ms": 489,
    "note": "out 99.9600 USDC"
   },
   {
    "id": "ni:base-usdc>avax-usdc",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 459,
-   "note": "out 99.9585 USDC"
+   "ms": 491,
+   "note": "out 99.9586 USDC"
   },
   {
    "id": "cow:arb-usdc>arb-weth",
    "provider": "cow",
    "status": "quoting",
-   "ms": 3600,
-   "note": "out 0.0673785 WETH"
-  },
-  {
-   "id": "cow:base-eth>base-usdc",
-   "provider": "cow",
-   "status": "no-route",
-   "ms": 12,
-   "note": "cow: rate limited (HTTP 429)"
+   "ms": 4102,
+   "note": "out 0.0689496 WETH"
   },
   {
    "id": "ni:base-usdc>scroll-usdt",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 892,
-   "note": "out 99.8285 USDT"
+   "ms": 985,
+   "note": "out 99.8427 USDT"
   },
   {
    "id": "om:gram>ton-usdt",
    "provider": "omniston",
    "status": "quoting",
    "ms": 3002,
-   "note": "out 15.4320 USDT"
+   "note": "out 14.9197 USDT"
   },
   {
    "id": "ni:base-usdc>monad-usdc",
    "provider": "near_intents",
    "status": "quoting",
-   "ms": 1033,
-   "note": "out 99.7714 USDC"
-  },
-  {
-   "id": "ni:base-usdc>bsc-usdt",
-   "provider": "near_intents",
-   "status": "quoting",
-   "ms": 446,
-   "note": "out 1500.36 USDT"
+   "ms": 848,
+   "note": "out 99.7822 USDC"
   },
   {
    "id": "lifi:base-usdc>plasma-usdt0",
    "provider": "lifi",
    "status": "quoting",
-   "ms": 4875,
-   "note": "out 99.7286 USDT0"
+   "ms": 4264,
+   "note": "out 99.6971 USDT0"
+  },
+  {
+   "id": "cow:base-eth>base-usdc",
+   "provider": "cow",
+   "status": "quoting",
+   "ms": 1031,
+   "note": "out 72.4035 USDC"
+  },
+  {
+   "id": "ni:base-usdc>bsc-usdt",
+   "provider": "near_intents",
+   "status": "quoting",
+   "ms": 511,
+   "note": "out 1500.60 USDT"
   },
   {
    "id": "lifi:base-usdc>op-usdc",
    "provider": "lifi",
    "status": "quoting",
-   "ms": 1230,
+   "ms": 1333,
+   "note": "out 99.7500 USDC"
+  },
+  {
+   "id": "lifi:base-usdc>worldchain-usdc",
+   "provider": "lifi",
+   "status": "quoting",
+   "ms": 1214,
    "note": "out 99.7500 USDC"
   },
   {
@@ -391,62 +402,55 @@
    "provider": "omniston",
    "status": "quoting",
    "ms": 3001,
-   "note": "out 49.9291 USDT"
-  },
-  {
-   "id": "lifi:base-usdc>worldchain-usdc",
-   "provider": "lifi",
-   "status": "quoting",
-   "ms": 1151,
-   "note": "out 99.7500 USDC"
+   "note": "out 49.9282 USDT"
   },
   {
    "id": "bal:eth-usdc>eth-eth",
    "provider": "balancer",
    "status": "no-route",
-   "ms": 12584,
+   "ms": 12183,
    "note": "balancer: The operation was aborted due to timeout"
   },
   {
    "id": "lifi:base-usdc>sei-usdc",
    "provider": "lifi",
    "status": "quoting",
-   "ms": 1241,
+   "ms": 2025,
    "note": "out 99.7500 USDC"
   },
   {
    "id": "lifi:base-usdc>ink-usdc",
    "provider": "lifi",
    "status": "quoting",
-   "ms": 1133,
+   "ms": 1313,
    "note": "out 99.7500 USDC"
   },
   {
    "id": "lifi:base-usdc>xlayer-usdt0",
    "provider": "lifi",
    "status": "quoting",
-   "ms": 5020,
-   "note": "out 99.7570 USDT0"
+   "ms": 4975,
+   "note": "out 99.5323 USDT0"
   },
   {
    "id": "lifi:base-usdc>celo-usdc",
    "provider": "lifi",
    "status": "quoting",
-   "ms": 3569,
-   "note": "out 99.7115 USDC"
+   "ms": 4027,
+   "note": "out 99.7172 USDC"
   },
   {
    "id": "lifi:base-usdc>gnosis-usdc",
    "provider": "lifi",
    "status": "quoting",
-   "ms": 1564,
+   "ms": 1756,
    "note": "out 99.7099 USDC"
   },
   {
    "id": "lifi:base-usdc>elysium-usdce",
    "provider": "lifi",
    "status": "no-route",
-   "ms": 326,
+   "ms": 153,
    "note": "lifi: No available quotes for the requested transfer"
   }
  ]
