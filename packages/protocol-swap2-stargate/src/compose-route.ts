@@ -32,6 +32,15 @@ const FEE_TIERS = [100, 500, 3000, 10_000] as const;
 /** Gas the swap needs after the receiver's own `recoverGas` reserve (two V3 hops measured at ~166k). */
 export const COMPOSE_SWAP_GAS = 400_000n;
 const MIN_SWAP_GAS = 250_000n, MAX_COMPOSE_GAS = 2_000_000n;
+/**
+ * The destination swap's slippage when the request names none, in basis points. The swap runs on Ethereum minutes after
+ * the source transaction, at whatever the two pools say then. With no tolerance its `minReturn` was the quoted output
+ * itself: no guarantee the protocol gives, only a swap that fails on any move against the user, after which the
+ * receiver pays out the bridged USDC or USDT instead (`partial`). 50 bps is what this SDK's same-chain DEX modules take
+ * when none is named. The bridge leg is not sized with it: its minimum stays the quoted output, enforced on the source
+ * chain.
+ */
+export const STARGATE_COMPOSE_DEFAULT_SLIPPAGE_BPS = 50;
 /** Retry overhead above the compose gas: base cost, calldata and Endpoint bookkeeping. */
 const RETRY_OVERHEAD = 250_000n;
 // QuoterV2 is nonpayable but only ever eth_call'ed; its answer prices the route, the router enforces minReturn.
@@ -195,6 +204,11 @@ export interface StargateComposeRequest {
   amount: bigint;
   /** Caller floor in final-token units. */
   minimum?: bigint;
+  /**
+   * How far under the quoted output the destination swap may settle, in basis points. Unset:
+   * {@link STARGATE_COMPOSE_DEFAULT_SLIPPAGE_BPS}. A named value is used as it is, zero included. The bridge leg is
+   * exact either way.
+   */
   slippageBps?: number;
 }
 
@@ -218,7 +232,7 @@ export function createStargateComposer(config: StargateQuoteConfig & {compose?: 
       const route = bridged(r.sourceChain, r.sourceToken);
       assertStargate(route && supportsRoute(r.sourceChain, r.sourceToken, STARGATE_COMPOSE_CHAIN, r.finalToken), "unsupported compose route");
       assertStargate(nonzeroAddress(r.sender) && nonzeroAddress(r.recipient), "sender and recipient must be nonzero EVM addresses");
-      const slippage = r.slippageBps ?? 0, minimum = r.minimum ?? 0n;
+      const slippage = r.slippageBps ?? STARGATE_COMPOSE_DEFAULT_SLIPPAGE_BPS, minimum = r.minimum ?? 0n;
       assertStargate(Number.isInteger(slippage) && slippage >= 0 && slippage < 10_000 && typeof minimum === "bigint" && minimum >= 0n && minimum < (1n << 256n), "invalid slippage or minimum");
       const {source, destination} = route, recipient = getAddress(r.recipient), finalToken = getAddress(r.finalToken);
       const eth = rpc.client(STARGATE_COMPOSE_CHAIN, signal), block = await rpc.snapshot(eth, 1);

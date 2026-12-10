@@ -253,7 +253,22 @@ USDT), priced by QuoterV2 at one block. No LI.FI or 1inch API is called.
 
 - **Exact bridge leg.** The bridge minimum equals the quoted output, so the swap input is
   known exactly; if Stargate's fee rises before the send, the source call reverts instead of
-  delivering less than the encoded swap needs.
+  delivering less than the encoded swap needs. A slippage never loosens this leg.
+- **Swap minimum.** The destination swap's `minReturn` is the QuoterV2 output less the slippage,
+  rounded up, or the caller's `minAmountOut` when that is higher. With no slippage named it is
+  50 bps (`STARGATE_COMPOSE_DEFAULT_SLIPPAGE_BPS`); a named slippage is used as it is, zero
+  included. Up to 0.1.9 an unnamed request encoded the quoted output itself: a swap that fails
+  on any move against the user in the minutes between the source transaction and `lzCompose`,
+  and a preflight that refused the build as soon as the price ticked down. Taxi is different and
+  unchanged: with no slippage named its minimum is the quoted output, which the source chain
+  enforces in the same transaction.
+- **When the swap misses its minimum.** The swap reverts inside the receiver, and the receiver's
+  fallback pays the whole bridged USDC or USDT to the recipient on Ethereum
+  (`LiFiTransferRecovered`); the route reports `partial`. Nothing returns to the source chain, the
+  messaging fee (compose gas included) is spent, and the compose message is consumed, so it
+  cannot be retried: the user holds the stablecoin on Ethereum and swaps it there. The second
+  case of `tests/fixtures/compose.json` is a recorded transfer that ended this way. The same
+  fallback runs when `lzCompose` is called with too little gas (below).
 - **Self-contained intent.** `stargate:2:compose:…` carries every parameter (amounts, both
   pool words, swap minimum, compose gas, LI.FI transaction id). Clients rebuild the whole
   `sendToken` calldata and refuse any byte of difference, a changed recipient or minimum.
