@@ -10,6 +10,21 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-10: KyberSwap's minimum is held to the slippage you asked for
+
+Nothing to change in your code. Until `@anywalletkit/protocol-swap2-kyberswap` 0.3.5 the module asked KyberSwap
+for one basis point less slippage than the request named, so a KyberSwap quote's `minDestAmount` sat one basis
+point closer to its `destAmount` than any other venue's. A router that ranks by the guaranteed minimum then put
+KyberSwap ahead of routes that quoted more, and the tighter minimum made it the first to revert.
+
+- From 0.3.6 the minimum is `floor(destAmount × (10000 − bps) / 10000) − 1`: the requested slippage, less the one base
+  unit KyberSwap's build always takes. That unit is inside the rounding the engine's slippage floor allows.
+- A KyberSwap quote's `minDestAmount` is therefore about one basis point lower than 0.3.5 showed for the same route.
+  If your app keeps a quote and passes its minimum as `minAmountOut` to a later execution, a quote taken before the
+  upgrade can be refused once as a floor breach; a fresh quote passes.
+- Tiny outputs (under 10,000 base units, where one unit is more than a basis point) are asked for less slippage as
+  before.
+
 ## 2026-12-09: prediction markets, starting with Trueo on Base
 
 Nothing to change in an existing app. `@anywalletkit/core` has a new protocol type and there is one new package.

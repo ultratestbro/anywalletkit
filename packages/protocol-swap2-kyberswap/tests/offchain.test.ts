@@ -129,14 +129,14 @@ describe("a route through a limit order or an RFQ maker", () => {
   });
 
   it("the build pays less than the route (the maker fell back to its pool): the quote shows the build's output", async () => {
-    const lower = OUT - OUT / 1000n; // 10 bps under: still above the 49 bps minimum
+    const lower = OUT - OUT / 1000n; // 10 bps under: still above the 50 bps minimum
     const {q} = await run({rfq: "include"}, {tamperSummary: withHops(RFQ_HOP), tamperBuild: (b) => ({...b, amountOut: lower.toString()})}, {dry: false});
     expect(q!.destAmount).toBe(lower.toString());
-    expect(BigInt(q!.minDestAmount)).toBeGreaterThanOrEqual(kyberMinimum(OUT, 49));
+    expect(BigInt(q!.minDestAmount)).toBeGreaterThanOrEqual(kyberMinimum(OUT, 50));
   });
 
   it("the build pays under the quote's minimum: refused, price_check_failed, nothing built into a quote", async () => {
-    const under = kyberMinimum(OUT, 49) - 1n;
+    const under = kyberMinimum(OUT, 50) - 1n;
     const {q, why, reason} = await run({rfq: "include"}, {tamperSummary: withHops(RFQ_HOP), tamperBuild: (b) => ({...b, amountOut: under.toString()})}, {dry: false});
     expect(q).toBeNull();
     expect(reason).toBe("price_check_failed");

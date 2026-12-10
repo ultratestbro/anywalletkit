@@ -11,6 +11,7 @@
  */
 import type {Quote, QuoteParams, RemotePins} from "@anywalletkit/protocol-swap2-core/types";
 import {sourceAssetOf} from "@anywalletkit/protocol-swap2-core/util";
+import {slippageFloor} from "@anywalletkit/protocol-swap2-core/validate";
 import {refusalNotes, refusalOf, withReason, type Swap2RefusalReason} from "@anywalletkit/protocol-swap2-core/errors";
 import {ccAssetByToken} from "@anywalletkit/swap2-assets";
 import {decodeFunctionData, encodeFunctionData, getAddress, parseAbi, type Hex} from "viem";
@@ -250,12 +251,28 @@ export function kyberMinimum(amountOut: bigint, bps: number): bigint {
 }
 
 /**
- * The slippage to ask KyberSwap for so that its minimum — one unit under the plain floor ({@link kyberMinimum}) — still
- * meets the engine's floor for the slippage the user chose, `floor(amountOut × (10000 − bps) / 10000)`. One basis point
- * less for most outputs; more for a tiny output (a $1 WBTC buy is a few thousand units, where 1 bps is under one unit).
- * Null when no positive slippage does (an output too small to carry a minimum).
+ * The smallest output, in base units, for which one unit is at most one basis point: from here up, KyberSwap's
+ * one-unit shortfall is inside the rounding the engine's slippage floor allows every venue.
+ */
+export const KYBER_UNIT_WITHIN_A_BPS = 10_000n;
+
+/**
+ * The slippage to ask KyberSwap for. Its build always encodes one base unit under the plain floor
+ * ({@link kyberMinimum}; re-read live on 2026-12-10 at 4, 5, 10, 30 and 50 bps, for 1,000 and 200,000 USDC).
+ *
+ * - An output of {@link KYBER_UNIT_WITHIN_A_BPS} units or more: exactly the slippage the user chose. The minimum then
+ *   sits one unit under `floor(amountOut × (10000 − bps) / 10000)`, where every other venue's sits, and that unit is
+ *   inside the one basis point of rounding the engine's own floor leaves (`slippageFloor`). Asking for a basis point
+ *   less, as this function did until 0.3.5, bought that unit back with a whole basis point: the quote's minimum sat
+ *   closer to its output than any other venue's, ranked ahead of better prices, and reverted first.
+ * - A tiny output (a $1 WBTC buy is a few thousand units), where one unit is more than a basis point: less slippage,
+ *   until the minimum is back at the plain floor. Null when no positive slippage does that.
  */
 export function kyberApiSlippage(amountOut: bigint, bps: number): number | null {
+  if (amountOut >= KYBER_UNIT_WITHIN_A_BPS) {
+    const min = kyberMinimum(amountOut, bps);
+    return min > 0n && min >= slippageFloor(amountOut, bps) ? bps : null;
+  }
   const floor = (amountOut * BigInt(10_000 - bps)) / 10_000n;
   for (let b = bps - 1; b >= 1; b--) if (kyberMinimum(amountOut, b) >= floor && kyberMinimum(amountOut, b) > 0n) return b;
   return null;

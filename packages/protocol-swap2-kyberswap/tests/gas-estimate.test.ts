@@ -31,12 +31,11 @@ const token = (t: string) => (t.toLowerCase() === KYBER_NATIVE.toLowerCase() ? Z
 
 /**
  * The request the recording answers. The build was asked for 50 bps, which is what the module asks KyberSwap for when
- * the user allows 51 (`kyberApiSlippage`: one basis point less, so KyberSwap's minimum, one unit under the floor,
- * still meets the user's).
+ * the user allows 50 (`kyberApiSlippage`: the user's own slippage for an ordinary output).
  */
 const paramsOf = (r: Recording, dry: boolean): QuoteParams => ({
   sourceChain: `eip155:${r.request.chainId}`, destChain: `eip155:${r.request.chainId}`, sourceToken: token(r.request.tokenIn), destToken: token(r.request.tokenOut),
-  amountIn: r.request.amountIn, destAddress: r.request.recipient, refundAddress: r.request.sender, sender: r.request.sender, slippageBps: 51, dry,
+  amountIn: r.request.amountIn, destAddress: r.request.recipient, refundAddress: r.request.sender, sender: r.request.sender, slippageBps: 50, dry,
 }) as QuoteParams;
 
 /** The recorded API answers; the RPC as the throwaway account saw it (no balance, no allowance; calls succeed). */
@@ -69,7 +68,7 @@ describe("kyberswap gasEstimate on recorded routes", () => {
     expect(new Set(RECORDINGS.map((r) => r.request.chainId))).toEqual(new Set([1, 8453, 42161, 10, 137, 56, 59144, 146, 130]));
     for (const r of RECORDINGS) {
       expect([r.name, r.routes.code, r.build.code, r.simulated.method, r.simulated.status]).toEqual([r.name, 0, 0, "eth_simulateV1", "0x1"]);
-      expect(kyberApiSlippage(BigInt(r.routes.data.routeSummary.amountOut as string), 51)).toBe(50);
+      expect(kyberApiSlippage(BigInt(r.routes.data.routeSummary.amountOut as string), 50)).toBe(50);
     }
   });
 

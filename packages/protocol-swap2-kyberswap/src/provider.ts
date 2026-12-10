@@ -454,8 +454,9 @@ export function kyberswapProvider(config: KyberswapProviderConfig = {}): CrossCh
         }
       } else r = await routes(chainId, tokenIn, tokenOut, amountIn, signal);
       if (!r.ok) return refuse(r.why, r.info);
-      // KyberSwap's minimum lands one unit under the plain floor; asking for a hair less slippage keeps it at or
-      // above the engine's floor for the user's slippage (a tiny output needs more than 1 bps for that unit).
+      // KyberSwap's minimum lands one unit under the plain floor. That unit is inside the rounding the engine's slippage
+      // floor allows, so the venue is asked for the user's own slippage; only a tiny output, where one unit is more
+      // than a basis point, is asked for less.
       const apiBps = kyberApiSlippage(r.amountOut, bps);
       if (apiBps === null) return refuse("the output is too small to carry a minimum", "amount_too_small");
       const minOut = kyberMinimum(r.amountOut, apiBps);

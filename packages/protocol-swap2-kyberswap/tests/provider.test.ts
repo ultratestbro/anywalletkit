@@ -29,7 +29,7 @@ describe("kyberswapProvider.getQuote — dry", () => {
     expect(url.searchParams.get("tokenIn")).toBe(USDC);
     for (const k of ["origin", "feeAmount", "feeReceiver", "chargeFeeBy"]) expect(url.searchParams.has(k)).toBe(false);
     expect(calls[0]!.headers["x-client-id"]).toBe("anywalletkit");
-    expect(q).toMatchObject({provider: "kyberswap", intentId: "kyberswap:8453", sourceAmount: "1000000000", destAmount: OUT.toString(), minDestAmount: kyberMinimum(OUT, 49).toString(), feeUsd: 0});
+    expect(q).toMatchObject({provider: "kyberswap", intentId: "kyberswap:8453", sourceAmount: "1000000000", destAmount: OUT.toString(), minDestAmount: kyberMinimum(OUT, 50).toString(), feeUsd: 0});
     expect(q!.txRequest).toBeUndefined();
     expect(q!.providerData?.approvalAddress).toBe(KYBER_ROUTER_V2);
   });
@@ -101,11 +101,11 @@ describe("kyberswapProvider.getQuote — execution", () => {
     const build = calls.find((c) => c.url.includes("/route/build"))!;
     expect(build.method).toBe("POST");
     expect(Object.keys(build.body!).sort()).toEqual(["deadline", "recipient", "routeSummary", "sender", "slippageTolerance", "source"]);
-    expect(build.body).toMatchObject({sender: ME, recipient: ME, slippageTolerance: 49, source: "anywalletkit"});
+    expect(build.body).toMatchObject({sender: ME, recipient: ME, slippageTolerance: 50, source: "anywalletkit"});
     expect((build.body!.routeSummary as {checksum: string}).checksum).toBe("123");
     expect(q!.txRequest).toMatchObject({to: KYBER_ROUTER_V2, value: "0", chainId: 8453, approvalAddress: KYBER_ROUTER_V2});
     expect(q!.txRequest!.gasLimit).toBeUndefined();
-    expect(q!.minDestAmount).toBe(kyberMinimum(OUT, 49).toString());
+    expect(q!.minDestAmount).toBe(kyberMinimum(OUT, 50).toString());
     expect(q!.providerData?.sender).toBe(ME);
   });
 
@@ -125,8 +125,23 @@ describe("kyberswapProvider.getQuote — execution", () => {
     expect((await quote(exec(), {tamperBuild: (b) => ({...b, data: `${b.data as string}00`})})).reason).toBe("policy_refused");
   });
 
+  it("holds the minimum to the slippage asked for, at 5, 10, 30 and 50 bps: one unit under the plain floor in the quote, in the build request and in the calldata", async () => {
+    for (const bps of [5, 10, 30, 50]) {
+      const plain = (OUT * BigInt(10_000 - bps)) / 10_000n;
+      const dry = await quote({slippageBps: bps}, {}, {});
+      expect(dry.q!.minDestAmount).toBe((plain - 1n).toString());
+      expect(dry.q!.providerData?.apiSlippageBps).toBe(String(bps));
+      const calls: NonNullable<Stub["calls"]> = [];
+      const built = await quote(exec({slippageBps: bps}), {calls});
+      expect(calls.find((c) => c.url.includes("/route/build"))!.body).toMatchObject({slippageTolerance: bps});
+      expect(built.q!.minDestAmount).toBe((plain - 1n).toString());
+      const {args} = decodeFunctionData({abi: KYBER_ROUTER_ABI, data: built.q!.txRequest!.data as `0x${string}`});
+      expect((args[0] as {desc: {minReturnAmount: bigint}}).desc.minReturnAmount).toBe(plain - 1n);
+    }
+  });
+
   it("holds the build to the caller's floor, not just the quote's minimum", async () => {
-    const floor = kyberMinimum(OUT, 49) + 5n;
+    const floor = kyberMinimum(OUT, 50) + 5n;
     // The route itself clears the floor (its minimum + 1 unit of slippage headroom is not enough) → refused at routes.
     expect((await quote(exec({minAmountOut: floor.toString()}))).why).toMatch(/floor breach/);
   });

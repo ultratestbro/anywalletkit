@@ -1,6 +1,7 @@
 // checkKyberTransaction: one refused vector per check (KYBER-RESEARCH §5.4 #1–#11, §5.5), each before any approval.
 import {describe, expect, it} from "vitest";
 import {refusalOf} from "@anywalletkit/protocol-swap2-core/errors";
+import {slippageFloor} from "@anywalletkit/protocol-swap2-core/validate";
 import type {Quote} from "@anywalletkit/protocol-swap2-core/types";
 import {KYBER_CHAINS, KYBER_EXECUTOR, KYBER_NATIVE, KYBER_ROUTER_V2, KYBER_ROUTER_V3, checkKyberTransaction, kyberApiSlippage, kyberMinimum, kyberPins, kyberVerifyQuote, type ExpectedKyberSwap} from "../src/router.js";
 import {ATTACKER, ME, USDC, WETH, ZERO, params, swapData, type SwapArgs} from "./helpers.js";
@@ -120,18 +121,33 @@ describe("kyberMinimum", () => {
 });
 
 describe("kyberApiSlippage", () => {
-  const engineFloor = (out: bigint, bps: number) => (out * BigInt(10_000 - bps)) / 10_000n;
-  it("asks 1 bps less for an ordinary output, so KyberSwap's minimum meets the engine's floor", () => {
-    expect(kyberApiSlippage(18_237_451n, 50)).toBe(49);
-    expect(kyberMinimum(18_237_451n, 49)).toBeGreaterThanOrEqual(engineFloor(18_237_451n, 50));
+  const plainFloor = (out: bigint, bps: number) => (out * BigInt(10_000 - bps)) / 10_000n;
+  it("asks for exactly the user's slippage on an ordinary output: the minimum is one unit under the plain floor, not a basis point above it", () => {
+    for (const out of [200_092_770_000n, 18_237_451n, 10n ** 24n, 10_000n]) for (const bps of [1, 5, 10, 30, 50, 100, 1999]) {
+      expect(kyberApiSlippage(out, bps)).toBe(bps);
+      expect(kyberMinimum(out, bps)).toBe(plainFloor(out, bps) - 1n);
+      // That one unit is inside the rounding the engine's own slippage floor allows every venue.
+      expect(kyberMinimum(out, bps)).toBeGreaterThanOrEqual(slippageFloor(out, bps));
+    }
   });
-  it("asks more for a tiny output (test run 2026-11-24: $1 of WBTC, 1666 units at 100 bps was refused by the engine)", () => {
+  it("cp0x Swap, 2026-12-10, 200,000 USDC → USDT at 5 bps: the minimum is 5 bps under the output, where 0.3.5 held it to 4", () => {
+    const out = 200_092_770_000n;
+    const min = kyberMinimum(out, kyberApiSlippage(out, 5)!);
+    expect(min).toBe(199_992_723_614n);
+    expect(min).toBe(plainFloor(out, 5) - 1n);
+    // 0.3.5 asked KyberSwap for 4 bps: a minimum 20 USDT higher, which outranked a route quoting 7.81 USDT more.
+    expect(kyberMinimum(out, 4) - min).toBe(20_009_277n);
+  });
+  it("asks less for a tiny output, where one unit is more than a basis point (test run 2026-11-24: $1 of WBTC, 1666 units at 100 bps was refused by the engine)", () => {
     const b = kyberApiSlippage(1666n, 100)!;
-    expect(b).toBeLessThan(99);
-    expect(kyberMinimum(1666n, b)).toBeGreaterThanOrEqual(engineFloor(1666n, 100));
-    for (const out of [1n, 7n, 100n, 1666n, 10n ** 6n, 10n ** 24n]) for (const bps of [1, 10, 50, 100, 1999]) {
+    expect(b).toBe(96);
+    expect(kyberMinimum(1666n, b)).toBeGreaterThanOrEqual(plainFloor(1666n, 100));
+    for (const out of [1n, 7n, 100n, 1666n, 9_999n]) for (const bps of [1, 10, 50, 100, 1999]) {
       const x = kyberApiSlippage(out, bps);
-      if (x !== null) expect(kyberMinimum(out, x)).toBeGreaterThanOrEqual(engineFloor(out, bps));
+      if (x !== null) {
+        expect(x).toBeLessThan(bps);
+        expect(kyberMinimum(out, x)).toBeGreaterThanOrEqual(plainFloor(out, bps));
+      }
     }
   });
   it("is null when no positive slippage leaves a minimum", () => {
