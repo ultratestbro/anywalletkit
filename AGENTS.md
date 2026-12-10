@@ -281,6 +281,9 @@ const { status, transactions } = await swaps.getSwap2Status(id)   // poll every 
 
 - `quoteSwap2(options)` returns the single best quote; `quoteSwap2Routes` streams every provider's.
 - Execution **requires** `minAmountOut` and re-quotes; pass the same `slippage` you quoted with.
+- Without a `slippage` the router quotes every provider at one value: 50 bps on one chain, 100 bps between two
+  (`defaultSlippageBps` on the config: a number, `{ sameChain, crossChain }`, or `false` for each provider's own
+  default). A route whose minimum sits further under its output is not offered.
 - A native fee a route charges on top of the input is capped per chain at execution (0.005 ETH on Ethereum and chains
   without a row, 100 CELO on Celo …). To allow one route above it, set `nativeFeeCeiling: (ctx) => bigint | undefined`
   on the config: `ctx` = `{ provider, intentId, fromChain, destChain, nativeFee, defaultCap, maxCeiling }`; return the

@@ -146,15 +146,18 @@ Routers are pinned on 18 EVM chains; a chain is offered only where the allowlist
 pass an RPC (Ethereum, Arbitrum, Base, OP Mainnet, Gnosis, Monad, Plasma and X Layer today).
 
 - **MEV on Ethereum.** The minimum caps what a sandwich can take at your slippage; it does not stop
-  one from taking up to that. Keep the default small slippage on stable pairs and send Ethereum
-  swaps through an MEV-protected RPC (a private transaction relay) where you can.
+  one from taking up to that. Keep the slippage small on stable pairs (on its own the module takes 10 bps
+  for them; through the router a request without a slippage gets the router's 50, so name yours: see
+  [Slippage](#slippage)) and send Ethereum swaps through an MEV-protected RPC (a private transaction
+  relay) where you can.
 - **No gas limit in the quote.** The router call carries none: the wallet estimates the exact call
   (with headroom) right before broadcast, after any approval. A per-step formula ran some routes out
   of gas and overcharged where the limit is what you pay (Monad).
 - **Behind a backend:** `remoteProvider({ name: 'curve', baseUrl, ...curvePins })` checks the call
   on the device; `...curveRemotePins({ rpcUrls })` also checks the build on chain and holds the
   backend's output and minimum to a fresh `get_dy` within the slippage, so the minimum is the
-  device's own. If the backend provider sets `defaultSlippageBps`, pass the same value here.
+  device's own. If the backend provider sets `defaultSlippageBps`, pass the same value here (through
+  the router both sides get the request's slippage, the router's default when you name none).
 
 ### Relay
 
@@ -366,8 +369,11 @@ const providers = [remoteProvider({ name: 'stargate', baseUrl, headers, ...starg
   (`recoverSwap2`).
 - **Compose (opt-in).** With `compose: { enabled: true }` on both the provider and the pins, a USDC or
   USDT source can deliver another ERC-20 on Ethereum (`routeId: 'compose'`): Taxi into the pinned
-  LI.FI receiver plus one Uniswap V3 swap the SDK encodes itself. If the swap does not run, the
-  bridged stablecoin is paid to the recipient on Ethereum and the route reports `partial`.
+  LI.FI receiver plus one Uniswap V3 swap the SDK encodes itself. The bridge leg is exact; the swap's
+  minimum is its quoted output less your slippage (50 bps when the module is asked without one, the
+  router's 100 through the router). If the swap does not run, or the price moved past that minimum
+  by the time it does, the bridged stablecoin is paid to the recipient on Ethereum and the route
+  reports `partial`; nothing returns to the source chain.
 
 ### KyberSwap
 
@@ -499,6 +505,37 @@ The router is bound to one account: the source of the swap. Its chain is the sou
 <Snippet file="swap/src/swap.ts" region="quote" />
 
 Show the user `toTokenAmountMin`, not `toTokenAmount`: it is what the route guarantees.
+
+### Slippage
+
+The minimum is the quoted output less the slippage. Name it with `slippage` on the options (a decimal:
+`0.005` is 50 bps); `suggestSlippage` from `@anywalletkit/protocol-swap2-core/slippage` sizes one for the
+pair. Use the same value to quote and to execute.
+
+When you name none, the router fills one in before it asks any provider, so every route of the list is
+quoted with the same room and their minimums compare like for like:
+
+| Request | Slippage | |
+|---|---|---|
+| Same chain | 50 bps | What most DEX modules take for themselves; a miss is a revert that costs gas. |
+| Between two chains | 100 bps | Such a route settles minutes after the deposit, and a miss is a refund, not a revert. |
+
+```ts
+new RouterSwap2Protocol(account, { fromChain, providers, defaultSlippageBps: 50 })                  // one value for both
+new RouterSwap2Protocol(account, { fromChain, providers, defaultSlippageBps: { crossChain: 200 } }) // one kind
+new RouterSwap2Protocol(account, { fromChain, providers, defaultSlippageBps: false })               // off
+```
+
+- The value is the request's slippage from then on, for the dry quote and the execution quote alike. A
+  route whose minimum sits further under its output is not offered (`price_check_failed`): 1inch Fusion,
+  for one, cannot end its auction closer than its quoter's own spread (about 0.55 % on Ethereum, 1 % on
+  BNB Chain and Polygon in December 2026), so it needs a named slippage of at least that.
+- `defaultSlippageBps: false` switches it off: each provider then applies its own default, which is
+  what the router did before `protocol-swap2-router` 0.10.0. Those defaults differ (0 for Stargate, 50
+  for most DEX modules, 100 for NEAR Intents, 200 for Relay, 300 bps from the spot price for
+  THORChain), so the minimums of one list are then not comparable.
+- A provider's own `defaultSlippageBps` is not reached through the router while the fill is on.
+- The package README lists what changes for each provider.
 
 ## 5. Let the user pick a route
 

@@ -10,6 +10,53 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-10: the router quotes every provider at one slippage when you name none
+
+**Changes behaviour** for requests without a `slippage`, from `@anywalletkit/protocol-swap2-router` 0.10.0. An app
+that passes a `slippage` on every quote and execution (for example from `suggestSlippage`) has nothing to do.
+
+The router ranks routes by their guaranteed minimum, `toTokenAmountMin`. Up to 0.9.5 a request without a slippage
+reached each provider without one and each module applied its own default: 0 for Stargate, 50 for most DEX modules,
+100 for NEAR Intents, 200 for Relay, 300 bps from the spot price for THORChain, the venue's own choice for others.
+The minimums of one route list were sized with different amounts of room, so at the same price a venue with a smaller
+default ranked ahead and one with a larger default behind.
+
+- From 0.10.0 the router fills one value into such a request before it asks any provider: **50 bps for a same-chain
+  swap, 100 bps between two chains** (`defaultSlippageBps` on `RouterSwap2Protocol` and `CrossChainRouter`). The dry
+  quote, the route list, the execution re-quote and a picked route (`using(provider)`) are all asked at it, and
+  every quote is held to it like to a slippage you name.
+- **To keep the old behaviour, set `defaultSlippageBps: false`.** A number sets one value for both kinds of route;
+  `{ sameChain, crossChain }` sets each.
+- A backend behind `remoteProvider` needs no change: the value arrives in `params.slippageBps` like any caller's.
+
+What to check in your app:
+
+- **Minimums you show for a request without a slippage.** Unchanged: 0x, 1inch Classic, Balancer, CoW, Fynd, Jupiter,
+  KyberSwap, Nordstern, Uniswap, LI.FI and Omniston on one chain (50), NEAR Intents (100), Across, CCTP, USDT0 and
+  Wrap (no slippage). Lower minimum than before: Curve stable pairs (10 → 50), LI.FI between chains (50 → 100),
+  Symbiosis stable and major pairs (10 or 50 → 100), Stargate Taxi (exact → 100). Higher minimum, so a swap that is
+  refunded or reverted sooner when the price moves: Relay (200 → 100), THORChain (300 bps from the spot price → 100
+  bps from the expected output after fees; a refund there costs the outbound fee), Chainflip where its backend
+  recommends more than 1 %, Curve's other pairs and high-impact trades (auto → 50). UniswapX and Layerswap are
+  asked for the router's value where they chose their own.
+- **Routes that are no longer listed.** A venue whose minimum sits further under its output than the round's
+  slippage is refused (`price_check_failed`). 1inch Fusion is the one module where this is routine: its quoter picks
+  the auction's spread itself (about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon on 2026-12-03), and the module
+  used to hold it to 100 bps. At the router's 50 only orders that end within 50 bps are offered. To keep Fusion on
+  those chains, name a `slippage` of at least its spread, or set `defaultSlippageBps: { sameChain: 100 }`.
+- **A `defaultSlippageBps` you set on a provider or on its pins** (0x, 1inch, KyberSwap, Curve, CoW and others) is
+  not reached through the router any more, because the request now always names a slippage. Set the router's.
+- **Quote and execute through the same router.** A minimum shown at the router's slippage and executed through a
+  provider's own protocol class (on that module's default) can be refused as a floor breach; name the same
+  `slippage` in both if you mix them. A quote taken before the upgrade and executed after it can be refused once
+  the same way; a fresh quote passes.
+- **Tests with stub providers.** A stub that answers with a minimum further under its output than the default is
+  now refused: `…: rejected by validation (minDest=… is more than 50 bps under destAmount=…, the router's default
+  slippage)`. Size the stub's minimum from `params.slippageBps`, or name a slippage in the test.
+- **Stargate compose** (`@anywalletkit/protocol-swap2-stargate` 0.1.10): asked without a slippage, the module now
+  gives its Ethereum swap 50 bps where it encoded the quoted output itself; a compose quote's minimum is 50 bps under
+  its output (100 through the router). The bridge leg stays exact, and Taxi on its own still quotes an exact minimum.
+
 ## 2026-12-10: KyberSwap's, THORChain's and Layerswap's minimum is held to the slippage you asked for
 
 Nothing to change in your code. Until `@anywalletkit/protocol-swap2-kyberswap` 0.3.5 the module asked KyberSwap
