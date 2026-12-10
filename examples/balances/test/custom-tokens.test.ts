@@ -37,7 +37,7 @@ describe('Custom tokens guide (docs) — offline', () => {
       name: 'open', enabled: () => true, supportsRoute: () => true, supportsSameChain: true,
       getQuote: async (params) => {
         seen.push(params)
-        return { provider: 'open', intentId: 'i', depositAddress: '', depositMemo: null, sourceAmount: params.amountIn, destAmount: '43000000', minDestAmount: '42500000', feeUsd: 0, etaSeconds: 5, reliability: 1, validUntilMs: Date.now() + 60_000, txRequest: { to: SELF, data: '0x', value: '0', chainId: 1 } }
+        return { provider: 'open', intentId: 'i', depositAddress: '', depositMemo: null, sourceAmount: params.amountIn, destAmount: '43000000', minDestAmount: '42785000', feeUsd: 0, etaSeconds: 5, reliability: 1, validUntilMs: Date.now() + 60_000, txRequest: { to: SELF, data: '0x', value: '0', chainId: 1 } }
       },
       buildDeposit: async () => { throw new Error('quote only') },
       trackIntent: async () => ({ state: 'pending' }),
