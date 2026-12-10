@@ -20,6 +20,28 @@ import {bigintToNumber} from "@anywalletkit/core";
 const DEFAULT_WEIGHTS: ScoreWeights = {price: 0.6, speed: 0.3, reliability: 0.1};
 /** Quotes within 0.2% of the best net value count as the same price. */
 const DEFAULT_TIE_BAND = 0.002;
+/**
+ * The slippage the router asks every provider of a round for when the request names none, in basis points.
+ *
+ * - `sameChain` 50: what most same-chain modules take for themselves (0x, 1inch Classic, Balancer, CoW, Fynd, Jupiter,
+ *   KyberSwap, LI.FI, Nordstern, Omniston, Uniswap). The swap lands in seconds, a miss is a revert that costs gas, and
+ *   on an EVM chain a sandwich can take up to the whole tolerance, so it stays small.
+ * - `crossChain` 100: the smallest default among the venues that settle minutes after the deposit (NEAR Intents 100,
+ *   Chainflip 1 % when its backend gives no advice, Relay 200, THORChain 300 measured from the spot price). A price
+ *   that moves past the tolerance while the deposit confirms does not revert there: the swap is refunded, later and
+ *   on some venues less the venue's fee.
+ */
+export const ROUTER_DEFAULT_SLIPPAGE_BPS: Readonly<{sameChain: number; crossChain: number}> = Object.freeze({sameChain: 50, crossChain: 100});
+/** A default slippage is whole basis points from 1 up to (not including) this, as the provider modules' own defaults are. */
+const DEFAULT_SLIPPAGE_LIMIT_BPS = 5_000;
+
+/** The router's default slippage per kind of route (bps); `false` leaves that kind to each provider's own default. */
+export interface RouterDefaultSlippage {
+  /** A swap on one chain. Default 50. */
+  sameChain?: number | false;
+  /** A route between two chains. Default 100. */
+  crossChain?: number | false;
+}
 
 export interface RouterOptions {
   /**
@@ -44,6 +66,22 @@ export interface RouterOptions {
    * timeout), no quote's gas is subtracted, so the comparison stays like for like.
    */
   sourceGasUsd?: (quote: Quote, params: QuoteParams, signal?: AbortSignal) => Promise<number | null>;
+  /**
+   * The slippage, in basis points, of a request that names none (`params.slippageBps` unset). The router fills it in
+   * before any provider is asked, so every provider of the round is asked for the same tolerance and the guaranteed
+   * minimums it ranks compare like for like; left to themselves the modules' own defaults run from 0 to 300 bps, and a
+   * venue with a smaller default looked better at the same price. Default {@link ROUTER_DEFAULT_SLIPPAGE_BPS}: 50 for
+   * a same-chain request, 100 for a cross-chain one.
+   *
+   * - a number: that slippage for both kinds of route;
+   * - `{sameChain, crossChain}`: one for each; a key left out keeps its default, `false` switches that kind off;
+   * - `false`: nothing is filled in, each provider applies its own default (the behaviour before 0.10.0).
+   *
+   * The filled value is the request's slippage from then on: every quote is held to it (`validQuote`), exactly as for a
+   * caller who names it, on the dry quote and on the execution quote alike. A provider's own `defaultSlippageBps` is
+   * then never reached through the router. A request's own `slippageBps` always goes through unchanged.
+   */
+  defaultSlippageBps?: number | false | RouterDefaultSlippage;
 }
 
 /** A validated quote with its place in the auction. */
@@ -94,6 +132,26 @@ function parseWeights(spec?: string): ScoreWeights {
   return w;
 }
 
+/** `defaultSlippageBps` as given → one value per kind of route, checked; `false` = off for that kind. */
+function parseDefaultSlippage(option: RouterOptions["defaultSlippageBps"]): Readonly<{sameChain: number | false; crossChain: number | false}> {
+  const one = (value: unknown, fallback: number): number | false => {
+    if (value === undefined) return fallback;
+    if (value === false) return false;
+    if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value >= DEFAULT_SLIPPAGE_LIMIT_BPS) {
+      throw new Error(`cross-chain router: defaultSlippageBps must be whole basis points from 1 to ${DEFAULT_SLIPPAGE_LIMIT_BPS - 1}, or false to leave each provider its own default`);
+    }
+    return value;
+  };
+  const defaults = ROUTER_DEFAULT_SLIPPAGE_BPS;
+  if (option === undefined || option === false || typeof option === "number") {
+    return Object.freeze({sameChain: one(option, defaults.sameChain), crossChain: one(option, defaults.crossChain)});
+  }
+  if (option === null || typeof option !== "object" || Array.isArray(option)) {
+    throw new Error("cross-chain router: defaultSlippageBps must be a number, false or {sameChain, crossChain}");
+  }
+  return Object.freeze({sameChain: one(option.sameChain, defaults.sameChain), crossChain: one(option.crossChain, defaults.crossChain)});
+}
+
 async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | null> {
   return new Promise((resolve, reject) => {
     // Timeouts and failures must REJECT: the old `() => resolve(null)` arm
@@ -141,6 +199,8 @@ export class CrossChainRouter {
   private readonly valueUsd: RouterOptions["valueUsd"];
   private readonly sourceGasUsd: RouterOptions["sourceGasUsd"];
   private readonly tieBand: number;
+  /** One slippage per kind of route for a request that names none; `false` = each provider's own default. */
+  private readonly defaultSlippage: Readonly<{sameChain: number | false; crossChain: number | false}>;
   private readonly options: RouterOptions;
 
   constructor(providers: CrossChainProvider[], options?: string | RouterOptions) {
@@ -212,7 +272,10 @@ export class CrossChainRouter {
     this.valueUsd = opts.valueUsd;
     this.sourceGasUsd = opts.sourceGasUsd;
     this.tieBand = opts.tieBand ?? DEFAULT_TIE_BAND;
-    this.options = opts;
+    this.defaultSlippage = parseDefaultSlippage(opts.defaultSlippageBps);
+    // `only()` builds the picked provider's router from these: the checked, frozen copy, so the execution quote of a
+    // route is asked at the slippage its dry quote was, whatever the caller's own object says by then.
+    this.options = {...opts, defaultSlippageBps: this.defaultSlippage};
   }
 
   /** The same auction restricted to one provider — to execute the route a user picked. */
@@ -268,6 +331,16 @@ export class CrossChainRouter {
   }
 
   /**
+   * The slippage (bps) this router fills into a request from `sourceChain` to `destChain` that names none
+   * (`defaultSlippageBps`), or undefined when the fill is off for that kind of route and each provider applies its own
+   * default. The two chains are compared as given, like everywhere in the router.
+   */
+  defaultSlippageBpsFor(sourceChain: string, destChain: string): number | undefined {
+    const bps = sourceChain === destChain ? this.defaultSlippage.sameChain : this.defaultSlippage.crossChain;
+    return bps === false ? undefined : bps;
+  }
+
+  /**
    * The auction's pick: the best price (net of native fees and gas when
    * `valueUsd` is set; faster, then more reliable, among equal prices), or
    * the fastest route with `prefer: "fastest"`.
@@ -308,6 +381,10 @@ export class CrossChainRouter {
    * round unchanged — a `routeId` request's too; the router never picks a block itself. The venues that honour it
    * (`honorsBlockNumber`) price at it and name it (`Quote.blockNumber`); the others ignore it. One that is not a
    * decimal block number (`validBlockNumber`) is refused before any provider is asked.
+   *
+   * A request without `params.slippageBps` is quoted at the router's default for its kind of route
+   * (`defaultSlippageBps`, {@link defaultSlippageBpsFor}): every provider is asked for that one value and every quote
+   * is checked against it, on a dry request and on a live one alike. The caller's own object is not changed.
    */
   async getQuotes(
     params: QuoteParams,
@@ -328,7 +405,11 @@ export class CrossChainRouter {
       rejections.push(message);
       classified.push({...refusalInfo(info), message, provider});
     };
-    const snapshot = Object.freeze({...params});
+    // One slippage for the whole round. A request that names none takes the router's default for its kind of route:
+    // every provider below is asked for the same tolerance, every quote is held to it by the same check, and the
+    // minimums the ranking compares were computed with the same room. A request's own slippage is never replaced.
+    const filled = params.slippageBps === undefined ? this.defaultSlippageBpsFor(params.sourceChain, params.destChain) : undefined;
+    const snapshot = Object.freeze({...params, ...(filled !== undefined ? {slippageBps: filled} : {})});
     if (snapshot.blockNumber !== undefined && !validBlockNumber(snapshot.blockNumber)) {
       // The caller's own request is malformed: refused, but not a venue's refusal (no reason, no provider).
       const message = "swap2-router: blockNumber must be a decimal block number (digits only, no leading zero)";
@@ -408,11 +489,17 @@ export class CrossChainRouter {
           }
           const rejected = quoteRejection(q, snapshot, p.name);
           if (rejected) {
-            // A gas estimate that breaks its contract is named when it alone is what failed.
+            // A gas estimate that breaks its contract is named when it alone is what failed. So is the slippage: a
+            // quote refused for the router's own default must not read as a breach of the caller's floor. The default
+            // is named as such whoever filled it in (this call, or RouterSwap2Protocol before it).
             const gas = gasEstimateCulprit(q, snapshot, p.name);
+            const slippage = gas || rejected.reason !== "price_check_failed" ? null : slippageCulprit(q, snapshot, p.name);
+            const whose = snapshot.slippageBps === this.defaultSlippageBpsFor(snapshot.sourceChain, snapshot.destChain) ? "the router's default slippage" : "the requested slippage";
             const reason = gas
               ? `${p.name}: rejected by validation (${gas})`
-              : `${p.name}: rejected by validation (minDest=${q?.minDestAmount} vs floor=${snapshot.minAmountOut ?? "-"}, validUntil=${q?.validUntilMs}, now=${Date.now()})`;
+              : slippage
+                ? `${p.name}: rejected by validation (${slippage}, ${whose})`
+                : `${p.name}: rejected by validation (minDest=${q?.minDestAmount} vs floor=${snapshot.minAmountOut ?? "-"}, validUntil=${q?.validUntilMs}, now=${Date.now()})`;
             reject(p.name, reason, rejected);
             console.warn(`swap2-router: ${reason}`);
             continue;
@@ -539,6 +626,21 @@ export class CrossChainRouter {
     // The list reads top-down by value; the pick leads its price tier.
     ranked.sort((a, b) => (a === best ? -1 : b === best ? 1 : b.relativeValue - a.relativeValue || (a.etaSeconds ?? Infinity) - (b.etaSeconds ?? Infinity)));
     return {quotes: ranked, best, fastest, pending, rejections: [...rejections], refusals: [...refusals]};
+  }
+}
+
+/**
+ * How far a quote's minimum sits past the request's slippage, when that alone is why `quoteRejection` refuses it; null
+ * when the request names no slippage or the quote fails for another reason too.
+ */
+function slippageCulprit(q: Quote, params: QuoteParams, provider: string): string | null {
+  try {
+    if (params.slippageBps === undefined || !q || typeof q !== "object") return null;
+    const {slippageBps, ...rest} = params;
+    if (quoteRejection(q, rest, provider) !== null) return null;
+    return `minDest=${q.minDestAmount} is more than ${slippageBps} bps under destAmount=${q.destAmount}`;
+  } catch {
+    return null;
   }
 }
 

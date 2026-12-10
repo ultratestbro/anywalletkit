@@ -22,7 +22,7 @@
  * the core package); give it `supportsChain`/`supportsChainPair` — e.g. from
  * the provider package's `config` export — so discovery knows its coverage.
  */
-export {CrossChainRouter, type RouterOptions, type RankedQuote, type RouteSet} from "./router.js";
+export {CrossChainRouter, ROUTER_DEFAULT_SLIPPAGE_BPS, type RouterDefaultSlippage, type RouterOptions, type RankedQuote, type RouteSet} from "./router.js";
 export {usdValue, quoteValues} from "./value.js";
 export {evmSourceGas, swapGasUnits, sourceContract, SOURCE_GAS_UNITS, type SourceGasOptions, type SwapGasUnitsOptions} from "./gas.js";
 export type {QuoteValue, QuoteValueOptions} from "./value.js";

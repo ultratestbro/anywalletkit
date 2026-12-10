@@ -72,7 +72,9 @@ function account(log: {sent: unknown[]; signed: unknown[]}) {
     signTypedData: async (t: unknown) => { log.signed.push(t); return `0x${"cd".repeat(65)}`; },
   };
 }
-const options = {fromToken: "USDC", toToken: WETH, toChain: 8453, recipient: ME, fromTokenAmount: AMOUNT, minAmountOut: 396_000_000_000_000n};
+// The order decays 1 % from its start to its minimum, so the caller names 1 %: without a slippage the router asks for its
+// same-chain default (50 bps) and refuses a quote whose minimum sits further under its output.
+const options = {fromToken: "USDC", toToken: WETH, toChain: 8453, recipient: ME, fromTokenAmount: AMOUNT, minAmountOut: 396_000_000_000_000n, slippage: 0.01};
 
 describe("a Permit2 witness order through the router", () => {
   it("is signed and registered: the router's snapshot carries verifyPermit2Order and permit2OrderSpenders", async () => {

@@ -59,7 +59,8 @@ A provider can implement optional `getQuotes(params, signal)` to return up to 32
 display candidates with unique, stable `routeId` values (for example, Taxi and Bus).
 Its default `getQuote` answer must also identify its route.
 Each candidate is validated and ranked independently. Missing or duplicate selectors
-are excluded, as are expired quotes and quotes below the caller's floor. Provider
+are excluded, as are expired quotes, quotes below the caller's floor and quotes whose minimum
+sits further under their output than the request's slippage (the router's default when it names none). Provider
 failures leave other venues available. Progressive snapshots have independent quote
 data, and expired candidates are removed before the final ranking.
 
@@ -130,6 +131,71 @@ does not validate a transaction's behavior.
 `etaSeconds: null` gets no speed bonus or fastest tag; `prefer: "fastest"` falls back
 to the best route when no estimate exists. Every quote passes the engine's checks before it is ranked, and
 the executed route is re-validated against its sealed quote before anything is signed.
+
+## One slippage per round (`defaultSlippageBps`)
+
+The auction ranks on each quote's guaranteed minimum, and a minimum is sized with a slippage. When your request names
+one (`slippage` on `Swap2Options`, `slippageBps` on `QuoteParams`), every provider is asked for it, as always. When it
+names none, each module used to apply its own default: 0 (Stargate), 50 (most DEX modules), 100 (NEAR Intents), 200
+(Relay), 300 bps from the spot price (THORChain), the venue's own choice elsewhere. At the same price a venue with a
+smaller default then looked better and one with a larger default looked worse.
+
+From 0.10.0 the router fills one value into such a request before any provider is asked:
+
+| Request | Slippage filled in | Why this number |
+|---|---|---|
+| Same chain | 50 bps | What most same-chain modules take for themselves. The swap lands in seconds, a miss is a revert that costs gas, and on an EVM chain a sandwich can take up to the whole tolerance. |
+| Between two chains | 100 bps | The smallest default among the venues that settle minutes after the deposit (NEAR Intents 100, Chainflip 1 % when its backend gives no advice, Relay 200, THORChain 300 from the spot price). Past the tolerance such a swap does not revert: it is refunded, later and on some venues less a fee. |
+
+```ts
+new RouterSwap2Protocol(account, {fromChain, providers})                                        // 50 same-chain, 100 cross-chain
+new RouterSwap2Protocol(account, {fromChain, providers, defaultSlippageBps: 50})                // one value for both
+new RouterSwap2Protocol(account, {fromChain, providers, defaultSlippageBps: {crossChain: 200}}) // one kind; the other keeps its default
+new RouterSwap2Protocol(account, {fromChain, providers, defaultSlippageBps: false})             // off: each provider's own default, as before
+```
+
+`CrossChainRouter` takes the same option (`new CrossChainRouter(providers, {defaultSlippageBps})`; with a ready `router`
+in the protocol's config, set it there). A value is whole basis points from 1 to 4999; `false` for one key of
+`{sameChain, crossChain}` switches that kind off. `router.defaultSlippageBpsFor(sourceChain, destChain)` says what a
+request would get (`undefined` when off), and `ROUTER_DEFAULT_SLIPPAGE_BPS` holds the defaults. A request's own
+slippage always goes through unchanged, a named `0` too.
+
+- **It is the request's slippage from then on.** Every provider of the round is asked for it and every quote is held
+  to it by the engine's own check (`validQuote`, one basis point of rounding allowed), exactly as for a caller who
+  names that slippage. A venue whose minimum sits further under its output is refused (`price_check_failed`) and
+  named: `<provider>: rejected by validation (minDest=… is more than 50 bps under destAmount=…, the router's default
+  slippage)`; a module that checks its own venue's answer first refuses in its own words. Name a wider `slippage`, or
+  raise the default, to see such a route.
+- **The dry quote and the execution quote agree.** `quoteSwap2`, `quoteSwap2Routes`, the re-quote inside `swap2()` and
+  the re-quote of a picked route (`using(provider, routeId)`) are asked at the same value, so
+  `minAmountOut: quote.toTokenAmountMin` holds at execution. The option is read once, at construction; `only()` and
+  `using()` keep it. Quote and execute through the same router: a minimum shown at the router's slippage and executed
+  through a provider's own protocol class (on that module's default) can be refused as a floor breach.
+- **A provider's own `defaultSlippageBps` is not reached through the router** while the fill is on: the request always
+  names a slippage. Set the router's. The pins' `defaultSlippageBps` (0x, 1inch, KyberSwap, Curve) are not reached
+  either: app and backend both see the request's value.
+- **Remote providers** get it in `params.slippageBps` like a caller's own slippage; a backend needs no change.
+
+What a request without a slippage gets from each module, on its own and through the router:
+
+| Module | On its own | Through the router | What changes |
+|---|---|---|---|
+| 0x, 1inch Classic, Balancer, CoW, Fynd, Jupiter, KyberSwap, LI.FI (same chain), Nordstern, Omniston (TON), Uniswap | 50 | 50 | Nothing. |
+| Curve | auto: 10 stable pairs, 50 majors, 100 others, plus half the price impact | 50 | Stable pairs get a minimum 40 bps lower (more room, also for a sandwich); other pairs and high-impact trades a tighter one. |
+| 1inch Fusion | holds the quoter's own auction spread to 100 | 50 | An order whose auction ends more than 51 bps under its start is refused. 2026-12-03 the quoter's own spread was 0.5 % on Base, about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon pairs: only the first passes. |
+| UniswapX | the Trading API's own floor | 50, sent as `slippageTolerance` | The order's floor is 50 bps under where its auction starts. |
+| LI.FI (cross-chain) | 50 | 100 | A minimum 50 bps lower. |
+| NEAR Intents | 100 | 100 | Nothing. |
+| Relay | 200 | 100 | The order's minimum is held to 100 bps under its expected amount. |
+| THORChain | `tolerance_bps` 300 from the feeless spot price, widened once when fees exceed it | `liquidity_tolerance_bps` 100: the limit is the expected output after fees less 1 % | Every route that quoted still quotes (one request instead of up to two). The limit is tighter where fees are low: a swap that moves more than 1 % before THORChain executes it is refunded less the outbound fee. |
+| Chainflip | the backend's recommended tolerance for the quote, 1 % when it gives none | 100 | Tighter where the backend recommends more (slow deposits, thin pools): more fill-or-kill refunds there. |
+| Symbiosis | auto: 10 stable pairs, 50 majors, 100 others | 100 | More room on stable and major pairs. |
+| Stargate Taxi | 0: the minimum is the quoted output | 100 | The source call tolerates a pool fee up to 1 % higher instead of reverting; the guaranteed minimum is 1 % lower. |
+| Stargate compose | 50 on the destination swap, the bridge leg exact | 100 on the destination swap, the bridge leg exact | More room for the Ethereum swap. |
+| Layerswap | Layerswap's own | 100, sent as `slippage` | The minimum is 1 % under the amount Layerswap quotes. |
+| Across, CCTP, USDT0, Omniston EVM ↔ TON, Wrap | none: the minimum is the output | the same | Nothing. |
+
+An app that always names a slippage (for example `suggestSlippage` from protocol-swap2-core for the pair) sees no change.
 
 ## One block per round (`blockNumber`)
 

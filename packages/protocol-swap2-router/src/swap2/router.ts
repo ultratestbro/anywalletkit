@@ -77,6 +77,12 @@ export interface RouterSwap2Config extends Swap2EngineConfig {
   sourceGasUsd?: RouterOptions["sourceGasUsd"];
   /** Fraction of the best value inside which routes tie on price (default 0.002). */
   tieBand?: number;
+  /**
+   * The slippage (bps) of a request that names none, for a router built from `providers`: one value for every provider
+   * of the round. Default 50 same-chain, 100 cross-chain; a number, `{sameChain, crossChain}` or `false` for each
+   * provider's own default — see `RouterOptions.defaultSlippageBps`. With a ready `router`, set it on that router.
+   */
+  defaultSlippageBps?: RouterOptions["defaultSlippageBps"];
   /** What `swap2()` / `quoteSwap2()` execute when several routes answer: the best (default) or the fastest. */
   prefer?: "best" | "fastest";
 }
@@ -113,6 +119,7 @@ export class RouterSwap2Protocol extends BaseSwap2Protocol {
       ...(config.valueUsd ? {valueUsd: config.valueUsd} : {}),
       ...(config.sourceGasUsd ? {sourceGasUsd: config.sourceGasUsd} : {}),
       ...(config.tieBand !== undefined ? {tieBand: config.tieBand} : {}),
+      ...(config.defaultSlippageBps !== undefined ? {defaultSlippageBps: config.defaultSlippageBps} : {}),
     });
     this.account = account;
     if (config.routeId !== undefined && !validRouteId(config.routeId)) throw new Error("swap2: invalid routeId");
@@ -128,7 +135,12 @@ export class RouterSwap2Protocol extends BaseSwap2Protocol {
   }
 
   protected override toParams(options: Swap2Options, dry: boolean): QuoteParams {
-    const params = super.toParams(options, dry);
+    const request = super.toParams(options, dry);
+    // The router's default slippage is the request's from here on, so the engine's own record of the swap (the reviewed
+    // bridge leg, the operation journal) names the value the providers are asked for, on the dry quote and on the
+    // execution quote alike. The router fills the same value into a request that reaches it without one.
+    const filled = request.slippageBps === undefined ? this.router.defaultSlippageBpsFor(request.sourceChain, request.destChain) : undefined;
+    const params: QuoteParams = filled !== undefined ? {...request, slippageBps: filled} : request;
     const routeId = this.routerConfig.routeId;
     if (routeId === undefined) return params;
     if (params.routeId !== undefined && params.routeId !== routeId) throw new Error("swap2: request conflicts with the selected routeId");

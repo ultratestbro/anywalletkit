@@ -11,10 +11,11 @@ const PARAMS: QuoteParams = {
   sourceChain: "eip155:1", sourceToken: "USDT", destChain: "eip155:1", destToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
   amountIn: "100000000", destAddress: "0x3333333333333333333333333333333333333333",
 };
+// The minimum sits 50 bps under the output: the slippage the router asks for when a same-chain request names none.
 const quote = (name: string, p: QuoteParams, extra: Partial<Quote> = {}): Quote => ({
   provider: name, intentId: `${name}-intent`, depositAddress: "", depositMemo: null,
   txRequest: {to: "0x4444444444444444444444444444444444444444", data: "0x01", value: "0"},
-  sourceAmount: p.amountIn, destAmount: "99000000", minDestAmount: "98000000", feeUsd: 0, etaSeconds: 15, reliability: 1, validUntilMs: Date.now() + 60_000,
+  sourceAmount: p.amountIn, destAmount: "99000000", minDestAmount: "98505000", feeUsd: 0, etaSeconds: 15, reliability: 1, validUntilMs: Date.now() + 60_000,
   ...(p.routeId !== undefined ? {routeId: p.routeId} : {}), ...extra,
 });
 /** A venue that prices on chain: it names the block it was asked for. */
