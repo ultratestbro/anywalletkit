@@ -527,9 +527,10 @@ new RouterSwap2Protocol(account, { fromChain, providers, defaultSlippageBps: fal
 ```
 
 - The value is the request's slippage from then on, for the dry quote and the execution quote alike. A
-  route whose minimum sits further under its output is not offered (`price_check_failed`): 1inch Fusion,
-  for one, cannot end its auction closer than its quoter's own spread (about 0.55 % on Ethereum, 1 % on
-  BNB Chain and Polygon in December 2026), so it needs a named slippage of at least that.
+  route whose minimum sits further under its output is not offered (`price_check_failed`), as when the
+  caller names that slippage. 1inch Fusion asks its quoter for the value from `protocol-swap2-1inch` 0.3.2;
+  up to 0.3.1 it kept the quoter's own spread (about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon in
+  December 2026) and needed a slippage of at least that.
 - `defaultSlippageBps: false` switches it off: each provider then applies its own default, which is
   what the router did before `protocol-swap2-router` 0.10.0. Those defaults differ (0 for Stargate, 50
   for most DEX modules, 100 for NEAR Intents, 200 for Relay, 300 bps from the spot price for

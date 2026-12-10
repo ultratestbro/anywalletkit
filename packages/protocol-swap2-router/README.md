@@ -182,7 +182,7 @@ What a request without a slippage gets from each module, on its own and through 
 |---|---|---|---|
 | 0x, 1inch Classic, Balancer, CoW, Fynd, Jupiter, KyberSwap, LI.FI (same chain), Nordstern, Omniston (TON), Uniswap | 50 | 50 | Nothing. |
 | Curve | auto: 10 stable pairs, 50 majors, 100 others, plus half the price impact | 50 | Stable pairs get a minimum 40 bps lower (more room, also for a sandwich); other pairs and high-impact trades a tighter one. |
-| 1inch Fusion | holds the quoter's own auction spread to 100 | 50 | An order whose auction ends more than 51 bps under its start is refused. 2026-12-03 the quoter's own spread was 0.5 % on Base, about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon pairs: only the first passes. |
+| 1inch Fusion | holds the quoter's own auction spread to 100 | 50, sent to the quoter | From `protocol-swap2-1inch` 0.3.2 the auction ends 50 bps under the quote (the module asks again, tighter, when the quoter overshoots). With 0.3.1 the quoter kept its own spread (2026-12-03: 0.5 % on Base, about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon) and only Base passed at 50. |
 | UniswapX | the Trading API's own floor | 50, sent as `slippageTolerance` | The order's floor is 50 bps under where its auction starts. |
 | LI.FI (cross-chain) | 50 | 100 | A minimum 50 bps lower. |
 | NEAR Intents | 100 | 100 | Nothing. |

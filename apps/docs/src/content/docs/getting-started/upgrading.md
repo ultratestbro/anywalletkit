@@ -40,10 +40,11 @@ What to check in your app:
   recommends more than 1 %, Curve's other pairs and high-impact trades (auto → 50). UniswapX and Layerswap are
   asked for the router's value where they chose their own.
 - **Routes that are no longer listed.** A venue whose minimum sits further under its output than the round's
-  slippage is refused (`price_check_failed`). 1inch Fusion is the one module where this is routine: its quoter picks
-  the auction's spread itself (about 0.55 % on Ethereum, 1 % on BNB Chain and Polygon on 2026-12-03), and the module
-  used to hold it to 100 bps. At the router's 50 only orders that end within 50 bps are offered. To keep Fusion on
-  those chains, name a `slippage` of at least its spread, or set `defaultSlippageBps: { sameChain: 100 }`.
+  slippage is refused (`price_check_failed`), exactly as when you name that slippage. Upgrade
+  `@anywalletkit/protocol-swap2-1inch` to 0.3.2 with the router: from 0.3.2 Fusion asks its quoter for the round's
+  slippage (next entry). Up to 0.3.1 it took the quoter's own spread (about 0.55 % on Ethereum, 1 % on BNB Chain and
+  Polygon on 2026-12-03) and held it to 100 bps, so at the router's 50 only Base would stay listed; if you keep 0.3.1,
+  set `defaultSlippageBps: { sameChain: 100 }`.
 - **A `defaultSlippageBps` you set on a provider or on its pins** (0x, 1inch, KyberSwap, Curve, CoW and others) is
   not reached through the router any more, because the request now always names a slippage. Set the router's.
 - **Quote and execute through the same router.** A minimum shown at the router's slippage and executed through a
