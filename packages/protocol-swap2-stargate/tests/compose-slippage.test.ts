@@ -63,7 +63,7 @@ function fixture() {
     if (body.method === "eth_call") {
       const {to, data} = body.params[0];
       if (same(to, MULTICALL3)) {
-        const [calls] = decodeFunctionData({abi: multicall3Abi, data}).args as [readonly {target: string; callData: Hex}[]];
+        const [calls] = decodeFunctionData({abi: multicall3Abi, data}).args as unknown as [readonly {target: string; callData: Hex}[]];
         return reply(encodeFunctionResult({abi: multicall3Abi, functionName: "aggregate3", result: calls.map((c) => ({success: true, returnData: answer(c.target, c.callData)!}))}));
       }
       const direct = answer(to, data);
