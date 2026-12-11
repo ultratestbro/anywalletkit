@@ -1,5 +1,15 @@
 # @anywalletkit/protocol-swap2-relay
 
+## 0.1.16
+
+### Patch Changes
+
+- Relay's own answers are no longer reported as safety refusals. Nothing new is signed.
+  
+  - An order Relay signs without a refund on the source chain is refused as `refund-missing` with `upstream_unavailable` (was `policy_refused`), after its id and solver signature are checked. Relay signs such an order for the burn address `0x…dEaD` (2026-12-11): its only refund is in the output token on the destination chain, at a minimum of 0. Every other address seen still gets both refunds, and those orders pass as before. An order with its refund removed fails the id check as a changed order (`order-id-mismatch`, `recipient_unverifiable`).
+  - A route that first swaps on the source chain through Relay's own router (`approvalProxy` / `erc20Router` from `/chains`, pinned per chain) is refused as `tx-target` with `unsupported_pair` (was `vault_mismatch`). A deposit calling any other contract stays `vault_mismatch`.
+  - The minimum is held to swap2-core's `slippageFloor`, which allows the requested slippage plus 1 bp of rounding. Relay's minimum sat 1 wei under the exact floor on Base ETH → Polygon POL at 50 bps.
+
 ## 0.1.15
 
 ### Patch Changes
