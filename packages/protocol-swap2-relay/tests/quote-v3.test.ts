@@ -11,7 +11,7 @@ import {ALL_V3, depositOf, loadQuoteV3, protoOf, type QuoteFixture} from "./fixt
 
 const NATIVE = "0x0000000000000000000000000000000000000000";
 /** Same token on both sides: whatever the input and the expected output differ by is Relay's fee. */
-const SAME_ASSET = ["arb-usdc_base-usdc", "base-eth_arb-eth", "base-usdc_op-usdc", "linea-eth_base-eth"];
+const SAME_ASSET = ["arb-eth_base-eth", "arb-usdc_base-usdc", "base-eth_arb-eth", "base-usdc_op-usdc", "linea-eth_base-eth"];
 
 function paramsOf(f: QuoteFixture, reasons: string[]): QuoteParams {
   return {
@@ -40,7 +40,7 @@ afterEach(() => { vi.useRealTimers(); });
 
 describe("live /quote/v3 answers", () => {
   it("cover the corridors this file is about", () => {
-    expect([...ALL_V3].sort()).toEqual(["arb-arb_base-eth", "arb-usdc_base-usdc", "arb-usdc_base-usdc.appfee", "arb-usdc_base-usdc.topup", "base-eth_arb-eth", "base-usdc_op-usdc", "linea-eth_base-eth"]);
+    expect([...ALL_V3].sort()).toEqual(["arb-arb_base-eth", "arb-eth_base-eth", "arb-eth_base-eth.burn", "arb-usdc_base-usdc", "arb-usdc_base-usdc.appfee", "arb-usdc_base-usdc.topup", "arb-usdc_bnb-usdc.burn", "base-eth_arb-eth", "base-usdc_op-usdc", "linea-eth_base-eth"]);
   });
 
   for (const name of SAME_ASSET) {
@@ -86,6 +86,27 @@ describe("live /quote/v3 answers", () => {
     expect(quote).toBeNull();
     expect(reasons).toHaveLength(1);
     expect(reasons[0]).toMatch(/\[tx-target\]$/);
+  });
+  it("2026-12-11: an ordinary address still gets both refunds — the sender's on the source chain, in the token sent", () => {
+    const f = loadQuoteV3("arb-eth_base-eth");
+    const refunds = protoOf(f).orderData.inputs[0]!.refunds;
+    expect(refunds.map((r) => r.chainId)).toEqual(["arbitrum", "base"]);
+    expect(refunds[0]!.recipient.toLowerCase()).toBe(f.request.depositor.toLowerCase());
+    expect(refunds[0]!.currency).toBe(f.request.sourceToken);
+  });
+  it("2026-12-11: for the burn address Relay signs an order refunding only on the destination, in the output token (refund-missing)", async () => {
+    for (const name of ["arb-eth_base-eth.burn", "arb-usdc_bnb-usdc.burn"]) {
+      const f = loadQuoteV3(name);
+      const refunds = protoOf(f).orderData.inputs[0]!.refunds;
+      expect(refunds).toHaveLength(1);
+      expect(refunds[0]!.chainId).toBe(relayChain(f.request.destChain)!.slug);
+      expect(refunds[0]!.currency).toBe(f.request.destToken);
+      expect(refunds[0]!.minimumAmount).toBe("0");
+      const {quote, reasons} = await quoted(name);
+      expect(quote).toBeNull();
+      expect(reasons).toHaveLength(1);
+      expect(reasons[0]).toMatch(/\[refund-missing\]$/);
+    }
   });
   it("an app fee shows in fees.app and is refused (app-fee)", async () => {
     const {f, quote, reasons} = await quoted("arb-usdc_base-usdc.appfee");

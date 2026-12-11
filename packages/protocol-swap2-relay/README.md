@@ -29,7 +29,7 @@ Standalone: `new RelaySwap2Protocol(account, {fromChain: "eip155:42161"})`.
 
 ## What is checked
 
-Every check has a code; a refusal reads `relay: <what was found> [<code>]` and reaches `onRefusal`. Nothing returns a silent null. Next to the text, a refusal carries `reason`, a stable `Swap2RefusalReason` from `@anywalletkit/protocol-swap2-core` (on the thrown error, as `onRefusal`'s second argument, and through `relayPins.reasonOf` for the pins' texts): for example `recipient_mismatch` for an order paying or refunding someone else, `vault_mismatch` for a deposit or approval off the pinned depository, `price_check_failed` for a minimum under the floor or the slippage, `quote_expired` for an order older than ten minutes, and Relay's own answers by its `errorCode` or the HTTP status (`rate_limited` with `retryAfterMs`, `key_rejected`, `upstream_unavailable`). A malformed request from the caller carries none.
+Every check has a code; a refusal reads `relay: <what was found> [<code>]` and reaches `onRefusal`. Nothing returns a silent null. Next to the text, a refusal carries `reason`, a stable `Swap2RefusalReason` from `@anywalletkit/protocol-swap2-core` (on the thrown error, as `onRefusal`'s second argument, and through `relayPins.reasonOf` for the pins' texts): for example `recipient_mismatch` for an order paying or refunding someone else, `vault_mismatch` for a deposit or approval off the pinned depository, `price_check_failed` for a minimum under the floor or the slippage, `quote_expired` for an order older than ten minutes, `unsupported_pair` for a route through Relay's own router (below), and Relay's own answers by its `errorCode` or the HTTP status (`rate_limited` with `retryAfterMs`, `key_rejected`, `upstream_unavailable`). A malformed request from the caller carries none.
 
 **The order is the one the deposit names**
 
@@ -46,9 +46,9 @@ Every check has a code; a refusal reads `relay: <what was found> [<code>]` and r
 
 - input: the source chain by Relay's name for it, the token, and exactly the amount being sent (`input-chain`, `input-currency`, `input-amount`);
 - output: the destination chain, the user's recipient, the requested token (`output-chain`, `output-recipient`, `output-currency`);
-- `minimumAmount` is what the quote shows as the minimum and is never below the caller's own floor, nor further below the expected amount than the slippage asked for — the caller's `slippageBps`, or 2 % when none is named, which is also what the request to Relay always says (`slippageTolerance`); `expectedAmount` is only an estimate and is never enforced or shown as a guarantee (`output-minimum`, `output-expected`);
+- `minimumAmount` is what the quote shows as the minimum and is never below the caller's own floor, nor further below the expected amount than the slippage asked for plus 1 bp of rounding (swap2-core's `slippageFloor`) — the caller's `slippageBps`, or 2 % when none is named, which is also what the request to Relay always says (`slippageTolerance`); `expectedAmount` is only an estimate and is never enforced or shown as a guarantee (`output-minimum`, `output-expected`);
 - deadlines are Relay's seven days from a quote issued within the last ten minutes — an old order is stale even when everything else fits (`output-deadline`, `refund-deadline`);
-- there is a refund on the source chain to the sender in the token sent, and any refund on the destination chain goes to the recipient (or the sender); nobody else is named, on no other chain (`refund-missing`, `refund-chain`, `refund-recipient`, `refund-currency`);
+- there is a refund on the source chain to the sender in the token sent, and any refund on the destination chain goes to the recipient (or the sender); nobody else is named, on no other chain (`refund-missing`, `refund-chain`, `refund-recipient`, `refund-currency`). An order with a refund taken out no longer hashes to its id and is refused for that; one Relay itself signed without a source-chain refund (only a refund in the output token on the destination, as for the burn address `0x…dEaD`) is `refund-missing` with `upstream_unavailable`;
 - the API's own summary of the payment is there and describes the order's input on the pinned depository (`payment-details`).
 
 **The transaction is that order's deposit and nothing else**
@@ -72,7 +72,7 @@ Every check has a code; a refusal reads `relay: <what was found> [<code>]` and r
 
 ## What is refused by design
 
-- **Routes that first swap on the source chain** (an input Relay does not hold inventory in — e.g. ARB, POL, MNT, or HYPE out of Elysium). Their "deposit" calls a Relay router, not the depository; it is refused as `tx-target`.
+- **Routes that first swap on the source chain** (an input Relay does not hold inventory in — e.g. WETH or ARB on Arbitrum, POL, MNT, or HYPE out of Elysium). Their "deposit" calls a Relay router, not the depository; it is refused as `tx-target` with `unsupported_pair` when the router is one of Relay's own (`approvalProxy` / `erc20Router`, pinned per chain), and with `vault_mismatch` for any other contract.
 - Non-EVM chains, same-chain swaps, exact-output, destination calls, chains without a pin.
 
 ## After the deposit

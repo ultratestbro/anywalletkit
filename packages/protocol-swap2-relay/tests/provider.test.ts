@@ -188,7 +188,8 @@ describe("getQuote", () => {
     for (const name of ["arb-arb_base-eth", "pol-pol_base-eth", "mantle-mnt_base-eth", "ely-hype_arb-usdc"]) {
       const {quote, params} = await quoted(name);
       expect(quote).toBeNull();
-      expect(params.reasons[0]).toMatch(/go through a router.*\[tx-target\]$/);
+      // Relay's own router on each (Arbitrum's approval proxy, Polygon's and Elysium's ERC-20 router, Mantle's second set).
+      expect(params.reasons[0]).toMatch(/first swaps on .+ through Relay's router 0x[0-9a-f]{40} — only a direct deposit into the depository is signed by this module \[tx-target\]$/);
     }
   });
 });

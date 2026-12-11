@@ -16,7 +16,7 @@ vi.mock("../src/config.js", async (original) => {
 
 const {RELAY_SOLVERS} = await import("../src/config.js");
 const {RelayRefusal, parseRelayOrder, relayOrderId, relayOrderSigner} = await import("../src/order.js");
-const {verifyRelayOrder} = await import("../src/verify.js");
+const {RELAY_DEFAULT_SLIPPAGE_BPS, verifyRelayOrder} = await import("../src/verify.js");
 const {depositOf, loadQuote, protoOf, requestOf} = await import("./fixtures.js");
 type RelayRefusalCode = import("../src/order.js").RelayRefusalCode;
 type QuoteFixture = import("./fixtures.js").QuoteFixture;
@@ -146,6 +146,22 @@ describe("an authentic order that is not the request", () => {
   it("a native order: more input than the user sends is refused before the value is looked at", () => {
     const f = resigned("base-eth_arb-eth", (o) => { o.inputs[0].payment.amount = (BigInt(o.inputs[0].payment.amount) * 2n).toString(); });
     expect(refusal(f)).toBe("input-amount");
+  });
+  it("a minimum a base unit under the exact slippage floor is Relay's rounding: accepted (swap2-core slippageFloor)", () => {
+    const f = resigned("arb-usdc_ely-hype", (o) => {
+      const p = o.output.payments[0];
+      const bps = BigInt(RELAY_DEFAULT_SLIPPAGE_BPS);
+      p.minimumAmount = ((BigInt(p.expectedAmount) * (10_000n - bps)) / 10_000n - 1n).toString();
+    });
+    expect(refusal(f)).toBe("accepted");
+  });
+  it("a minimum past the 1 bp rounding allowance is refused (output-minimum)", () => {
+    const f = resigned("arb-usdc_ely-hype", (o) => {
+      const p = o.output.payments[0];
+      const bps = BigInt(RELAY_DEFAULT_SLIPPAGE_BPS);
+      p.minimumAmount = ((BigInt(p.expectedAmount) * (10_000n - bps - 1n)) / 10_000n - 1n).toString();
+    });
+    expect(refusal(f)).toBe("output-minimum");
   });
   it("payment details that no longer describe the re-signed order are refused", () => {
     const f = resigned("arb-usdc_ely-hype");

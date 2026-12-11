@@ -1,0 +1,141 @@
+{
+ "note": "Relay POST /quote/v3 (includeProtocolData, slippageTolerance 50), with an API key, read 2026-12-11, for the burn address 0x\u2026dEaD as user, recipient and refundTo; trimmed to the fields the module reads. Relay signs an order with no source-chain refund for this address: its only refund is on the destination.",
+ "request": {
+  "sourceChain": "eip155:42161",
+  "destChain": "eip155:8453",
+  "sourceToken": "0x0000000000000000000000000000000000000000",
+  "destToken": "0x0000000000000000000000000000000000000000",
+  "amount": "40000000000000000",
+  "depositor": "0x000000000000000000000000000000000000dEaD",
+  "recipient": "0x000000000000000000000000000000000000dEaD",
+  "nowMs": 1796998529000
+ },
+ "response": {
+  "requestId": "0x1796998529695abadf1b6218d0e8c4185e7ff365dba8818387276bb259f6ea83",
+  "steps": [
+   {
+    "id": "deposit",
+    "kind": "transaction",
+    "status": "incomplete",
+    "data": {
+     "from": "0x000000000000000000000000000000000000dEaD",
+     "to": "0x4cd00e387622c35bddb9b4c962c136462338bc31",
+     "data": "0x49290c1c000000000000000000000000000000000000000000000000000000000000dead737a023bfd977014be73126cd802b395b9fac4c589bc0a1fc9341bbdbd508f60",
+     "value": "40000000000000000",
+     "chainId": 42161,
+     "gas": "33365",
+     "maxFeePerGas": "22000000",
+     "maxPriorityFeePerGas": "0"
+    },
+    "depositAddress": null,
+    "check": {
+     "endpoint": "/intents/status/v3?requestId=0x1796998529695abadf1b6218d0e8c4185e7ff365dba8818387276bb259f6ea83",
+     "method": "GET"
+    }
+   }
+  ],
+  "fees": {
+   "swap": {
+    "usd": "-0.040253",
+    "amount": "28000000000000",
+    "amountFormatted": "0.000028"
+   },
+   "execution": {
+    "usd": "-0.020249",
+    "amount": "14085012000583",
+    "amountFormatted": "0.000014085012000583"
+   },
+   "platform": {
+    "usd": "0",
+    "amount": "0",
+    "amountFormatted": "0"
+   },
+   "app": {
+    "usd": "0",
+    "amount": "0",
+    "amountFormatted": "0"
+   },
+   "sponsored": {
+    "usd": "0",
+    "amount": "0",
+    "amountFormatted": "0"
+   },
+   "currency": {
+    "chainId": 42161,
+    "address": "0x0000000000000000000000000000000000000000",
+    "symbol": "ETH",
+    "decimals": 18
+   }
+  },
+  "details": {
+   "timeEstimate": 1,
+   "slippageTolerance": {
+    "total": "50",
+    "origin": {
+     "usd": "0.000000",
+     "value": "0",
+     "percent": "0.00"
+    },
+    "destination": {
+     "usd": "0.281473",
+     "value": "199789574939997",
+     "percent": "0.49"
+    }
+   }
+  },
+  "protocol": {
+   "v2": {
+    "orderId": "0x737a023bfd977014be73126cd802b395b9fac4c589bc0a1fc9341bbdbd508f60",
+    "hubType": "onchain",
+    "orderData": {
+     "version": "v1",
+     "solverChainId": "base",
+     "solver": "0xf70da97812cb96acdf810712aa562db8dfa3dbef",
+     "salt": "0x01baaa8dd943adc0c9559823b2d0333f4841a25ce17e8d9e10bba69905273b19",
+     "inputs": [
+      {
+       "payment": {
+        "chainId": "arbitrum",
+        "currency": "0x0000000000000000000000000000000000000000",
+        "amount": "40000000000000000",
+        "weight": "1"
+       },
+       "refunds": [
+        {
+         "chainId": "base",
+         "recipient": "0x000000000000000000000000000000000000dEaD",
+         "currency": "0x0000000000000000000000000000000000000000",
+         "minimumAmount": "0",
+         "deadline": 1797603329,
+         "extraData": "0x0000000000000000000000000729e2a4716d9f7dd17858d5d504426d228697f7"
+        }
+       ]
+      }
+     ],
+     "output": {
+      "chainId": "base",
+      "payments": [
+       {
+        "recipient": "0x000000000000000000000000000000000000dEaD",
+        "currency": "0x0000000000000000000000000000000000000000",
+        "minimumAmount": "39758125413059420",
+        "expectedAmount": "39957914987999417"
+       }
+      ],
+      "calls": [],
+      "deadline": 1797603329,
+      "extraData": "0x0000000000000000000000000729e2a4716d9f7dd17858d5d504426d228697f7"
+     },
+     "fees": []
+    },
+    "orderSignature": "0xbe7c0664907dfd0076772c1c0ac640e9a5428f5a1a0edbb50633af1d453b7db955ca34ed8bc9bf6b270e699f90ccd571859a21416a094a03e9a61bd09abb19f81b",
+    "paymentDetails": {
+     "chainId": "arbitrum",
+     "depository": "0x4cd00e387622c35bddb9b4c962c136462338bc31",
+     "currency": "0x0000000000000000000000000000000000000000",
+     "amount": "40000000000000000"
+    }
+   }
+  }
+ }
+}

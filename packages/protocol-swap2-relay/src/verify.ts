@@ -23,9 +23,10 @@ import {encodeFunctionData, parseAbi, type Hex} from "viem";
 import type {Quote, QuoteParams, RemotePins, UnsignedTx} from "@anywalletkit/protocol-swap2-core/types";
 import {refusalNotes, refusalOf, type Swap2RefusalReason} from "@anywalletkit/protocol-swap2-core/errors";
 import {sourceAssetOf} from "@anywalletkit/protocol-swap2-core/util";
+import {slippageFloor} from "@anywalletkit/protocol-swap2-core/validate";
 import {
   RELAY_CLOCK_SKEW_S, RELAY_DEPOSIT_ERC20, RELAY_DEPOSIT_ERC20_ALLOWANCE, RELAY_DEPOSIT_NATIVE, RELAY_MAX_ORDER_AGE_S,
-  RELAY_NATIVE, RELAY_ORDER_LIFETIME_S, RELAY_ORDER_VERSION, RELAY_SOLVERS, relayChain, type RelayChain,
+  RELAY_NATIVE, RELAY_ORDER_LIFETIME_S, RELAY_ORDER_VERSION, RELAY_SOLVERS, isRelayRouter, relayChain, type RelayChain,
 } from "./config.js";
 import {RelayRefusal, parseRelayOrder, relayOrderId, relayOrderSigner, type RelayOrder} from "./order.js";
 
@@ -198,6 +199,10 @@ function checkDepositTarget(tx: RelayDepositTx, source: RelayChain): void {
     throw new RelayRefusal("tx-chain", `the deposit is for chain ${String(tx.chainId)}, not ${source.chainId}`, "vault_mismatch");
   }
   if (typeof tx.to !== "string" || !ADDRESS.test(tx.to) || lower(tx.to) !== source.depository) {
+    // Relay's own router: a route this module does not sign, not a contract it cannot place.
+    if (typeof tx.to === "string" && ADDRESS.test(tx.to) && isRelayRouter(source, lower(tx.to))) {
+      throw new RelayRefusal("tx-target", `the route first swaps on ${source.name} through Relay's router ${lower(tx.to)} — only a direct deposit into the depository is signed by this module`, "unsupported_pair");
+    }
     throw new RelayRefusal("tx-target", `the deposit calls ${String(tx.to)}, not the ${source.name} depository ${source.depository} — routes that first swap on the source chain go through a router and are not signed by this module`, "vault_mismatch");
   }
 }
@@ -294,9 +299,11 @@ export function verifyRelayOrder(request: RelayRequest, protocol: RelayProtocolD
     throw new RelayRefusal("output-minimum", `the order's minimum output ${pay.minimumAmount} is under the caller's floor ${request.minAmountOut}`, "price_check_failed");
   }
   if (pay.expectedAmount < pay.minimumAmount) throw new RelayRefusal("output-expected", `the order expects ${pay.expectedAmount}, less than its own minimum ${pay.minimumAmount}`, "price_check_failed");
-  const slippage = BigInt(request.slippageBps ?? RELAY_DEFAULT_SLIPPAGE_BPS);
-  const floor = (pay.expectedAmount * (10_000n - slippage)) / 10_000n;
-  if (pay.minimumAmount < floor) {
+  // The SDK's one rule (swap2-core slippageFloor): the requested slippage plus 1 bp of the venue's own rounding. Relay
+  // lands a base unit or so under an exact floor on some 18-decimal outputs (Base ETH → Polygon POL at 50 bps,
+  // 2026-12-11: 1 wei under), which the exact floor refused.
+  const slippage = request.slippageBps ?? RELAY_DEFAULT_SLIPPAGE_BPS;
+  if (pay.minimumAmount < slippageFloor(pay.expectedAmount, slippage)) {
     throw new RelayRefusal("output-minimum", `the order's minimum output ${pay.minimumAmount} is more than ${slippage} bps under its expected ${pay.expectedAmount}`, "price_check_failed");
   }
   checkDeadline("output-deadline", "the output deadline", order.output.deadline, nowS);
@@ -307,7 +314,8 @@ export function verifyRelayOrder(request: RelayRequest, protocol: RelayProtocolD
   if (input.payment.amount !== request.amount) throw new RelayRefusal("input-amount", `the order is funded with ${input.payment.amount}, the request sends ${request.amount}`, "policy_refused");
 
   // Refunds: on the source chain back to the sender in the token sent; on the destination to the recipient or the
-  // sender; nowhere else. An unfilled order must have a way back on the source chain.
+  // sender; nowhere else. An unfilled order must have a way back on the source chain (refused below, once the solver's
+  // signature is known to be on this very order).
   let originRefund = false;
   for (const refund of input.refunds) {
     if (refund.chainId === source.slug) {
@@ -324,7 +332,6 @@ export function verifyRelayOrder(request: RelayRequest, protocol: RelayProtocolD
     }
     checkDeadline("refund-deadline", "a refund deadline", refund.deadline, nowS);
   }
-  if (!originRefund) throw new RelayRefusal("refund-missing", "the order has no refund to the sender on the source chain", "policy_refused");
 
   // The id and who signed it.
   const id = relayOrderId(order);
@@ -334,6 +341,17 @@ export function verifyRelayOrder(request: RelayRequest, protocol: RelayProtocolD
   const signer = relayOrderSigner(id, protocol.orderSignature);
   if (signer === null || signer !== order.solver) {
     throw new RelayRefusal("signature-invalid", signer === null ? "the order signature is not a valid signature" : `the order is signed by ${signer}, not by its solver ${order.solver}`, "recipient_unverifiable");
+  }
+
+  // No way back on the source chain. Relay itself signs such an order for an address it won't refund there (the burn
+  // address 0x…dEaD, 2026-12-11; every other address seen gets both refunds): its only refund is the OUTPUT token on
+  // the destination, at minimumAmount 0. An unfilled order would then return neither the token sent nor on the chain
+  // it was sent from, so it is not signed for. Checked after the signature: this is the pinned solver's own answer, not
+  // a changed order (one with its refund removed fails the id above), so it is reported as Relay's answer being
+  // unusable, not as a safety refusal.
+  if (!originRefund) {
+    const offered = [...new Set(input.refunds.map((r) => `"${r.chainId}"`))].join(", ") || "none";
+    throw new RelayRefusal("refund-missing", `the order has no refund to the sender on the source chain (refunds offered: ${offered})`, "upstream_unavailable");
   }
 
   // What the API says the payment is: it must describe the same deposit.

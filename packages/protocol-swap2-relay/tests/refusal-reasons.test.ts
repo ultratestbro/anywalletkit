@@ -8,11 +8,11 @@ import {remoteProvider} from "@anywalletkit/protocol-swap2-core/remote";
 import type {Quote, QuoteParams, UnsignedTx} from "@anywalletkit/protocol-swap2-core/types";
 import {forgetClearedOrders} from "../src/cleared.js";
 import {RELAY_DEPOSIT_NATIVE, RELAY_MAX_ORDER_AGE_S, RELAY_ORDER_LIFETIME_S, RELAY_ORDER_VERSION, relayChain} from "../src/config.js";
-import {RelayRefusal} from "../src/order.js";
+import {RelayRefusal, parseRelayOrder, relayOrderId} from "../src/order.js";
 import {RelaySwap2Protocol} from "../src/protocol.js";
 import {relayProvider, type RelayClearedStore} from "../src/provider.js";
 import {buildRelayDeposit, checkRelayQuote, relayClearOrder, relayPins, verifyRelayOrder} from "../src/verify.js";
-import {depositOf, loadQuote, protoOf, requestOf as fixtureRequest, type QuoteFixture} from "./fixtures.js";
+import {depositOf, loadQuote, loadQuoteV3, protoOf, requestOf as fixtureRequest, type QuoteFixture} from "./fixtures.js";
 
 const OTHER = "0x1111111111111111111111111111111111111111";
 const ZERO = "0x0000000000000000000000000000000000000000";
@@ -300,7 +300,8 @@ describe("getQuote: the answer, verified on the device", () => {
     ["a destination-chain refund to someone else", (f) => { protoOf(f).orderData.inputs[0]!.refunds[1]!.recipient = OTHER; }, "recipient_mismatch", () => `relay: a destination-chain refund goes to ${OTHER}, neither the recipient nor the sender [refund-recipient]`],
     ["a destination-chain refund in no token", (f) => { protoOf(f).orderData.inputs[0]!.refunds[1]!.currency = "0x"; }, "policy_refused", () => "relay: a destination-chain refund names no token [refund-currency]"],
     ["a refund on a third chain", (f) => { protoOf(f).orderData.inputs[0]!.refunds[0]!.chainId = "optimism"; }, "recipient_mismatch", () => `relay: a refund is payable on "optimism", neither the source nor the destination chain [refund-chain]`],
-    ["no source-chain refund", (f) => { const i = protoOf(f).orderData.inputs[0]!; i.refunds = i.refunds.slice(1); }, "policy_refused", () => "relay: the order has no refund to the sender on the source chain [refund-missing]"],
+    // A refund taken out of a signed order no longer hashes to its id: refused as a changed order, never as Relay's answer.
+    ["no source-chain refund", (f) => { const i = protoOf(f).orderData.inputs[0]!; i.refunds = i.refunds.slice(1); }, "recipient_unverifiable", (f) => `relay: the quote names order ${protoOf(loadQuote(USDC)).orderId}, the order data hashes to ${relayOrderId(parseRelayOrder(protoOf(f).orderData))} [order-id-mismatch]`],
     ["a valid signature by someone other than the solver", (f) => { protoOf(f).orderSignature = STRANGER_SIG; }, "recipient_unverifiable", (f) => `relay: the order is signed by ${STRANGER.address.toLowerCase()}, not by its solver ${protoOf(f).orderData.solver.toLowerCase()} [signature-invalid]`],
   ])("a response with %s", async (_n, edit, reason, text) => {
     const {params, quote, f} = await quoted(USDC, {}, edit);
@@ -308,10 +309,31 @@ describe("getQuote: the answer, verified on the device", () => {
     expectHeard(params, text(f), {reason});
   });
 
-  it("a route that swaps on the source chain names a router: vault_mismatch", async () => {
+  it("a route that swaps on the source chain through Relay's own router: unsupported_pair", async () => {
     const {params, f} = await quoted("arb-arb_base-eth");
     const to = depositOf(f).to;
-    expectHeard(params, `relay: the deposit calls ${to}, not the ${ARB.name} depository ${ARB.depository} — routes that first swap on the source chain go through a router and are not signed by this module [tx-target]`, {reason: "vault_mismatch"});
+    expect(to).toBe("0x5567954cd026cebfe486062cb75848e0f1c12e58");
+    expectHeard(params, `relay: the route first swaps on ${ARB.name} through Relay's router ${to} — only a direct deposit into the depository is signed by this module [tx-target]`, {reason: "unsupported_pair"});
+  });
+  it("the same route calling a contract that is not Relay's router stays vault_mismatch", async () => {
+    const {params} = await quoted("arb-arb_base-eth", {}, (f) => { depositOf(f).to = OTHER; });
+    expectHeard(params, `relay: the deposit calls ${OTHER}, not the ${ARB.name} depository ${ARB.depository} — routes that first swap on the source chain go through a router and are not signed by this module [tx-target]`, {reason: "vault_mismatch"});
+  });
+  it("Relay's router of another chain is no router here: vault_mismatch", async () => {
+    // Linea's router (the second deployment) named on Arbitrum.
+    const {params} = await quoted("arb-arb_base-eth", {}, (f) => { depositOf(f).to = "0xe4dfbd5e6784db1058124e2c87554c0591f0fb7b"; });
+    expect(params.heard[0]!.info).toEqual({reason: "vault_mismatch"});
+    seen.add("vault_mismatch");
+  });
+  it("Relay's own order with no source-chain refund (2026-12-11, the burn address): upstream_unavailable", async () => {
+    for (const name of ["arb-eth_base-eth.burn", "arb-usdc_bnb-usdc.burn"]) {
+      const f = loadQuoteV3(name);
+      at(f);
+      const params = paramsOf(f);
+      expect(await relayProvider({fetchImpl: serve(f.response)}).getQuote(params)).toBeNull();
+      const dest = relayChain(f.request.destChain)!;
+      expectHeard(params, `relay: the order has no refund to the sender on the source chain (refunds offered: "${dest.slug}") [refund-missing]`, {reason: "upstream_unavailable"});
+    }
   });
   it("a minimum under the caller's floor or slippage is price_check_failed", async () => {
     const min = BigInt(protoOf(loadQuote(ETH)).orderData.output.payments[0]!.minimumAmount);

@@ -87,6 +87,28 @@ export const RELAY_ALLOCATOR = "0x63c1d3e9c646184529c5694630a01c00df171b56";
 /** `owner()` of every pinned depository — a watched fact, not used in checks. */
 export const RELAY_OWNER = "0xf61a305199fa1135d76ffab3752d42f55cbd775a";
 
+/**
+ * Relay's own routers on a source chain: `/chains[].contracts` `approvalProxy` and `erc20Router`, and their `v3` pair
+ * (read 2026-12-11; on chain, each has code on every pinned chain the check reached, 15 of 29). A route whose source
+ * token Relay does not take straight into the depository (WETH or ARB on Arbitrum, POL on Polygon, …) first swaps it
+ * through one of these. Used only to name that refusal `unsupported_pair` — never to sign: a deposit that calls
+ * anything but the depository is refused either way, and an unknown contract stays `vault_mismatch`.
+ */
+const ROUTERS: readonly string[] = Object.freeze([
+  "0x5567954cd026cebfe486062cb75848e0f1c12e58", "0x0729e2a4716d9f7dd17858d5d504426d228697f7",
+  "0xccc88a9d1b4ed6b0eaba998850414b24f1c315be", "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+]);
+/** Mantle and Linea, next to their second depository. */
+const ROUTERS_B: readonly string[] = Object.freeze([
+  "0xe4dfbd5e6784db1058124e2c87554c0591f0fb7b", "0x6328ea02d28131e58b28e55c6258258a30d90e05",
+  "0x8754bc615047de01228a7527b712806a71a8dc9a", "0x9ef6d3c2f60d7b9008d74cab1fc0f899c957c819",
+]);
+
+/** Whether `to` (lowercase) is one of Relay's own routers on `chain` — see {@link ROUTERS}. */
+export function isRelayRouter(chain: RelayChain, to: string): boolean {
+  return (chain.depository === DEPOSITORY_B ? ROUTERS_B : ROUTERS).includes(to);
+}
+
 /** Relay's API. An app may point the provider at its own proxy instead (`baseUrl`); either is untrusted. */
 export const RELAY_API = "https://api.relay.link";
 

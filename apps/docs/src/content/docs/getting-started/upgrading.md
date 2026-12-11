@@ -10,6 +10,21 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-11: Relay's own answers are no longer safety refusals
+
+`@anywalletkit/protocol-swap2-relay` 0.1.16. Nothing to change in your app. Nothing new is signed; three refusals
+now carry a different `reason`, which matters if you alert on `policy_refused` or `vault_mismatch`:
+
+- **An order Relay signs with no refund on the source chain** is `refund-missing` with `upstream_unavailable` (was
+  `policy_refused`). Relay signs one for the burn address `0x…dEaD`; its only refund is the output token on the
+  destination chain. Every other address still gets both refunds and quotes as before. An order whose refund was
+  removed on the way fails its id instead (`order-id-mismatch`, `recipient_unverifiable`).
+- **A route that first swaps on the source chain through Relay's own router** (WETH or ARB on Arbitrum, for example)
+  is `tx-target` with `unsupported_pair` (was `vault_mismatch`). A deposit calling any other contract stays
+  `vault_mismatch`.
+- **The minimum may sit 1 bp past the slippage you asked for**, the rounding allowance every other module already has
+  (`slippageFloor`). Relay's minimum sat 1 wei under the exact floor on some routes and was refused.
+
 ## 2026-12-10: the router quotes every provider at one slippage when you name none
 
 **Changes behaviour** for requests without a `slippage`, from `@anywalletkit/protocol-swap2-router` 0.10.0. An app
