@@ -7,13 +7,13 @@
     "repo": "propeller-heads/tycho",
     "path": "crates/tycho-execution/config/deployment_registry.json"
    },
-   "value": "03e66ff5d9da6db4b9d2aad782e878cb23bee5ef",
+   "value": "167a39a2415a33bc977264b331e9cbe800fa1d6a",
    "meta": {
-    "sha": "03e66ff5d9",
+    "sha": "167a39a241",
     "url": "https://github.com/propeller-heads/tycho/blob/main/crates/tycho-execution/config/deployment_registry.json"
    },
-   "seenAt": "2026-12-10T22:36:39.251Z",
-   "changedAt": "2026-12-10T22:36:39.251Z"
+   "seenAt": "2026-12-11T23:26:23.606Z",
+   "changedAt": "2026-12-11T23:26:23.606Z"
   },
   "fynd-license": {
    "type": "github-file",
@@ -26,7 +26,7 @@
     "sha": "1caf1ec20a",
     "url": "https://github.com/propeller-heads/fynd/blob/main/LICENSE.md"
    },
-   "seenAt": "2026-12-10T22:36:39.256Z",
+   "seenAt": "2026-12-11T23:26:23.584Z",
    "changedAt": "2026-11-04T09:36:08.308Z"
   },
   "hosted-api-docs": {
@@ -35,29 +35,29 @@
     "repo": "propeller-heads/fynd",
     "path": "docs/get-started/hosted-api.md"
    },
-   "value": "e970426b6b7a23b87d6894c52db84294fdc856bb",
+   "value": "f20f9c38b7087f67158980f264cfcb335f55937c",
    "meta": {
-    "sha": "e970426b6b",
+    "sha": "f20f9c38b7",
     "url": "https://github.com/propeller-heads/fynd/blob/main/docs/get-started/hosted-api.md"
    },
-   "seenAt": "2026-12-10T22:36:39.291Z",
-   "changedAt": "2026-12-04T14:49:28.531Z"
+   "seenAt": "2026-12-11T23:26:23.578Z",
+   "changedAt": "2026-12-11T23:26:23.578Z"
   },
   "fynd-releases": {
    "type": "github-releases",
    "target": {
     "repo": "propeller-heads/fynd"
    },
-   "value": "0.129.6",
+   "value": "0.129.7",
    "meta": {
-    "tag": "0.129.6",
-    "name": "0.129.6",
-    "at": "2026-12-03",
-    "url": "https://github.com/propeller-heads/fynd/releases/tag/0.129.6",
+    "tag": "0.129.7",
+    "name": "0.129.7",
+    "at": "2026-12-11",
+    "url": "https://github.com/propeller-heads/fynd/releases/tag/0.129.7",
     "prerelease": false
    },
-   "seenAt": "2026-12-10T22:36:39.694Z",
-   "changedAt": "2026-12-04T14:49:28.589Z"
+   "seenAt": "2026-12-11T23:26:23.725Z",
+   "changedAt": "2026-12-11T23:26:23.725Z"
   }
  }
 }

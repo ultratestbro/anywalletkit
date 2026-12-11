@@ -6,52 +6,52 @@
    "target": {
     "url": "https://docs.near.org/integrations/staking.md"
    },
-   "value": "a9533293a3d55b02a13e76601153862fcb798257da68ceb517bd20cfd7a6b124",
+   "value": "cc9f6feb04cd470545ef6bda496ec5289535bdabd7b53e8540b13fa38b64b030",
    "meta": {
-    "hash": "a9533293a3d55b02",
-    "chars": 3269
+    "hash": "cc9f6feb04cd4705",
+    "chars": 3633
    },
-   "seenAt": "2026-12-10T22:36:28.281Z",
-   "changedAt": "2026-11-09T16:13:31.555Z"
+   "seenAt": "2026-12-11T23:26:17.256Z",
+   "changedAt": "2026-12-11T23:26:17.256Z"
   },
   "docs-staking-tokens": {
    "type": "http-text",
    "target": {
     "url": "https://docs.near.org/protocol/tutorials/staking-tokens.md"
    },
-   "value": "8e7c00174471c2117a94938bafdc1a72e6d4887bd41f5e8591b34d6fdf19ef35",
+   "value": "57a56a37bbeb341545877a44cff689e1c99ea351ec28ad7410724b022d16f549",
    "meta": {
-    "hash": "8e7c00174471c211",
-    "chars": 7619
+    "hash": "57a56a37bbeb3415",
+    "chars": 7983
    },
-   "seenAt": "2026-12-10T22:36:28.383Z",
-   "changedAt": "2026-11-09T16:13:31.598Z"
+   "seenAt": "2026-12-11T23:26:17.279Z",
+   "changedAt": "2026-12-11T23:26:17.279Z"
   },
   "docs-gas": {
    "type": "http-text",
    "target": {
     "url": "https://docs.near.org/protocol/transactions/gas.md"
    },
-   "value": "803b61063bdbda59634ce60c05026a88c94dbb140372d3fa8dd0eefc5a144ea6",
+   "value": "1c0f234cb801f58878608255b4143c6566c06754d896e5c312c8c3432ab57e94",
    "meta": {
-    "hash": "803b61063bdbda59",
-    "chars": 12977
+    "hash": "1c0f234cb801f588",
+    "chars": 13341
    },
-   "seenAt": "2026-12-10T22:36:28.250Z",
-   "changedAt": "2026-11-11T14:17:57.485Z"
+   "seenAt": "2026-12-11T23:26:17.266Z",
+   "changedAt": "2026-12-11T23:26:17.266Z"
   },
   "docs-epoch": {
    "type": "http-text",
    "target": {
     "url": "https://docs.near.org/protocol/network/epoch.md"
    },
-   "value": "57069f82a0e7d0b54b4e09aa3aad863d8830e6fb94d60ec2439fca86f93ee837",
+   "value": "0428d1e45ba20be1314913c60e4f8aeb5ea82eda9354dd30b831024c7d1f55dc",
    "meta": {
-    "hash": "57069f82a0e7d0b5",
-    "chars": 2682
+    "hash": "0428d1e45ba20be1",
+    "chars": 3046
    },
-   "seenAt": "2026-12-10T22:36:28.402Z",
-   "changedAt": "2026-11-09T16:13:31.632Z"
+   "seenAt": "2026-12-11T23:26:17.596Z",
+   "changedAt": "2026-12-11T23:26:17.596Z"
   },
   "staking-pool-source": {
    "type": "github-file",
@@ -65,7 +65,7 @@
     "sha": "4c6ab0b68b",
     "url": "https://github.com/near/core-contracts/blob/master/staking-pool/src/lib.rs"
    },
-   "seenAt": "2026-12-10T22:36:28.155Z",
+   "seenAt": "2026-12-11T23:26:17.177Z",
    "changedAt": "2026-11-09T16:13:31.654Z"
   },
   "nearcore-releases": {
@@ -81,7 +81,7 @@
     "url": "https://github.com/near/nearcore/releases/tag/2.15.1",
     "prerelease": false
    },
-   "seenAt": "2026-12-10T22:36:28.268Z",
+   "seenAt": "2026-12-11T23:26:17.277Z",
    "changedAt": "2026-12-09T20:52:53.550Z"
   },
   "staking-farm": {
@@ -96,7 +96,7 @@
     "url": "https://github.com/referencedev/staking-farm/commit/f0b0e69134aa88c59343607b844b0c4fb2f8cd44",
     "note": "default branch: chore: Added explicit MIT or Apache-2.0 licensing - this has been always the int"
    },
-   "seenAt": "2026-12-10T22:36:28.730Z",
+   "seenAt": "2026-12-11T23:26:17.745Z",
    "changedAt": "2026-11-09T16:13:32.324Z"
   }
  }

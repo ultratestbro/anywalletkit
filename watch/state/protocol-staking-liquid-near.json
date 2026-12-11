@@ -6,26 +6,26 @@
    "target": {
     "url": "https://docs.near.org/protocol/transactions/gas.md"
    },
-   "value": "803b61063bdbda59634ce60c05026a88c94dbb140372d3fa8dd0eefc5a144ea6",
+   "value": "1c0f234cb801f58878608255b4143c6566c06754d896e5c312c8c3432ab57e94",
    "meta": {
-    "hash": "803b61063bdbda59",
-    "chars": 12977
+    "hash": "1c0f234cb801f588",
+    "chars": 13341
    },
-   "seenAt": "2026-12-10T22:36:27.147Z",
-   "changedAt": "2026-11-11T14:17:56.005Z"
+   "seenAt": "2026-12-11T23:26:16.428Z",
+   "changedAt": "2026-12-11T23:26:16.428Z"
   },
   "docs-liquid-staking": {
    "type": "http-text",
    "target": {
     "url": "https://docs.near.org/primitives/liquid-staking/liquid-staking.md"
    },
-   "value": "ebb314f1dcc5ba5d0eb9ae60c3ab4b015ce8e7ae0c757944178dae4c40c45f88",
+   "value": "f2cad549c42b322a91e6bbeacee8197160eb05868912194eedeae36be8e23429",
    "meta": {
-    "hash": "ebb314f1dcc5ba5d",
-    "chars": 4270
+    "hash": "f2cad549c42b322a",
+    "chars": 4634
    },
-   "seenAt": "2026-12-10T22:36:27.390Z",
-   "changedAt": "2026-12-02T02:18:12.112Z"
+   "seenAt": "2026-12-11T23:26:16.397Z",
+   "changedAt": "2026-12-11T23:26:16.397Z"
   },
   "nearcore-releases": {
    "type": "github-releases",
@@ -40,7 +40,7 @@
     "url": "https://github.com/near/nearcore/releases/tag/2.15.1",
     "prerelease": false
    },
-   "seenAt": "2026-12-10T22:36:27.154Z",
+   "seenAt": "2026-12-11T23:26:16.342Z",
    "changedAt": "2026-12-09T20:52:52.634Z"
   },
   "linear-releases": {
@@ -56,7 +56,7 @@
     "url": "https://github.com/linear-protocol/LiNEAR/releases/tag/v1.6.3",
     "prerelease": false
    },
-   "seenAt": "2026-12-10T22:36:27.129Z",
+   "seenAt": "2026-12-11T23:26:16.348Z",
    "changedAt": "2026-11-09T16:13:30.657Z"
   },
   "rnear-contract": {
@@ -71,7 +71,7 @@
     "url": "https://github.com/ref-finance/rnear-contract/commit/341cd8c970895e1b6bcb433699b20253922d621d",
     "note": "default branch: Merge pull request #3 from ref-finance/audit_fix"
    },
-   "seenAt": "2026-12-10T22:36:27.568Z",
+   "seenAt": "2026-12-11T23:26:16.700Z",
    "changedAt": "2026-11-09T16:13:31.191Z"
   }
  }

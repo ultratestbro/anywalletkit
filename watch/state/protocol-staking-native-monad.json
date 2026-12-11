@@ -6,13 +6,13 @@
    "target": {
     "url": "https://docs.monad.xyz/developer-essentials/reserve-balance.md"
    },
-   "value": "0d54f30b06c71af52fc94434b782fab306783741dcca0c0d8bda569b965833ac",
+   "value": "77172b924023f2ad068291e1fd2394df4ddbcecdf80427470f7406bc424fa66d",
    "meta": {
-    "hash": "0d54f30b06c71af5",
-    "chars": 22089
+    "hash": "77172b924023f2ad",
+    "chars": 22454
    },
-   "seenAt": "2026-12-10T22:36:27.779Z",
-   "changedAt": "2026-11-18T15:38:15.404Z"
+   "seenAt": "2026-12-11T23:26:17.025Z",
+   "changedAt": "2026-12-11T23:26:17.025Z"
   },
   "monad-bft-releases": {
    "type": "github-releases",
@@ -27,7 +27,7 @@
     "url": "https://github.com/category-labs/monad-bft/releases/tag/v0.17.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-10T22:36:27.997Z",
+   "seenAt": "2026-12-11T23:26:16.909Z",
    "changedAt": "2026-12-09T20:52:53.271Z"
   },
   "docs-staking-api": {
@@ -35,13 +35,13 @@
    "target": {
     "url": "https://docs.monad.xyz/reference/staking/api.md"
    },
-   "value": "4cba2928bb45b4cbe926580a50df3ac97e2cbf18b90dee602855cc84dac1ae64",
+   "value": "b9fe620cdcb37de5490676ac86baa6e78b781f4d559f71ecb4c7b694407830f6",
    "meta": {
-    "hash": "4cba2928bb45b4cb",
-    "chars": 55202
+    "hash": "b9fe620cdcb37de5",
+    "chars": 55567
    },
-   "seenAt": "2026-12-10T22:36:27.750Z",
-   "changedAt": "2026-11-24T17:41:14.766Z"
+   "seenAt": "2026-12-11T23:26:17.030Z",
+   "changedAt": "2026-12-11T23:26:17.030Z"
   }
  }
 }

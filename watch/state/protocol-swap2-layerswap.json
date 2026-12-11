@@ -12,7 +12,7 @@
     "sha": "eadebfb519",
     "url": "https://github.com/layerswap/layerswap-depository/blob/main/evm/src/LayerswapDepository.sol"
    },
-   "seenAt": "2026-12-10T22:36:41.256Z",
+   "seenAt": "2026-12-11T23:26:24.706Z",
    "changedAt": "2026-12-02T02:18:24.936Z"
   },
   "docs-depository": {
@@ -20,52 +20,52 @@
    "target": {
     "url": "https://docs.layerswap.io/api/funding/depository.md"
    },
-   "value": "a149d85c8adc49da32cc7a32d9bd01cbf6b376db0840290eb099bb7ed2cb4710",
+   "value": "6e0b426b0cfe86bd9b855c6fbf7179fd254242070c34b3a5741b3e374f6f5c37",
    "meta": {
-    "hash": "a149d85c8adc49da",
-    "chars": 6036
+    "hash": "6e0b426b0cfe86bd",
+    "chars": 6404
    },
-   "seenAt": "2026-12-10T22:36:41.511Z",
-   "changedAt": "2026-12-02T02:18:25.111Z"
+   "seenAt": "2026-12-11T23:26:25.327Z",
+   "changedAt": "2026-12-11T23:26:25.327Z"
   },
   "docs-solana": {
    "type": "http-text",
    "target": {
     "url": "https://docs.layerswap.io/api/funding/networks/solana.md"
    },
-   "value": "a90e489436442a37f5bdad73ff97e0cd6e04361bfdb05dfbb014b90a0a766260",
+   "value": "5844ef19bcf3a4584c22537c3e062675e1c6a09c40621898f3f568b15b08ca92",
    "meta": {
-    "hash": "a90e489436442a37",
-    "chars": 4841
+    "hash": "5844ef19bcf3a458",
+    "chars": 5209
    },
-   "seenAt": "2026-12-10T22:36:41.496Z",
-   "changedAt": "2026-12-02T02:18:25.233Z"
+   "seenAt": "2026-12-11T23:26:24.818Z",
+   "changedAt": "2026-12-11T23:26:24.818Z"
   },
   "docs-tron": {
    "type": "http-text",
    "target": {
     "url": "https://docs.layerswap.io/api/funding/networks/tron.md"
    },
-   "value": "31ddab50b6d854e3e6e5e36178c6bdce16d791bd128b55a34644a6304daded3a",
+   "value": "2e663ca01dce3b55bc3919b0e6b9cc2c7f8b1db2d8bea193455705d6ebd40730",
    "meta": {
-    "hash": "31ddab50b6d854e3",
-    "chars": 5751
+    "hash": "2e663ca01dce3b55",
+    "chars": 6119
    },
-   "seenAt": "2026-12-10T22:36:41.604Z",
-   "changedAt": "2026-12-02T02:18:25.237Z"
+   "seenAt": "2026-12-11T23:26:25.014Z",
+   "changedAt": "2026-12-11T23:26:25.014Z"
   },
   "docs-ton": {
    "type": "http-text",
    "target": {
     "url": "https://docs.layerswap.io/api/funding/networks/ton.md"
    },
-   "value": "54af5e287cabfccd739a9923b58b6dc05fb6963b07c63acbaf5a3c4d97dc978c",
+   "value": "ace61e6d7fde8bacf04da83d47c2e7fd52efa824e19d5f9804c7abb7a4963e44",
    "meta": {
-    "hash": "54af5e287cabfccd",
-    "chars": 5730
+    "hash": "ace61e6d7fde8bac",
+    "chars": 6098
    },
-   "seenAt": "2026-12-10T22:36:41.559Z",
-   "changedAt": "2026-12-02T02:18:25.290Z"
+   "seenAt": "2026-12-11T23:26:24.985Z",
+   "changedAt": "2026-12-11T23:26:24.985Z"
   },
   "depository-code-1": {
    "type": "evm-code",
@@ -78,7 +78,7 @@
     "codeHash": "0c1f9e991a4b8931",
     "bytes": 3876
    },
-   "seenAt": "2026-12-10T22:36:41.644Z",
+   "seenAt": "2026-12-11T23:26:25.028Z",
    "changedAt": "2026-12-02T02:18:25.332Z"
   },
   "depository-whitelist-1": {
@@ -94,7 +94,7 @@
     "call": "getWhitelistedAddresses()",
     "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000002fc617e933a52713247ce25730f6695920b3befe00000000000000000000000008b00ceee2fb66029b53d76110b19eeaabfd1e65"
    },
-   "seenAt": "2026-12-10T22:36:41.683Z",
+   "seenAt": "2026-12-11T23:26:25.034Z",
    "changedAt": "2026-12-02T02:18:25.372Z"
   },
   "depository-code-8453": {
@@ -108,7 +108,7 @@
     "codeHash": "0c1f9e991a4b8931",
     "bytes": 3876
    },
-   "seenAt": "2026-12-10T22:36:41.714Z",
+   "seenAt": "2026-12-11T23:26:25.042Z",
    "changedAt": "2026-12-02T02:18:25.403Z"
   },
   "depository-whitelist-8453": {
@@ -124,7 +124,7 @@
     "call": "getWhitelistedAddresses()",
     "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000002fc617e933a52713247ce25730f6695920b3befe00000000000000000000000008b00ceee2fb66029b53d76110b19eeaabfd1e65"
    },
-   "seenAt": "2026-12-10T22:36:41.715Z",
+   "seenAt": "2026-12-11T23:26:25.045Z",
    "changedAt": "2026-12-02T02:18:25.432Z"
   },
   "depository-code-42161": {
@@ -138,7 +138,7 @@
     "codeHash": "0c1f9e991a4b8931",
     "bytes": 3876
    },
-   "seenAt": "2026-12-10T22:36:41.753Z",
+   "seenAt": "2026-12-11T23:26:25.049Z",
    "changedAt": "2026-12-02T02:18:25.471Z"
   },
   "docs-bitcoin": {
@@ -146,13 +146,13 @@
    "target": {
     "url": "https://docs.layerswap.io/api/funding/networks/bitcoin.md"
    },
-   "value": "6f27f0705624d7414e2cb45a663885298275d723b4003d9ec6b544ac73418295",
+   "value": "0f2f5c5160527b56b9a9ef794f954baae3b3c0a6eb198c1809e641d232b8be7e",
    "meta": {
-    "hash": "6f27f0705624d741",
-    "chars": 5956
+    "hash": "0f2f5c5160527b56",
+    "chars": 6324
    },
-   "seenAt": "2026-12-10T22:36:41.685Z",
-   "changedAt": "2026-12-02T02:18:25.497Z"
+   "seenAt": "2026-12-11T23:26:25.021Z",
+   "changedAt": "2026-12-11T23:26:25.021Z"
   },
   "depository-whitelist-42161": {
    "type": "evm-call",
@@ -167,7 +167,7 @@
     "call": "getWhitelistedAddresses()",
     "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000002fc617e933a52713247ce25730f6695920b3befe00000000000000000000000008b00ceee2fb66029b53d76110b19eeaabfd1e65"
    },
-   "seenAt": "2026-12-10T22:36:41.752Z",
+   "seenAt": "2026-12-11T23:26:25.053Z",
    "changedAt": "2026-12-02T02:18:25.509Z"
   },
   "depository-code-10": {
@@ -181,7 +181,7 @@
     "codeHash": "0c1f9e991a4b8931",
     "bytes": 3876
    },
-   "seenAt": "2026-12-10T22:36:41.756Z",
+   "seenAt": "2026-12-11T23:26:25.063Z",
    "changedAt": "2026-12-02T02:18:25.527Z"
   },
   "depository-whitelist-10": {
@@ -197,7 +197,7 @@
     "call": "getWhitelistedAddresses()",
     "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000002fc617e933a52713247ce25730f6695920b3befe00000000000000000000000008b00ceee2fb66029b53d76110b19eeaabfd1e65"
    },
-   "seenAt": "2026-12-10T22:36:41.784Z",
+   "seenAt": "2026-12-11T23:26:25.066Z",
    "changedAt": "2026-12-02T02:18:25.537Z"
   },
   "depository-code-56": {
@@ -211,7 +211,7 @@
     "codeHash": "0c1f9e991a4b8931",
     "bytes": 3876
    },
-   "seenAt": "2026-12-10T22:36:41.784Z",
+   "seenAt": "2026-12-11T23:26:25.077Z",
    "changedAt": "2026-12-02T02:18:25.556Z"
   },
   "depository-whitelist-56": {
@@ -227,7 +227,7 @@
     "call": "getWhitelistedAddresses()",
     "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000002fc617e933a52713247ce25730f6695920b3befe00000000000000000000000008b00ceee2fb66029b53d76110b19eeaabfd1e65"
    },
-   "seenAt": "2026-12-10T22:36:41.787Z",
+   "seenAt": "2026-12-11T23:26:25.080Z",
    "changedAt": "2026-12-02T02:18:25.564Z"
   },
   "docs-errors": {
@@ -235,13 +235,13 @@
    "target": {
     "url": "https://docs.layerswap.io/api/errors.md"
    },
-   "value": "f38b565268022925804f87858d6ce4b671dbfd96c618850c74a9209538b21017",
+   "value": "5e4d9b1450fe8515e87707ecf1680c39afea7bc1b73c550efc9731ef087db19c",
    "meta": {
-    "hash": "f38b565268022925",
-    "chars": 3536
+    "hash": "5e4d9b1450fe8515",
+    "chars": 3904
    },
-   "seenAt": "2026-12-10T22:36:41.725Z",
-   "changedAt": "2026-12-02T02:18:25.585Z"
+   "seenAt": "2026-12-11T23:26:25.186Z",
+   "changedAt": "2026-12-11T23:26:25.186Z"
   },
   "depository-code-137": {
    "type": "evm-code",
@@ -254,7 +254,7 @@
     "codeHash": "0c1f9e991a4b8931",
     "bytes": 3876
    },
-   "seenAt": "2026-12-10T22:36:41.816Z",
+   "seenAt": "2026-12-11T23:26:25.091Z",
    "changedAt": "2026-12-02T02:18:25.587Z"
   },
   "depository-whitelist-137": {
@@ -270,7 +270,7 @@
     "call": "getWhitelistedAddresses()",
     "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000020000000000000000000000002fc617e933a52713247ce25730f6695920b3befe00000000000000000000000008b00ceee2fb66029b53d76110b19eeaabfd1e65"
    },
-   "seenAt": "2026-12-10T22:36:41.815Z",
+   "seenAt": "2026-12-11T23:26:25.177Z",
    "changedAt": "2026-12-02T02:18:25.593Z"
   },
   "depository-paused-1": {
@@ -286,7 +286,7 @@
     "call": "paused()",
     "result": false
    },
-   "seenAt": "2026-12-10T22:36:41.855Z",
+   "seenAt": "2026-12-11T23:26:25.104Z",
    "changedAt": "2026-12-02T02:18:25.626Z"
   },
   "depository-owner-1": {
@@ -302,7 +302,7 @@
     "call": "owner()",
     "result": "0xb6103502673173ab5df6a57ac3017db4e16af399"
    },
-   "seenAt": "2026-12-10T22:36:41.825Z",
+   "seenAt": "2026-12-11T23:26:25.101Z",
    "changedAt": "2026-12-02T02:18:25.627Z"
   },
   "docs-lifecycle": {
@@ -310,26 +310,26 @@
    "target": {
     "url": "https://docs.layerswap.io/concepts/swap-lifecycle.md"
    },
-   "value": "45bf32927fd2e53bfe50531b08e2e12323cd4444699eafd77d514a24bebd49ca",
+   "value": "f341f3d9595e87486775b5d3e62e47ff704fa4e9bf1f5a317f185de03dc812fc",
    "meta": {
-    "hash": "45bf32927fd2e53b",
-    "chars": 5409
+    "hash": "f341f3d9595e8748",
+    "chars": 5777
    },
-   "seenAt": "2026-12-10T22:36:41.863Z",
-   "changedAt": "2026-12-02T02:18:25.732Z"
+   "seenAt": "2026-12-11T23:26:25.087Z",
+   "changedAt": "2026-12-11T23:26:25.087Z"
   },
   "openapi": {
    "type": "http-text",
    "target": {
     "url": "https://api.layerswap.io/swagger/v2/swagger.json"
    },
-   "value": "11a4e9f7ecbc7cd4d8b3eb18e14021fbfc0a68821c185b067bff11ead00ac493",
+   "value": "f107a1a8465c9af010a1dc1219adb51288fb3f29234e1fbe6bccdcbd37aebd70",
    "meta": {
-    "hash": "11a4e9f7ecbc7cd4",
-    "chars": 59099
+    "hash": "f107a1a8465c9af0",
+    "chars": 59639
    },
-   "seenAt": "2026-12-10T22:36:42.183Z",
-   "changedAt": "2026-12-10T22:36:42.183Z"
+   "seenAt": "2026-12-11T23:26:25.009Z",
+   "changedAt": "2026-12-11T23:26:25.009Z"
   },
   "networks": {
    "type": "http-json",
@@ -406,7 +406,7 @@
      "ZORA_MAINNET"
     ]
    },
-   "seenAt": "2026-12-10T22:36:43.081Z",
+   "seenAt": "2026-12-11T23:26:25.519Z",
    "changedAt": "2026-12-02T02:18:26.806Z"
   }
  }
