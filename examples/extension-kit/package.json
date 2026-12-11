@@ -19,7 +19,7 @@
   "devDependencies": {
     "@anywalletkit/conformance": "workspace:*",
     "typescript": "^5.9.3",
-    "viem": "^2.57.16",
-    "vitest": "^5.1.0"
+    "viem": "^2.58.8",
+    "vitest": "^5.1.2"
   }
 }

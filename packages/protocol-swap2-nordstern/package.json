@@ -68,7 +68,7 @@
     "@anywalletkit/protocol-swap2-core": "workspace:*",
     "@anywalletkit/protocol-swap2-wrap": "workspace:*",
     "@anywalletkit/swap2-assets": "workspace:*",
-    "viem": "^2.57.2"
+    "viem": "^2.58.8"
   },
   "peerDependencies": {
     "@anywalletkit/core": "workspace:*"
@@ -78,7 +78,7 @@
     "@anywalletkit/core": "workspace:*",
     "@anywalletkit/protocol-swap2-router": "workspace:*",
     "@types/node": "^22",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "swap2",
