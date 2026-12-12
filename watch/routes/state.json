@@ -2,286 +2,286 @@
  "wrap:base-eth>base-weth": {
   "status": "quoting",
   "note": "out 0.0500000 WETH",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "cctp:eth-usdc>base-usdc": {
   "status": "quoting",
   "note": "out 99.9890 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:eth-usdc>base-usdc": {
   "status": "quoting",
-  "note": "out 99.9766 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.9772 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "th:eth-usdt>avax": {
   "status": "no-route",
   "note": "thorchain: failed to simulate swap: failed to simulate handler: trading is halted, can't process swap: invalid request",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "uni:base-usdc>base-eth": {
   "status": "quoting",
-  "note": "out 0.0691083 ETH",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 0.0683898 ETH",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "bal:eth-usdc>eth-eth": {
   "status": "no-route",
   "note": "balancer: The operation was aborted due to timeout",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "cctp:base-usdc>arb-usdc": {
   "status": "quoting",
   "note": "out 99.9857 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "th:tron-usdt>eth": {
   "status": "no-route",
   "note": "thorchain: failed to simulate swap: failed to simulate handler: trading is halted, can't process swap: invalid request",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:base-usdc>arb-usdc": {
   "status": "quoting",
-  "note": "out 99.9739 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.9803 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "th:eth>btc": {
   "status": "no-route",
   "note": "thorchain: failed to simulate swap: failed to simulate handler: trading is halted, can't process swap: invalid request",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:btc>base-usdc": {
   "status": "quoting",
-  "note": "out 93.6077 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 94.9889 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:eth-usdc>base-usdc": {
   "status": "quoting",
   "note": "out 99.7500 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:sol>base-usdc": {
   "status": "quoting",
-  "note": "out 28.5908 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 28.8090 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:tron-usdt>base-usdc": {
   "status": "quoting",
-  "note": "out 149.738 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 149.772 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:base-usdc>plasma-usdt0": {
   "status": "quoting",
-  "note": "out 99.8195 USDT0",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.8016 USDT0",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:base-usdc>ton-usdt": {
   "status": "quoting",
-  "note": "out 100.009 USDT",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.9599 USDT",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "om:ton-usdt>base-usdc": {
   "status": "quoting",
-  "note": "out 19.9510 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 19.9548 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:gram>ton-usdt": {
   "status": "quoting",
-  "note": "out 15.4883 USDT",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 15.3804 USDT",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:ton-usdt>base-usdc": {
   "status": "quoting",
-  "note": "out 99.8994 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.9233 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:base-usdc>op-usdc": {
   "status": "quoting",
   "note": "out 99.9694 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:base-usdc>polygon-usdc": {
   "status": "quoting",
-  "note": "out 99.9599 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.9598 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:base-usdc>avax-usdc": {
   "status": "quoting",
-  "note": "out 99.9586 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.9581 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:base-usdc>scroll-usdt": {
   "status": "quoting",
-  "note": "out 99.8417 USDT",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.8206 USDT",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:base-usdc>monad-usdc": {
   "status": "quoting",
-  "note": "out 99.7816 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.7749 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "ni:base-usdc>bsc-usdt": {
   "status": "quoting",
-  "note": "out 1500.46 USDT",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 1500.26 USDT",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "om:base-usdc>ton-usdt": {
   "status": "quoting",
-  "note": "out 19.9689 USDT",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 19.9681 USDT",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-eth>arb-eth": {
   "status": "quoting",
   "note": "out 0.0498717 ETH",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:polygon-usdc>base-usdc": {
   "status": "quoting",
   "note": "out 99.7500 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-usdc>base-eth": {
   "status": "quoting",
-  "note": "out 0.0690505 ETH",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 0.0683049 ETH",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "om:gram>ton-usdt": {
   "status": "quoting",
-  "note": "out 15.5815 USDT",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 15.4510 USDT",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-usdc>plasma-usdt0": {
   "status": "quoting",
-  "note": "out 99.8073 USDT0",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.7445 USDT0",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "om:eth-usdt>ton-usdt": {
   "status": "quoting",
-  "note": "out 49.9307 USDT",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 49.9368 USDT",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-usdc>op-usdc": {
   "status": "quoting",
   "note": "out 99.7500 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-usdc>worldchain-usdc": {
   "status": "quoting",
   "note": "out 99.7500 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-usdc>sei-usdc": {
   "status": "quoting",
   "note": "out 99.7500 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-usdc>ink-usdc": {
   "status": "quoting",
   "note": "out 99.7500 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-usdc>xlayer-usdt0": {
   "status": "quoting",
-  "note": "out 99.7980 USDT0",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.7510 USDT0",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-usdc>celo-usdc": {
   "status": "quoting",
-  "note": "out 99.7694 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.7149 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-usdc>gnosis-usdc": {
   "status": "quoting",
   "note": "out 99.7099 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "curve:eth-usdc>eth-usdt": {
   "status": "quoting",
-  "note": "out 100.060 USDT",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 100.045 USDT",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "curve:eth-usdc>eth-crvusd": {
   "status": "quoting",
-  "note": "out 100.219 crvUSD",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 100.183 crvUSD",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "curve:eth-eth>eth-steth": {
   "status": "quoting",
-  "note": "out 0.0500251 stETH",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 0.0500224 stETH",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "curve:eth-crvusd>eth-scrvusd": {
   "status": "quoting",
-  "note": "out 89.3582 scrvUSD",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 89.3509 scrvUSD",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "curve:arb-usdc>arb-usdt0": {
   "status": "quoting",
-  "note": "out 100.059 USDT0",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 100.047 USDT0",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "curve:base-usdc>base-crvusd": {
   "status": "quoting",
-  "note": "out 100.365 crvUSD",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 100.374 crvUSD",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "relay:arb-usdc>base-usdc": {
   "status": "quoting",
   "note": "out 99.9694 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "relay:arb-usdc>ely-hype": {
   "status": "quoting",
-  "note": "out 1.66426 HYPE",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 1.66245 HYPE",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "relay:base-eth>arb-eth": {
   "status": "quoting",
-  "note": "out 0.0499808 ETH",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 0.0499810 ETH",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "relay:eth-usdt>base-usdc": {
   "status": "quoting",
-  "note": "out 99.8885 USDC",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 99.9036 USDC",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "relay:linea-eth>base-eth": {
   "status": "quoting",
-  "note": "out 0.0499510 ETH",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 0.0499511 ETH",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "wrap:elysium-hype>whype": {
   "status": "quoting",
   "note": "out 1.00000 WHYPE",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "lifi:base-usdc>elysium-usdce": {
   "status": "no-route",
   "note": "lifi: No available quotes for the requested transfer",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "cow:eth-usdc>eth-weth": {
   "status": "quoting",
-  "note": "out 0.0691213 WETH",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 0.0684048 WETH",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "cow:base-usdc>base-weth": {
   "status": "no-route",
   "note": "cow: rate limited (HTTP 429)",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "cow:arb-usdc>arb-weth": {
   "status": "quoting",
-  "note": "out 0.0690946 WETH",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 0.0683871 WETH",
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "cow:base-eth>base-usdc": {
   "status": "no-route",
   "note": "cow: rate limited (HTTP 429)",
-  "at": "2026-12-11T23:34:13.159Z"
+  "at": "2026-12-12T09:58:29.554Z"
  },
  "uni4:monad-mon>monad-ausd": {
   "status": "quoting",
-  "note": "out 0.647645 AUSD",
-  "at": "2026-12-11T23:34:13.159Z"
+  "note": "out 0.620564 AUSD",
+  "at": "2026-12-12T09:58:29.554Z"
  }
 }
