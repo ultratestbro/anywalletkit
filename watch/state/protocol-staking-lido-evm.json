@@ -17,7 +17,7 @@
     "implVia": "implementation()",
     "implCodeHash": "91f16b843a4cebc1"
    },
-   "seenAt": "2026-12-12T22:06:36.761Z",
+   "seenAt": "2026-12-13T21:29:30.201Z",
    "changedAt": "2026-11-04T17:01:36.866Z"
   },
   "wsteth-ethereum": {
@@ -34,7 +34,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-12T22:06:36.749Z",
+   "seenAt": "2026-12-13T21:29:30.152Z",
    "changedAt": "2026-10-14T15:10:36.807Z"
   },
   "docs-deployed-contracts": {
@@ -47,7 +47,7 @@
     "hash": "a0857a0645b85173",
     "chars": 52353
    },
-   "seenAt": "2026-12-12T22:06:36.760Z",
+   "seenAt": "2026-12-13T21:29:34.181Z",
    "changedAt": "2026-12-09T20:52:52.159Z"
   },
   "core": {
@@ -63,7 +63,7 @@
     "url": "https://github.com/lidofinance/core/releases/tag/v4.1.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-12T22:06:36.954Z",
+   "seenAt": "2026-12-13T21:29:30.282Z",
    "changedAt": "2026-10-14T15:10:36.856Z"
   },
   "withdrawal-queue-ethereum": {
@@ -80,7 +80,7 @@
     "beacon": null,
     "implCodeHash": "2a65399f309b556a"
    },
-   "seenAt": "2026-12-12T22:06:36.752Z",
+   "seenAt": "2026-12-13T21:29:30.163Z",
    "changedAt": "2026-10-14T15:10:36.893Z"
   },
   "lido-ethereum-sdk": {
@@ -96,7 +96,7 @@
     "url": "https://github.com/lidofinance/lido-ethereum-sdk/releases/tag/%40lidofinance/lido-ethereum-sdk%404.11.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-12T22:06:36.946Z",
+   "seenAt": "2026-12-13T21:29:30.294Z",
    "changedAt": "2026-11-04T09:36:01.034Z"
   }
  }
