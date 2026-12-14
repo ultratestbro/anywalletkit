@@ -1,0 +1,122 @@
+{
+  "module": "@anywalletkit/protocol-swap2-okx",
+  "sources": [
+    {
+      "id": "router-repo",
+      "type": "http-text",
+      "url": "https://raw.githubusercontent.com/okxlabs/Web3-DEX-Router-EVM-V1/main/DEPLOYMENT.md",
+      "label": "OKX DexRouter deployments (a router moving touches OKX_CHAINS)"
+    },
+    {
+      "id": "router-source",
+      "type": "http-text",
+      "url": "https://raw.githubusercontent.com/okxlabs/Web3-DEX-Router-EVM-V1/main/contracts/8/libraries/ExtraDataLib.sol",
+      "label": "DexRouter ExtraDataLib (the data appended after the arguments: commission, trim, Permit2, refundTo)"
+    },
+    {
+      "id": "router-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x8feab81D36e7576107D5De0758C1b839BE31B4F6",
+      "label": "OKX DexRouter \u00b7 Ethereum"
+    },
+    {
+      "id": "token-approve-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x40aA958dd87FC8305b97f2BA922CDdCa374bcD7f",
+      "label": "OKX TokenApprove (spender) \u00b7 Ethereum"
+    },
+    {
+      "id": "token-approve-proxy-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x70cBb871E8f30Fc8Ce23609E9E0Ea87B6b222F58",
+      "label": "OKX TokenApproveProxy \u00b7 Ethereum"
+    },
+    {
+      "id": "router-bnb-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0x5994814F2C4040B863A0125a45dE152A8C2A4dEC",
+      "label": "OKX DexRouter \u00b7 BNB Chain"
+    },
+    {
+      "id": "token-approve-bnb-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0x2c34A2Fb1d0b4f55de51E1d0bDEfaDDce6b7cDD6",
+      "label": "OKX TokenApprove (spender) \u00b7 BNB Chain"
+    },
+    {
+      "id": "token-approve-proxy-bnb-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0xd99cAE3FAC551f6b6Ba7B9f19bDD316951eeEE98",
+      "label": "OKX TokenApproveProxy \u00b7 BNB Chain"
+    },
+    {
+      "id": "router-polygon",
+      "type": "evm-code",
+      "chainId": 137,
+      "address": "0x3C4829196BfAdfF4394726B45159aeaaC6fcD41C",
+      "label": "OKX DexRouter \u00b7 Polygon"
+    },
+    {
+      "id": "token-approve-polygon",
+      "type": "evm-code",
+      "chainId": 137,
+      "address": "0x3B86917369B83a6892f553609F3c2F439C184e31",
+      "label": "OKX TokenApprove (spender) \u00b7 Polygon"
+    },
+    {
+      "id": "token-approve-proxy-polygon",
+      "type": "evm-code",
+      "chainId": 137,
+      "address": "0x40aA958dd87FC8305b97f2BA922CDdCa374bcD7f",
+      "label": "OKX TokenApproveProxy \u00b7 Polygon"
+    },
+    {
+      "id": "router-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x67D03631FE51b741C0C00C4e16EB662aC84381DF",
+      "label": "OKX DexRouter \u00b7 Base"
+    },
+    {
+      "id": "token-approve-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x57df6092665eb6058DE53939612413ff4B09114E",
+      "label": "OKX TokenApprove (spender) \u00b7 Base"
+    },
+    {
+      "id": "token-approve-proxy-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x1b5d39419C268b76Db06DE49e38B010fbFB5e226",
+      "label": "OKX TokenApproveProxy \u00b7 Base"
+    },
+    {
+      "id": "router-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0x09f94B5FC68E227c323a6FbAe3Bd98c97FD8C849",
+      "label": "OKX DexRouter \u00b7 Arbitrum"
+    },
+    {
+      "id": "token-approve-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0x70cBb871E8f30Fc8Ce23609E9E0Ea87B6b222F58",
+      "label": "OKX TokenApprove (spender) \u00b7 Arbitrum"
+    },
+    {
+      "id": "token-approve-proxy-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0xE9BBD6eC0c9Ca71d3DcCD1282EE9de4F811E50aF",
+      "label": "OKX TokenApproveProxy \u00b7 Arbitrum"
+    }
+  ]
+}

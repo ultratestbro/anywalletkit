@@ -52,6 +52,9 @@ import { ZeroExSwap2Protocol } from '@anywalletkit/protocol-swap2-0x/protocol'
 import { UNISWAPX_REACTORS, uniswapXOrderHash, uniswapXProvider } from '@anywalletkit/protocol-swap2-uniswapx/provider'
 import { checkUniswapXOrder, decodeUniswapXOrder, uniswapXSigningHash } from '@anywalletkit/protocol-swap2-uniswapx/orders'
 import uniswapXVectors from '../../packages/protocol-swap2-uniswapx/tests/vectors/sdk-orders.json'
+import { okxProvider } from '@anywalletkit/protocol-swap2-okx/provider'
+import { checkOkxTransaction } from '@anywalletkit/protocol-swap2-okx/router'
+import okxSwaps from '../../packages/protocol-swap2-okx/tests/fixtures/swaps.json'
 import { oneInchFee, oneInchProvider } from '@anywalletkit/protocol-swap2-1inch/provider'
 import { OneInchSwap2Protocol } from '@anywalletkit/protocol-swap2-1inch/protocol'
 import { ONEINCH_CHAINS, ONEINCH_ROUTER_ABI, ONEINCH_ROUTER_V6, checkOneInchTransaction, type DecodedOneInchUnoswap } from '@anywalletkit/protocol-swap2-1inch/router'
@@ -590,6 +593,21 @@ export async function smokeProtocols(check: Check): Promise<void> {
     let foreignRefused = false
     try { checkUniswapXOrder(v3, { ...want, recipient: '0x1111111111111111111111111111111111111111' }) } catch (e) { foreignRefused = /another recipient/.test(e instanceof Error ? e.message : '') }
     check('uniswapx: accepts the order the user asked for (floor = minAmount) and refuses one that pays someone else', checkUniswapXOrder(v3, want).floor === 396_000_000_000_000n && foreignRefused)
+  }
+  {
+    // OKX DexRouter: the credentials refused under Hermes; a live dagSwapByOrderId answer decoded, re-encoded and held to
+    // the request (bigint words, the trim read from the end of the calldata) under Hermes.
+    let keyRefused = false
+    try { okxProvider({ apiKey: 'k', secretKey: 's', passphrase: 'p' }) } catch (e) { keyRefused = /belong on a server/.test(e instanceof Error ? e.message : '') }
+    const f = okxSwaps.find((x) => x.chainId === 8453 && x.fromToken.startsWith('0x833589'))!
+    const me = '0x4444444444444444444444444444444444444444'
+    const want = { chainId: 8453, tokenIn: f.fromToken, tokenOut: f.toToken, amountIn: BigInt(f.amount), sender: me, receiver: me,
+      minAmountOut: (BigInt(f.toTokenAmount) * 9950n) / 10_000n - 1n, quotedAmountOut: BigInt(f.toTokenAmount), now: f.recordedAt }
+    const tx = { to: f.tx.to, data: f.tx.data, value: BigInt(f.tx.value) }
+    const d = checkOkxTransaction(tx, want)
+    let foreignRefused = false
+    try { checkOkxTransaction(tx, { ...want, receiver: '0x1111111111111111111111111111111111111111' }) } catch (e) { foreignRefused = /pays/.test(e instanceof Error ? e.message : '') }
+    check('okx: the credentials are refused under Hermes; a live answer passes with OKX\'s trim and one paying someone else is refused', keyRefused && d.trim?.rate === 100n && d.amount === BigInt(f.amount) && foreignRefused)
   }
   {
     // 1inch Aggregation Router V6: the key refused under Hermes, swap() decoded and re-encoded with the API's 4-byte tag,

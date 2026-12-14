@@ -1,0 +1,20 @@
+{
+  "name": "@anywalletkit/protocol-swap2-okx",
+  "type": "swap2",
+  "chains": [
+    "eip155:1",
+    "eip155:56",
+    "eip155:137",
+    "eip155:8453",
+    "eip155:42161"
+  ],
+  "tier": "core",
+  "maintainers": [
+    "@vladislavpakhomov03"
+  ],
+  "conformance": "0.x",
+  "repo": "https://github.com/ultratestbro/anywalletkit",
+  "path": "packages/protocol-swap2-okx",
+  "description": "OKX DEX aggregator same-chain swaps on Ethereum, Base, BNB Chain, Polygon and Arbitrum through OKX's Trade API v6, with the API credentials kept on a backend: on-chain routes only (no RFQ), settled through the pinned OKX DexRouter. The calldata is decoded strictly and held to the request (tokens, amount, receiver, minimum, deadline, plain approval, no market-maker leg); after the arguments only OKX's own positive-slippage trim is accepted, held to its address, at most 10 % and never below the quote. Simulated before it is signed, an exact approval to OKX's TokenApprove.",
+  "addedAt": "2026-12-14"
+}
