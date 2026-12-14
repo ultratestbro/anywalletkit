@@ -41,10 +41,10 @@
     "@anywalletkit/core": "workspace:*",
     "@anywalletkit/kit": "workspace:*",
     "@anywalletkit/wallet-ton": "workspace:*",
-    "@noble/curves": "^2.4.0",
-    "@noble/hashes": "^2.4.0",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
     "buffer": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "walletconnect",
