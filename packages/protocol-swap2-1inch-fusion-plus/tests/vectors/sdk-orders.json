@@ -1,0 +1,484 @@
+{
+ "plain": {
+  "name": "plain",
+  "request": {
+   "srcChain": 8453,
+   "dstChain": 42161,
+   "srcTokenAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+   "dstTokenAddress": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+   "amount": "1000000",
+   "walletAddress": "0x4444444444444444444444444444444444444444",
+   "enableEstimate": true
+  },
+  "quote": {
+   "quoteId": "b2a8c2b1-0000-4000-8000-000000000001",
+   "srcTokenAmount": "1000000",
+   "dstTokenAmount": "1001500",
+   "presets": {
+    "fast": {
+     "auctionDuration": 180,
+     "startAuctionIn": 24,
+     "initialRateBump": 84909,
+     "auctionStartAmount": "1002000",
+     "startAmount": "1001000",
+     "auctionEndAmount": "995000",
+     "costInDstToken": "1000",
+     "points": [
+      {
+       "delay": 120,
+       "coefficient": 50000
+      },
+      {
+       "delay": 60,
+       "coefficient": 20000
+      }
+     ],
+     "allowPartialFills": false,
+     "allowMultipleFills": false,
+     "gasCost": {
+      "gasBumpEstimate": 39500,
+      "gasPriceEstimate": "1234"
+     },
+     "exclusiveResolver": null,
+     "secretsCount": 1
+    },
+    "medium": {
+     "auctionDuration": 360,
+     "startAuctionIn": 24,
+     "initialRateBump": 84909,
+     "auctionStartAmount": "1002000",
+     "startAmount": "1001000",
+     "auctionEndAmount": "995000",
+     "costInDstToken": "1000",
+     "points": [
+      {
+       "delay": 120,
+       "coefficient": 50000
+      },
+      {
+       "delay": 60,
+       "coefficient": 20000
+      }
+     ],
+     "allowPartialFills": false,
+     "allowMultipleFills": false,
+     "gasCost": {
+      "gasBumpEstimate": 39500,
+      "gasPriceEstimate": "1234"
+     },
+     "exclusiveResolver": null,
+     "secretsCount": 1
+    },
+    "slow": {
+     "auctionDuration": 600,
+     "startAuctionIn": 24,
+     "initialRateBump": 84909,
+     "auctionStartAmount": "1002000",
+     "startAmount": "1001000",
+     "auctionEndAmount": "995000",
+     "costInDstToken": "1000",
+     "points": [
+      {
+       "delay": 120,
+       "coefficient": 50000
+      },
+      {
+       "delay": 60,
+       "coefficient": 20000
+      }
+     ],
+     "allowPartialFills": false,
+     "allowMultipleFills": false,
+     "gasCost": {
+      "gasBumpEstimate": 39500,
+      "gasPriceEstimate": "1234"
+     },
+     "exclusiveResolver": null,
+     "secretsCount": 1
+    }
+   },
+   "srcEscrowFactory": "0x03a25b3215a0e5c15cf23ac4d2e5cf86c0ff7efa",
+   "dstEscrowFactory": "0x03a25b3215a0e5c15cf23ac4d2e5cf86c0ff7efa",
+   "recommendedPreset": "fast",
+   "prices": {
+    "usd": {
+     "srcToken": "1",
+     "dstToken": "1"
+    }
+   },
+   "volume": {
+    "usd": {
+     "srcToken": "1",
+     "dstToken": "1"
+    }
+   },
+   "whitelist": [
+    "0x6666666666666666666666666666666666666666",
+    "0x7777777777777777777777777777777777777777"
+   ],
+   "timeLocks": {
+    "srcWithdrawal": 36,
+    "srcPublicWithdrawal": 372,
+    "srcCancellation": 528,
+    "srcPublicCancellation": 648,
+    "dstWithdrawal": 36,
+    "dstPublicWithdrawal": 336,
+    "dstCancellation": 456
+   },
+   "srcSafetyDeposit": "40000000000000",
+   "dstSafetyDeposit": "35000000000000",
+   "autoK": 1
+  },
+  "receiver": null,
+  "nonce": "123456789",
+  "now": 1798000000,
+  "secret": "0x1111111111111111111111111111111111111111111111111111111111111111",
+  "hashlock": "0xb569321de72d0af89c2fb48a484de3fc9343f31600ae1f3e13d633cb48cbf816",
+  "order": {
+   "maker": "0x4444444444444444444444444444444444444444",
+   "makerAsset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "takerAsset": "0xda0000d4000015a526378bb6fafc650cea5966f8",
+   "makerTraits": "62419173104490761595518734106245989429373561793719055183725934501653022507008",
+   "salt": "18861563687080395848990944370722435549602258171866083740237533697564",
+   "makingAmount": "1000000",
+   "takingAmount": "995000",
+   "receiver": "0x0000000000000000000000000000000000000000"
+  },
+  "extension": "0x00000195000000960000009600000096000000960000004b000000000000000003a25b3215a0e5c15cf23ac4d2e5cf86c0ff7efa009a4c000004d26b2b4d980000b4014bad0200c3500078004e20003c00000000006402666666666666666666667777777777777777777703a25b3215a0e5c15cf23ac4d2e5cf86c0ff7efa009a4c000004d26b2b4d980000b4014bad0200c3500078004e20003c00000000006402666666666666666666667777777777777777777703a25b3215a0e5c15cf23ac4d2e5cf86c0ff7efa000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000646b2b4d8002666666666666666666660000777777777777777777770000b569321de72d0af89c2fb48a484de3fc9343f31600ae1f3e13d633cb48cbf816000000000000000000000000000000000000000000000000000000000000a4b1000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e583100000000000000000000246139ca8000000000000000000000001fd51291300000000000000001c8000001500000002400000288000002100000017400000024",
+  "orderHash": "0x00a85d01813af040e344e913255d0b9b15266fc9eb9034d3d6322fc5ca05f4d0",
+  "typedData": {
+   "primaryType": "Order",
+   "types": {
+    "EIP712Domain": [
+     {
+      "name": "name",
+      "type": "string"
+     },
+     {
+      "name": "version",
+      "type": "string"
+     },
+     {
+      "name": "chainId",
+      "type": "uint256"
+     },
+     {
+      "name": "verifyingContract",
+      "type": "address"
+     }
+    ],
+    "Order": [
+     {
+      "name": "salt",
+      "type": "uint256"
+     },
+     {
+      "name": "maker",
+      "type": "address"
+     },
+     {
+      "name": "receiver",
+      "type": "address"
+     },
+     {
+      "name": "makerAsset",
+      "type": "address"
+     },
+     {
+      "name": "takerAsset",
+      "type": "address"
+     },
+     {
+      "name": "makingAmount",
+      "type": "uint256"
+     },
+     {
+      "name": "takingAmount",
+      "type": "uint256"
+     },
+     {
+      "name": "makerTraits",
+      "type": "uint256"
+     }
+    ]
+   },
+   "domain": {
+    "name": "1inch Aggregation Router",
+    "version": "6",
+    "chainId": 8453,
+    "verifyingContract": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "message": {
+    "maker": "0x4444444444444444444444444444444444444444",
+    "makerAsset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "takerAsset": "0xda0000d4000015a526378bb6fafc650cea5966f8",
+    "makerTraits": "62419173104490761595518734106245989429373561793719055183725934501653022507008",
+    "salt": "18861563687080395848990944370722435549602258171866083740237533697564",
+    "makingAmount": "1000000",
+    "takingAmount": "995000",
+    "receiver": "0x0000000000000000000000000000000000000000"
+   }
+  }
+ },
+ "fees": {
+  "name": "fees",
+  "request": {
+   "srcChain": 42161,
+   "dstChain": 8453,
+   "srcTokenAddress": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+   "dstTokenAddress": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
+   "amount": "1000000",
+   "walletAddress": "0x4444444444444444444444444444444444444444",
+   "enableEstimate": true
+  },
+  "quote": {
+   "quoteId": "b2a8c2b1-0000-4000-8000-000000000001",
+   "srcTokenAmount": "1000000",
+   "dstTokenAmount": "399500000000000",
+   "presets": {
+    "fast": {
+     "auctionDuration": 180,
+     "startAuctionIn": 24,
+     "initialRateBump": 84909,
+     "auctionStartAmount": "400000000000000",
+     "startAmount": "399000000000000",
+     "auctionEndAmount": "395000000000000",
+     "costInDstToken": "1000000000000",
+     "points": [
+      {
+       "delay": 120,
+       "coefficient": 50000
+      },
+      {
+       "delay": 60,
+       "coefficient": 20000
+      }
+     ],
+     "allowPartialFills": false,
+     "allowMultipleFills": false,
+     "gasCost": {
+      "gasBumpEstimate": 39500,
+      "gasPriceEstimate": "1234"
+     },
+     "exclusiveResolver": "0x7777777777777777777777777777777777777777",
+     "secretsCount": 1
+    },
+    "medium": {
+     "auctionDuration": 180,
+     "startAuctionIn": 24,
+     "initialRateBump": 84909,
+     "auctionStartAmount": "1002000",
+     "startAmount": "1001000",
+     "auctionEndAmount": "995000",
+     "costInDstToken": "1000",
+     "points": [
+      {
+       "delay": 120,
+       "coefficient": 50000
+      },
+      {
+       "delay": 60,
+       "coefficient": 20000
+      }
+     ],
+     "allowPartialFills": false,
+     "allowMultipleFills": false,
+     "gasCost": {
+      "gasBumpEstimate": 39500,
+      "gasPriceEstimate": "1234"
+     },
+     "exclusiveResolver": null,
+     "secretsCount": 1
+    },
+    "slow": {
+     "auctionDuration": 180,
+     "startAuctionIn": 24,
+     "initialRateBump": 84909,
+     "auctionStartAmount": "1002000",
+     "startAmount": "1001000",
+     "auctionEndAmount": "995000",
+     "costInDstToken": "1000",
+     "points": [
+      {
+       "delay": 120,
+       "coefficient": 50000
+      },
+      {
+       "delay": 60,
+       "coefficient": 20000
+      }
+     ],
+     "allowPartialFills": false,
+     "allowMultipleFills": false,
+     "gasCost": {
+      "gasBumpEstimate": 39500,
+      "gasPriceEstimate": "1234"
+     },
+     "exclusiveResolver": null,
+     "secretsCount": 1
+    }
+   },
+   "srcEscrowFactory": "0x03a25b3215a0e5c15cf23ac4d2e5cf86c0ff7efa",
+   "dstEscrowFactory": "0x03a25b3215a0e5c15cf23ac4d2e5cf86c0ff7efa",
+   "recommendedPreset": "fast",
+   "prices": {
+    "usd": {
+     "srcToken": "1",
+     "dstToken": "1"
+    }
+   },
+   "volume": {
+    "usd": {
+     "srcToken": "1",
+     "dstToken": "1"
+    }
+   },
+   "whitelist": [
+    "0x6666666666666666666666666666666666666666",
+    "0x7777777777777777777777777777777777777777"
+   ],
+   "timeLocks": {
+    "srcWithdrawal": 36,
+    "srcPublicWithdrawal": 372,
+    "srcCancellation": 528,
+    "srcPublicCancellation": 648,
+    "dstWithdrawal": 36,
+    "dstPublicWithdrawal": 336,
+    "dstCancellation": 456
+   },
+   "srcSafetyDeposit": "40000000000000",
+   "dstSafetyDeposit": "35000000000000",
+   "autoK": 1,
+   "feeInfo": {
+    "resolverFee": {
+     "receiver": "0x8888888888888888888888888888888888888888",
+     "bps": 50,
+     "whitelistDiscountPercent": 50
+    }
+   }
+  },
+  "receiver": "0x5555555555555555555555555555555555555555",
+  "nonce": "987654321",
+  "now": 1798000000,
+  "secret": "0x1111111111111111111111111111111111111111111111111111111111111111",
+  "hashlock": "0xb569321de72d0af89c2fb48a484de3fc9343f31600ae1f3e13d633cb48cbf816",
+  "order": {
+   "maker": "0x4444444444444444444444444444444444444444",
+   "makerAsset": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+   "takerAsset": "0xda0000d4000015a526378bb6fafc650cea5966f8",
+   "makerTraits": "62419173104490761595518734106247138144926984424419246279460832950663711293440",
+   "salt": "26400486357108414443761413453136909203833515107855082823370812014060",
+   "makingAmount": "1000000",
+   "takingAmount": "395000000000000",
+   "receiver": "0x5555555555555555555555555555555555555555"
+  },
+  "extension": "0x00000195000000960000009600000096000000960000004b000000000000000003a25b3215a0e5c15cf23ac4d2e5cf86c0ff7efa009a4c000004d26b2b4d980000b4014bad0200c3500078004e20003c00000001f43202777777777777777777776666666666666666666603a25b3215a0e5c15cf23ac4d2e5cf86c0ff7efa009a4c000004d26b2b4d980000b4014bad0200c3500078004e20003c00000001f43202777777777777777777776666666666666666666603a25b3215a0e5c15cf23ac4d2e5cf86c0ff7efa0000000000000000000000000000000000000000888888888888888888888888888888888888888800000001f4326b2b4d8002777777777777777777770000666666666666666666660018b569321de72d0af89c2fb48a484de3fc9343f31600ae1f3e13d633cb48cbf8160000000000000000000000000000000000000000000000000000000000002105000000000000000000000000000000000000000000000000000000000000000000000000000000000000246139ca8000000000000000000000001fd51291300000000000000001c8000001500000002400000288000002100000017400000024",
+  "orderHash": "0x1a6adb5d94c2870d9fb1e71677943dcda936fae167db4a781572a7c2e6d72f08",
+  "typedData": {
+   "primaryType": "Order",
+   "types": {
+    "EIP712Domain": [
+     {
+      "name": "name",
+      "type": "string"
+     },
+     {
+      "name": "version",
+      "type": "string"
+     },
+     {
+      "name": "chainId",
+      "type": "uint256"
+     },
+     {
+      "name": "verifyingContract",
+      "type": "address"
+     }
+    ],
+    "Order": [
+     {
+      "name": "salt",
+      "type": "uint256"
+     },
+     {
+      "name": "maker",
+      "type": "address"
+     },
+     {
+      "name": "receiver",
+      "type": "address"
+     },
+     {
+      "name": "makerAsset",
+      "type": "address"
+     },
+     {
+      "name": "takerAsset",
+      "type": "address"
+     },
+     {
+      "name": "makingAmount",
+      "type": "uint256"
+     },
+     {
+      "name": "takingAmount",
+      "type": "uint256"
+     },
+     {
+      "name": "makerTraits",
+      "type": "uint256"
+     }
+    ]
+   },
+   "domain": {
+    "name": "1inch Aggregation Router",
+    "version": "6",
+    "chainId": 42161,
+    "verifyingContract": "0x111111125421ca6dc452d289314280a0f8842a65"
+   },
+   "message": {
+    "maker": "0x4444444444444444444444444444444444444444",
+    "makerAsset": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+    "takerAsset": "0xda0000d4000015a526378bb6fafc650cea5966f8",
+    "makerTraits": "62419173104490761595518734106247138144926984424419246279460832950663711293440",
+    "salt": "26400486357108414443761413453136909203833515107855082823370812014060",
+    "makingAmount": "1000000",
+    "takingAmount": "395000000000000",
+    "receiver": "0x5555555555555555555555555555555555555555"
+   }
+  }
+ },
+ "escrows": {
+  "deployedAt": "1798000100",
+  "dstDeployedAt": "1798000160",
+  "taker": "0x9999999999999999999999999999999999999999",
+  "timelocks": "2862358391827390978464553522759627623539009834780669578838052",
+  "srcImmutables": {
+   "orderHash": "0x1a6adb5d94c2870d9fb1e71677943dcda936fae167db4a781572a7c2e6d72f08",
+   "hashlock": "0xb569321de72d0af89c2fb48a484de3fc9343f31600ae1f3e13d633cb48cbf816",
+   "maker": "0x4444444444444444444444444444444444444444",
+   "taker": "0x9999999999999999999999999999999999999999",
+   "token": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+   "amount": "1000000",
+   "safetyDeposit": "40000000000000",
+   "timelocks": "48473986803531519928233664420553783117716175795070015114091374119120971759652",
+   "parameters": "0x"
+  },
+  "srcHash": "0x30183b9b874d87928d230962d51561f2299ef8ee2a0ef2d07b83c271fde38ed4",
+  "dstFees": "0x000000000000000000000000000000000000000000000000000001d1a94a2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000088888888888888888888888888888888888888880000000000000000000000000000000000000000000000000000000000000000",
+  "complement": {
+   "maker": "0x5555555555555555555555555555555555555555",
+   "amount": "397000000000000",
+   "token": "0x0000000000000000000000000000000000000000",
+   "safetyDeposit": "35000000000000",
+   "chainId": "8453",
+   "fees": "0x000000000000000000000000000000000000000000000000000001d1a94a2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000088888888888888888888888888888888888888880000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "srcEscrow": "0xe686f60b0ce05f7d5aa9399f0bad62083b1039dc",
+  "dstEscrow": "0xa70f19178db53283ea51bd104e22994728a239cc",
+  "topics": {
+   "src": "0x1140dcf80f027f65ebd1c2e98c33e3ebf7ef025d944a079256037cd55271bf98",
+   "dst": "0xc30e111dcc74fddc2c3a4d98ffb97adec4485c0a687946bf5b22c2a99c7ff96d"
+  }
+ }
+}

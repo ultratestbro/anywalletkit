@@ -1,0 +1,122 @@
+{
+  "module": "@anywalletkit/protocol-swap2-1inch-fusion-plus",
+  "sources": [
+    {
+      "id": "api-docs",
+      "type": "http-text",
+      "url": "https://raw.githubusercontent.com/1inch/cross-chain-sdk/master/src/api/quoter/types.ts",
+      "label": "cross-chain-sdk quoter types (GET /quoter/v1.2/quote/receive: presets, factories, timeLocks, deposits)"
+    },
+    {
+      "id": "sdk-deployments",
+      "type": "http-text",
+      "url": "https://raw.githubusercontent.com/1inch/cross-chain-sdk/master/src/deployments.ts",
+      "label": "cross-chain-sdk deployments (a factory or implementation moving touches FUSION_PLUS_CHAINS)"
+    },
+    {
+      "id": "escrow-factory-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x03a25b3215A0e5c15cF23AC4D2e5Cf86C0ff7EfA",
+      "label": "Fusion+ EscrowFactory \u00b7 Ethereum"
+    },
+    {
+      "id": "escrow-src-impl-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x30476B0Bf2f73F78A75488742920Da7Ff76c0Ca0",
+      "label": "Fusion+ EscrowSrc implementation \u00b7 Ethereum"
+    },
+    {
+      "id": "escrow-dst-impl-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x5cD822f1C70469C36898aA98516A48F4aa04c73A",
+      "label": "Fusion+ EscrowDst implementation \u00b7 Ethereum"
+    },
+    {
+      "id": "escrow-factory-bnb-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0x03a25b3215A0e5c15cF23AC4D2e5Cf86C0ff7EfA",
+      "label": "Fusion+ EscrowFactory \u00b7 BNB Chain"
+    },
+    {
+      "id": "escrow-src-impl-bnb-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0x30476B0Bf2f73F78A75488742920Da7Ff76c0Ca0",
+      "label": "Fusion+ EscrowSrc implementation \u00b7 BNB Chain"
+    },
+    {
+      "id": "escrow-dst-impl-bnb-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0x5cD822f1C70469C36898aA98516A48F4aa04c73A",
+      "label": "Fusion+ EscrowDst implementation \u00b7 BNB Chain"
+    },
+    {
+      "id": "escrow-factory-polygon",
+      "type": "evm-code",
+      "chainId": 137,
+      "address": "0x03a25b3215A0e5c15cF23AC4D2e5Cf86C0ff7EfA",
+      "label": "Fusion+ EscrowFactory \u00b7 Polygon"
+    },
+    {
+      "id": "escrow-src-impl-polygon",
+      "type": "evm-code",
+      "chainId": 137,
+      "address": "0x30476B0Bf2f73F78A75488742920Da7Ff76c0Ca0",
+      "label": "Fusion+ EscrowSrc implementation \u00b7 Polygon"
+    },
+    {
+      "id": "escrow-dst-impl-polygon",
+      "type": "evm-code",
+      "chainId": 137,
+      "address": "0x5cD822f1C70469C36898aA98516A48F4aa04c73A",
+      "label": "Fusion+ EscrowDst implementation \u00b7 Polygon"
+    },
+    {
+      "id": "escrow-factory-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x03a25b3215A0e5c15cF23AC4D2e5Cf86C0ff7EfA",
+      "label": "Fusion+ EscrowFactory \u00b7 Base"
+    },
+    {
+      "id": "escrow-src-impl-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x30476B0Bf2f73F78A75488742920Da7Ff76c0Ca0",
+      "label": "Fusion+ EscrowSrc implementation \u00b7 Base"
+    },
+    {
+      "id": "escrow-dst-impl-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x5cD822f1C70469C36898aA98516A48F4aa04c73A",
+      "label": "Fusion+ EscrowDst implementation \u00b7 Base"
+    },
+    {
+      "id": "escrow-factory-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0x03a25b3215A0e5c15cF23AC4D2e5Cf86C0ff7EfA",
+      "label": "Fusion+ EscrowFactory \u00b7 Arbitrum"
+    },
+    {
+      "id": "escrow-src-impl-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0x30476B0Bf2f73F78A75488742920Da7Ff76c0Ca0",
+      "label": "Fusion+ EscrowSrc implementation \u00b7 Arbitrum"
+    },
+    {
+      "id": "escrow-dst-impl-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0x5cD822f1C70469C36898aA98516A48F4aa04c73A",
+      "label": "Fusion+ EscrowDst implementation \u00b7 Arbitrum"
+    }
+  ]
+}
