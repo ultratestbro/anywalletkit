@@ -32,11 +32,11 @@
   },
   "dependencies": {
     "@noble/ciphers": "^2.4.0",
-    "@noble/hashes": "^2.4.0"
+    "@noble/hashes": "^2.5.0"
   },
   "devDependencies": {
     "@types/node": "^22",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "backup",

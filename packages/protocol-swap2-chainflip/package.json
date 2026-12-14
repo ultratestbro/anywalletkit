@@ -30,14 +30,14 @@
   },
   "dependencies": {
     "@anywalletkit/protocol-swap2-core": "workspace:*",
-    "@noble/hashes": "^2.4.0",
+    "@noble/hashes": "^2.5.0",
     "@scure/base": "^2.4.0",
-    "viem": "^2.57.2"
+    "viem": "^2.58.10"
   },
   "peerDependencies": { "@anywalletkit/core": "workspace:*" },
   "devDependencies": {
     "@types/node": "^22",
-    "vitest": "^5.1.0",
+    "vitest": "^5.1.2",
     "@anywalletkit/conformance": "workspace:*",
     "@anywalletkit/protocol-swap2-router": "workspace:*",
     "@anywalletkit/core": "workspace:*"

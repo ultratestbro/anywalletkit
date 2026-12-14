@@ -53,7 +53,7 @@
     "@anywalletkit/protocol-swap2-core": "workspace:*",
     "@anywalletkit/wallet-evm": "workspace:*",
     "@anywalletkit/wallet-ton": "workspace:*",
-    "@noble/hashes": "^2.4.0"
+    "@noble/hashes": "^2.5.0"
   },
   "peerDependencies": {
     "@anywalletkit/bunker": "workspace:^",
@@ -72,8 +72,8 @@
     "@anywalletkit/wallet-solana": "workspace:*",
     "@anywalletkit/wallet-tron": "workspace:*",
     "@anywalletkit/wallet-zcash": "workspace:*",
-    "vitest": "^5.1.0",
-    "viem": "^2.57.16"
+    "vitest": "^5.1.2",
+    "viem": "^2.58.10"
   },
   "publishConfig": { "access": "public", "provenance": true }
 }
