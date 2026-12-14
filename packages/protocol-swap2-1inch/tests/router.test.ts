@@ -6,7 +6,7 @@ import type {Quote} from "@anywalletkit/protocol-swap2-core/types";
 import {slippageFloor} from "@anywalletkit/protocol-swap2-core/validate";
 import {
   ONEINCH_CHAINS, ONEINCH_FLAGS, ONEINCH_UNOSWAP_SELECTORS, ONEINCH_NATIVE, ONEINCH_REFUSED_SELECTORS, ONEINCH_RETURN_NOT_ENOUGH, ONEINCH_ROUTER_ARC, ONEINCH_ROUTER_HYPEREVM, ONEINCH_ROUTER_ROBINHOOD, ONEINCH_ROUTER_V6, ONEINCH_SWAP_SELECTOR,
-  checkOneInchTransaction, oneInchExactAllowanceOnly, oneInchMinimumFloor, oneInchNativeSwaps, oneInchPins, oneInchVerifyQuote, type ExpectedOneInchSwap,
+  checkOneInchTransaction, oneInchExactAllowanceOnly, oneInchMinimumFloor, oneInchNativeSwaps, oneInchPins, oneInchVerifyQuote, type ExpectedOneInchSwap, ONEINCH_TAG_LENGTHS,
 } from "../src/router.js";
 import {oneInchRemotePins} from "../src/pools.js";
 import {ATTACKER, EXECUTOR, ME, USDC, WETH, ZERO, params, swapData, type SwapArgs} from "./helpers.js";
@@ -132,16 +132,30 @@ describe("checkOneInchTransaction", () => {
     expect(refused(tx({}, {data: `0x12345678${body}`}))?.message).toMatch(/not a router swap/);
   });
 
-  it("accepts the API's 4-byte tag after the canonical encoding, whatever its value", () => {
+  it("accepts the API's 8-byte tag (live since December 2026) and its old 4-byte one, whatever their value, or none", () => {
+    expect(ONEINCH_TAG_LENGTHS).toEqual([0, 4, 8]);
+    expect(checkOneInchTransaction(tx({}, {data: `${tx().data}3f45db47798ae8bc`}), expected).tag).toBe("0x3f45db47798ae8bc");
     expect(checkOneInchTransaction(tx({}, {data: `${tx().data}c6d1a0e9`}), expected).tag).toBe("0xc6d1a0e9");
     expect(refused(tx({}, {data: `${tx().data}deadbeef`}))).toBeNull();
+    expect(refused(tx({}, {data: `${tx().data}${"ff".repeat(8)}`}))).toBeNull();
     expect(checkOneInchTransaction(tx(), expected).tag).toBeUndefined();
   });
 
-  it("refuses any other trailing length, a non-canonical encoding and oversized calldata", () => {
+  it("refuses every other trailing length, an extra ABI word among them", () => {
+    for (let n = 1; n <= 40; n++) {
+      if (n === 4 || n === 8) continue;
+      const r = refused(tx({}, {data: `${tx().data}${"a5".repeat(n)}`}));
+      expect(r, `${n}-byte tail`).toMatchObject({reason: "policy_refused", message: expect.stringMatching(/not a canonical router swap\(\) encoding \(plus nothing, or the API's 4- or 8-byte tag\)/)});
+    }
+    for (const tail of ["c6d1a0e900", "3f45db47798ae8bc00", `3f45db47798ae8bc${"00".repeat(4)}`, "00".repeat(32)]) expect(refused(tx({}, {data: `${tx().data}${tail}`}))?.message).toMatch(/canonical/);
+    // A whole word that reads as an address (the attacker's): still only a 32-byte tail, refused.
+    expect(refused(tx({}, {data: `${tx().data}${ATTACKER.slice(2).toLowerCase().padStart(64, "0")}`}))?.message).toMatch(/canonical/);
+    // An 8-byte tag after an odd half byte is not whole bytes: malformed.
+    expect(refused(tx({}, {data: `${tx().data}03f45db47798ae8bc`}))?.message).toMatch(/malformed/);
+  });
+
+  it("refuses a non-canonical encoding and oversized calldata", () => {
     expect(refused(tx({}, {data: `${tx().data}00`}))).toMatchObject({reason: "policy_refused"});
-    expect(refused(tx({}, {data: `${tx().data}c6d1a0e900`}))?.message).toMatch(/canonical/);
-    expect(refused(tx({}, {data: `${tx().data}${"00".repeat(32)}`}))?.message).toMatch(/canonical/);
     // The data's offset moved one word on: still decodes, but is not the canonical encoding.
     const d = tx().data;
     const moved = `${d.slice(0, 10)}${d.slice(10, 10 + 64 * 8)}${(0x140).toString(16).padStart(64, "0")}${d.slice(10 + 64 * 9)}${"0".repeat(64)}`;

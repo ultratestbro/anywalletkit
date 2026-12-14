@@ -131,8 +131,9 @@ export function stub(o: Stub = {}): typeof fetch {
       const native = src.toLowerCase() === ONEINCH_NATIVE.toLowerCase();
       let b: Record<string, unknown> = {
         dstAmount: out.toString(),
-        // The live API appends a 4-byte tag after the ABI encoding (2026-12-02: c6d1a0e9 on every chain).
-        tx: {from: q.get("from"), to: ONEINCH_ROUTER_V6, data: o.data ? o.data(args) : `${swapData(args)}${o.tag ?? "c6d1a0e9"}`, value: native ? q.get("amount") : "0", gas: 210_000, gasPrice: "1000000000"},
+        // The live API appends a tag after the ABI encoding: 8 bytes since December 2026 (3f45db47798ae8bc, 2026-12-14),
+        // 4 before (c6d1a0e9, 2026-12-02).
+        tx: {from: q.get("from"), to: ONEINCH_ROUTER_V6, data: o.data ? o.data(args) : `${swapData(args)}${o.tag ?? "3f45db47798ae8bc"}`, value: native ? q.get("amount") : "0", gas: 210_000, gasPrice: "1000000000"},
         stateOverrides: null,
       };
       if (o.tamperBody) b = o.tamperBody(b);

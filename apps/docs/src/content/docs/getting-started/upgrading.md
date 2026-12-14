@@ -10,6 +10,15 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-14: 1inch Classic quotes again
+
+`@anywalletkit/protocol-swap2-1inch` 0.3.3. Bump it; nothing else to change. Since about 2026-12-09 1inch's API
+appends an 8-byte tag to the calldata instead of a 4-byte one, and up to 0.3.2 every 1inch Classic quote was refused
+as `policy_refused` ("not a canonical router swap() encoding"), so routes through 1inch Classic were missing on every
+chain. 0.3.3 accepts a tail of exactly 0, 4 or 8 bytes, which the router never reads, and refuses any other length.
+Fusion was not affected. An app that checks quotes from a backend (`oneInchPins`, `oneInchRemotePins`) needs 0.3.3 on
+both sides: an older app refuses the newer backend's 1inch quotes.
+
 ## 2026-12-11: Relay's own answers are no longer safety refusals
 
 `@anywalletkit/protocol-swap2-relay` 0.1.16. Nothing to change in your app. Nothing new is signed; three refusals
