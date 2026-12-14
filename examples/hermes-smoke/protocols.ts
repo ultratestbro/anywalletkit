@@ -52,6 +52,10 @@ import { ZeroExSwap2Protocol } from '@anywalletkit/protocol-swap2-0x/protocol'
 import { UNISWAPX_REACTORS, uniswapXOrderHash, uniswapXProvider } from '@anywalletkit/protocol-swap2-uniswapx/provider'
 import { checkUniswapXOrder, decodeUniswapXOrder, uniswapXSigningHash } from '@anywalletkit/protocol-swap2-uniswapx/orders'
 import uniswapXVectors from '../../packages/protocol-swap2-uniswapx/tests/vectors/sdk-orders.json'
+import { oneInchFusionPlusProvider, FUSION_PLUS_CHAINS } from '@anywalletkit/protocol-swap2-1inch-fusion-plus/provider'
+import { escrowAddress, escrowImmutablesHash } from '@anywalletkit/protocol-swap2-1inch-fusion-plus/escrow'
+import { decodeFusionPlusExtension, encodeFusionPlusExtension } from '@anywalletkit/protocol-swap2-1inch-fusion-plus/order'
+import fusionPlusVectors from '../../packages/protocol-swap2-1inch-fusion-plus/tests/vectors/sdk-orders.json'
 import { oneInchFee, oneInchProvider } from '@anywalletkit/protocol-swap2-1inch/provider'
 import { OneInchSwap2Protocol } from '@anywalletkit/protocol-swap2-1inch/protocol'
 import { ONEINCH_CHAINS, ONEINCH_ROUTER_ABI, ONEINCH_ROUTER_V6, checkOneInchTransaction, type DecodedOneInchUnoswap } from '@anywalletkit/protocol-swap2-1inch/router'
@@ -590,6 +594,22 @@ export async function smokeProtocols(check: Check): Promise<void> {
     let foreignRefused = false
     try { checkUniswapXOrder(v3, { ...want, recipient: '0x1111111111111111111111111111111111111111' }) } catch (e) { foreignRefused = /another recipient/.test(e instanceof Error ? e.message : '') }
     check('uniswapx: accepts the order the user asked for (floor = minAmount) and refuses one that pays someone else', checkUniswapXOrder(v3, want).floor === 396_000_000_000_000n && foreignRefused)
+  }
+  {
+    // 1inch Fusion+: the key refused under Hermes, an execution quote refused without a durable store, the SDK's
+    // extension decoded and re-encoded, and its escrow address derived (CREATE2 over the immutables' hash) under Hermes.
+    let keyRefused = false
+    try { oneInchFusionPlusProvider({ apiKey: 'smoke' }) } catch (e) { keyRefused = /belongs on a server/.test(e instanceof Error ? e.message : '') }
+    const v = fusionPlusVectors.fees, E = fusionPlusVectors.escrows, arb = FUSION_PLUS_CHAINS[42161]!
+    const extOk = encodeFusionPlusExtension(decodeFusionPlusExtension(v.extension)) === v.extension.toLowerCase()
+    const src = { orderHash: v.orderHash as `0x${string}`, hashlock: v.hashlock as `0x${string}`, maker: BigInt(v.request.walletAddress), taker: BigInt(E.taker),
+      token: BigInt(v.request.srcTokenAddress), amount: 1_000_000n, safetyDeposit: BigInt(v.quote.srcSafetyDeposit), timelocks: BigInt(E.srcImmutables.timelocks), parameters: '0x' as const }
+    const escrowOk = escrowImmutablesHash(src) === E.srcHash && escrowAddress(arb.factory, arb.srcImplementation, src).toLowerCase() === E.srcEscrow
+    check('fusion+: the key is refused under Hermes; the SDK\'s extension and source escrow address match byte for byte', keyRefused && extOk && escrowOk)
+    let storeRefused = false
+    await oneInchFusionPlusProvider({ baseUrl: 'https://api.example.com/1inch', rpc: async () => null }).getQuote({ sourceChain: 'eip155:8453', sourceToken: 'USDC', destChain: 'eip155:42161',
+      destToken: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', amountIn: '1000000', destAddress: '0x4444444444444444444444444444444444444444', dry: false, onRefusal: (r) => { storeRefused ||= /no order store/.test(r) } })
+    check('fusion+: an execution quote under Hermes needs a durable store for the secret', storeRefused)
   }
   {
     // 1inch Aggregation Router V6: the key refused under Hermes, swap() decoded and re-encoded with the API's 4-byte tag,
