@@ -12,7 +12,7 @@
     "codeHash": "5616319396d34d32",
     "bytes": 3603
    },
-   "seenAt": "2026-12-13T21:29:36.679Z",
+   "seenAt": "2026-12-15T01:33:44.266Z",
    "changedAt": "2026-10-14T15:10:38.260Z"
   },
   "ssv-network": {
@@ -28,7 +28,7 @@
     "url": "https://github.com/ssvlabs/ssv-network/releases/tag/v2.0.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-13T21:29:36.758Z",
+   "seenAt": "2026-12-15T01:33:44.476Z",
    "changedAt": "2026-10-14T15:10:38.507Z"
   },
   "ssv-network-views-ethereum": {
@@ -45,7 +45,7 @@
     "beacon": null,
     "implCodeHash": "b1052b925c557a29"
    },
-   "seenAt": "2026-12-13T21:29:36.705Z",
+   "seenAt": "2026-12-15T01:33:44.292Z",
    "changedAt": "2026-10-14T15:10:38.741Z"
   },
   "docs-smart-contracts": {
@@ -53,13 +53,13 @@
    "target": {
     "url": "https://docs.ssv.network/developers/smart-contracts/"
    },
-   "value": "36a4f53de97d9b633c465410ad36487bd4f7ab550c3b7bdbb04cf7165e44cad6",
+   "value": "501d48a8a8380b59aa7f60b73268541c06a6b8b809da6b3b653e6ecad0bee4b0",
    "meta": {
-    "hash": "36a4f53de97d9b63",
+    "hash": "501d48a8a8380b59",
     "chars": 1573
    },
-   "seenAt": "2026-12-13T21:29:36.583Z",
-   "changedAt": "2026-10-14T15:10:38.784Z"
+   "seenAt": "2026-12-15T01:33:44.748Z",
+   "changedAt": "2026-12-15T01:33:44.748Z"
   },
   "ssv-network-ethereum": {
    "type": "evm-proxy",
@@ -75,7 +75,7 @@
     "beacon": null,
     "implCodeHash": "76abd70c3df865ef"
    },
-   "seenAt": "2026-12-13T21:29:36.723Z",
+   "seenAt": "2026-12-15T01:33:44.294Z",
    "changedAt": "2026-10-14T15:10:38.975Z"
   },
   "cssv-token-ethereum": {
@@ -92,7 +92,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-13T21:29:36.719Z",
+   "seenAt": "2026-12-15T01:33:44.301Z",
    "changedAt": "2026-10-14T15:10:39.238Z"
   }
  }
