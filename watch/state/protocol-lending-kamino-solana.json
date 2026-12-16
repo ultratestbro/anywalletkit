@@ -6,9 +6,9 @@
    "target": {
     "url": "https://api.kamino.finance/v2/kamino-market"
    },
-   "value": "[\"256n4wx62jJM5p3CU7eZHdCTaNUubwv8wshn1GfYCQEq\",\"2XqjBVY1hQNqoihSVawnY1iXF57pp9KY9nwuh3FbFf3o\",\"2jhQAxCiHhP4kdG5YzgF6m8ZvrXVofTyMaLjzW6MH5WW\",\"3EZEy7vBTJ8Q9PWxKwdLVULRdsvVLT51rpBG3gH1TSJ5\",\"3aUnPBJLWVy62i9jPt8WpVRm6KWuo2qBaWJmEJVdYywS\",\"3hd61ZpG35tBwrmDvdmYVJoazC2mjJxHb6rEYEWs4QhH\",\"3koBPZPPV4Ag4DPWCyTdAVGxzxABWw9vEZ9vX8sjbbM2\",\"45MBhfB6SNw2rRSWzUwBqG3e9JJnS6UWvDDdQvBsUnds\",\"47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8\",\"4UwtBqa8DDtcWV6nWFregeMVkGdfWfiYeFxoHaR2hm9c\",\"4iRHKGsTq3e4uut6e4PfyV9AEbNuXaMu9JaSP378p9qy\",\"4pEmnimmqXkx9dRbQdLCGuYu9ZhhATjhTkC9wu9ezKUc\",\"52FSGeeokLpgvgAMdqxyt5Hoc2TbUYj5b8yxrEdZ37Vf\",\"5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua\",\"6WEGfej9B9wjxRs6t4BYpb9iCXd8CpTpJ8fVSNzHCC5y\",\"7G9hUEyKbxLdRmvNwpe5V1D23gXdcXoSuwoFRCBa2c2j\",\"7WQeTuLsFrZsgnHW7ddFdNfhfJAViqH4mvcFZPQ5zuQ9\",\"7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF\",\"8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr\",\"8gRpXAAW9Acjdafzbpq5yp3f1fEsSwwkWhGyMfwFQPL7\",\"9Y7uwXgQ68mGqRtZfuFaP4hc4fxeJ7cE9zTtqTxVhfGU\",\"9tN8sAJfHU4FppipfRdByfxH9xtWSjzDBor1nwemM6FZ\",\"9wmqLq3n3KdQBbNfwqrF3PwcLgZ9edZ7hW5TsaC3o6uj\",\"AYninZeX272BYiEVZNa7wnebFVN49ncEMfNK1M1rAg4X\",\"B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD\",\"B8zJcFyc6qH5BeVthzaptq1hZP4BN9XkS16hym4iG7w5\",\"BGMWvDxeo3p4VQMSBmAgP1iDE6jNXEWWS7wDEM1fRH6c\",\"BJnbcRHqvppTyGesLzWASGKnmnF1wq9jZu6ExrjT7wvF\",\"BVJ1FvFfYuLbGX4qDNezqU6z2N3p8M2XNeGzabm86BzE\",\"Btu8835QDYgdTnMJJBSidbfQhrZzryZbMhCpty6h6Xdk\",\"ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5\",\"C7h9YnjPrDvNhe2cWWDhCu4CZEB1XTTH4RzjmsHuengV\",\"CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw\",\"CTthJu49dgPkCgu9TKQProuaQnkHsRPQV33sSJ96vxpG\",\"CqAoLuqWtavaVE8deBjMKe8ZfSt9ghR6Vb8nfsyabyHA\",\"CyyFApdfEzHM5dVowALutPiL3fZepMrThtQUed77A1KN\",\"DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek\",\"E6Tq3XV4Dgqx1QwEUT1u4goM7794sPmb1cGvr7V4Xf6J\",\"E6UUxGzgDwL44yHySozsJM1dhdnNgVXK1RtwprdwPcjV\",\"EyV4jxSMd6vpuRgrxMFem7CKRhcB4Vv6WMRDtxPQNP4\",\"F4Pn9mAvbUazDmWET5yYATTiyLHLaCRTWgGex4tiMXAs\",\"FteaGMVCLDF4eonrTiQkRQ5kby5ohwCfaMD2mNiPkZL7\",\"GBJ3bzUiMfwC9ugaF3MM68EXMDyTUb5UryRRAcVjEowd\",\"GMqmFygF5iSm5nkckYU6tieggFcR42SyjkkhK5rswFRs\",\"GUaPykdT9qVDz95XHQiPXaqDVx4yfDtYnfCFa9Th2L9r\",\"GVDUXFwS8uvBG35RjZv6Y8S1AkV5uASiMJ9qTUKqb5PL\",\"GZVi6AnNEwRQ4Xh3whTds5DkThp3tEs61ErAca9KLX3W\",\"H6rHXmXoCQvq8Ue81MqNh7ow5ysPa1dSozwW3PU1dDH6\",\"HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC\",\"J21qWrb66pvEYhk24P98JYNHamxGFDcGZB4pYuSuMCBr\",\"JEHjKcf2JhU6sZTsGSAZ31XCMRcQqDkZ5rTB2cFYz7XZ\",\"SZ8MbzSojH84K41jYGUvMJDSCTCWgemh3vanWtCx181\",\"eNLm5e5KVDX2vEcCkt75PpZ2GMfXcZES3QrFshgpVzp\"]",
+   "value": "[\"256n4wx62jJM5p3CU7eZHdCTaNUubwv8wshn1GfYCQEq\",\"2XqjBVY1hQNqoihSVawnY1iXF57pp9KY9nwuh3FbFf3o\",\"2jhQAxCiHhP4kdG5YzgF6m8ZvrXVofTyMaLjzW6MH5WW\",\"3EZEy7vBTJ8Q9PWxKwdLVULRdsvVLT51rpBG3gH1TSJ5\",\"3aUnPBJLWVy62i9jPt8WpVRm6KWuo2qBaWJmEJVdYywS\",\"3hd61ZpG35tBwrmDvdmYVJoazC2mjJxHb6rEYEWs4QhH\",\"3koBPZPPV4Ag4DPWCyTdAVGxzxABWw9vEZ9vX8sjbbM2\",\"45MBhfB6SNw2rRSWzUwBqG3e9JJnS6UWvDDdQvBsUnds\",\"47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8\",\"4UwtBqa8DDtcWV6nWFregeMVkGdfWfiYeFxoHaR2hm9c\",\"4iRHKGsTq3e4uut6e4PfyV9AEbNuXaMu9JaSP378p9qy\",\"4pEmnimmqXkx9dRbQdLCGuYu9ZhhATjhTkC9wu9ezKUc\",\"52FSGeeokLpgvgAMdqxyt5Hoc2TbUYj5b8yxrEdZ37Vf\",\"5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua\",\"6WEGfej9B9wjxRs6t4BYpb9iCXd8CpTpJ8fVSNzHCC5y\",\"7G9hUEyKbxLdRmvNwpe5V1D23gXdcXoSuwoFRCBa2c2j\",\"7WQeTuLsFrZsgnHW7ddFdNfhfJAViqH4mvcFZPQ5zuQ9\",\"7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF\",\"8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr\",\"8gRpXAAW9Acjdafzbpq5yp3f1fEsSwwkWhGyMfwFQPL7\",\"9Y7uwXgQ68mGqRtZfuFaP4hc4fxeJ7cE9zTtqTxVhfGU\",\"9tN8sAJfHU4FppipfRdByfxH9xtWSjzDBor1nwemM6FZ\",\"9wmqLq3n3KdQBbNfwqrF3PwcLgZ9edZ7hW5TsaC3o6uj\",\"AYninZeX272BYiEVZNa7wnebFVN49ncEMfNK1M1rAg4X\",\"B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD\",\"B8zJcFyc6qH5BeVthzaptq1hZP4BN9XkS16hym4iG7w5\",\"BGMWvDxeo3p4VQMSBmAgP1iDE6jNXEWWS7wDEM1fRH6c\",\"BJnbcRHqvppTyGesLzWASGKnmnF1wq9jZu6ExrjT7wvF\",\"BVJ1FvFfYuLbGX4qDNezqU6z2N3p8M2XNeGzabm86BzE\",\"Btu8835QDYgdTnMJJBSidbfQhrZzryZbMhCpty6h6Xdk\",\"ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5\",\"C7h9YnjPrDvNhe2cWWDhCu4CZEB1XTTH4RzjmsHuengV\",\"CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw\",\"CTthJu49dgPkCgu9TKQProuaQnkHsRPQV33sSJ96vxpG\",\"CqAoLuqWtavaVE8deBjMKe8ZfSt9ghR6Vb8nfsyabyHA\",\"CyyFApdfEzHM5dVowALutPiL3fZepMrThtQUed77A1KN\",\"DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek\",\"E6Tq3XV4Dgqx1QwEUT1u4goM7794sPmb1cGvr7V4Xf6J\",\"E6UUxGzgDwL44yHySozsJM1dhdnNgVXK1RtwprdwPcjV\",\"EyV4jxSMd6vpuRgrxMFem7CKRhcB4Vv6WMRDtxPQNP4\",\"F4Pn9mAvbUazDmWET5yYATTiyLHLaCRTWgGex4tiMXAs\",\"FteaGMVCLDF4eonrTiQkRQ5kby5ohwCfaMD2mNiPkZL7\",\"GBJ3bzUiMfwC9ugaF3MM68EXMDyTUb5UryRRAcVjEowd\",\"GMqmFygF5iSm5nkckYU6tieggFcR42SyjkkhK5rswFRs\",\"GVDUXFwS8uvBG35RjZv6Y8S1AkV5uASiMJ9qTUKqb5PL\",\"GZVi6AnNEwRQ4Xh3whTds5DkThp3tEs61ErAca9KLX3W\",\"H6rHXmXoCQvq8Ue81MqNh7ow5ysPa1dSozwW3PU1dDH6\",\"HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC\",\"J21qWrb66pvEYhk24P98JYNHamxGFDcGZB4pYuSuMCBr\",\"JEHjKcf2JhU6sZTsGSAZ31XCMRcQqDkZ5rTB2cFYz7XZ\",\"SZ8MbzSojH84K41jYGUvMJDSCTCWgemh3vanWtCx181\",\"eNLm5e5KVDX2vEcCkt75PpZ2GMfXcZES3QrFshgpVzp\"]",
    "meta": {
-    "count": 53,
+    "count": 52,
     "keys": [
      "256n4wx62jJM5p3CU7eZHdCTaNUubwv8wshn1GfYCQEq",
      "2XqjBVY1hQNqoihSVawnY1iXF57pp9KY9nwuh3FbFf3o",
@@ -54,7 +54,6 @@
      "FteaGMVCLDF4eonrTiQkRQ5kby5ohwCfaMD2mNiPkZL7",
      "GBJ3bzUiMfwC9ugaF3MM68EXMDyTUb5UryRRAcVjEowd",
      "GMqmFygF5iSm5nkckYU6tieggFcR42SyjkkhK5rswFRs",
-     "GUaPykdT9qVDz95XHQiPXaqDVx4yfDtYnfCFa9Th2L9r",
      "GVDUXFwS8uvBG35RjZv6Y8S1AkV5uASiMJ9qTUKqb5PL",
      "GZVi6AnNEwRQ4Xh3whTds5DkThp3tEs61ErAca9KLX3W",
      "H6rHXmXoCQvq8Ue81MqNh7ow5ysPa1dSozwW3PU1dDH6",
@@ -65,8 +64,8 @@
      "eNLm5e5KVDX2vEcCkt75PpZ2GMfXcZES3QrFshgpVzp"
     ]
    },
-   "seenAt": "2026-12-15T01:33:37.371Z",
-   "changedAt": "2026-12-09T20:52:46.054Z"
+   "seenAt": "2026-12-16T02:18:45.008Z",
+   "changedAt": "2026-12-16T02:18:45.008Z"
   },
   "vaults": {
    "type": "http-json",
@@ -283,7 +282,7 @@
      "qoCFKVrNfFCJKxEaLBbXrWNpeMT2xyfUEjFqMyddheA"
     ]
    },
-   "seenAt": "2026-12-15T01:33:37.395Z",
+   "seenAt": "2026-12-16T02:18:45.857Z",
    "changedAt": "2026-12-15T01:33:37.395Z"
   },
   "farms-program": {
@@ -297,7 +296,7 @@
     "slot": 444035168,
     "authority": "CivjSDKgTpmkRNL4zYcmv9D9QqPJg6yTxBVxMGcXvMuY"
    },
-   "seenAt": "2026-12-15T01:33:37.615Z",
+   "seenAt": "2026-12-16T02:18:45.202Z",
    "changedAt": "2026-10-14T15:11:05.541Z"
   },
   "klend-program": {
@@ -311,7 +310,7 @@
     "slot": 478596751,
     "authority": "GzFgdRJXmawPhGeBsyRCDLx4jAKPsvbUqoqitzppkzkW"
    },
-   "seenAt": "2026-12-15T01:33:37.694Z",
+   "seenAt": "2026-12-16T02:18:45.270Z",
    "changedAt": "2026-12-07T19:12:25.805Z"
   },
   "docs-api": {
@@ -327,7 +326,7 @@
    "seenAt": "2026-11-16T15:40:53.642Z",
    "changedAt": "2026-11-15T13:55:15.325Z",
    "error": "HTTP 403",
-   "errorAt": "2026-12-15T01:33:37.565Z"
+   "errorAt": "2026-12-16T02:18:45.461Z"
   },
   "kvault-program": {
    "type": "solana-program",
@@ -340,7 +339,7 @@
     "slot": 461660004,
     "authority": "GzFgdRJXmawPhGeBsyRCDLx4jAKPsvbUqoqitzppkzkW"
    },
-   "seenAt": "2026-12-15T01:33:37.645Z",
+   "seenAt": "2026-12-16T02:18:45.158Z",
    "changedAt": "2026-11-04T09:35:50.921Z"
   },
   "klend": {
@@ -356,7 +355,7 @@
     "url": "https://github.com/Kamino-Finance/klend/releases/tag/release/v1.28.1",
     "prerelease": false
    },
-   "seenAt": "2026-12-15T01:33:37.584Z",
+   "seenAt": "2026-12-16T02:18:44.963Z",
    "changedAt": "2026-12-03T07:10:34.168Z"
   },
   "klend-sdk": {
@@ -371,7 +370,7 @@
     "url": "https://github.com/Kamino-Finance/klend-sdk/commit/6a26d6f1b5afb29953ffd139ee8c0c4ca5f26ce6",
     "note": "default branch: Update klend-sdk"
    },
-   "seenAt": "2026-12-15T01:33:38.095Z",
+   "seenAt": "2026-12-16T02:18:45.508Z",
    "changedAt": "2026-10-20T10:24:16.203Z"
   }
  }
