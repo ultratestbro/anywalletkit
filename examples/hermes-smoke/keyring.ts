@@ -20,7 +20,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const SEED = 'bip39-abandon-12'
 const { pq } = derivationVectors
 const vector = (family: ChainKey, index: number) => pq.vectors[family][SEED]!.accounts[index]!
-const record = (family: ChainKey, index: number): PqKeyMeta => ({ algorithm: 'lean-sphincs', version: pq.version, derivation: 'HBKD/v1', keyType: pq.keyTypes[family], account: index, publicKey: vector(family, index).publicKey })
+const record = (family: ChainKey, index: number): PqKeyMeta => ({ algorithm: 'lean-sphincs', version: pq.version, profile: 'standard', derivation: 'HBKD/v1', keyType: pq.keyTypes[family], account: index, publicKey: vector(family, index).publicKey })
 
 export async function smokeKeyring(check: Check): Promise<void> {
   const evm = derivationVectors.vectors.evm[SEED]!.accounts
@@ -56,6 +56,9 @@ export async function smokeKeyring(check: Check): Promise<void> {
   const lookup: KeyringPqProvider = {
     algorithm: 'lean-sphincs',
     version: pq.version,
+    profile: 'standard',
+    limit: 340_000,
+    publicKeyBytes: 36,
     derivation: pq.derivation,
     keyType: (family) => pq.keyTypes[family],
     publicKey: async (secretSeed) => {
@@ -70,6 +73,9 @@ export async function smokeKeyring(check: Check): Promise<void> {
   const near = await withProvider.addPqKey('main/1', 'near')
   check('keyring: derives the pinned secret of account 1 in the NEAR family', handed.length === 1 && handed[0] === vector('near', 1).secretSeed, handed[0])
   check('keyring: stores the record of that key', same(near, record('near', 1)) && saves === 1 && same(stored.accounts[1]!.pq, { solana: record('solana', 1), near: record('near', 1) }), JSON.stringify(stored.accounts[1]!.pq))
+  // An imported phrase: the key's signing count starts at 0, not known (it may have signed on another device).
+  const status = await withProvider.pqKeyStatus('main/1', 'near')
+  check('keyring: the key of an imported phrase counts from 0, not known', status.count === 0 && status.known === false && status.limit === 340_000 && status.refuseAt === 170_000, JSON.stringify(status))
   const evmKey = await withProvider.addPqKey('main/0', 'evm')
   check('keyring: derives the pinned secret of account 0 in the EVM family', handed[1] === vector('evm', 0).secretSeed && same(evmKey, record('evm', 0)))
   const noSigner = (await withProvider.getPqSigner('main/0', 'evm').catch((e: unknown) => e)) as Error
