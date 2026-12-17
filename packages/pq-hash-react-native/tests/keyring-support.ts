@@ -14,6 +14,7 @@ export const vector = (family: ChainKey, index: number) => PQ.vectors[family]['b
 export const record = (family: ChainKey, index: number): PqKeyMeta => ({
   algorithm: 'lean-sphincs',
   version: PQ.version,
+  profile: 'standard',
   derivation: 'HBKD/v1',
   keyType: PQ.keyTypes[family],
   account: index,

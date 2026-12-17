@@ -7,11 +7,12 @@
  *                       S <seed> <message>    signature, top tree rebuilt
  *                       C <seed> <message>    signature, with the top tree of that seed
  *                       X <seed> <message>    signature, computed twice and compared
- *                       V <pk> <message> <signature>   1 or 0
+ *                       V <pk> <message> <signature>   1 or 0 (0 for a message of another length)
  *   harness bench <n> timings of n runs each, as JSON
  *   harness stack     stack use of every entry point and what is left on it afterwards, as JSON
  *   harness residue <seed> <message> <needle>...   looks for the needles on the dead stack
  *   harness fault <seed> <message>                 fault injection (built with LEAN_SPHINCS_TEST_HOOKS)
+ *   harness perms <seed> <message>                 Keccak-f calls per operation (built with LEAN_SPHINCS_TEST_HOOKS)
  *   harness module    the calls of the native module on stdin, one per line (see module() below)
  */
 #include <inttypes.h>
@@ -24,6 +25,8 @@
 
 #define NOINLINE __attribute__((noinline))
 #define LINE_BYTES (2 * (LEAN_SPHINCS_SIGNATURE_BYTES + 200) + 64)
+#define PK LEAN_SPHINCS_PUBLIC_KEY_BYTES
+#define MSG LEAN_SPHINCS_MESSAGE_BYTES
 
 static int hex_value(int c)
 {
@@ -71,7 +74,7 @@ static uint8_t signature[LEAN_SPHINCS_SIGNATURE_BYTES];
 static int batch(void)
 {
     char *line = malloc(LINE_BYTES);
-    uint8_t seed[32], message[32], public_key[32];
+    uint8_t seed[32], message[MSG], public_key[PK];
     long count = 0;
 
     if (line == NULL) fail("out of memory");
@@ -87,11 +90,11 @@ static int batch(void)
         if (strcmp(command, "K") == 0) {
             if (!from_hex(a, seed, 32)) fail("K: bad seed");
             if (lean_sphincs_keygen(seed, public_key, top_tree) != LEAN_SPHINCS_OK) fail("K: keygen failed");
-            put_hex(public_key, 32);
+            put_hex(public_key, PK);
             putchar(' ');
             put_hex(top_tree, sizeof top_tree);
         } else if (strcmp(command, "S") == 0 || strcmp(command, "C") == 0 || strcmp(command, "X") == 0) {
-            if (!from_hex(a, seed, 32) || !from_hex(b, message, 32)) fail("sign: bad input");
+            if (!from_hex(a, seed, 32) || !from_hex(b, message, MSG)) fail("sign: bad input");
             if (command[0] == 'S') {
                 result = lean_sphincs_sign(seed, message, NULL, signature);
             } else if (command[0] == 'C') {
@@ -106,8 +109,10 @@ static int batch(void)
             const size_t length = c != NULL ? strlen(c) / 2 : 0;
             uint8_t *candidate = malloc(length + 1);
             if (candidate == NULL) fail("out of memory");
-            if (!from_hex(a, public_key, 32) || !from_hex(b, message, 32) || !from_hex(c, candidate, length)) fail("V: bad input");
-            putchar(lean_sphincs_verify(public_key, message, candidate, length) ? '1' : '0');
+            if (!from_hex(a, public_key, PK) || !from_hex(c, candidate, length)) fail("V: bad input");
+            /* A message of another length is no message of this set: refused, as a wrong signature length is. */
+            if (!from_hex(b, message, MSG)) putchar('0');
+            else putchar(lean_sphincs_verify(public_key, message, candidate, length) ? '1' : '0');
             free(candidate);
         } else {
             fail("unknown command");
@@ -144,14 +149,12 @@ static void report(const char *name, double *samples, int n, int last)
 static int bench(int n)
 {
     double *samples = malloc((size_t)n * sizeof *samples);
-    uint8_t seed[32], message[32], public_key[32];
+    uint8_t seed[32], message[MSG], public_key[PK];
     int i, ok = 1;
 
     if (samples == NULL) fail("out of memory");
-    for (i = 0; i < 32; i++) {
-        seed[i] = (uint8_t)(i * 7 + 1);
-        message[i] = (uint8_t)(i * 13 + 5);
-    }
+    for (i = 0; i < 32; i++) seed[i] = (uint8_t)(i * 7 + 1);
+    for (i = 0; i < MSG; i++) message[i] = (uint8_t)(i * 13 + 5);
     printf("{\n  \"runs\": %d,\n", n);
     for (i = 0; i < n; i++) {
         const double t = now_ms();
@@ -249,7 +252,7 @@ NOINLINE static int stack_holds(const uint8_t *needle, size_t length)
     return 0;
 }
 
-static uint8_t g_seed[32], g_message[32], g_public_key[32];
+static uint8_t g_seed[32], g_message[MSG], g_public_key[PK];
 static int g_result;
 
 NOINLINE static void call_keygen(void) { g_result = lean_sphincs_keygen(g_seed, g_public_key, top_tree); }
@@ -293,10 +296,8 @@ static const struct {
 static void fill_inputs(void)
 {
     int i;
-    for (i = 0; i < 32; i++) {
-        g_seed[i] = (uint8_t)(0xc0 + i);
-        g_message[i] = (uint8_t)(0x11 * (i % 15 + 1));
-    }
+    for (i = 0; i < 32; i++) g_seed[i] = (uint8_t)(0xc0 + i);
+    for (i = 0; i < MSG; i++) g_message[i] = (uint8_t)(0x11 * (i % 15 + 1));
 }
 
 static int stack_report(void)
@@ -330,7 +331,7 @@ static int residue(int argc, char **argv)
     int found = 0, control;
 
     if (argc < 5 || count > 8) fail("residue <seed> <message> <needle>... (up to 8)");
-    if (!from_hex(argv[2], g_seed, 32) || !from_hex(argv[3], g_message, 32)) fail("residue: bad input");
+    if (!from_hex(argv[2], g_seed, 32) || !from_hex(argv[3], g_message, MSG)) fail("residue: bad input");
     for (n = 0; n < count; n++) {
         lengths[n] = strlen(argv[4 + n]) / 2;
         if (lengths[n] < 8 || lengths[n] > 32 || !from_hex(argv[4 + n], needles[n], lengths[n])) fail("residue: a needle is 8 to 32 bytes of hex");
@@ -395,7 +396,7 @@ static int module(void)
 {
     static uint8_t made[LEAN_SPHINCS_PUBLIC_KEY_BYTES + LEAN_SPHINCS_TOP_TREE_BYTES];
     char *line = malloc(MODULE_LINE_BYTES);
-    uint8_t seed[32], message[32], needle[32];
+    uint8_t seed[32], message[MSG], needle[32];
 
     if (line == NULL) fail("out of memory");
     stack_paint();
@@ -423,12 +424,12 @@ static int module(void)
             const int checked = c != NULL && strcmp(c, "1") == 0;
             if (!from_hex(a, seed, 32)) {
                 refuse("ERR_PQ_ARGUMENT", "The secret seed is 32 bytes.");
-            } else if (!from_hex(b, message, 32)) {
-                refuse("ERR_PQ_ARGUMENT", "The message is 32 bytes.");
+            } else if (!from_hex(b, message, MSG)) {
+                printf("! ERR_PQ_ARGUMENT The message is %d bytes.", MSG);
             } else if (c == NULL || (!checked && strcmp(c, "0") != 0)) {
                 refuse("ERR_PQ_ARGUMENT", "The checked flag is 0 or 1.");
             } else if (!rebuild && !from_hex(d, top_tree, sizeof top_tree)) {
-                refuse("ERR_PQ_ARGUMENT", "The top tree is 32,752 bytes, or empty.");
+                printf("! ERR_PQ_ARGUMENT The top tree is %d bytes, or empty.", LEAN_SPHINCS_TOP_TREE_BYTES);
             } else {
                 status = checked ? lean_sphincs_sign_checked(seed, message, rebuild ? NULL : top_tree, signature)
                                  : lean_sphincs_sign(seed, message, rebuild ? NULL : top_tree, signature);
@@ -479,7 +480,7 @@ static size_t hook_leaf;
 static void flip_leaf(unsigned layer, uint8_t *leaves, size_t count)
 {
     if (layer != 0 || hook_leaf >= count) return;
-    if (hook_calls++ == hook_fire_at) leaves[hook_leaf * 16] ^= 1;
+    if (hook_calls++ == hook_fire_at) leaves[hook_leaf * LEAN_SPHINCS_HASH_BYTES] ^= 1;
 }
 
 /*
@@ -494,12 +495,12 @@ static int fault(int argc, char **argv)
     size_t i, leaf;
     int differs = 1, verifies = 0, refused = 1, zeroed = 1, clean;
 
-    if (argc != 4 || !from_hex(argv[2], g_seed, 32) || !from_hex(argv[3], g_message, 32)) fail("fault <seed> <message>");
+    if (argc != 4 || !from_hex(argv[2], g_seed, 32) || !from_hex(argv[3], g_message, MSG)) fail("fault <seed> <message>");
     if (lean_sphincs_keygen(g_seed, g_public_key, top_tree) != LEAN_SPHINCS_OK) fail("keygen failed");
     if (lean_sphincs_sign(g_seed, g_message, top_tree, good) != LEAN_SPHINCS_OK) fail("sign failed");
 
     printf("{\n  \"publicKey\": \"");
-    put_hex(g_public_key, 32);
+    put_hex(g_public_key, PK);
     printf("\",\n  \"faulted\": [\n");
     lean_sphincs_test_leaves_hook = flip_leaf;
     for (leaf = 0; leaf < 2; leaf++) {
@@ -527,6 +528,31 @@ static int fault(int argc, char **argv)
            differs ? "true" : "false", verifies ? "true" : "false", refused ? "true" : "false", zeroed ? "true" : "false", clean ? "true" : "false");
     return differs && verifies && refused && zeroed && clean ? 0 : 1;
 }
+
+extern unsigned long lean_sphincs_test_permutations;
+
+/* Keccak-f calls of one key generation, one signature (top tree rebuilt and cached) and one verification. */
+static int permutations(int argc, char **argv)
+{
+    unsigned long keygen, sign, cached, verify;
+    int ok;
+
+    if (argc != 4 || !from_hex(argv[2], g_seed, 32) || !from_hex(argv[3], g_message, MSG)) fail("perms <seed> <message>");
+    lean_sphincs_test_permutations = 0;
+    ok = lean_sphincs_keygen(g_seed, g_public_key, top_tree) == LEAN_SPHINCS_OK;
+    keygen = lean_sphincs_test_permutations;
+    lean_sphincs_test_permutations = 0;
+    ok &= lean_sphincs_sign(g_seed, g_message, NULL, signature) == LEAN_SPHINCS_OK;
+    sign = lean_sphincs_test_permutations;
+    lean_sphincs_test_permutations = 0;
+    ok &= lean_sphincs_sign(g_seed, g_message, top_tree, signature) == LEAN_SPHINCS_OK;
+    cached = lean_sphincs_test_permutations;
+    lean_sphincs_test_permutations = 0;
+    ok &= lean_sphincs_verify(g_public_key, g_message, signature, sizeof signature);
+    verify = lean_sphincs_test_permutations;
+    printf("{ \"keygen\": %lu, \"sign\": %lu, \"signCached\": %lu, \"verify\": %lu, \"ok\": %s }\n", keygen, sign, cached, verify, ok ? "true" : "false");
+    return ok ? 0 : 1;
+}
 #endif
 
 int main(int argc, char **argv)
@@ -542,6 +568,7 @@ int main(int argc, char **argv)
     }
 #ifdef LEAN_SPHINCS_TEST_HOOKS
     if (argc >= 2 && strcmp(argv[1], "fault") == 0) return fault(argc, argv);
+    if (argc >= 2 && strcmp(argv[1], "perms") == 0) return permutations(argc, argv);
 #endif
     fprintf(stderr, "usage: harness batch | bench <n> | stack | residue <seed> <message> <needle>... | module | version\n");
     return 2;

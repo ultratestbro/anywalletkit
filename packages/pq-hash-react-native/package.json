@@ -38,6 +38,8 @@
     "test": "vitest run",
     "test:host": "node tests/host/run.mjs",
     "test:host:conformance": "vitest run --config vitest.host.config.ts",
+    "test:host:fuzz": "node tests/host/fuzz.mjs",
+    "test:host:ct": "node tests/host/constant-time.mjs",
     "lint": "eslint src"
   },
   "dependencies": {

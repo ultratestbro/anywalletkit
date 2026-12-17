@@ -1,4 +1,4 @@
-import { leanSphincsVerify } from '@anywalletkit/pq-hash'
+import { leanSphincsVerifyHash } from '@anywalletkit/pq-hash'
 import { describeNativeLeanSphincsSigner } from './native-signer.js'
 import { standInNative } from './support.js'
 
@@ -8,5 +8,5 @@ import { standInNative } from './support.js'
 // signatures the C core made in tests/host/conformance.test.ts (`pnpm test:host`).
 describeNativeLeanSphincsSigner('nativeLeanSphincsSigner over a TypeScript stand-in', {
   module: () => standInNative(),
-  verify: leanSphincsVerify,
+  verify: leanSphincsVerifyHash,
 })
