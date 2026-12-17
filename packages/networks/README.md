@@ -92,6 +92,7 @@ Returns `{ ok, latencyMs, tip?, error?, reported? }` and never throws. Errors ar
 | Polygon Amoy | `eip155:80002` | polygon-amoy-bor-rpc.publicnode.com, polygon-amoy.drpc.org (rpc-amoy.polygon.technology no longer answers) |
 | BSC testnet | `eip155:97` | bsc-testnet-rpc.publicnode.com, data-seed-prebsc-1-s1.bnbchain.org:8545 |
 | Monad testnet | `eip155:10143` | testnet-rpc.monad.xyz |
+| Hegota devnet 0 | `eip155:705632405` | rpc.hegota-devnet-0.ethpandaops.io (answered `0x2a0f1895` on 2026-12-15). Ethereum's post-quantum devnet (EIP-8141 frame transactions, leanSPHINCS); devnets are reset and replaced, so this row will change. No explorer: its Dora shows the beacon chain only |
 | Solana devnet | `solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1` (`wallet-solana` `CAIP2_GENESIS.devnet`) | api.devnet.solana.com |
 | Bitcoin testnet4 | `bip122:00000000da84f2bafbbc53dee25a72ae` (genesis from mempool.space/testnet4) | mempool.space/testnet4/api — `wallet-btc`'s `testnet` option (tb1…, coin type 1') serves it; the package's `CAIP2_GENESIS.testnet` is testnet3 |
 | TON testnet | `ton:-3` | testnet.toncenter.com/api/v2/jsonRPC (global id -3 confirmed from config param 19) |
