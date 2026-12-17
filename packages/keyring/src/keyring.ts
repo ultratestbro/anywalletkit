@@ -8,10 +8,14 @@ import {
   getRandomSeedPhrase,
   isValidSeedPhrase,
   normalizeMnemonic,
+  pqSignCounter,
+  pqSignKeyId,
   privateKeySigner,
   seedFromMnemonic,
   zeroize,
   type IWalletAccount,
+  type PqSignCounter,
+  type PqSignStatus,
   type PqSigner,
   type Signer,
   type WalletManager,
@@ -19,7 +23,7 @@ import {
 import { CHAIN_KEYS, CHAIN_SPECS, isChainKey, type ChainKey } from './chains.js'
 import { KeyringError } from './errors.js'
 import { formatPrivateKey, keyFingerprint, parsePrivateKey, publicKeyOf, type PrivateKeyFormat } from './keys.js'
-import { equalBytes, pqKeyFacts, pqPublicKeyBytes, pqSecretSeed, requirePqProvider, validPqKeys, type KeyringPqBinding, type KeyringPqProvider, type PqKeyMeta, type PqSignerHandle } from './pq.js'
+import { equalBytes, pqKeyFacts, pqPublicKeyBytes, pqSecretSeed, requirePqProvider, validPqCounts, validPqKeys, type KeyringPqBinding, type KeyringPqProvider, type PqCountRecord, type PqKeyMeta, type PqSignerHandle } from './pq.js'
 
 // ---- Storage adapters (the app implements both) ----
 
@@ -69,6 +73,12 @@ export interface SourceMeta {
   chain?: ChainKey
   /** mnemonic: a BIP-39 passphrase is part of the secret (the flag only, never the value). */
   hasPassphrase?: boolean
+  /**
+   * mnemonic: the phrase was generated here ({@link Keyring.createMnemonic}), not imported. Only
+   * then are the signing counts of its post-quantum keys known from their start: a phrase that was
+   * imported may have signed in another wallet (ERC-8499, "Signature counts").
+   */
+  generated?: true
   /** Unix milliseconds when it was created or imported. */
   createdAt: number
 }
@@ -118,6 +128,12 @@ export interface KeyringState {
    * a failed or interrupted delete is finished on the next `Keyring.load`.
    */
   pendingSecretDeletes?: string[]
+  /**
+   * The signing counts of post-quantum keys, by key id (`<version>:<public key in hex>`). Written
+   * before every post-quantum signature; removed only with the key's source, so removing a key or
+   * an account and making it again does not reset a count. A count that is missing is not known.
+   */
+  pqCounts?: Record<string, PqCountRecord>
 }
 
 // ---- Chains ----
@@ -148,6 +164,22 @@ export interface KeyringOptions {
    * `unsupported` and everything else works as before. Nothing calls it until one of them is called.
    */
   pq?: KeyringPqProvider
+  /**
+   * How the post-quantum signers of this keyring count (see `pqSignCounter` of
+   * `@anywalletkit/core`). The counts themselves live in the keyring's state
+   * ({@link KeyringState.pqCounts}), written before every signature.
+   */
+  pqSigning?: {
+    /** The share of a key's limit after which signing is refused: more than 0, at most 1. Default 0.5. */
+    refuseAt?: number
+    /**
+     * Called before a request of a key whose count is not known (a key of an imported phrase).
+     * Throw to refuse it; the default lets it go on. Show the user {@link Keyring.pqKeyStatus}
+     * and offer a new key: ERC-8499 asks a wallet that may reach the limit to sign with such a
+     * key only what replaces it.
+     */
+    onUnknown?: (key: string, status: PqSignStatus) => void | Promise<void>
+  }
 }
 
 /** An account on one chain, live until `dispose()` — which zeroizes the key material it holds. */
@@ -203,6 +235,8 @@ export class Keyring {
   private readonly _secrets: SecretStorage
   private readonly _chains: Partial<Record<ChainKey, KeyringChain>>
   private readonly _pq: KeyringPqProvider | undefined
+  /** One counter for every post-quantum signer of this keyring, over {@link KeyringState.pqCounts}. */
+  private readonly _pqCounter: PqSignCounter
   private _queue: Promise<unknown> = Promise.resolve()
 
   private constructor(options: KeyringOptions, state: KeyringState) {
@@ -211,6 +245,30 @@ export class Keyring {
     this._chains = options.chains
     this._pq = options.pq
     this._state = state
+    const { refuseAt, onUnknown } = options.pqSigning ?? {}
+    this._pqCounter = pqSignCounter({
+      ...(refuseAt !== undefined ? { refuseAt } : {}),
+      ...(onUnknown !== undefined ? { onUnknown } : {}),
+      storage: {
+        load: async (key) => {
+          const counts = this._state.pqCounts
+          const record = counts && Object.prototype.hasOwnProperty.call(counts, key) ? counts[key] : undefined
+          return record ? { count: record.count, known: record.known } : null
+        },
+        save: (key, count) =>
+          this.mutate(async (next) => {
+            const counts = (next.pqCounts ??= {})
+            const before = Object.prototype.hasOwnProperty.call(counts, key) ? counts[key] : undefined
+            const sourceId = before?.sourceId ?? pqSourceOfKey(next, key)
+            // The wallet of the key was removed while the request waited: nothing is signed, and no
+            // count is left that removeSource would not find.
+            if (sourceId === undefined || !next.sources.some((s) => s.id === sourceId)) {
+              throw new KeyringError('The wallet of this post-quantum key was removed.', 'not-found')
+            }
+            counts[key] = { sourceId, count: count.count, known: count.known }
+          }),
+      },
+    })
   }
 
   /**
@@ -227,6 +285,7 @@ export class Keyring {
     if (Object.keys(options.chains).length === 0) throw new KeyringError('Register at least one chain.')
     const stored = await options.storage.load()
     if (stored && stored.version !== 1) throw new KeyringError(`Unknown keyring state version ${String(stored.version)}.`, 'unsupported')
+    checkPqSigning(options.pqSigning) // a bad option is refused here, not at the first signature
     const keyring = new Keyring(options, keepValidPqKeys(stored ? clone(stored) : clone(EMPTY)))
     await keyring.purgeSecrets() // finish deletes a removeSource left behind
     return keyring
@@ -276,10 +335,15 @@ export class Keyring {
 
   // ---- Sources ----
 
-  /** Generate a new seed and its account 0. Returns the phrase once so the app can show the backup screen. */
+  /**
+   * Generate a new seed and its account 0. Returns the phrase once so the app can show the backup
+   * screen. The source is marked {@link SourceMeta.generated}: the signing counts of its
+   * post-quantum keys are known from their start.
+   */
   async createMnemonic(options: { label?: string; words?: 12 | 24 } = {}): Promise<{ source: SourceMeta; account: AccountMeta; mnemonic: string }> {
     const mnemonic = getRandomSeedPhrase(options.words ?? 12)
-    const { source, accounts } = await this.importMnemonic(mnemonic, options.label !== undefined ? { label: options.label } : {})
+    // One save stores the source with its mark: the app gets the phrase or nothing is stored.
+    const { source, accounts } = await this.addMnemonic(mnemonic, options.label !== undefined ? { label: options.label } : {}, true)
     return { source, account: accounts[0]!, mnemonic }
   }
 
@@ -303,6 +367,11 @@ export class Keyring {
       adoptId?: string
     } = {},
   ): Promise<{ source: SourceMeta; accounts: AccountMeta[] }> {
+    return this.addMnemonic(mnemonic, options, false)
+  }
+
+  /** {@link importMnemonic}, and for {@link createMnemonic} with the source marked `generated`. */
+  private async addMnemonic(mnemonic: string, options: NonNullable<Parameters<Keyring['importMnemonic']>[1]>, generated: boolean): Promise<{ source: SourceMeta; accounts: AccountMeta[] }> {
     const phrase = normalizeMnemonic(mnemonic)
     if (!isValidSeedPhrase(phrase)) throw new KeyringError(mnemonicProblem(phrase))
     const passphrase = options.passphrase ?? ''
@@ -317,7 +386,7 @@ export class Keyring {
       zeroize(seed)
     }
     const secret: Secret = passphrase ? { type: 'mnemonic', mnemonic: phrase, passphrase } : { type: 'mnemonic', mnemonic: phrase }
-    const meta = { type: 'mnemonic' as const, label: options.label ?? this.nextLabel('Wallet'), fingerprint, ...(passphrase ? { hasPassphrase: true } : {}) }
+    const meta = { type: 'mnemonic' as const, label: options.label ?? this.nextLabel('Wallet'), fingerprint, ...(passphrase ? { hasPassphrase: true } : {}), ...(generated ? { generated: true as const } : {}) }
     if (options.adoptId !== undefined) {
       this.assertCanAdd(this._state, meta, options.adoptId) // refusals that need no secure-storage read (no prompt) first
       await this.assertAdoptable(options.adoptId, phrase, passphrase)
@@ -371,6 +440,11 @@ export class Keyring {
       state.accounts = state.accounts.filter((a) => a.sourceId !== sourceId)
       state.pendingSecretDeletes = [...new Set([...(state.pendingSecretDeletes ?? []), sourceId])]
       if (!state.accounts.some((a) => a.id === state.activeAccountId)) state.activeAccountId = firstVisible(state)
+      // The signing counts of the source's post-quantum keys go with it: imported again, its keys count as not known.
+      if (state.pqCounts) {
+        for (const key of Object.keys(state.pqCounts)) if (state.pqCounts[key]!.sourceId === sourceId) delete state.pqCounts[key]
+        if (Object.keys(state.pqCounts).length === 0) delete state.pqCounts
+      }
     })
     await this.purgeSecrets()
   }
@@ -680,13 +754,42 @@ export class Keyring {
     } finally {
       zeroize(seed)
     }
+    const keyId = pqSignKeyId(key.version, hex.decode(key.publicKey))
     await this.mutate(async (state) => {
       requireLiveSource(state, source.id)
+      const live = state.sources.find((s) => s.id === source.id)!
       const account = state.accounts.find((a) => a.id === meta.id)
       if (!account) throw new KeyringError(`The account ${meta.id} was removed meanwhile; nothing was stored.`, 'not-found')
+      const earlier = account.pq?.[family]
       account.pq = { ...account.pq, [family]: key }
+      // A key's count is made once and kept: making the key again keeps it. Known from the start
+      // only for a key new to a phrase generated here. An imported phrase may have signed
+      // elsewhere, and a key that was stored before without a count has lost its count.
+      const counts = (state.pqCounts ??= {})
+      if (!Object.prototype.hasOwnProperty.call(counts, keyId)) {
+        const storedBefore = earlier !== undefined && earlier.version === key.version && earlier.publicKey === key.publicKey
+        counts[keyId] = { sourceId: source.id, count: 0, known: live.generated === true && !storedBefore }
+      }
     })
     return clone(key)
+  }
+
+  /**
+   * The signing count of one post-quantum key against its limit, without reading a secret: what
+   * the app shows, and where it learns that a key should be replaced. `known` is false for a key
+   * of an imported phrase (it may have signed in another wallet): warn the user and offer a new
+   * key. `remaining` is what is left before the signers refuse (`refuseAt`, half the limit by default).
+   *
+   * @throws {@link KeyringError} `unsupported` without a provider and for a record of another
+   * version, profile or key type than the provider's; `not-found` for an unknown account and for
+   * a family whose key was never made.
+   */
+  async pqKeyStatus(accountId: string, family: ChainKey): Promise<PqSignStatus & { key: string }> {
+    const provider = requirePqProvider(this._pq)
+    const { meta } = this.pqSeedAccount(accountId, family)
+    const stored = this.pqStoredKey(meta, family, provider)
+    const key = pqSignKeyId(stored.version, hex.decode(stored.publicKey))
+    return { ...(await this._pqCounter.status(key, provider.limit)), key }
   }
 
   /**
@@ -735,18 +838,18 @@ export class Keyring {
     let signer: PqSigner | undefined
     try {
       try {
-        signer = await provider.signer({ secretSeed, family, expectedPublicKey: new Uint8Array(expected) })
+        signer = await provider.signer({ secretSeed, family, expectedPublicKey: new Uint8Array(expected), counter: this._pqCounter })
       } catch (err) {
         // Was it the stored key? Ask the seed: only then is the advice to replace the record right.
         let computed: Uint8Array | undefined
         try {
-          computed = pqPublicKeyBytes(await provider.publicKey(secretSeed))
+          computed = pqPublicKeyBytes(await provider.publicKey(secretSeed), provider.publicKeyBytes)
         } catch { /* the provider's own failure stands */ }
         if (computed && !equalBytes(computed, expected)) throw pqMismatch(meta.id, family)
         throw err
       }
       // The signer's own word for its key, too: one that answers with another key is not handed out.
-      if (!equalBytes(pqPublicKeyBytes(await signer.getPublicKey()), expected)) throw pqMismatch(meta.id, family)
+      if (!equalBytes(pqPublicKeyBytes(await signer.getPublicKey(), provider.publicKeyBytes), expected)) throw pqMismatch(meta.id, family)
     } catch (err) {
       signer?.dispose()
       throw err
@@ -841,12 +944,13 @@ export class Keyring {
     const key = meta.pq?.[family]
     if (!key || meta.index === null) throw new KeyringError(`This account has no post-quantum key for the ${family} family yet: call addPqKey('${meta.id}', '${family}') first.`, 'not-found')
     const facts = pqKeyFacts(provider, family, meta.index)
-    if (key.version !== facts.version || key.keyType !== facts.keyType) {
+    if (key.version !== facts.version || key.keyType !== facts.keyType || key.profile !== facts.profile) {
       throw new KeyringError(
-        `The stored ${family} post-quantum key of this account was made as '${key.version}' under the key type '${key.keyType}'; the provider makes '${facts.version}' under '${facts.keyType}'. That is another key: call addPqKey('${meta.id}', '${family}') to make it.`,
+        `The stored ${family} post-quantum key of this account was made as '${key.version}'${key.profile ? ` (${key.profile})` : ''} under the key type '${key.keyType}'; the provider makes '${facts.version}' (${facts.profile}) under '${facts.keyType}'. That is another key: call addPqKey('${meta.id}', '${family}') to make it.`,
         'unsupported',
       )
     }
+    if (key.publicKey.length !== 2 * provider.publicKeyBytes) throw pqMismatch(meta.id, family)
     return key
   }
 
@@ -857,7 +961,7 @@ export class Keyring {
   private async pqPublicKey(provider: KeyringPqProvider, seed: Uint8Array, key: { account: number; keyType: string }): Promise<Uint8Array> {
     const secretSeed = pqSecretSeed(seed, key.account, key.keyType)
     try {
-      return pqPublicKeyBytes(await provider.publicKey(secretSeed))
+      return pqPublicKeyBytes(await provider.publicKey(secretSeed), provider.publicKeyBytes)
     } finally {
       zeroize(secretSeed)
     }
@@ -1091,14 +1195,60 @@ function keepValidPqKeys(state: KeyringState): KeyringState {
   const accounts: unknown = state.accounts
   const seeds = new Set<unknown>()
   if (Array.isArray(sources)) for (const s of sources as Partial<SourceMeta>[]) if (s !== null && typeof s === 'object' && s.type === 'mnemonic') seeds.add(s.id)
-  if (!Array.isArray(accounts)) return state
-  for (const account of accounts as (AccountMeta | null)[]) {
-    if (account === null || typeof account !== 'object' || !('pq' in account)) continue
-    const keys = validPqKeys(account, seeds.has(account.sourceId))
-    if (keys) account.pq = keys
-    else delete account.pq
+  if (Array.isArray(accounts)) {
+    for (const account of accounts as (AccountMeta | null)[]) {
+      if (account === null || typeof account !== 'object' || !('pq' in account)) continue
+      const keys = validPqKeys(account, seeds.has(account.sourceId))
+      if (keys) account.pq = keys
+      else delete account.pq
+    }
+  }
+  if ('pqCounts' in state) {
+    const raw: unknown = state.pqCounts
+    const counts = validPqCounts(raw) ?? {}
+    // A stored count that is not well-formed is a lost count. It stays, as not known, when its
+    // key is one of a stored account. When its key cannot be named, no key of any phrase counts as
+    // new any more: a key made later may be that one.
+    let unnamed = raw === null || typeof raw !== 'object' || Array.isArray(raw)
+    if (!unnamed) {
+      for (const key of Object.keys(raw as object)) {
+        if (Object.prototype.hasOwnProperty.call(counts, key)) continue
+        const owner = Array.isArray(accounts) ? pqSourceOfKey(state, key) : undefined
+        if (owner === undefined) {
+          unnamed = true
+          continue
+        }
+        const entry: unknown = (raw as Record<string, unknown>)[key]
+        const count: unknown = entry !== null && typeof entry === 'object' ? (entry as Record<string, unknown>).count : undefined
+        counts[key] = { sourceId: owner, count: typeof count === 'number' && Number.isSafeInteger(count) && count >= 0 ? count : 0, known: false }
+      }
+    }
+    if (unnamed && Array.isArray(sources)) for (const s of sources as Partial<SourceMeta>[]) if (s !== null && typeof s === 'object') delete s.generated
+    if (Object.keys(counts).length > 0) state.pqCounts = counts
+    else delete state.pqCounts
   }
   return state
+}
+
+/** @throws {@link KeyringError} `invalid-input` for {@link KeyringOptions.pqSigning} that is not what it says. */
+function checkPqSigning(options: unknown): void {
+  if (options === undefined) return
+  if (options === null || typeof options !== 'object') throw new KeyringError('pqSigning is an object: { refuseAt?, onUnknown? }.')
+  const { refuseAt, onUnknown } = options as Record<string, unknown>
+  if (onUnknown !== undefined && typeof onUnknown !== 'function') throw new KeyringError('pqSigning.onUnknown is a function.')
+  if (refuseAt !== undefined && !(typeof refuseAt === 'number' && refuseAt > 0 && refuseAt <= 1)) {
+    throw new KeyringError(`pqSigning.refuseAt is a share of the limit, more than 0 and at most 1; got ${String(refuseAt)}.`)
+  }
+}
+
+/** The source of the seed account whose stored post-quantum key has the id `key`, if one has it. */
+function pqSourceOfKey(state: KeyringState, key: string): string | undefined {
+  for (const account of state.accounts) {
+    for (const record of Object.values(account.pq ?? {})) {
+      if (record && `${record.version}:${record.publicKey}` === key) return account.sourceId
+    }
+  }
+  return undefined
 }
 
 /** @throws {@link KeyringError} `invalid-input` unless `family` is one of the keyring's chain families. */
