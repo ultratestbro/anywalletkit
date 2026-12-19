@@ -38,9 +38,10 @@ import {
   type CcAsset,
   type CcChain,
 } from "@anywalletkit/swap2-assets";
-import type {CrossChainProvider, IntentStatus, QuoteParams, Quote, UnsignedTx, RecoveryQuote} from "../types.js";
+import type {CrossChainProvider, IntentRef, IntentStatus, QuoteParams, Quote, UnsignedTx, RecoveryQuote} from "../types.js";
 import {ownGasLimit, ownGasLimitMax, validRouteId, validVenueGas} from "../validate.js";
 import {tonRawAddress} from "../util.js";
+import {decodeSolanaWire} from "../solana-wire.js";
 import {PERMIT2_ADDRESS, appendPermit2Signature, isPermit2WitnessOrder, permit2WitnessOrderJson, readPermit2Transfer, readPermit2WitnessOrder, samePermit2WitnessOrder, type Permit2OrderWitness, type Permit2Transfer, type Permit2WitnessOrder} from "../permit2.js";
 import {GPV2_ORDER_FIELDS, assertGpv2Cancellation, assertGpv2Order, assertGpv2Permit, isGpv2Order, type Gpv2OrderExpectation} from "./gpv2.js";
 import {SLIPPAGE_ROUNDING_BPS} from "../validate.js";
@@ -433,6 +434,13 @@ export interface Swap2EngineConfig extends Swap2ProtocolConfig {
    */
   serializedNativeAllowance?: bigint | number | string;
   /**
+   * Claims on Solana (`claimSwap2` with a Solana destination account, CCTP's `receive_message`): the most lamports the
+   * claiming account may lose on top of the network fee — the rent of the accounts the claim creates. Default 3 000 000
+   * (0.003 SOL): a used-nonce account (9 bytes) and the recipient's USDC account (165 bytes) at the highest rent rate
+   * Solana has charged (6 960 lamports per byte with the 128-byte overhead: 953 520 + 2 039 280).
+   */
+  claimNativeAllowance?: bigint | number | string;
+  /**
    * The most nanoTON a TON cell-body deposit may attach as gas: on top of the input for a native source, the whole
    * attached value for a jetton source (default 1 TON; live Omniston swaps attach 0.1–0.4). A build attaching more is
    * refused (scan 2026-10-27 modules, F7).
@@ -743,6 +751,10 @@ export interface SerializedExecutionExpectation {
 }
 
 const DEFAULT_SERIALIZED_NATIVE_ALLOWANCE = 20_000_000n;
+const DEFAULT_CLAIM_NATIVE_ALLOWANCE = 3_000_000n;
+/** SPL Token and Token-2022: a claim never calls them itself (no transfer, approve, setAuthority, burn or closeAccount of its own). */
+const SOLANA_TOKEN_PROGRAMS: ReadonlySet<string> = new Set(["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"]);
+const SOLANA_SYSTEM_PROGRAM = "11111111111111111111111111111111";
 const DEFAULT_TON_GAS_CEILING = 1_000_000_000n;
 const JETTON_TRANSFER_OP = 0x0f8a7ea5;
 
@@ -2672,18 +2684,29 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
       throw new Swap2UnsupportedOperationError(`swap2: provider '${name}' has no claim step`);
     }
     const signerCandidate = account as Partial<Swap2Signer> | undefined;
-    if (!signerCandidate || typeof signerCandidate.sendTransaction !== "function") {
+    if (!signerCandidate || (typeof signerCandidate.sendTransaction !== "function" && typeof signerCandidate.sendSerializedTransaction !== "function")) {
       throw new Swap2ExecutionError("swap2: claimSwap2() requires a signing account on the destination chain");
     }
     const signer = signerCandidate as Swap2Signer;
     let providerEnabled = false;
     try { providerEnabled = provider.enabled(); } catch { /* fail closed below */ }
     if (!providerEnabled) throw new Error(`swap2: provider '${name}' is disabled`);
-    const unsigned = await provider.buildClaim(sourceTxHash == null ? {intentId} : {intentId, sourceTxHash});
+    // A Solana claim names its fee payer inside the message the account signs: the provider builds it for this account.
+    let accountChain: string | undefined;
+    try {
+      const raw = await readAccountChain(signer);
+      if (raw != null) accountChain = swap2ChainId(String(raw));
+    } catch { /* read again, and refused, below */ }
+    let claimer: string | undefined;
+    if (accountChain?.startsWith("solana:") && typeof signer.getAddress === "function") claimer = String(await signer.getAddress());
+    const ref: IntentRef = {intentId, ...(sourceTxHash != null ? {sourceTxHash} : {}), ...(claimer !== undefined ? {claimer} : {})};
+    const unsigned = await provider.buildClaim(ref);
     if (!unsigned) throw new Swap2StatusError("swap2: the claim is not ready yet (attestation pending) — poll the status and retry");
+    if (typeof unsigned.chain === "string" && unsigned.chain.startsWith("solana:")) return this.claimOnSolana(id, name, provider, ref, unsigned, signer, accountChain);
     if (!unsigned.chain || !unsigned.chain.startsWith("eip155:")) {
-      throw new Swap2UnsupportedOperationError(`swap2: claim execution is only implemented for EVM destinations (got '${unsigned.chain || "?"}')`);
+      throw new Swap2UnsupportedOperationError(`swap2: claim execution is only implemented for EVM and Solana destinations (got '${unsigned.chain || "?"}')`);
     }
+    if (typeof signer.sendTransaction !== "function") throw new Swap2ExecutionError("swap2: claimSwap2() requires a signing account on the destination chain");
     if (!unsigned.to || !unsigned.data || !/^0x(?:[0-9a-fA-F]{2})+$/.test(unsigned.data)) {
       throw new Error("swap2: provider returned a malformed claim transaction");
     }
@@ -2709,6 +2732,8 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
     if (claimCall.transfer || claimCall.approval) {
       throw new Swap2ValidationError(`swap2: claim calldata (${claimCall.method}) moves tokens or grants an allowance — refused`);
     }
+    // The provider's own check of the claim against the swap (CCTP: the attested message is this burn), when it has one.
+    await this.verifyClaimOf(name, provider, ref, unsigned);
     const actual = await readAccountChain(signer);
     if (actual == null) throw new Error(`swap2: destination account chain identity is unavailable for ${unsigned.chain}`);
     const actualText = typeof actual === "string" ? actual : String(actual);
@@ -2745,6 +2770,76 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
     // The id to keep polling names the claim (and that it succeeded), so the status can complete without a
     // destination RPC (round 3, M27).
     return {hash: sent.hash, chain: unsigned.chain, id: encodeId(name, intentId, sourceTxHash, sent.hash, confirmed)};
+  }
+
+  /** `provider.verifyClaim` when the provider has one (required on Solana): a reason refuses the claim, a throw too. */
+  private async verifyClaimOf(name: string, provider: CrossChainProvider, ref: IntentRef, unsigned: UnsignedTx): Promise<void> {
+    if (typeof provider.verifyClaim !== "function") return;
+    let reason: string | null;
+    try { reason = await provider.verifyClaim(ref, Object.freeze({...unsigned})); } catch (e) { reason = e instanceof Error ? e.message : String(e); }
+    if (reason !== null) throw new Swap2ValidationError(`swap2: the claim fails '${name}'s own check — ${String(reason).slice(0, 300)}`, {reason: "policy_refused"});
+  }
+
+  /**
+   * A claim on Solana: a serialized transaction the claiming account alone signs and pays (`ref.claimer`), every
+   * instruction calling a program the provider declares for the chain (`claimTargets`), none of them calling the SPL
+   * token programs or the System program itself; the provider's own check (`verifyClaim`, required here) passes; the account is bound
+   * to the same Solana cluster. The account's `sendSerializedTransaction` then proves it by simulation before signing,
+   * held to `claimNativeAllowance` lamports of rent on top of the fee and to no token leaving the account.
+   */
+  private async claimOnSolana(id: string, name: string, provider: CrossChainProvider, ref: IntentRef, unsigned: UnsignedTx, signer: Swap2Signer, accountChain: string | undefined): Promise<{hash: string; chain: string; id: string}> {
+    if (typeof provider.verifyClaim !== "function") {
+      throw new Swap2UnsupportedOperationError(`swap2: provider '${name}' has no verifyClaim — a Solana claim is only signed after the provider's own check`);
+    }
+    if (typeof provider.claimTargets !== "function") {
+      throw new Swap2UnsupportedOperationError(`swap2: provider '${name}' declares no claimTargets — a claim may only call programs the provider names for its chain`);
+    }
+    if (typeof signer.sendSerializedTransaction !== "function") {
+      throw new Swap2UnsupportedOperationError(`swap2: a claim on ${unsigned.chain} needs a Solana account with sendSerializedTransaction`);
+    }
+    if (accountChain !== unsigned.chain) throw new Error(`swap2: claim is on ${unsigned.chain}, but the account is bound to ${accountChain ?? "an unknown chain"}`);
+    if (typeof unsigned.serializedTx !== "string" || !unsigned.serializedTx) throw new Swap2ValidationError("swap2: a Solana claim must be a serialized transaction");
+    if (unsigned.data !== undefined || unsigned.bodyBoc !== undefined || unsigned.stateInitBoc !== undefined || unsigned.typedData !== undefined || unsigned.memo !== undefined ||
+      unsigned.approvalAddress !== undefined || unsigned.permit2Transfer !== undefined || unsigned.permit !== undefined || unsigned.chainId !== undefined) {
+      throw new Swap2ValidationError("swap2: a Solana claim must be a serialized transaction and nothing else");
+    }
+    if (unsigned.value !== undefined && unsigned.value !== "0") throw new Swap2ValidationError("swap2: a claim must not carry native value");
+    const claimer = ref.claimer;
+    if (!claimer || (await signer.getAddress()) !== claimer) throw new Swap2ValidationError("swap2: the claim was built for another account");
+    let wire;
+    try { wire = decodeSolanaWire(unsigned.serializedTx); } catch (e) { throw new Swap2ValidationError(`swap2: the Solana claim does not decode — ${e instanceof Error ? e.message : String(e)}`); }
+    if (wire.requiredSignatures !== 1 || wire.staticKeys[0] !== claimer) throw new Swap2ValidationError("swap2: a Solana claim must be signed and paid by the claiming account alone");
+    if (wire.signatures.some((sig) => sig.some((b) => b !== 0))) throw new Swap2ValidationError("swap2: the Solana claim arrives signed already");
+    const targets = new Set(provider.claimTargets(unsigned.chain));
+    for (const [i, ix] of wire.instructions.entries()) {
+      if (!targets.has(ix.program)) throw new Swap2ValidationError(`swap2: claim instruction ${i} calls ${ix.program}, which is not a program '${name}' declares for ${unsigned.chain} — refused`);
+      if (SOLANA_TOKEN_PROGRAMS.has(ix.program)) {
+        throw new Swap2ValidationError(`swap2: claim instruction ${i} calls the token program itself (a transfer, approve, setAuthority or closeAccount moves tokens or hands an account away) — refused`);
+      }
+      if (ix.program === SOLANA_SYSTEM_PROGRAM) throw new Swap2ValidationError(`swap2: claim instruction ${i} is a System instruction (a claim moves no SOL by itself) — refused`);
+    }
+    await this.verifyClaimOf(name, provider, ref, unsigned);
+    const allowanceRaw = (this._config as Swap2EngineConfig).claimNativeAllowance;
+    let allowance: bigint;
+    try { allowance = allowanceRaw === undefined ? DEFAULT_CLAIM_NATIVE_ALLOWANCE : BigInt(allowanceRaw); } catch { throw new Swap2ConfigurationError("swap2: claimNativeAllowance must be an integer"); }
+    if (allowance < 0n) throw new Swap2ConfigurationError("swap2: claimNativeAllowance must be non-negative");
+    this.emitPhase("signing");
+    const sent = await signer.sendSerializedTransaction!(unsigned.serializedTx, {maxValueOut: allowance.toString()});
+    if (!sent.hash) throw new Swap2ExecutionError("swap2: account did not return a claim transaction hash");
+    this.emitPhase("broadcast", {hash: sent.hash});
+    let confirmed = false;
+    if (typeof signer.waitForTransaction === "function") {
+      try {
+        await signer.waitForTransaction(sent.hash);
+        confirmed = true;
+      } catch (e) {
+        const err = e as {name?: unknown; message?: unknown; code?: unknown} | null;
+        const timedOut = /timeout|timed out/i.test(String(err?.name ?? "")) || /timed out|timeout/i.test(String(err?.message ?? ""));
+        const reverted = err?.code === "reverted" || (!timedOut && /\b(?:reverted|failed)\b/i.test(String(err?.message ?? "")));
+        if (reverted) throw new Swap2ExecutionError(`swap2: the claim transaction ${sent.hash} on ${unsigned.chain} failed — poll the status of '${id}' and claim again if it is still action-required`, {cause: e});
+      }
+    }
+    return {hash: sent.hash, chain: unsigned.chain, id: encodeId(name, ref.intentId, ref.sourceTxHash ?? undefined, sent.hash, confirmed)};
   }
 
   /**
