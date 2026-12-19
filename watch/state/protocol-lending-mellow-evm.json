@@ -15,7 +15,7 @@
     "beacon": null,
     "implCodeHash": "042418c530d19a2c"
    },
-   "seenAt": "2026-12-18T12:41:33.723Z",
+   "seenAt": "2026-12-19T12:00:44.124Z",
    "changedAt": "2026-10-14T15:10:30.832Z"
   },
   "vault-lido-earn-eth": {
@@ -32,10 +32,8 @@
     "beacon": null,
     "implCodeHash": "042418c530d19a2c"
    },
-   "seenAt": "2026-12-17T12:59:10.979Z",
-   "changedAt": "2026-10-14T15:10:30.850Z",
-   "error": "implementation code: HTTP 429",
-   "errorAt": "2026-12-18T12:41:33.573Z"
+   "seenAt": "2026-12-19T12:00:44.036Z",
+   "changedAt": "2026-10-14T15:10:30.850Z"
   },
   "vault-lido-conservative-earn-usd": {
    "type": "evm-proxy",
@@ -51,10 +49,8 @@
     "beacon": null,
     "implCodeHash": "042418c530d19a2c"
    },
-   "seenAt": "2026-12-17T12:59:11.102Z",
-   "changedAt": "2026-10-14T15:10:30.853Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-18T12:41:33.528Z"
+   "seenAt": "2026-12-19T12:00:44.120Z",
+   "changedAt": "2026-10-14T15:10:30.853Z"
   },
   "vault-lido-earn-usd": {
    "type": "evm-proxy",
@@ -70,10 +66,8 @@
     "beacon": null,
     "implCodeHash": "042418c530d19a2c"
    },
-   "seenAt": "2026-12-17T12:59:10.978Z",
-   "changedAt": "2026-10-14T15:10:30.853Z",
-   "error": "implementation code: HTTP 429",
-   "errorAt": "2026-12-18T12:41:33.572Z"
+   "seenAt": "2026-12-19T12:00:44.034Z",
+   "changedAt": "2026-10-14T15:10:30.853Z"
   },
   "vault-lido-strategy": {
    "type": "evm-proxy",
@@ -89,10 +83,8 @@
     "beacon": null,
     "implCodeHash": "042418c530d19a2c"
    },
-   "seenAt": "2026-12-17T12:59:10.980Z",
-   "changedAt": "2026-10-14T15:10:30.854Z",
-   "error": "implementation code: HTTP 429",
-   "errorAt": "2026-12-18T12:41:33.573Z"
+   "seenAt": "2026-12-19T12:00:44.037Z",
+   "changedAt": "2026-10-14T15:10:30.854Z"
   },
   "registry-vaults": {
    "type": "http-json",
@@ -190,7 +182,7 @@
      "0xf785a3637Fb8DC057a2a23c925e83859Ef212c8d"
     ]
    },
-   "seenAt": "2026-12-18T12:41:34.129Z",
+   "seenAt": "2026-12-19T12:00:44.182Z",
    "changedAt": "2026-12-08T18:19:19.842Z"
   },
   "docs": {
@@ -203,7 +195,7 @@
     "hash": "bbb595e50a6c75a7",
     "chars": 1080
    },
-   "seenAt": "2026-12-18T12:41:33.731Z",
+   "seenAt": "2026-12-19T12:00:44.109Z",
    "changedAt": "2026-10-14T15:10:31.059Z"
   },
   "flexible-vaults": {
@@ -218,7 +210,7 @@
     "url": "https://github.com/mellow-finance/flexible-vaults/commit/eae6025608db1ee220c0a1d70bcc36d095205520",
     "note": "default branch: Merge pull request #149 from mellow-finance/feat/proeth"
    },
-   "seenAt": "2026-12-18T12:41:34.139Z",
+   "seenAt": "2026-12-19T12:00:44.564Z",
    "changedAt": "2026-12-03T07:10:35.379Z"
   }
  }
