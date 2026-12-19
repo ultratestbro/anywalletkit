@@ -198,6 +198,32 @@ describe("router dispatch snapshot", () => {
     expect(calls).toEqual(["claim"]);
   });
 
+  it("keeps verifyClaim (CCTP ↔ Solana): dropped, every routed Solana claim was refused and EVM claims went unchecked", async () => {
+    const seen: string[] = [];
+    // A legacy transaction: one signer (the claimer), one compute-budget instruction.
+    const b58 = (s: string) => { const A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"; let n = 0n; for (const c of s) n = n * 58n + BigInt(A.indexOf(c)); const o = new Uint8Array(32); for (let i = 31; i >= 0; i--) { o[i] = Number(n & 0xffn); n >>= 8n; } return o; };
+    const PAYER = "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk";
+    const CB = "ComputeBudget111111111111111111111111111111";
+    const wire = Buffer.from([1, ...new Array(64).fill(0), 1, 0, 1, 2, ...b58(PAYER), ...b58(CB), ...new Array(32).fill(7), 1, 1, 0, 5, 2, 0x40, 0x0d, 0x03, 0]).toString("base64");
+    const p: CrossChainProvider = {
+      name: "cctp", enabled: () => true, supportsRoute: () => true, getQuote: async () => null,
+      buildDeposit: async () => ({chain: "", to: "0x", value: "0"}), trackIntent: async () => ({state: "action-required" as const}),
+      buildClaim: async (ref) => { seen.push(`claim:${ref.claimer}`); return {chain: "solana:mainnet", to: CB, value: "0", serializedTx: wire}; },
+      claimTargets: () => [CB],
+      verifyClaim: (ref) => { seen.push(`verify:${ref.claimer}`); return null; },
+    };
+    const r = new CrossChainRouter([p]);
+    expect(typeof r.getProvider("cctp")!.verifyClaim).toBe("function");
+    const swap2 = new RouterSwap2Protocol(undefined, {fromChain: "eip155:8453", providers: [p], skipAccountChainCheck: true});
+    const sent: string[] = [];
+    const account = {chain: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", getAddress: async () => PAYER, sendTransaction: async () => { throw new Error("never"); },
+      sendSerializedTransaction: async (tx: string) => { sent.push(tx); return {hash: "S".repeat(87)}; }};
+    const out = await swap2.claimSwap2("awk1.cctp.cctp%3A6%3A5%3A1000%3AX%3A1.0xabc", account);
+    expect(out.chain).toBe("solana:mainnet");
+    expect(seen).toEqual([`claim:${PAYER}`, `verify:${PAYER}`]);
+    expect(sent).toEqual([wire]);
+  });
+
   it("keeps ownGasEstimate (review 2026-11-15): dropped, the engine would broadcast the venue's quoted gas limit", () => {
     const r = new CrossChainRouter([provider("own", {ownGasEstimate: true}), provider("quoted")]);
     expect(r.getProvider("own")!.ownGasEstimate).toBe(true);
