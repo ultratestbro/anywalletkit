@@ -1,6 +1,6 @@
 {
   "$schema": "./modules.schema.json",
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-19",
   "count": 42,
   "modules": [
     {
@@ -405,7 +405,8 @@
       "name": "@anywalletkit/protocol-swap2-cctp",
       "type": "swap2",
       "chains": [
-        "eip155:*"
+        "eip155:*",
+        "solana:mainnet"
       ],
       "tier": "core",
       "maintainers": [
@@ -414,7 +415,7 @@
       "conformance": "0.x",
       "repo": "https://github.com/ultratestbro/anywalletkit",
       "path": "packages/protocol-swap2-cctp",
-      "description": "Circle CCTP V2: native USDC burn-and-mint between EVM chains (Fast / Standard), two-phase with the user's receiveMessage claim.",
+      "description": "Circle CCTP V2: native USDC burn-and-mint between EVM chains and Solana (Fast / Standard), two-phase with the user's own claim (receiveMessage / receive_message).",
       "addedAt": "2026-10-10"
     },
     {

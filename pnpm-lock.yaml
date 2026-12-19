@@ -1602,6 +1602,15 @@ importers:
       '@anywalletkit/swap2-assets':
         specifier: workspace:*
         version: link:../swap2-assets
+      '@noble/curves':
+        specifier: ^2.4.0
+        version: 2.4.0
+      '@noble/hashes':
+        specifier: ^2.4.0
+        version: 2.4.0
+      '@solana/kit':
+        specifier: ^8.4.0
+        version: 8.6.0(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.9.3)
       viem:
         specifier: ^2.57.2
         version: 2.57.16(typescript@5.9.3)(zod@4.6.7)
@@ -1612,6 +1621,9 @@ importers:
       '@anywalletkit/core':
         specifier: workspace:*
         version: link:../core
+      '@anywalletkit/wallet-solana':
+        specifier: workspace:*
+        version: link:../wallet-solana
       '@types/node':
         specifier: ^22
         version: 22.20.5

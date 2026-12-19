@@ -1,7 +1,7 @@
 {
   "name": "@anywalletkit/protocol-swap2-cctp",
   "version": "0.6.7",
-  "description": "Circle CCTP V2 for the swap2 engine: native USDC between EVM chains by burn-and-mint (Fast Transfer or Standard), attestation via Circle's Iris API, two-phase delivery with the user's own receiveMessage claim. Bound to Circle's documented contracts and native USDC per domain.",
+  "description": "Circle CCTP V2 for the swap2 engine: native USDC between EVM chains and Solana by burn-and-mint (Fast Transfer or Standard), attestation via Circle's Iris API, two-phase delivery with the user's own claim. Bound to Circle's documented contracts and programs and the native USDC per domain.",
   "license": "Apache-2.0",
   "homepage": "https://docs.anywallet.tech",
   "bugs": { "url": "https://github.com/ultratestbro/anywalletkit/issues" },
@@ -17,6 +17,7 @@
     "./config": { "types": "./dist/config.d.ts", "import": "./dist/config.js", "require": "./dist/config.cjs" },
     "./provider": { "types": "./dist/provider.d.ts", "import": "./dist/provider.js", "require": "./dist/provider.cjs" },
     "./protocol": { "types": "./dist/protocol.d.ts", "import": "./dist/protocol.js", "require": "./dist/protocol.cjs" },
+    "./solana": { "types": "./dist/solana.d.ts", "import": "./dist/solana.js", "require": "./dist/solana.cjs" },
     "./package.json": "./package.json"
   },
   "files": ["dist", "README.md", "module.json"],
@@ -30,6 +31,9 @@
   "dependencies": {
     "@anywalletkit/protocol-swap2-core": "workspace:*",
     "@anywalletkit/swap2-assets": "workspace:*",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "@solana/kit": "^8.4.0",
     "viem": "^2.57.2"
   },
   "peerDependencies": { "@anywalletkit/core": "workspace:*" },
@@ -37,8 +41,9 @@
     "@types/node": "^22",
     "vitest": "^5.1.0",
     "@anywalletkit/conformance": "workspace:*",
-    "@anywalletkit/core": "workspace:*"
+    "@anywalletkit/core": "workspace:*",
+    "@anywalletkit/wallet-solana": "workspace:*"
   },
-  "keywords": ["swap2", "bridge", "cctp", "circle", "usdc", "burn-and-mint", "anywalletkit"],
+  "keywords": ["swap2", "bridge", "cctp", "circle", "usdc", "burn-and-mint", "solana", "anywalletkit"],
   "publishConfig": { "access": "public", "provenance": true }
 }

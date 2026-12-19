@@ -1,12 +1,12 @@
 {
   "name": "@anywalletkit/protocol-swap2-cctp",
   "type": "swap2",
-  "chains": ["eip155:*"],
+  "chains": ["eip155:*", "solana:mainnet"],
   "tier": "core",
   "maintainers": ["@ultratestbro"],
   "conformance": "0.x",
   "repo": "https://github.com/ultratestbro/anywalletkit",
   "path": "packages/protocol-swap2-cctp",
-  "description": "Circle CCTP V2: native USDC burn-and-mint between EVM chains (Fast / Standard), two-phase with the user's receiveMessage claim.",
+  "description": "Circle CCTP V2: native USDC burn-and-mint between EVM chains and Solana (Fast / Standard), two-phase with the user's own claim (receiveMessage / receive_message).",
   "addedAt": "2026-10-10"
 }

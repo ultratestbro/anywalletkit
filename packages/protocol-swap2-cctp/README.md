@@ -3,9 +3,10 @@
 [![npm](https://img.shields.io/npm/v/@anywalletkit/protocol-swap2-cctp?label=npm)](https://www.npmjs.com/package/@anywalletkit/protocol-swap2-cctp)
 
 [Circle CCTP V2](https://developers.circle.com/cctp) as a swap2 provider:
-native USDC between EVM chains by **burn-and-mint** — no spread, no
-aggregator fee; Fast Transfer costs the fee Circle publishes per pair (around
-1 bps), Standard is free and waits for source finality.
+native USDC between EVM chains and Solana by **burn-and-mint** — no spread, no
+aggregator fee, no liquidity limit; Fast Transfer costs the fee Circle
+publishes per pair (around 1 bps), Standard is free and waits for source
+finality. Solana routes need a Solana RPC (see [Solana](#solana)).
 
 ## Install
 
@@ -104,12 +105,92 @@ EVM routes.
   MessageTransmitterV2; the attested message must belong to the route's
   domains. An expired Fast message (`expirationBlock` passed) is sent to
   `POST /v2/reattest/{nonce}` and reported not-ready until Circle re-signs.
-- **Domains**: 17 EVM chains (Ethereum, Avalanche, OP, Arbitrum, Base,
-  Polygon, Unichain, Linea, Sonic, World Chain, Monad, Sei, HyperEVM, Ink,
-  Plume, Plasma, X Layer), the same TokenMessengerV2 / MessageTransmitterV2 on
-  all of them, and each domain's **native** USDC. Chains whose catalog USDC
-  is not Circle's (BSC, Gnosis USDC.e) are refused. Solana (domain 5) is not
-  executed here yet: the engine runs calldata on EVM only.
+- **Domains** (`config.ts`): 19 EVM chains — Ethereum (0), Avalanche (1), OP
+  Mainnet (2), Arbitrum (3), Base (6), Polygon PoS (7), Unichain (10), Linea
+  (11), Sonic (13), World Chain (14), Monad (15), Sei (16), HyperEVM (19), Ink
+  (21), Plume (22), Arc (26), Morph (30), Plasma (33), X Layer (37) — with the
+  same TokenMessengerV2 / MessageTransmitterV2 on all of them and each
+  domain's **native** USDC; and **Solana (5)**: MessageTransmitterV2
+  `CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC`, TokenMessengerMinterV2
+  `CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe`, USDC
+  `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`. Chains whose catalog USDC
+  is not Circle's (BSC, Gnosis USDC.e) are refused.
+
+## Solana
+
+Pass a Solana RPC and the provider offers USDC between Solana (`solana:mainnet`) and every EVM domain, both ways,
+Fast and Standard as two routes like between EVM chains:
+
+```ts
+const cctp = cctpProvider({rpcUrls: {"eip155:8453": baseRpc, "solana:mainnet": solanaRpc}});
+```
+
+Without `rpcUrls["solana:mainnet"]` no Solana route is offered: every Solana leg reads the chain (the burn's blockhash,
+the recipient check, CCTP's state, the claim's simulation, the used-nonce status). The Solana transactions are built
+here from Circle's program source and IDL (`solana.ts`, no Anchor client); a fresh `@anywalletkit/protocol-swap2-cctp/solana`
+entry exports the encoders, the PDAs and the device checks.
+
+**EVM → Solana.** The burn is the usual `depositForBurn` on the source chain, to domain 5, with `mintRecipient` = the
+recipient's **USDC associated token account** (Circle: a Solana `mintRecipient` is a USDC token account that must exist
+when `receiveMessage` runs), derived here from the wallet address the user gives. The recipient must be a wallet: an
+address that is a token account, a program or another program's account is refused (`recipient_mismatch`).
+`destinationCaller` stays zero, so any Solana wallet can pay the claim — the recipient's own, or another one when the
+recipient was pasted as an address; the USDC goes to the recipient's account whoever claims. Once Circle attested, the
+status is `action-required` with `claim.chain: "solana:mainnet"`, and `claimSwap2(id, solanaAccount)` sends:
+
+- compute budget (300 000 units, priority `solanaComputeUnitPrice`, default 100 000 µlamports per unit);
+- `CreateIdempotent` of the recipient's USDC ATA, paid by the claiming account;
+- `receive_message` on MessageTransmitterV2 into TokenMessengerMinterV2, with the attested message and attestation.
+
+It is a version 0 transaction compressed with a **frozen** lookup table (`42DPcYD22qXSQCe3a9Sq61oop5HzgEtUgdeDRsPzjKB5`,
+no authority: its entries can never change; pinned in full in `solana.ts`), because the message and attestation alone
+take over 500 bytes and the legacy form is over Solana's 1 232-byte limit. Before it is returned the provider simulates it:
+the recipient's USDC account must be credited with the amount less Circle's fee. The claiming account pays at most the
+rent of the used-nonce account (9 bytes) and, when the recipient has none yet, of the USDC account (165 bytes) —
+0.000353 + 0.000754 SOL on mainnet on 2026-12-19, at most 0.003 SOL at the highest rate Solana has charged — plus the
+network fee. `claimSwap2` hands the account `maxValueOut = claimNativeAllowance` (engine config, default 3 000 000
+lamports), and the account's simulation refuses anything more or any token leaving it. "Completed" is the used-nonce
+PDA existing. An expired Fast message (`expirationBlock`, a Solana slot here) goes to `POST /v2/reattest/{nonce}`.
+
+**Solana → EVM.** The burn is `deposit_for_burn` on TokenMessengerMinterV2, built by the provider for the execution
+quote (`QuoteParams.sender` is the burner, fee payer and event-rent payer), from the sender's USDC ATA, to the EVM
+recipient (left-padded) on the destination domain, no destination caller. CCTP V2 writes the message into a fresh
+**event account** that must sign the burn: the provider generates the key, signs, and drops it; the account then adds
+its own signature (`sendSerializedTransaction`, wallet-solana's `sendSerialized` keeps signatures already present).
+The quote's transaction carries a recent blockhash, so its quote lives at most 45 s. The engine hands the account
+`source = {USDC mint, the input}` and its default SOL ceiling (`serializedNativeAllowance`, 0.02 SOL): the event
+account's rent — 428 bytes, 0.0014317 SOL on 2026-12-19, at most 0.0039 SOL — fits in it. That rent is refundable:
+`reclaim_event_account` returns it to the sender once the burn is **5 days** old (Circle's window). It is not a step of
+the swap; `reclaimEventAccount({payee, eventAccount, attestation, destinationMessage})` in `/solana` builds the
+instruction, and the quote's `providerData.eventAccount` names the account. Status is read from
+`GET /v2/messages/5?transactionHash=<signature>`; the claim is the usual `receiveMessage` on the EVM destination.
+
+**Checks.** Every claim of a Solana route is held to its burn: the intent id of these routes names the recipient and
+the amount (`cctp:<src>:<dst>:<threshold>:<recipient>:<amount>`; EVM ↔ EVM ids keep their four parts), and
+`cctpVerifyClaim` (the provider's `verifyClaim`, and `cctpPins.verifyClaim` for a remote stub) decodes the claim: the
+message's domains, the two TokenMessengers, no destination caller, the route's finality, the source USDC, the
+recipient (its USDC ATA on Solana), the amount, no hook data; on Solana also exactly the four instructions above, with
+the accounts this package derives (the fee recipient's account is pinned by the program itself), paid by the claiming
+account alone. The engine checks on its own that every instruction calls a program `claimTargets("solana:mainnet")`
+names (MessageTransmitterV2, TokenMessengerMinterV2, Associated Token, System, Compute Budget), none is an SPL token
+move or a System instruction, the claiming account alone signs and pays, and the account is on Solana mainnet.
+`cctpVerifyQuote` decodes a remote quote's Solana burn the same way (the sender's accounts and signature slot, the event
+account's valid signature, amount, domain, recipient, `maxFee`, finality).
+
+**Large amounts.** Fast is quoted only while Circle's Fast allowance (`GET /v2/fastBurn/USDC/allowance`, whole USDC,
+54.7 M on 2026-12-19) covers the amount; above it a picked `fast` route is refused (`insufficient_liquidity`) and
+`auto` takes Standard. A burn from Solana is capped by CCTP's per-message limit on Solana (`burn_limit_per_message`,
+10 000 000 USDC on 2026-12-19, read before each quote: above it `amount_too_large`); the program's on-chain minimum fee
+(0 on 2026-12-19) raises `maxFee` when it is above Circle's published one.
+
+| Route | Fast (fee, ETA) | Standard (fee, ETA) |
+| --- | --- | --- |
+| Base / Ethereum / L2 → Solana | Circle's published fee (Base → Solana 1.3 bps), ~45 s (Ethereum ~3 min) | free, the source's finality (15–19 min from Ethereum and its L2s) |
+| Solana → EVM | 1 bps (Solana → Base, Ethereum), ~41 s: attestation in ~0.5 s + the claim | free, ~57 s: 32 blocks (~17 s) + the claim |
+
+Sources: Circle's fee API (`/v2/burn/USDC/fees/{src}/{dst}`, 2026-12-19) and developers.circle.com/cctp/required-block-confirmations
+(Solana as a source: Fast "2-3 blocks, ~0.4-0.6 seconds", Standard "32 blocks, ~17 seconds"). The ETA adds 40 s for
+the user's claim. From Solana, Standard is nearly as fast as Fast and free, so the route list shows both.
 
 ## Gas estimate
 
@@ -126,11 +207,24 @@ re-attestation) and the conformance suite; the engine's `claimSwap2` has its
 own tests in `protocol-swap2-core`. `pnpm verify:live` quotes USDC Base →
 Arbitrum $10 in both modes against the live API and preflights on Base.
 
+Solana: `solana-codec` (the IDL's discriminators recomputed, the PDAs read on mainnet, and our encoders against a real
+mainnet `deposit_for_burn` and `receive_message`: same data, same accounts), `solana-routes` (both directions over fake
+Circle / EVM / Solana RPCs: quotes, refusals, both lifecycles, re-attestation, `cctpVerifyQuote` / `cctpVerifyClaim`
+against tampered burns and claims, the engine's `claimSwap2`), `solana-wallet` (the burn and the claim through a real
+wallet-solana account: the event signature kept, the SOL and USDC bounds), `solana-remote` (a claim through a backend:
+the claimer on the wire, a server claim paying someone else refused on the device). Read-only against mainnet, opt-in:
+`CCTP_LIVE=1 pnpm vitest run tests/solana-live.test.ts` (public RPC, or `SOLANA_RPC_URL`) — the programs, the state
+PDAs and token pairs, the frozen lookup table, a provider-built `deposit_for_burn` simulated from a large USDC holder,
+and a claim of a received message reaching the used-nonce account.
+
 ## Status
 
 2026-10-10: built, tests green, live quote + preflight verified. No funded
 transfer yet (plan: $10 USDC Base → Arbitrum, Fast and Standard, with the
 claim from the phone).
+
+2026-12-19: Solana both ways — tests green, the burn simulated on mainnet, the claim's accounts and data checked
+against mainnet transactions. No funded Solana transfer yet.
 
 ## Activity
 
@@ -147,7 +241,8 @@ Assets come from the owner's net transfers (the burn leaves the wallet; the
 mint lands on the `mintRecipient` even when a relayer paid the claim).
 Subtitle `CCTP · <chain>`, counterparty = the contract called. The other leg's
 hash is only known through the kit's intent journal / Circle's attestation API,
-so `related` stays empty. Fixtures in `fixtures/activity/` are public Ethereum
+so `related` stays empty. The Solana side of a transfer (`deposit_for_burn`, `receive_message`) is not described yet.
+Fixtures in `fixtures/activity/` are public Ethereum
 transactions (two burns, two claims) plus negatives (a LI.FI bridge, a THORChain
 deposit); the conformance suite runs them through `describeActivity`.
 
