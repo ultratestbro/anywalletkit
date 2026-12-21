@@ -1,8 +1,12 @@
 /**
  * Post-quantum keys from the BIP-39 seed the wallet already has (RFC 0001, section 5.3).
  *
- * The derivation is ERC-8499, "Hash-Based Key Derivation from BIP-39" (status Draft): HMAC-SHA512
- * only, no BIP-32, no path and no purpose number. A key is named by an account and a key type:
+ * The derivation is ERC-8499, "Hash-Based Key Derivation from BIP-39" (status Draft), as of its text
+ * of 2026-11-27 (ethereum/ERCs e4f5340; the same up to the revision of 2026-12-11): HMAC-SHA512
+ * only, no BIP-32, no path and no purpose number. The ERC has since moved to the SLIP-0028 path
+ * (2026-12-18) and recovers `HBKD/v1` keys under their original label; this package's draft testnet
+ * keys stay on `HBKD/v1` until the release that takes a final derivation (RFC 0001, 5.3). A key is
+ * named by an account and a key type:
  *
  *   R    = HKDF-Extract(salt = "HBKD/v1", IKM = bip39Seed)                         64 bytes
  *   seed = HKDF-Expand(R, 0x01 ‖ be32(account) ‖ be16(L) ‖ len8(t) ‖ t, L)         SHA-512

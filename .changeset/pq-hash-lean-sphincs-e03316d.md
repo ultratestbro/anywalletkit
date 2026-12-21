@@ -9,6 +9,7 @@ leanSPHINCS rebased on `ethereum/lean-sphincs` at `e03316d`, the parameter set t
 - **What the signers sign**: a 32-byte hash followed by four zero bytes (`leanSphincsHashMessage`), as EIP-8141's verifier checks `leansphincs_verify(pk, hash ‖ 00000000, sig)`. `leanSphincsVerifyHash` verifies such a signature.
 - **Counting**: `LeanSphincsSigner.fromSeed(seed, family, { counter, profile?, account?, expectedPublicKey? })` and `fromSecretSeed(secret, family, { counter, … })` take a `PqSignCounter` of `@anywalletkit/core` and cannot be made without one; every request is counted and stored before it is signed. `externalLeanSphincsSigner` takes `counter`, `profile` and `requestsPerSignature`.
 - **Key types** name the set and the profile: `anywallet.tech/lean-sphincs/e03316d-testnet/<std|auto>/<family>`; `derivePqSecretSeed` and `pqKeyType` take the profile.
+- **Derivation** unchanged: `HBKD/v1`, ERC-8499 as of its text of 2026-11-27. The ERC has since moved to the SLIP-0028 path; these draft testnet keys stay on `HBKD/v1` until a final derivation exists (README, "What is pinned").
 - **Commitments**: the leaf (format v2) binds `keccak256(publicKey)`, the key's identity under EIP-8141, and refuses a version this package does not know or a key of the wrong size.
 - `hegota-devnet-0` (`eip155:705632405`) is a listed testnet (`PQ_TESTNET_CHAINS`).
 - `leanSphincsKeyringProvider({ profile? })` has `profile`, `limit` and `publicKeyBytes`, and its `signer()` takes the keyring's `counter`.
