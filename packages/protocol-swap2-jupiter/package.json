@@ -64,7 +64,7 @@
   "dependencies": {
     "@anywalletkit/protocol-swap2-core": "workspace:*",
     "@anywalletkit/swap2-assets": "workspace:*",
-    "@scure/base": "^2.4.0",
+    "@scure/base": "^2.5.1",
     "@solana/kit": "^8.4.0"
   },
   "peerDependencies": {
@@ -72,7 +72,7 @@
   },
   "devDependencies": {
     "@types/node": "^22",
-    "vitest": "^5.1.0",
+    "vitest": "^5.1.2",
     "@anywalletkit/conformance": "workspace:*",
     "@anywalletkit/protocol-swap2-router": "workspace:*",
     "@anywalletkit/core": "workspace:*",
