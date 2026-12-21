@@ -40,10 +40,10 @@
   ],
   "dependencies": {
     "@anywalletkit/core": "workspace:*",
-    "@noble/curves": "^2.4.0",
-    "@noble/hashes": "^2.4.0",
-    "@scure/base": "^2.4.0",
-    "@scure/bip32": "^2.4.0"
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@scure/base": "^2.5.1",
+    "@scure/bip32": "^2.5.0"
   },
   "devDependencies": {
     "@anywalletkit/conformance": "workspace:*",
@@ -55,9 +55,9 @@
     "@anywalletkit/wallet-ton": "workspace:*",
     "@anywalletkit/wallet-tron": "workspace:*",
     "@anywalletkit/wallet-zcash": "workspace:*",
-    "viem": "^2.57.16",
+    "viem": "^2.58.13",
     "@ton/crypto": "^3.3.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "publishConfig": { "access": "public", "provenance": true }
 }

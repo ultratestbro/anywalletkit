@@ -25,9 +25,9 @@
     "verify:live": "node scripts/verify-live.mjs"
   },
   "dependencies": {
-    "@noble/curves": "^2.4.0",
-    "@noble/hashes": "^2.4.0",
-    "@scure/base": "^2.4.0"
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@scure/base": "^2.5.1"
   },
   "peerDependencies": { "@anywalletkit/core": "workspace:*" },
   "devDependencies": {
@@ -37,7 +37,7 @@
     "@solana-program/token": "^0.18.0",
     "@solana/kit": "^8.6.0",
     "@types/node": "^22",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "keywords": ["protocol", "lending", "kamino", "klend", "kvault", "earn", "vault", "borrow", "solana", "lending-protocol", "anywalletkit"],
   "publishConfig": { "access": "public", "provenance": true }

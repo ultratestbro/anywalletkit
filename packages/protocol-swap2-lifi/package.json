@@ -49,16 +49,16 @@
   "dependencies": {
     "@anywalletkit/protocol-swap2-core": "workspace:*",
     "@anywalletkit/swap2-assets": "workspace:*",
-    "@noble/curves": "^2.4.0",
-    "@noble/hashes": "^2.4.0"
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0"
   },
   "peerDependencies": {
     "@anywalletkit/core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22",
-    "viem": "^2.57.16",
-    "vitest": "^5.1.0",
+    "viem": "^2.58.13",
+    "vitest": "^5.1.2",
     "@anywalletkit/conformance": "workspace:*",
     "@anywalletkit/core": "workspace:*"
   },
