@@ -38,6 +38,7 @@
     "@anywalletkit/conformance": "workspace:*",
     "@anywalletkit/networks": "workspace:*",
     "@types/node": "^22",
+    "ox": "1.10.3",
     "vitest": "^5.1.0"
   },
   "keywords": [
