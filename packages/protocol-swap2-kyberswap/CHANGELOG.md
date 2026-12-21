@@ -1,5 +1,13 @@
 # @anywalletkit/protocol-swap2-kyberswap
 
+## 0.3.7
+
+### Patch Changes
+
+- Updated dependencies [3545261]
+  - @anywalletkit/protocol-swap2-core@0.22.0
+  - @anywalletkit/protocol-swap2-wrap@0.5.6
+
 ## 0.3.6
 
 ### Patch Changes

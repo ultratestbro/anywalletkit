@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-balancer
 
+## 0.4.6
+
+### Patch Changes
+
+- Updated dependencies [3545261]
+  - @anywalletkit/protocol-swap2-core@0.22.0
+
 ## 0.4.5
 
 ### Patch Changes

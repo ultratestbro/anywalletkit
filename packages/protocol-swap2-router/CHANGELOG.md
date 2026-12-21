@@ -1,5 +1,14 @@
 # @anywalletkit/protocol-swap2-router
 
+## 0.10.1
+
+### Patch Changes
+
+- b97c5d4: The router's dispatch snapshot carries a provider's `verifyClaim`: without it a routed claim on Solana was refused and an
+  EVM claim went without the provider's own check.
+- Updated dependencies [3545261]
+  - @anywalletkit/protocol-swap2-core@0.22.0
+
 ## 0.10.0
 
 ### Minor Changes

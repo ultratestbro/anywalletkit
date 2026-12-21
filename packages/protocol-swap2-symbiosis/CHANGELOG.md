@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-symbiosis
 
+## 0.1.15
+
+### Patch Changes
+
+- Updated dependencies [3545261]
+  - @anywalletkit/protocol-swap2-core@0.22.0
+
 ## 0.1.14
 
 ### Patch Changes

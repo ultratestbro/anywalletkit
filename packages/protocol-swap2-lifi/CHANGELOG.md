@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-lifi
 
+## 0.9.6
+
+### Patch Changes
+
+- Updated dependencies [3545261]
+  - @anywalletkit/protocol-swap2-core@0.22.0
+
 ## 0.9.5
 
 ### Patch Changes
