@@ -12,7 +12,7 @@ import {
   type CctpDomain, type CctpEndpoint,
 } from "./config.js";
 import {
-  ASSOCIATED_TOKEN_PROGRAM, COMPUTE_BUDGET_PROGRAM, DEPOSIT_FOR_BURN, DEPOSIT_FOR_BURN_DATA_LENGTH, MAX_COMPUTE_UNIT_PRICE, RECEIVE_FEE_ACCOUNT_INDEX,
+  ASSOCIATED_TOKEN_PROGRAM, BURN_COMPUTE_UNITS, CLAIM_COMPUTE_UNITS, COMPUTE_BUDGET_PROGRAM, DEPOSIT_FOR_BURN, DEPOSIT_FOR_BURN_DATA_LENGTH, MAX_COMPUTE_UNIT_PRICE, RECEIVE_FEE_ACCOUNT_INDEX,
   RECEIVE_MESSAGE, SYSTEM_PROGRAM, TOKEN_PROGRAM, associatedTokenAddress, bytesEqual, bytesOfHex, decodeSolanaTx, depositForBurnAccounts, evmBytes32, hexOf,
   isSolanaAddress, parseCctpMessage, pubkeyBytes, receiveMessageAccounts, validSignature, type CctpMessage, type DecodedSolanaTx,
 } from "./solana.js";
@@ -92,10 +92,10 @@ export function messageRefusal(m: CctpMessage | null, intent: SolanaIntent): str
 }
 
 /** Compute-budget instructions a CCTP transaction may carry: a limit within the runtime's, a price within {@link MAX_COMPUTE_UNIT_PRICE}. */
-function budgetRefusal(ix: DecodedSolanaTx["instructions"][number] | undefined, kind: "limit" | "price"): string | null {
+function budgetRefusal(ix: DecodedSolanaTx["instructions"][number] | undefined, kind: "limit" | "price", maxUnits: number): string | null {
   if (!ix || ix.program !== COMPUTE_BUDGET_PROGRAM || ix.accounts.length !== 0) return `instruction is not the compute-unit ${kind}`;
   const v = new DataView(ix.data.buffer, ix.data.byteOffset, ix.data.byteLength);
-  if (kind === "limit") return ix.data.length === 5 && ix.data[0] === 2 && v.getUint32(1, true) <= 1_400_000 ? null : "the compute-unit limit is malformed";
+  if (kind === "limit") return ix.data.length === 5 && ix.data[0] === 2 && v.getUint32(1, true) <= maxUnits ? null : `the compute-unit limit is malformed or above the ${maxUnits} units the provider sets`;
   return ix.data.length === 9 && ix.data[0] === 3 && v.getBigUint64(1, true) <= MAX_COMPUTE_UNIT_PRICE ? null : `the compute-unit price is malformed or above ${MAX_COMPUTE_UNIT_PRICE} micro-lamports`;
 }
 
@@ -184,8 +184,8 @@ export function verifySolanaQuote(params: QuoteParams, quote: Quote, why: Why): 
     return checkRoute(threshold, maxFee, amount);
   }
 
-  // Solana → EVM. A dry quote without the sender carries no transaction (it is never built: execution re-quotes live).
-  if (!tx) return params.dry !== false && !params.sender ? checkRoute(quote.routeId === "standard" ? FINALITY_STANDARD : FINALITY_FAST, BigInt(quote.providerData?.maxFee ?? "0"), amountIn) : why("the live quote carries no Solana transaction", "policy_refused");
+  // Solana → EVM. A dry quote carries no transaction, with or without the sender (it is never built: execution re-quotes live).
+  if (!tx) return params.dry !== false ? checkRoute(quote.routeId === "standard" ? FINALITY_STANDARD : FINALITY_FAST, BigInt(quote.providerData?.maxFee ?? "0"), amountIn) : why("the live quote carries no Solana transaction", "policy_refused");
   if (!tx.serializedTx || tx.data !== undefined || tx.to || tx.approvalAddress !== undefined || BigInt(tx.value ?? "0") !== 0n) return why("the quote is not a serialized Solana burn", "policy_refused");
   const sender = params.sender;
   if (!isSolanaAddress(sender)) return why("the request names no Solana sender to bind the burn to", "policy_refused");
@@ -199,7 +199,7 @@ export function verifySolanaQuote(params: QuoteParams, quote: Quote, why: Why): 
   if (!event.signature || !validSignature(decoded.messageBytes, event.address, event.signature)) return why("the event account's signature is missing or invalid", "policy_refused");
   const [limit, price, burn, ...extra] = decoded.instructions;
   if (extra.length !== 0) return why("the burn carries instructions besides the compute budget and deposit_for_burn", "policy_refused");
-  const budget = budgetRefusal(limit, "limit") ?? budgetRefusal(price, "price");
+  const budget = budgetRefusal(limit, "limit", BURN_COMPUTE_UNITS) ?? budgetRefusal(price, "price", 0);
   if (budget) return why(`the burn's ${budget}`, "policy_refused");
   if (!burn || burn.program !== CCTP_SOLANA.tokenMessengerMinter) return why("the burn does not call TokenMessengerMinterV2", "vault_mismatch");
   const a = burnArgs(burn.data);
@@ -245,7 +245,7 @@ export function verifySolanaClaim(ref: IntentRef, tx: UnsignedTx): string | null
   if (decoded.signers.length !== 1 || decoded.signers[0]!.address !== claimer || decoded.signers[0]!.signature !== null) return "the claim must be signed and paid by the claiming account alone";
   const [limit, price, ata, receive, ...extra] = decoded.instructions;
   if (extra.length !== 0) return "the claim carries more than the compute budget, the USDC account creation and receive_message";
-  const budget = budgetRefusal(limit, "limit") ?? budgetRefusal(price, "price");
+  const budget = budgetRefusal(limit, "limit", CLAIM_COMPUTE_UNITS) ?? budgetRefusal(price, "price", 0);
   if (budget) return `the claim's ${budget}`;
   const recipientAta = associatedTokenAddress(intent.recipient);
   if (!ata || ata.program !== ASSOCIATED_TOKEN_PROGRAM || ata.data.length !== 1 || ata.data[0] !== 1 ||

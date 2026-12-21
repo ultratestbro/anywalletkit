@@ -12,12 +12,14 @@ import {CctpSwap2Protocol} from "../src/protocol.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM, COMPUTE_BUDGET_PROGRAM, SYSTEM_PROGRAM, TOKEN_PROGRAM, associatedTokenAddress, compile, createAtaIdempotent, decodeSolanaTx,
   depositForBurn, eventKeypair, evmBytes32, hexOf, pubkeyBytes, receiveMessage, setComputeUnitLimit, setComputeUnitPrice, signWith,
-  validSignature, wireOf, bytesOfHex,
+  validSignature, wireOf, bytesOfHex, DEPOSIT_FOR_BURN, RECEIVE_MESSAGE, RECLAIM_EVENT_ACCOUNT,
 } from "../src/solana.js";
+import {getBase58Decoder} from "@solana/kit";
+import {describeCctpActivity} from "../src/activity.js";
 import {parseSolanaIntent} from "../src/solana-verify.js";
 import {MESSENGER_ABI, TRANSMITTER_ABI} from "./fixtures.js";
 import {
-  BASE_USDC, BLOCKHASH, EVM_RECIPIENT, NONCE, SOL_RECIPIENT, SOL_WALLET, baseToSolanaMessage, iris, makeSolana, solanaToBaseMessage, usdcAccountOf, usedNonce,
+  BASE_USDC, BLOCKHASH, EVM_RECIPIENT, NONCE, SOLANA_RPC, SOL_RECIPIENT, SOL_WALLET, baseToSolanaMessage, iris, makeSolana, solanaToBaseMessage, solanaWorld, usdcAccountOf, usedNonce,
   type Acc,
 } from "./solana-fixtures.js";
 
@@ -204,9 +206,9 @@ describe("Solana → EVM quotes", () => {
     const {p} = makeSolana();
     const params = {...FROM_SOL, dry: false, sender: SOL_WALLET, routeId: "standard"};
     const q = (await quote(p, params)).q!;
-    const forged = (o: {mintRecipient?: string; owner?: string; sign?: boolean; extra?: boolean}) => {
+    const forged = (o: {mintRecipient?: string; owner?: string; sign?: boolean; extra?: boolean; units?: number}) => {
       const ev = eventKeypair();
-      const ixs = [setComputeUnitLimit(120_000), setComputeUnitPrice(100_000n), depositForBurn({owner: o.owner ?? SOL_WALLET, eventAccount: ev.address, amount: 10_000_000n, destinationDomain: 6, mintRecipient: evmBytes32(o.mintRecipient ?? EVM_RECIPIENT), maxFee: 0n, minFinalityThreshold: 2000})];
+      const ixs = [setComputeUnitLimit(o.units ?? 120_000), setComputeUnitPrice(100_000n), depositForBurn({owner: o.owner ?? SOL_WALLET, eventAccount: ev.address, amount: 10_000_000n, destinationDomain: 6, mintRecipient: evmBytes32(o.mintRecipient ?? EVM_RECIPIENT), maxFee: 0n, minFinalityThreshold: 2000})];
       if (o.extra) ixs.push(createAtaIdempotent(o.owner ?? SOL_WALLET, ATTACKER_SOL));
       const tx = compile(o.owner ?? SOL_WALLET, {blockhash: BLOCKHASH, lastValidBlockHeight: 1n}, ixs);
       return {...q, txRequest: {serializedTx: wireOf(o.sign === false ? tx : signWith(tx, ev)), value: "0"}};
@@ -216,8 +218,36 @@ describe("Solana → EVM quotes", () => {
     expect(cctpVerifyQuote(params, forged({owner: ATTACKER_SOL}))).toMatch(/not the sender/);
     expect(cctpVerifyQuote(params, forged({sign: false}))).toMatch(/event account's signature/);
     expect(cctpVerifyQuote(params, forged({extra: true}))).toMatch(/besides the compute budget/);
+    // A backend cannot raise the compute budget the user pays for above what the provider sets (review 2026-12-21).
+    expect(cctpVerifyQuote(params, forged({units: 120_001}))).toMatch(/compute-unit limit is malformed or above the 120000 units/);
     const {sender: _s, ...noSenderParams} = params;
     expect(cctpVerifyQuote(noSenderParams, q)).toMatch(/no Solana sender/);
+  });
+
+  it("a dry quote from Solana passes the app's check with or without the sender; a live one needs its transaction (review 2026-12-21)", async () => {
+    const {p} = makeSolana();
+    const {dry: _dry, ...unset} = FROM_SOL;
+    for (const params of [FROM_SOL, {...FROM_SOL, sender: SOL_WALLET}, {...unset, sender: SOL_WALLET}]) {
+      const q = (await quote(p, params)).q!;
+      expect(q.txRequest).toBeUndefined();
+      expect(cctpVerifyQuote(params, q)).toBeNull();
+    }
+    const dryQuote = (await quote(p, FROM_SOL)).q!;
+    expect(cctpVerifyQuote({...FROM_SOL, dry: false, sender: SOL_WALLET}, dryQuote)).toMatch(/carries no Solana transaction/);
+  });
+
+  it("aborting a quote aborts its Solana reads (review 2026-12-21)", async () => {
+    const w = solanaWorld();
+    const ctrl = new AbortController();
+    const signals: AbortSignal[] = [];
+    const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
+      if (String(input) === SOLANA_RPC && init?.signal) { signals.push(init.signal); ctrl.abort(); }
+      return w.fetchImpl(input as never, init);
+    }) as typeof fetch;
+    const p = cctpProvider({apiUrl: "https://iris.test", fetchImpl, rpcUrls: {"eip155:8453": "http://rpc.base", "solana:mainnet": SOLANA_RPC}});
+    await p.getQuote({...FROM_SOL, dry: false, sender: SOL_WALLET}, ctrl.signal).catch(() => null);
+    expect(signals.length).toBeGreaterThan(0);
+    expect(signals.every((sg) => sg.aborted)).toBe(true);
   });
 
   it("a live burn needs the sender; the per-burn limit, a pause and the on-chain minimum fee are read from Solana", async () => {
@@ -281,6 +311,29 @@ describe("Base → Solana: pending → action-required → claim on Solana → c
     expect(await makeSolana({message: iris(baseToSolanaMessage())}).p.trackIntent({...ref, destTxHash: SOL_SIG, destTxConfirmed: true})).toMatchObject({state: "pending", destTxHash: SOL_SIG});
   });
 
+  it("a sent claim the account did not see confirmed is not offered again while it may land (review 2026-12-21)", async () => {
+    const sent = {...ref, destTxHash: SOL_SIG};
+    const pending = {state: "pending", depositReceived: true, destTxHash: SOL_SIG, claim: {chain: "solana:mainnet", ready: false}};
+    const ready = {state: "action-required", depositReceived: true, claim: {chain: "solana:mainnet", ready: true}};
+    // Built here (lives until block height 1000), its signature unknown yet: in flight.
+    const fresh = makeSolana({message: iris(baseToSolanaMessage())}, {simulate: {credit: 9_998_700n}});
+    await fresh.p.buildClaim!({...ref, claimer: SOL_WALLET});
+    expect(await fresh.p.trackIntent(sent)).toEqual(pending);
+    // Its blockhash expired, still unknown: dropped, offered again.
+    const expired = makeSolana({message: iris(baseToSolanaMessage())}, {simulate: {credit: 9_998_700n}, blockHeight: 1001});
+    await expired.p.buildClaim!({...ref, claimer: SOL_WALLET});
+    expect(await expired.p.trackIntent(sent)).toEqual(ready);
+    // Landed, the nonce read behind: pending. Failed on chain: offered again.
+    expect(await makeSolana({message: iris(baseToSolanaMessage())}, {signature: {err: null}}).p.trackIntent(sent)).toEqual(pending);
+    expect(await makeSolana({message: iris(baseToSolanaMessage())}, {signature: {err: {InstructionError: [3, {Custom: 0}]}}}).p.trackIntent(sent)).toEqual(ready);
+    // The signature status unreadable: a sent claim is not a failed one.
+    expect(await makeSolana({message: iris(baseToSolanaMessage())}, {signature: "down"}).p.trackIntent(sent)).toEqual(pending);
+    // Built by another process (no known life) and unknown: offered again (a second claim mints nothing twice).
+    expect(await makeSolana({message: iris(baseToSolanaMessage())}).p.trackIntent(sent)).toEqual(ready);
+    // The mint visible: completed whatever the signature says.
+    expect(await makeSolana({message: iris(baseToSolanaMessage())}, {accounts: usedNonce(), signature: {err: {InstructionError: [3, {Custom: 0}]}}}).p.trackIntent(sent)).toMatchObject({state: "completed"});
+  });
+
   it("buildClaim: compute budget, the recipient's USDC ATA (idempotent), receive_message — paid by the claimer, proven by simulation", async () => {
     const {p, solCalls} = makeSolana({message: iris(baseToSolanaMessage())}, {simulate: {credit: 9_998_700n}});
     await expect(p.buildClaim!(ref)).rejects.toMatchObject({reason: "policy_refused"}); // no claimer
@@ -296,14 +349,19 @@ describe("Base → Solana: pending → action-required → claim on Solana → c
     expect(solCalls.some((c) => c.method === "simulateTransaction")).toBe(true);
   });
 
-  it("the simulation must credit the recipient's USDC account; a message received meanwhile yields no claim", async () => {
+  it("the simulation must credit the recipient's USDC account; a message received already (or meanwhile) is no claim, and says so", async () => {
     const short = makeSolana({message: iris(baseToSolanaMessage())}, {simulate: {credit: 9_998_699n}});
     await expect(short.p.buildClaim!({...ref, claimer: SOL_WALLET})).rejects.toMatchObject({reason: "simulation_failed"});
     const failing = makeSolana({message: iris(baseToSolanaMessage())}, {simulate: {err: {InstructionError: [3, {Custom: 6000}]}, logs: ["Program log: AnchorError … InvalidAttestation"]}});
     await expect(failing.p.buildClaim!({...ref, claimer: SOL_WALLET})).rejects.toMatchObject({reason: "simulation_failed"});
     const raced = makeSolana({message: iris(baseToSolanaMessage())}, {simulate: {err: {InstructionError: [3, {Custom: 0}]}, logs: ["Allocate: account Address { … } already in use"]}});
-    expect(await raced.p.buildClaim!({...ref, claimer: SOL_WALLET})).toBeNull();
-    expect(await makeSolana({message: iris(baseToSolanaMessage())}, {accounts: usedNonce()}).p.buildClaim!({...ref, claimer: SOL_WALLET})).toBeNull();
+    await expect(raced.p.buildClaim!({...ref, claimer: SOL_WALLET})).rejects.toThrow(/already received on Solana/);
+    await expect(makeSolana({message: iris(baseToSolanaMessage())}, {accounts: usedNonce()}).p.buildClaim!({...ref, claimer: SOL_WALLET})).rejects.toThrow(/already received on Solana/);
+    // Through the engine: not "attestation pending", but the transfer's real state.
+    const received = makeSolana({message: iris(baseToSolanaMessage())}, {accounts: usedNonce()});
+    const sol = solanaAccount(SOL_WALLET);
+    await expect(new Engine(received.p).claimSwap2(`awk1.cctp.${encodeURIComponent(intentToSol())}.${SRC_TX}`, sol.account)).rejects.toThrow(/already received on Solana/);
+    expect(sol.seen).toHaveLength(0);
   });
 
   it("an expired Fast message (slot past expirationBlock) goes to Circle's re-attestation; a live one is claimed", async () => {
@@ -349,7 +407,7 @@ describe("Base → Solana: pending → action-required → claim on Solana → c
     const {p} = makeSolana({message: iris(baseToSolanaMessage())}, {simulate: {credit: 9_998_700n}});
     const id = `awk1.cctp.${encodeURIComponent(intentToSol())}.${SRC_TX}`;
     const evm = {chain: "eip155:8453", getAddress: async () => EVM_RECIPIENT, sendTransaction: async () => ({hash: "0x1"})};
-    await expect(new Engine(p).claimSwap2(id, evm)).rejects.toThrow(/claiming account/);
+    await expect(new Engine(p).claimSwap2(id, evm)).rejects.toThrow(/this claim is on Solana — claim with a Solana account/);
     const devnet = solanaAccount(SOL_WALLET);
     devnet.account.chain = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1";
     await expect(new Engine(p).claimSwap2(id, devnet.account)).rejects.toThrow(/claiming account|bound to/);
@@ -362,11 +420,11 @@ describe("cctpVerifyClaim (Solana claims, the app's own check)", () => {
   const message = bytesOfHex(baseToSolanaMessage());
   const attestation = new Uint8Array(130).fill(0x33);
   const FEE_ATA = "6zNSMmZGMhNyqZMHkx2L63DLuqh5qoqBhaQJPJD7Fvt3";
-  const claimTx = (o: {payer?: string; owner?: string; msg?: Uint8Array; extra?: "memo" | "transfer" | "system"; recipientTa?: string; fee?: string; noBudget?: boolean} = {}): UnsignedTx => {
+  const claimTx = (o: {payer?: string; owner?: string; msg?: Uint8Array; extra?: "memo" | "transfer" | "system"; recipientTa?: string; fee?: string; noBudget?: boolean; units?: number} = {}): UnsignedTx => {
     const payer = o.payer ?? SOL_WALLET;
     const owner = o.owner ?? SOL_RECIPIENT;
     const ixs = [
-      ...(o.noBudget ? [] : [setComputeUnitLimit(300_000), setComputeUnitPrice(100_000n)]),
+      ...(o.noBudget ? [] : [setComputeUnitLimit(o.units ?? 300_000), setComputeUnitPrice(100_000n)]),
       createAtaIdempotent(payer, owner),
       receiveMessage({payer, message: o.msg ?? message, attestation, recipientTokenAccount: o.recipientTa ?? associatedTokenAddress(owner), feeRecipientTokenAccount: o.fee ?? FEE_ATA}),
     ];
@@ -396,6 +454,7 @@ describe("cctpVerifyClaim (Solana claims, the app's own check)", () => {
     ["an SPL transfer", {extra: "transfer"}, /more than the compute budget/],
     ["a System transfer", {extra: "system"}, /more than the compute budget/],
     ["no compute budget", {noBudget: true}, /compute-unit limit/],
+    ["a compute budget above the provider's", {units: 300_001}, /above the 300000 units/],
     ["a message for another amount", {msg: bytesOfHex(baseToSolanaMessage({amount: 9_000_000n}))}, /moves 9000000/],
   ])("refuses %s", (_name, o, why) => {
     expect(cctpVerifyClaim(ref, claimTx(o as never))).toMatch(why);
@@ -495,5 +554,20 @@ describe("quotes keep EVM ↔ EVM unchanged", () => {
     expect(parseSolanaIntent(`cctp:6:5:1000:${SOL_RECIPIENT}:0`)).toBeNull();
     expect(parseSolanaIntent(`cctp:6:5:1000:${SOL_RECIPIENT}:18446744073709551616`)).toBeNull();
     expect(parseSolanaIntent(`cctp:5:6:2000:${EVM_RECIPIENT}:5`)).toMatchObject({amount: 5n, threshold: 2000});
+  });
+});
+
+describe("activity on Solana (review 2026-12-21)", () => {
+  const tx = (to: string, discriminator: string) => ({
+    chain: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", hash: SOL_SIG, time: 1, status: "confirmed" as const, address: SOL_WALLET, from: SOL_WALLET, to,
+    nativeValue: 0n, transfers: [], call: {to, data: getBase58Decoder().decode(bytesOfHex(`${discriminator}${"00".repeat(8)}`))},
+  });
+  it("names the burn and the claim by program and instruction, nothing else of the two programs", () => {
+    const own = {own: new Set([SOL_WALLET])};
+    expect(describeCctpActivity(tx(CCTP_SOLANA.tokenMessengerMinter, DEPOSIT_FOR_BURN), own)).toMatchObject({kind: "bridge", title: "Bridged USDC", subtitle: "CCTP · Solana"});
+    expect(describeCctpActivity({...tx(CCTP_SOLANA.messageTransmitter, RECEIVE_MESSAGE), chain: "solana:mainnet"}, own)).toMatchObject({kind: "bridge", title: "Received USDC via CCTP"});
+    expect(describeCctpActivity(tx(CCTP_SOLANA.messageTransmitter, RECLAIM_EVENT_ACCOUNT), own)).toBeNull();
+    expect(describeCctpActivity(tx(CCTP_SOLANA.tokenMessengerMinter, RECEIVE_MESSAGE), own)).toBeNull();
+    expect(describeCctpActivity({...tx(CCTP_SOLANA.messageTransmitter, RECEIVE_MESSAGE), call: {to: CCTP_SOLANA.messageTransmitter}}, own)).toBeNull(); // no instruction data
   });
 });

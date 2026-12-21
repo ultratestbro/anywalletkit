@@ -185,6 +185,17 @@ describe("claimSwap2 on Solana", () => {
     const out = await new P(provider(claim(honest()))).claimSwap2(ID, solanaAccount({wait: async () => { throw new Error("timed out after 60 s"); }}));
     expect(out.id).toBe(`${ID}.${"S".repeat(87)}`);
   });
+
+  it("a transport error while confirming is not a failed claim: the hash comes back unconfirmed (review 2026-12-21)", async () => {
+    for (const message of ["fetch failed", "request failed", "TypeError: Failed to fetch"]) {
+      const out = await new P(provider(claim(honest()))).claimSwap2(ID, solanaAccount({wait: async () => { throw new Error(message); }}));
+      expect(out.id, message).toBe(`${ID}.${"S".repeat(87)}`);
+    }
+    for (const message of ["Transaction simulation failed: InstructionError [3, Custom(6000)]", "the claim reverted"]) {
+      await expect(new P(provider(claim(honest()))).claimSwap2(ID, solanaAccount({wait: async () => { throw new Error(message); }})), message).rejects.toBeInstanceOf(Swap2ExecutionError);
+    }
+    await expect(new P(provider(claim(honest()))).claimSwap2(ID, solanaAccount({wait: async () => { throw Object.assign(new Error("x"), {code: "reverted"}); }}))).rejects.toBeInstanceOf(Swap2ExecutionError);
+  });
 });
 
 describe("EVM claims and verifyClaim", () => {

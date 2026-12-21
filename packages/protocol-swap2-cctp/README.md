@@ -151,6 +151,15 @@ rent of the used-nonce account (9 bytes) and, when the recipient has none yet, o
 network fee. `claimSwap2` hands the account `maxValueOut = claimNativeAllowance` (engine config, default 3 000 000
 lamports), and the account's simulation refuses anything more or any token leaving it. "Completed" is the used-nonce
 PDA existing. An expired Fast message (`expirationBlock`, a Solana slot here) goes to `POST /v2/reattest/{nonce}`.
+wallet-solana returns a claim at broadcast, so its id usually carries the hash unconfirmed. The status then reads the
+signature: a claim that succeeded (the mint read lagging), or one still inside the blockhash life of the claim this
+provider built, stays `pending`; a failed one, or an unknown one past that life, is offered again (`action-required`).
+A claim built by another process has no known life here, so an unknown signature is offered again at once; a second
+claim mints nothing twice (the used-nonce account refuses it) and costs at most its network fee. A claim of a message
+that was received already (by this wallet, another one or an earlier attempt) is refused with a `Swap2StatusError`
+saying so, instead of being built. The compute budget is fixed: 120 000 units for a burn, 300 000 for a claim, at
+`solanaComputeUnitPrice` (default 100 000 micro-lamports per unit); the device's checks refuse more units than that and
+a price above 2 000 000 micro-lamports, so a backend cannot raise the fee the user pays.
 
 **Solana → EVM.** The burn is `deposit_for_burn` on TokenMessengerMinterV2, built by the provider for the execution
 quote (`QuoteParams.sender` is the burner, fee payer and event-rent payer), from the sender's USDC ATA, to the EVM
@@ -230,21 +239,23 @@ against mainnet transactions. No funded Solana transfer yet.
 
 `describeActivity(tx, ctx)` (on the provider; the protocol class and the router
 delegate to it) recognizes both halves of a CCTP V2 transfer on every domain in
-`config.ts`, by contract + 4-byte selector:
+`config.ts`, by contract + 4-byte selector, and on Solana by program + Anchor instruction discriminator:
 
 | Call | Contract | Kind | Title |
 | --- | --- | --- | --- |
 | `depositForBurn(uint256,uint32,bytes32,address,bytes32,uint256,uint32)` `0x8e0250ee` | TokenMessengerV2 | `bridge` | "Bridged USDC" |
 | `receiveMessage(bytes,bytes)` `0x57ecfd28` | MessageTransmitterV2 | `bridge` | "Received USDC via CCTP" |
+| `deposit_for_burn` `d73c3d2e723780b0` | TokenMessengerMinterV2 (Solana) | `bridge` | "Bridged USDC" |
+| `receive_message` `26907fe11fe1ee19` | MessageTransmitterV2 (Solana) | `bridge` | "Received USDC via CCTP" |
 
 Assets come from the owner's net transfers (the burn leaves the wallet; the
 mint lands on the `mintRecipient` even when a relayer paid the claim).
-Subtitle `CCTP · <chain>`, counterparty = the contract called. The other leg's
+Subtitle `CCTP · <chain>` (`CCTP · Solana`), counterparty = the contract or program called. The other leg's
 hash is only known through the kit's intent journal / Circle's attestation API,
-so `related` stays empty. The Solana side of a transfer (`deposit_for_burn`, `receive_message`) is not described yet.
-Fixtures in `fixtures/activity/` are public Ethereum
-transactions (two burns, two claims) plus negatives (a LI.FI bridge, a THORChain
-deposit); the conformance suite runs them through `describeActivity`.
+so `related` stays empty. The programs' other instructions (`reclaim_event_account` among them) are not described.
+Fixtures in `fixtures/activity/` are public Ethereum transactions (two burns, two claims) and Solana transactions (a
+burn and a claim, captured through wallet-solana's history), plus negatives (a LI.FI bridge, a THORChain deposit, a
+Jupiter swap); the conformance suite runs them through `describeActivity`.
 
 ## `blockNumber`
 

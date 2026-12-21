@@ -1,0 +1,59 @@
+{
+  "note": "CCTP V2 receive_message 375.877981 USDC on Solana, with the idempotent ATA creation, compressed by a lookup table (public mainnet 2meveV53DX\u2026, captured 2026-12-21 via wallet-solana history; `own` is the recipient, another account paid)",
+  "own": [
+    "EvsWPWMLfT4aVqeVSjSDRrkmp9SiRvFmXdW7yGYgDDbB"
+  ],
+  "tx": {
+    "chain": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "hash": "2meveV53DXYoxBLe6nEt6sHgy2QRhvAUUWVDc8h8o3awDyBvXNy2rmt87SMtQL1eSb4hhSX2xQeSDra5i4DQru4x",
+    "time": 1797671756,
+    "status": "confirmed",
+    "address": "EvsWPWMLfT4aVqeVSjSDRrkmp9SiRvFmXdW7yGYgDDbB",
+    "from": "BcSiTiwANLSzq5P3nhiXvifzZ6MYg8Nm3YyLtFXAViFq",
+    "to": "CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": null,
+        "from": "BcSiTiwANLSzq5P3nhiXvifzZ6MYg8Nm3YyLtFXAViFq",
+        "to": "7nfik6xjEq1437PUdseHQEUoZxZurnNr1rjiMiigAik3",
+        "amount": "352775"
+      },
+      {
+        "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "from": "E1bQJ8eMMn3zmeSewW3HQ8zmJr7KR75JonbwAtWx2bux",
+        "to": "EvsWPWMLfT4aVqeVSjSDRrkmp9SiRvFmXdW7yGYgDDbB",
+        "amount": "375877981",
+        "standard": "spl",
+        "decimals": 6
+      }
+    ],
+    "fee": "5000",
+    "call": {
+      "to": "CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC",
+      "programs": [
+        "ComputeBudget111111111111111111111111111111",
+        "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+        "CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC",
+        "11111111111111111111111111111111",
+        "CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe",
+        "CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC"
+      ],
+      "data": "6EKkKVmdkFDp43gJDZvwnYcfcx84khDWG6EHLYAYo3bQCxBVNC5BzKbFdBbKExTq9RJXguGKLjasgdPgaXjHjCYqM7kz7RDSGKPo7Ric4jd1GosZQJSbs51VYeuxmqNtiDKGix3MuRKAFPCkjSNce19PMLXa9z9ycvsDhbMGeow3FC5iyqZKdkSc2tfDbYmqNc8jETchQtKHbfMBZxyxRaP7fsP8cTtVoTdX3zwW6rv97SwxAp4AGBq2dZdpDHxE7NuEhrWMUFmRdVwk9tDxM7wLT3Fqy4UdCK35qbwKtkJtMfE7Eiz78vDeB2uEyos4tDg8yFTAvyVyXpY6rTcajPVfYGjYpsiMFM9DKqWdbatrfWThXzNmK6F9LhoXzA2Beg18Kftr6kRD2oMv6TNA3BRA1KLU6LDMoLSKjdQ3fpvfELRvaUUZwS6dwiEKfDkC2bJRrNa9mQfqNR3ihWCpY58PNScJV85L1dYUEXMcT6rCwsUPvXfH84a7EE94Wwh2JKvvajUuXxnJzvMDxYco25LJedGCACCjwv7NBj6DuvdLqgoaJwbX7VWh8CfrYkrNMAbKJUEMc2K9ocnt5jjNZcQM2jyjfom6PkA3KBu6hePQVDgBo8g5yq1TWB5SutQ23S1QB47mP5KyAPeGUqHaBigZreVikHgJVcvZTE7dQxQLb8qFAUQ7XCyGWYNjqhCThr4E7T5yC"
+    },
+    "block": "483348667"
+  },
+  "expect": {
+    "kind": "bridge",
+    "title": "Received USDC via CCTP",
+    "assetsIn": [
+      {
+        "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "amount": "375877981"
+      }
+    ],
+    "counterparty": "CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC"
+  }
+}

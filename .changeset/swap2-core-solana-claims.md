@@ -9,4 +9,6 @@ claims when present), on an account bound to the same Solana cluster; the accoun
 `sendSerializedTransaction` with `maxValueOut` = the new `claimNativeAllowance` engine option (default 3 000 000
 lamports: the rent a claim may create). `IntentRef.claimer` carries the claiming account to the provider (set for a
 Solana destination account; the swap2 server passes it through). `remoteProvider` takes the app's `verifyClaim`
-(`RemotePins.verifyClaim`). `decodeSolanaWire` and `base58Encode` are exported.
+(`RemotePins.verifyClaim`). `decodeSolanaWire` and `base58Encode` are exported. Only an on-chain failure while the account confirms the claim
+(`code: "reverted"`, "reverted", an `InstructionError` or custom program error) is an execution error; a transport error
+returns the hash unconfirmed for the status to read.

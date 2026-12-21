@@ -12,4 +12,7 @@ there. The intent id of a Solana route names the recipient and the amount, and e
 them: `cctpVerifyClaim` (the provider's new `verifyClaim`, and `cctpPins.verifyClaim` for a remote stub);
 `cctpVerifyQuote` decodes the Solana burn. New `solanaComputeUnitPrice` option and `@anywalletkit/protocol-swap2-cctp/solana`
 entry (encoders, PDAs, `reclaimEventAccount`, the device checks). README: Domains now list all 19 EVM chains and Solana.
-EVM ↔ EVM routes are unchanged.
+A sent Solana claim stays `pending` while its signature succeeded or may still land, and is offered again once it
+failed or its blockhash expired; a claim of a message already received is refused with a `Swap2StatusError`. The
+device's checks hold a burn to 120 000 compute units and a claim to 300 000. `describeActivity` recognizes the Solana
+burn and claim. EVM ↔ EVM routes are unchanged.

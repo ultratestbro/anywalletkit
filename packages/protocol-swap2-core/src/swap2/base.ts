@@ -2835,7 +2835,8 @@ export abstract class BaseSwap2Protocol extends Swap2Protocol {
       } catch (e) {
         const err = e as {name?: unknown; message?: unknown; code?: unknown} | null;
         const timedOut = /timeout|timed out/i.test(String(err?.name ?? "")) || /timed out|timeout/i.test(String(err?.message ?? ""));
-        const reverted = err?.code === "reverted" || (!timedOut && /\b(?:reverted|failed)\b/i.test(String(err?.message ?? "")));
+        // An on-chain failure only: a transport error ("fetch failed") leaves the claim unknown, its hash kept for the status.
+        const reverted = err?.code === "reverted" || (!timedOut && /\breverted\b|InstructionError|custom program error/i.test(String(err?.message ?? "")));
         if (reverted) throw new Swap2ExecutionError(`swap2: the claim transaction ${sent.hash} on ${unsigned.chain} failed — poll the status of '${id}' and claim again if it is still action-required`, {cause: e});
       }
     }

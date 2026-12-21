@@ -1,9 +1,9 @@
 import type {RemotePins} from "@anywalletkit/protocol-swap2-core/types";
-import {httpRefusal, refusal, refusalNotes, refusalOf, withReason, type Swap2RefusalReason} from "@anywalletkit/protocol-swap2-core/errors";
+import {Swap2StatusError, httpRefusal, refusal, refusalNotes, refusalOf, withReason, type Swap2RefusalReason} from "@anywalletkit/protocol-swap2-core/errors";
 import {createPublicClient, decodeFunctionData, encodeFunctionData, getAddress, http, isAddress, pad, parseAbi, zeroHash, type Hex} from "viem";
 import {describeCctpActivity} from "./activity.js";
 import {ccAsset} from "@anywalletkit/swap2-assets";
-import {timeoutSignal} from "@anywalletkit/protocol-swap2-core/util";
+import {anySignal, timeoutSignal} from "@anywalletkit/protocol-swap2-core/util";
 import type {Asset, CrossChainProvider, IntentRef, IntentStatus, Quote, QuoteParams, UnsignedTx} from "@anywalletkit/protocol-swap2-core/types";
 import {
   CCTP_API, CCTP_BY_DOMAIN, CCTP_DOMAINS, CCTP_SOLANA, FAST_ATTESTATION_SECONDS, FINALITY_FAST, FINALITY_STANDARD, SOLANA_MAINNET, STANDARD_ATTESTATION_SECONDS,
@@ -263,20 +263,21 @@ export function cctpProvider(config: CctpProviderConfig = {}): CrossChainProvide
   // ---- Solana (domain 5) ----------------------------------------------------------------------------------------
 
   /** A JSON-RPC call to `rpcUrls["solana:mainnet"]`; a transport failure or an error answer is `upstream_unavailable`. */
-  async function sol<T>(method: string, params: unknown[]): Promise<T> {
+  async function sol<T>(method: string, params: unknown[], signal?: AbortSignal): Promise<T> {
     if (!solanaRpcUrl) throw refusal("unsupported_pair", "cctp: Solana routes need a Solana RPC (rpcUrls['solana:mainnet'])");
     let res: Response;
     try {
-      res = await doFetch(solanaRpcUrl, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({jsonrpc: "2.0", id: 1, method, params}), signal: timeoutSignal(12_000)});
+      const timeout = timeoutSignal(12_000);
+      res = await doFetch(solanaRpcUrl, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({jsonrpc: "2.0", id: 1, method, params}), signal: signal ? anySignal([signal, timeout]) : timeout});
     } catch (e) {
-      throw unreachable(e);
+      throw unreachable(e, signal);
     }
     if (!res.ok) {
       const byStatus = httpRefusal(res.status, res.headers?.get?.("retry-after"));
       throw withReason(new Error(`cctp: Solana RPC ${method} → ${res.status}`), byStatus?.reason === "key_rejected" || !byStatus ? {reason: "upstream_unavailable", httpStatus: res.status} : byStatus);
     }
     let body: {result?: T; error?: {message?: unknown}};
-    try { body = await res.json() as typeof body; } catch (e) { throw unreachable(e); }
+    try { body = await res.json() as typeof body; } catch (e) { throw unreachable(e, signal); }
     if (!body || typeof body !== "object" || body.error || !("result" in body)) {
       throw withReason(new Error(`cctp: Solana RPC ${method}: ${String(body?.error?.message ?? "no result").slice(0, 200)}`), "upstream_unavailable");
     }
@@ -284,14 +285,14 @@ export function cctpProvider(config: CctpProviderConfig = {}): CrossChainProvide
   }
 
   interface SolAccount { owner: string; lamports: bigint; data: Uint8Array; executable: boolean }
-  async function solAccounts(list: readonly string[]): Promise<(SolAccount | null)[]> {
-    const out = await sol<{value?: ({owner: string; lamports: number; data: [string, string]; executable?: boolean} | null)[]}>("getMultipleAccounts", [list, {encoding: "base64", commitment: "confirmed"}]);
+  async function solAccounts(list: readonly string[], signal?: AbortSignal): Promise<(SolAccount | null)[]> {
+    const out = await sol<{value?: ({owner: string; lamports: number; data: [string, string]; executable?: boolean} | null)[]}>("getMultipleAccounts", [list, {encoding: "base64", commitment: "confirmed"}], signal);
     if (!Array.isArray(out?.value) || out.value.length !== list.length) throw withReason(new Error("cctp: the Solana RPC answered another account list"), "upstream_unavailable");
     return out.value.map((a) => (a ? {owner: a.owner, lamports: BigInt(String(a.lamports)), data: fromBase64(a.data[0]), executable: a.executable === true} : null));
   }
 
-  async function latestBlockhash(): Promise<Lifetime> {
-    const r = await sol<{value?: {blockhash?: string; lastValidBlockHeight?: number}}>("getLatestBlockhash", [{commitment: "confirmed"}]);
+  async function latestBlockhash(signal?: AbortSignal): Promise<Lifetime> {
+    const r = await sol<{value?: {blockhash?: string; lastValidBlockHeight?: number}}>("getLatestBlockhash", [{commitment: "confirmed"}], signal);
     const v = r?.value;
     if (!v || !isSolanaAddress(v.blockhash) || !Number.isSafeInteger(v.lastValidBlockHeight)) throw withReason(new Error("cctp: the Solana RPC returned no blockhash"), "upstream_unavailable");
     return {blockhash: v.blockhash, lastValidBlockHeight: BigInt(v.lastValidBlockHeight!)};
@@ -299,9 +300,9 @@ export function cctpProvider(config: CctpProviderConfig = {}): CrossChainProvide
 
   /** CCTP's state on Solana, read from its accounts (layouts in `state.rs`): who collects the fee, the minimum fee, the per-burn limit, a pause. */
   interface SolanaCctpState { feeRecipient: string; minFee: number; burnLimit: bigint; paused: boolean }
-  async function solanaState(): Promise<SolanaCctpState> {
+  async function solanaState(signal?: AbortSignal): Promise<SolanaCctpState> {
     const a = cctpSolanaAccounts();
-    const [mt, tm, minter, local, mtProgram, tmmProgram] = await solAccounts([a.messageTransmitterState, a.tokenMessengerState, a.tokenMinter, a.localToken, CCTP_SOLANA.messageTransmitter, CCTP_SOLANA.tokenMessengerMinter]);
+    const [mt, tm, minter, local, mtProgram, tmmProgram] = await solAccounts([a.messageTransmitterState, a.tokenMessengerState, a.tokenMinter, a.localToken, CCTP_SOLANA.messageTransmitter, CCTP_SOLANA.tokenMessengerMinter], signal);
     const bad = (what: string) => refusal("vault_mismatch", `cctp: ${what} on Solana is not CCTP V2's`);
     const is = (acc: SolAccount | null | undefined, owner: string, disc: string, size: number): acc is SolAccount => !!acc && acc.owner === owner && acc.data.length >= size && hexOf(acc.data.subarray(0, 8)) === disc;
     if (!mtProgram?.executable || !tmmProgram?.executable) throw bad("a CCTP program");
@@ -330,8 +331,8 @@ export function cctpProvider(config: CctpProviderConfig = {}): CrossChainProvide
   };
 
   /** Why a Solana recipient is not a wallet the burn can mint for (its USDC ATA is derived from it), or null. */
-  async function recipientRefusal(recipient: string): Promise<string | null> {
-    const [acc] = await solAccounts([recipient]);
+  async function recipientRefusal(recipient: string, signal?: AbortSignal): Promise<string | null> {
+    const [acc] = await solAccounts([recipient], signal);
     if (!acc) return null; // a wallet that never held SOL
     if (acc.executable) return `${recipient} is a program, not a wallet`;
     if (acc.owner === TOKEN_PROGRAM || acc.owner === "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb") return `${recipient} is a token account, not a wallet — give the wallet that owns it (the transfer mints to the wallet's USDC account)`;
@@ -402,13 +403,13 @@ export function cctpProvider(config: CctpProviderConfig = {}): CrossChainProvide
       // A recipient on Solana must be a wallet: the burn mints to its USDC associated token account.
       if (isSolanaEndpoint(dst) && params.destAddress) {
         let why: string | null = null;
-        try { why = await recipientRefusal(recipient); } catch (e) { if (live) throw e; } // a dry quote does not fail on the read
+        try { why = await recipientRefusal(recipient, signal); } catch (e) { if (live || signal?.aborted) throw e; } // a dry quote does not fail on the read
         if (why) { params.onRefusal?.(why, {reason: "recipient_mismatch"}); return null; }
       }
       // From Solana: CCTP not paused there, the amount within its per-burn limit, the fee at least its on-chain minimum.
       let state: SolanaCctpState | null = null;
       if (fromSolana) {
-        try { state = await solanaState(); } catch (e) { if (live) throw e; }
+        try { state = await solanaState(signal); } catch (e) { if (live || signal?.aborted) throw e; }
         if (state?.paused) { params.onRefusal?.("CCTP is paused on Solana", {reason: "chain_halted"}); return null; }
         if (state && amount > state.burnLimit) { params.onRefusal?.(`the amount is above CCTP's limit of ${state.burnLimit} base units (${bigintToNumber(state.burnLimit / 1_000_000n)} USDC) per burn on Solana`, {reason: "amount_too_large"}); return null; }
       }
@@ -454,7 +455,7 @@ export function cctpProvider(config: CctpProviderConfig = {}): CrossChainProvide
       if (live) {
         const event = eventKeypair();
         try {
-          const lifetime = await latestBlockhash();
+          const lifetime = await latestBlockhash(signal);
           const burn = solanaDepositForBurn({owner: sender!, eventAccount: event.address, amount, destinationDomain: dst.domain, mintRecipient: evmBytes32(recipient), maxFee, minFinalityThreshold: threshold});
           txRequest = {serializedTx: wireOf(signWith(compile(sender!, lifetime, [setComputeUnitLimit(BURN_COMPUTE_UNITS), setComputeUnitPrice(cuPrice), burn]), event)), value: "0"};
           eventAccount = event.address;
@@ -548,6 +549,9 @@ export function cctpProvider(config: CctpProviderConfig = {}): CrossChainProvide
               : {state: "completed", destTxHash: ref.destTxHash, claim: {...claim, ready: false}};
           }
           if (done !== false) return {state: "pending", depositReceived: true, destTxHash: ref.destTxHash, claim: {...claim, ready: false}};
+          // wallet-solana returns at broadcast, so a Solana claim usually arrives unconfirmed: it is offered again only
+          // once its signature failed, or once nothing says it can still land (its blockhash expired).
+          if (isSolanaEndpoint(dst) && (await solanaClaimMayLand(ref))) return {state: "pending", depositReceived: true, destTxHash: ref.destTxHash, claim: {...claim, ready: false}};
         }
         return {state: "action-required", depositReceived: true, claim: {...claim, ready: true}};
       }
@@ -557,9 +561,43 @@ export function cctpProvider(config: CctpProviderConfig = {}): CrossChainProvide
     }
   }
 
+  /** The last block height at which a Solana claim this provider built can land, by intent and burn (bounded). */
+  const solanaClaimLives = new Map<string, bigint>();
+  const claimKey = (ref: IntentRef): string => `${ref.intentId}|${ref.sourceTxHash ?? ""}`;
+  function rememberSolanaClaim(ref: IntentRef, lastValidBlockHeight: bigint): void {
+    const key = claimKey(ref);
+    solanaClaimLives.delete(key);
+    solanaClaimLives.set(key, lastValidBlockHeight);
+    while (solanaClaimLives.size > 256) solanaClaimLives.delete(solanaClaimLives.keys().next().value!);
+  }
+
   /**
-   * The claim of a route touching Solana, once Circle attested; null while pending, after the message was received, or
-   * when an expired Fast message was sent for re-attestation. The attested message must be this burn
+   * A sent Solana claim whose mint is not visible yet: true while it may still land (its signature succeeded and the
+   * nonce read is behind, or it is unknown but inside the blockhash life of a claim this provider built for the
+   * intent, or the RPC does not answer), false when it failed or can no longer land. A claim built by another
+   * process (a server answering another instance) has no known life: an unknown signature is then offered again —
+   * a second claim mints nothing twice (the used-nonce account refuses it).
+   */
+  async function solanaClaimMayLand(ref: IntentRef): Promise<boolean> {
+    const signature = ref.destTxHash;
+    if (typeof signature !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(signature)) return false;
+    try {
+      const r = await sol<{value?: ({err?: unknown} | null)[]}>("getSignatureStatuses", [[signature], {searchTransactionHistory: true}]);
+      if (!Array.isArray(r?.value)) return true;
+      const status = r.value[0];
+      if (status) return status.err === null || status.err === undefined;
+      const until = solanaClaimLives.get(claimKey(ref));
+      if (until === undefined) return false;
+      const height = await sol<number>("getBlockHeight", [{commitment: "confirmed"}]);
+      return !Number.isSafeInteger(height) || BigInt(height) <= until;
+    } catch {
+      return true; // nothing read: a sent claim is not a failed one
+    }
+  }
+
+  /**
+   * The claim of a route touching Solana, once Circle attested; null while pending, or when an expired Fast message was
+   * sent for re-attestation; a `Swap2StatusError` once the message was received on Solana. The attested message must be this burn
    * ({@link messageRefusal}). On EVM: `receiveMessage`. On Solana: compute budget, the idempotent creation of the
    * recipient's USDC ATA (paid by the claiming account) and `receive_message`, compressed with the pinned lookup table,
    * proven by a simulation that credits the recipient's USDC account with the amount less Circle's fee.
@@ -597,7 +635,7 @@ export function cctpProvider(config: CctpProviderConfig = {}): CrossChainProvide
       };
     }
     const claimer = ref.claimer;
-    if (!isSolanaAddress(claimer)) throw refusal("policy_refused", "cctp: a claim on Solana needs the claiming account (IntentRef.claimer; claimSwap2 sets it to the destination account)");
+    if (!isSolanaAddress(claimer)) throw refusal("policy_refused", "cctp: this claim is on Solana — claim with a Solana account (claimSwap2 sets IntentRef.claimer from it; the account given is not on Solana)");
     // On Solana the message expires at a slot (`handle_receive_*`: expiration_block > Clock::slot).
     if (body.expirationBlock > 0n) {
       const slot = await sol<number>("getSlot", [{commitment: "confirmed"}]);
@@ -606,16 +644,20 @@ export function cctpProvider(config: CctpProviderConfig = {}): CrossChainProvide
     }
     const state = await solanaState();
     if (state.paused) throw refusal("chain_halted", "cctp: CCTP is paused on Solana");
-    if ((await solanaMinted(parsed!.nonce)) === true) return null; // received already: the status reads completed
+    if ((await solanaMinted(parsed!.nonce)) === true) throw alreadyReceived();
     const recipientAta = associatedTokenAddress(intent.recipient);
     const lifetime = await latestBlockhash();
     const wire = wireOf(compile(claimer, lifetime, [
       setComputeUnitLimit(CLAIM_COMPUTE_UNITS), setComputeUnitPrice(cuPrice), createAtaIdempotent(claimer, intent.recipient),
       solanaReceiveMessage({payer: claimer, message, attestation: bytesOfHex(m.attestation), recipientTokenAccount: recipientAta, feeRecipientTokenAccount: associatedTokenAddress(state.feeRecipient)}),
     ], {lookupTable: true}));
-    if ((await provesDelivery(wire, recipientAta, intent.recipient, body.amount - body.feeExecuted)) === "received") return null;
+    if ((await provesDelivery(wire, recipientAta, intent.recipient, body.amount - body.feeExecuted)) === "received") throw alreadyReceived();
+    rememberSolanaClaim(ref, lifetime.lastValidBlockHeight);
     return {chain: SOLANA_MAINNET, to: CCTP_SOLANA.messageTransmitter, value: "0", serializedTx: wire};
   }
+
+  /** The message was received on Solana already (by this claim, another wallet or an earlier attempt): nothing to claim. */
+  const alreadyReceived = () => new Swap2StatusError("cctp: this transfer was already received on Solana — nothing to claim; its status reads completed");
 
   /** Simulate a claim on Solana: the recipient's USDC account must end up credited with at least `expected`. */
   async function provesDelivery(wire: string, ata: string, owner: string, expected: bigint): Promise<"ok" | "received"> {

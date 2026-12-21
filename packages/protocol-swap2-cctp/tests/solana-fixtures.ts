@@ -52,6 +52,10 @@ export interface SolanaFake {
   simulate?: {err?: unknown; logs?: string[]; credit?: bigint};
   /** Owner of a watched token account the simulated transaction creates (default the recipient wallet). */
   recipient?: string;
+  /** `getSignatureStatuses` for any signature: a status (`err` null = succeeded), null = unknown (default), "down" = an RPC error. */
+  signature?: {err: unknown} | null | "down";
+  /** `getBlockHeight` (default 900; a claim built here lives until 1000). */
+  blockHeight?: number;
 }
 const toRpc = (a: Acc) => (a ? {owner: a.owner, lamports: Number(a.lamports), data: [Buffer.from(a.data).toString("base64"), "base64"], executable: a.executable === true, rentEpoch: 0, space: a.data.length} : null);
 
@@ -71,6 +75,13 @@ export function solanaWorld(o: Parameters<typeof world>[0] = {}, s: SolanaFake =
       case "getMultipleAccounts": return reply({context: {slot: 1}, value: (body.params[0] as string[]).map((a) => toRpc(all[a] ?? null))});
       case "getLatestBlockhash": return reply({context: {slot: 1}, value: {blockhash: BLOCKHASH, lastValidBlockHeight: 1000}});
       case "getSlot": return reply(s.slot ?? 1_000);
+      case "getBlockHeight": return reply(s.blockHeight ?? 900);
+      case "getSignatureStatuses":
+      {
+        const status = s.signature;
+        if (status === "down") return new Response("unavailable", {status: 503});
+        return reply({context: {slot: 1}, value: (body.params[0] as string[]).map(() => (status ? {slot: 1, confirmations: null, err: status.err, confirmationStatus: "confirmed"} : null))});
+      }
       case "simulateTransaction": {
         if (s.simulate?.err) return reply({context: {slot: 1}, value: {err: s.simulate.err, logs: s.simulate.logs ?? [], accounts: null, unitsConsumed: 1000}});
         const watched = (body.params[1] as {accounts: {addresses: string[]}}).accounts.addresses;
