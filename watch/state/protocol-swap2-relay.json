@@ -12,7 +12,7 @@
     "codeHash": "c1897f573dc70ee2",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.064Z",
+   "seenAt": "2026-12-21T15:09:48.383Z",
    "changedAt": "2026-11-11T14:18:14.027Z"
   },
   "allocator-ethereum": {
@@ -28,7 +28,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.274Z",
+   "seenAt": "2026-12-21T15:09:48.445Z",
    "changedAt": "2026-11-11T14:18:14.029Z"
   },
   "owner-ethereum": {
@@ -44,7 +44,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.106Z",
+   "seenAt": "2026-12-21T15:09:48.405Z",
    "changedAt": "2026-11-11T14:18:14.033Z"
   },
   "allocator-optimism": {
@@ -60,7 +60,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.177Z",
+   "seenAt": "2026-12-21T15:09:48.426Z",
    "changedAt": "2026-11-11T14:18:14.077Z"
   },
   "depository-optimism": {
@@ -74,7 +74,7 @@
     "codeHash": "6ebc132d774633ef",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.143Z",
+   "seenAt": "2026-12-21T15:09:48.416Z",
    "changedAt": "2026-11-11T14:18:14.080Z"
   },
   "owner-optimism": {
@@ -90,7 +90,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.303Z",
+   "seenAt": "2026-12-21T15:09:48.466Z",
    "changedAt": "2026-11-11T14:18:14.106Z"
   },
   "depository-bnb": {
@@ -104,7 +104,7 @@
     "codeHash": "b174e6dd543815be",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.234Z",
+   "seenAt": "2026-12-21T15:09:48.457Z",
    "changedAt": "2026-11-11T14:18:14.113Z"
   },
   "owner-bnb": {
@@ -120,7 +120,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.271Z",
+   "seenAt": "2026-12-21T15:09:48.467Z",
    "changedAt": "2026-11-11T14:18:14.122Z"
   },
   "docs-input-validation": {
@@ -133,7 +133,7 @@
     "hash": "ba6c021bd6e33a0d",
     "chars": 14224
    },
-   "seenAt": "2026-12-20T12:10:22.283Z",
+   "seenAt": "2026-12-21T15:09:48.470Z",
    "changedAt": "2026-12-11T23:26:29.034Z"
   },
   "allocator-bnb": {
@@ -149,7 +149,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.354Z",
+   "seenAt": "2026-12-21T15:09:48.487Z",
    "changedAt": "2026-11-11T14:18:14.145Z"
   },
   "depository-source": {
@@ -163,7 +163,7 @@
     "sha": "80b2a1dddd",
     "url": "https://github.com/relayprotocol/relay-depository/blob/main/packages/ethereum-vm/src/RelayDepository.sol"
    },
-   "seenAt": "2026-12-20T12:10:22.191Z",
+   "seenAt": "2026-12-21T15:09:48.547Z",
    "changedAt": "2026-11-11T14:18:14.155Z"
   },
   "order-source": {
@@ -177,7 +177,7 @@
     "sha": "9d7dc0075e",
     "url": "https://github.com/relayprotocol/relay-protocol-sdk/blob/main/src/order/index.ts"
    },
-   "seenAt": "2026-12-20T12:10:22.247Z",
+   "seenAt": "2026-12-21T15:09:48.537Z",
    "changedAt": "2026-11-11T14:18:14.204Z"
   },
   "allocator-gnosis": {
@@ -193,7 +193,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.406Z",
+   "seenAt": "2026-12-21T15:09:48.675Z",
    "changedAt": "2026-11-11T14:18:14.256Z"
   },
   "owner-gnosis": {
@@ -209,7 +209,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.422Z",
+   "seenAt": "2026-12-21T15:09:48.680Z",
    "changedAt": "2026-11-11T14:18:14.267Z"
   },
   "depository-gnosis": {
@@ -223,7 +223,7 @@
     "codeHash": "a1c36765a0ab2fc6",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.297Z",
+   "seenAt": "2026-12-21T15:09:48.545Z",
    "changedAt": "2026-11-11T14:18:14.295Z"
   },
   "allocator-unichain": {
@@ -239,7 +239,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.460Z",
+   "seenAt": "2026-12-21T15:09:48.762Z",
    "changedAt": "2026-11-11T14:18:14.330Z"
   },
   "depository-unichain": {
@@ -253,7 +253,7 @@
     "codeHash": "deb002751326fe30",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.336Z",
+   "seenAt": "2026-12-21T15:09:48.560Z",
    "changedAt": "2026-11-11T14:18:14.340Z"
   },
   "owner-unichain": {
@@ -269,7 +269,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.466Z",
+   "seenAt": "2026-12-21T15:09:48.759Z",
    "changedAt": "2026-11-11T14:18:14.388Z"
   },
   "depository-polygon": {
@@ -283,7 +283,7 @@
     "codeHash": "c7986b86ba3c650e",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.377Z",
+   "seenAt": "2026-12-21T15:09:48.559Z",
    "changedAt": "2026-11-11T14:18:14.434Z"
   },
   "allocator-polygon": {
@@ -299,7 +299,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.480Z",
+   "seenAt": "2026-12-21T15:09:48.569Z",
    "changedAt": "2026-11-11T14:18:14.460Z"
   },
   "chains": {
@@ -308,9 +308,9 @@
     "url": "https://api.relay.link/chains",
     "path": "chains"
    },
-   "value": "[\"1\",\"10\",\"100\",\"1088\",\"130\",\"1337\",\"137\",\"143\",\"146\",\"169\",\"1868\",\"196\",\"2020\",\"224235520\",\"25\",\"2818\",\"288\",\"324\",\"33003\",\"33139\",\"34443\",\"3586256\",\"360\",\"42018\",\"42161\",\"4217\",\"42220\",\"43114\",\"4326\",\"4663\",\"480\",\"48900\",\"5000\",\"5031\",\"5042\",\"534352\",\"537724\",\"548123634\",\"56\",\"57073\",\"59144\",\"60808\",\"685689\",\"728126428\",\"747\",\"747474\",\"7777777\",\"792703809\",\"80094\",\"8253038\",\"8453\",\"9286185\",\"9745\",\"97477\",\"988\",\"98866\",\"999\",\"99901\"]",
+   "value": "[\"1\",\"10\",\"100\",\"1088\",\"130\",\"1337\",\"137\",\"143\",\"146\",\"1672\",\"169\",\"1868\",\"196\",\"2020\",\"224235520\",\"25\",\"2818\",\"288\",\"324\",\"33003\",\"33139\",\"34443\",\"3586256\",\"360\",\"42018\",\"42161\",\"4217\",\"42220\",\"43114\",\"4326\",\"4663\",\"480\",\"48900\",\"5000\",\"5031\",\"5042\",\"534352\",\"537724\",\"548123634\",\"56\",\"57073\",\"59144\",\"60808\",\"685689\",\"728126428\",\"747\",\"747474\",\"7777777\",\"792703809\",\"80094\",\"8253038\",\"8453\",\"9286185\",\"9745\",\"97477\",\"988\",\"98866\",\"999\",\"99901\"]",
    "meta": {
-    "count": 58,
+    "count": 59,
     "keys": [
      "1",
      "10",
@@ -321,6 +321,7 @@
      "137",
      "143",
      "146",
+     "1672",
      "169",
      "1868",
      "196",
@@ -372,8 +373,8 @@
      "99901"
     ]
    },
-   "seenAt": "2026-12-20T12:10:22.207Z",
-   "changedAt": "2026-12-15T01:33:55.903Z"
+   "seenAt": "2026-12-21T15:09:48.448Z",
+   "changedAt": "2026-12-21T15:09:48.448Z"
   },
   "depository-monad": {
    "type": "evm-code",
@@ -386,7 +387,7 @@
     "codeHash": "eab6087ee5353879",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.451Z",
+   "seenAt": "2026-12-21T15:09:48.586Z",
    "changedAt": "2026-11-11T14:18:14.463Z"
   },
   "owner-polygon": {
@@ -402,7 +403,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.414Z",
+   "seenAt": "2026-12-21T15:09:48.595Z",
    "changedAt": "2026-11-11T14:18:14.494Z"
   },
   "allocator-monad": {
@@ -418,7 +419,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.555Z",
+   "seenAt": "2026-12-21T15:09:48.596Z",
    "changedAt": "2026-11-11T14:18:14.508Z"
   },
   "owner-monad": {
@@ -434,7 +435,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.552Z",
+   "seenAt": "2026-12-21T15:09:48.635Z",
    "changedAt": "2026-11-11T14:18:14.534Z"
   },
   "allocator-xlayer": {
@@ -450,7 +451,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.729Z",
+   "seenAt": "2026-12-21T15:09:48.903Z",
    "changedAt": "2026-11-11T14:18:14.737Z"
   },
   "depository-xlayer": {
@@ -464,7 +465,7 @@
     "codeHash": "7169d4b81106bdb8",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.646Z",
+   "seenAt": "2026-12-21T15:09:48.742Z",
    "changedAt": "2026-11-11T14:18:14.742Z"
   },
   "depository-zksync": {
@@ -478,7 +479,7 @@
     "codeHash": "1066a89487233cd8",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.724Z",
+   "seenAt": "2026-12-21T15:09:48.808Z",
    "changedAt": "2026-11-11T14:18:14.800Z"
   },
   "allocator-zksync": {
@@ -494,7 +495,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.799Z",
+   "seenAt": "2026-12-21T15:09:48.949Z",
    "changedAt": "2026-11-11T14:18:14.827Z"
   },
   "owner-zksync": {
@@ -510,7 +511,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.800Z",
+   "seenAt": "2026-12-21T15:09:48.976Z",
    "changedAt": "2026-11-11T14:18:14.858Z"
   },
   "depository-sonic": {
@@ -524,7 +525,7 @@
     "codeHash": "d1e05d5545b94f3a",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.533Z",
+   "seenAt": "2026-12-21T15:09:48.657Z",
    "changedAt": "2026-11-11T14:18:14.946Z"
   },
   "allocator-sonic": {
@@ -540,7 +541,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.635Z",
+   "seenAt": "2026-12-21T15:09:48.734Z",
    "changedAt": "2026-11-11T14:18:14.948Z"
   },
   "depository-worldchain": {
@@ -554,7 +555,7 @@
     "codeHash": "c8a1a19032c5178e",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.696Z",
+   "seenAt": "2026-12-21T15:09:48.841Z",
    "changedAt": "2026-11-11T14:18:14.951Z"
   },
   "owner-xlayer": {
@@ -570,7 +571,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.726Z",
+   "seenAt": "2026-12-21T15:09:48.932Z",
    "changedAt": "2026-11-11T14:18:14.955Z"
   },
   "owner-sonic": {
@@ -586,7 +587,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.640Z",
+   "seenAt": "2026-12-21T15:09:48.713Z",
    "changedAt": "2026-11-11T14:18:14.965Z"
   },
   "allocator-worldchain": {
@@ -602,7 +603,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.742Z",
+   "seenAt": "2026-12-21T15:09:49.021Z",
    "changedAt": "2026-11-11T14:18:14.969Z"
   },
   "owner-worldchain": {
@@ -618,7 +619,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.914Z",
+   "seenAt": "2026-12-21T15:09:48.913Z",
    "changedAt": "2026-11-11T14:18:15.047Z"
   },
   "allocator-hyperevm": {
@@ -634,7 +635,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:22.899Z",
+   "seenAt": "2026-12-21T15:09:49.135Z",
    "changedAt": "2026-11-11T14:18:15.083Z"
   },
   "depository-morph": {
@@ -648,7 +649,7 @@
     "codeHash": "0cefe3dd6311da01",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.956Z",
+   "seenAt": "2026-12-21T15:09:49.085Z",
    "changedAt": "2026-11-11T14:18:15.116Z"
   },
   "allocator-morph": {
@@ -664,7 +665,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.021Z",
+   "seenAt": "2026-12-21T15:09:49.127Z",
    "changedAt": "2026-11-11T14:18:15.141Z"
   },
   "depository-megaeth": {
@@ -678,7 +679,7 @@
     "codeHash": "48f012d761a3d57a",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.068Z",
+   "seenAt": "2026-12-21T15:09:49.232Z",
    "changedAt": "2026-11-11T14:18:15.176Z"
   },
   "allocator-megaeth": {
@@ -694,7 +695,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.062Z",
+   "seenAt": "2026-12-21T15:09:49.289Z",
    "changedAt": "2026-11-11T14:18:15.195Z"
   },
   "owner-hyperevm": {
@@ -710,7 +711,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:22.922Z",
+   "seenAt": "2026-12-21T15:09:49.136Z",
    "changedAt": "2026-11-11T14:18:15.198Z"
   },
   "depository-hyperevm": {
@@ -724,7 +725,7 @@
     "codeHash": "87e2afc72addb7ce",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:22.782Z",
+   "seenAt": "2026-12-21T15:09:48.975Z",
    "changedAt": "2026-11-11T14:18:15.199Z"
   },
   "owner-morph": {
@@ -740,7 +741,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.007Z",
+   "seenAt": "2026-12-21T15:09:49.122Z",
    "changedAt": "2026-11-11T14:18:15.207Z"
   },
   "owner-megaeth": {
@@ -756,7 +757,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.086Z",
+   "seenAt": "2026-12-21T15:09:49.337Z",
    "changedAt": "2026-11-11T14:18:15.225Z"
   },
   "depository-robinhood": {
@@ -770,7 +771,7 @@
     "codeHash": "3bec33d24a944af6",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.006Z",
+   "seenAt": "2026-12-21T15:09:49.151Z",
    "changedAt": "2026-11-11T14:18:15.283Z"
   },
   "allocator-robinhood": {
@@ -786,7 +787,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.051Z",
+   "seenAt": "2026-12-21T15:09:49.206Z",
    "changedAt": "2026-11-11T14:18:15.299Z"
   },
   "owner-robinhood": {
@@ -802,7 +803,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.165Z",
+   "seenAt": "2026-12-21T15:09:49.195Z",
    "changedAt": "2026-11-11T14:18:15.323Z"
   },
   "depository-arc": {
@@ -816,7 +817,7 @@
     "codeHash": "ab7a8d3c866ec76f",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.167Z",
+   "seenAt": "2026-12-21T15:09:49.279Z",
    "changedAt": "2026-11-11T14:18:15.355Z"
   },
   "allocator-arc": {
@@ -832,7 +833,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.174Z",
+   "seenAt": "2026-12-21T15:09:49.298Z",
    "changedAt": "2026-11-11T14:18:15.370Z"
   },
   "depository-base": {
@@ -846,7 +847,7 @@
     "codeHash": "4107bc5d1a28f08e",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.204Z",
+   "seenAt": "2026-12-21T15:09:49.304Z",
    "changedAt": "2026-11-11T14:18:15.388Z"
   },
   "owner-arc": {
@@ -862,7 +863,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.181Z",
+   "seenAt": "2026-12-21T15:09:49.322Z",
    "changedAt": "2026-11-11T14:18:15.393Z"
   },
   "owner-base": {
@@ -878,7 +879,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.304Z",
+   "seenAt": "2026-12-21T15:09:49.315Z",
    "changedAt": "2026-11-11T14:18:15.397Z"
   },
   "allocator-base": {
@@ -894,7 +895,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.308Z",
+   "seenAt": "2026-12-21T15:09:49.342Z",
    "changedAt": "2026-11-11T14:18:15.400Z"
   },
   "allocator-plasma": {
@@ -910,7 +911,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.351Z",
+   "seenAt": "2026-12-21T15:09:49.545Z",
    "changedAt": "2026-11-11T14:18:15.559Z"
   },
   "depository-plasma": {
@@ -924,7 +925,7 @@
     "codeHash": "c1b952020c22707e",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.232Z",
+   "seenAt": "2026-12-21T15:09:49.399Z",
    "changedAt": "2026-11-11T14:18:15.560Z"
   },
   "owner-plasma": {
@@ -940,7 +941,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.356Z",
+   "seenAt": "2026-12-21T15:09:49.534Z",
    "changedAt": "2026-11-11T14:18:15.571Z"
   },
   "depository-arbitrum": {
@@ -954,7 +955,7 @@
     "codeHash": "84d8b699bf4a3604",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.274Z",
+   "seenAt": "2026-12-21T15:09:49.365Z",
    "changedAt": "2026-11-11T14:18:15.601Z"
   },
   "allocator-arbitrum": {
@@ -970,7 +971,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.398Z",
+   "seenAt": "2026-12-21T15:09:49.388Z",
    "changedAt": "2026-11-11T14:18:15.601Z"
   },
   "owner-arbitrum": {
@@ -986,7 +987,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.340Z",
+   "seenAt": "2026-12-21T15:09:49.419Z",
    "changedAt": "2026-11-11T14:18:15.612Z"
   },
   "depository-celo": {
@@ -1000,7 +1001,7 @@
     "codeHash": "f289b2c0acb5ed9d",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.421Z",
+   "seenAt": "2026-12-21T15:09:49.490Z",
    "changedAt": "2026-11-11T14:18:15.674Z"
   },
   "allocator-celo": {
@@ -1016,7 +1017,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.514Z",
+   "seenAt": "2026-12-21T15:09:49.529Z",
    "changedAt": "2026-11-11T14:18:15.675Z"
   },
   "owner-celo": {
@@ -1032,7 +1033,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.583Z",
+   "seenAt": "2026-12-21T15:09:49.537Z",
    "changedAt": "2026-11-11T14:18:15.682Z"
   },
   "allocator-mantle": {
@@ -1048,7 +1049,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.203Z",
+   "seenAt": "2026-12-21T15:09:49.399Z",
    "changedAt": "2026-11-11T14:18:15.774Z"
   },
   "allocator-avalanche": {
@@ -1064,7 +1065,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.467Z",
+   "seenAt": "2026-12-21T15:09:49.589Z",
    "changedAt": "2026-11-11T14:18:15.788Z"
   },
   "owner-avalanche": {
@@ -1080,7 +1081,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.507Z",
+   "seenAt": "2026-12-21T15:09:49.754Z",
    "changedAt": "2026-11-11T14:18:15.810Z"
   },
   "owner-mantle": {
@@ -1096,7 +1097,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.198Z",
+   "seenAt": "2026-12-21T15:09:49.412Z",
    "changedAt": "2026-11-11T14:18:15.828Z"
   },
   "depository-avalanche": {
@@ -1110,7 +1111,7 @@
     "codeHash": "f2dae426de97f142",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.462Z",
+   "seenAt": "2026-12-21T15:09:49.515Z",
    "changedAt": "2026-11-11T14:18:15.860Z"
   },
   "depository-linea": {
@@ -1124,7 +1125,7 @@
     "codeHash": "46dac807551adb4a",
     "bytes": 8777
    },
-   "seenAt": "2026-12-20T12:10:23.522Z",
+   "seenAt": "2026-12-21T15:09:49.617Z",
    "changedAt": "2026-11-11T14:18:15.954Z"
   },
   "depository-mantle": {
@@ -1138,7 +1139,7 @@
     "codeHash": "627e518013c39bd6",
     "bytes": 8777
    },
-   "seenAt": "2026-12-20T12:10:23.073Z",
+   "seenAt": "2026-12-21T15:09:49.234Z",
    "changedAt": "2026-11-11T14:18:15.956Z"
   },
   "allocator-linea": {
@@ -1154,7 +1155,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.658Z",
+   "seenAt": "2026-12-21T15:09:49.801Z",
    "changedAt": "2026-11-11T14:18:15.993Z"
   },
   "owner-linea": {
@@ -1170,7 +1171,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.664Z",
+   "seenAt": "2026-12-21T15:09:49.822Z",
    "changedAt": "2026-11-11T14:18:16.054Z"
   },
   "allocator-ink": {
@@ -1186,7 +1187,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.615Z",
+   "seenAt": "2026-12-21T15:09:49.745Z",
    "changedAt": "2026-11-11T14:18:16.216Z"
   },
   "owner-ink": {
@@ -1202,7 +1203,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.616Z",
+   "seenAt": "2026-12-21T15:09:49.751Z",
    "changedAt": "2026-11-11T14:18:16.241Z"
   },
   "depository-berachain": {
@@ -1216,7 +1217,7 @@
     "codeHash": "e1fa2cb1da2d8625",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.581Z",
+   "seenAt": "2026-12-21T15:09:49.702Z",
    "changedAt": "2026-11-11T14:18:16.245Z"
   },
   "depository-ink": {
@@ -1230,7 +1231,7 @@
     "codeHash": "d9761980d9d6428e",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.471Z",
+   "seenAt": "2026-12-21T15:09:49.607Z",
    "changedAt": "2026-11-11T14:18:16.263Z"
   },
   "allocator-berachain": {
@@ -1246,7 +1247,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.637Z",
+   "seenAt": "2026-12-21T15:09:49.780Z",
    "changedAt": "2026-11-11T14:18:16.270Z"
   },
   "depository-plume": {
@@ -1260,7 +1261,7 @@
     "codeHash": "8f621e057ea0fba8",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.786Z",
+   "seenAt": "2026-12-21T15:09:49.827Z",
    "changedAt": "2026-11-11T14:18:16.311Z"
   },
   "allocator-plume": {
@@ -1276,7 +1277,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.733Z",
+   "seenAt": "2026-12-21T15:09:49.803Z",
    "changedAt": "2026-11-11T14:18:16.314Z"
   },
   "owner-plume": {
@@ -1292,7 +1293,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.765Z",
+   "seenAt": "2026-12-21T15:09:49.825Z",
    "changedAt": "2026-11-11T14:18:16.315Z"
   },
   "owner-berachain": {
@@ -1308,7 +1309,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.756Z",
+   "seenAt": "2026-12-21T15:09:49.974Z",
    "changedAt": "2026-11-11T14:18:16.328Z"
   },
   "allocator-scroll": {
@@ -1324,7 +1325,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.929Z",
+   "seenAt": "2026-12-21T15:09:50.031Z",
    "changedAt": "2026-11-11T14:18:16.496Z"
   },
   "allocator-elysium": {
@@ -1340,7 +1341,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.944Z",
+   "seenAt": "2026-12-21T15:09:50.027Z",
    "changedAt": "2026-11-11T14:18:16.500Z"
   },
   "depository-scroll": {
@@ -1354,7 +1355,7 @@
     "codeHash": "eba7f8bd0fe6f4f9",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.810Z",
+   "seenAt": "2026-12-21T15:09:49.907Z",
    "changedAt": "2026-11-11T14:18:16.502Z"
   },
   "owner-scroll": {
@@ -1370,7 +1371,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:23.926Z",
+   "seenAt": "2026-12-21T15:09:49.980Z",
    "changedAt": "2026-11-11T14:18:16.504Z"
   },
   "owner-elysium": {
@@ -1386,7 +1387,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:24.012Z",
+   "seenAt": "2026-12-21T15:09:50.051Z",
    "changedAt": "2026-11-11T14:18:16.537Z"
   },
   "allocator-katana": {
@@ -1402,7 +1403,7 @@
     "call": "allocator()",
     "result": "0x63c1d3e9c646184529c5694630a01c00df171b56"
    },
-   "seenAt": "2026-12-20T12:10:23.908Z",
+   "seenAt": "2026-12-21T15:09:50.181Z",
    "changedAt": "2026-11-11T14:18:16.574Z"
   },
   "depository-katana": {
@@ -1416,7 +1417,7 @@
     "codeHash": "d0a4148cb583d8f3",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:23.861Z",
+   "seenAt": "2026-12-21T15:09:50.052Z",
    "changedAt": "2026-11-11T14:18:16.595Z"
   },
   "owner-katana": {
@@ -1432,7 +1433,7 @@
     "call": "owner()",
     "result": "0xf61a305199fa1135d76ffab3752d42f55cbd775a"
    },
-   "seenAt": "2026-12-20T12:10:24.058Z",
+   "seenAt": "2026-12-21T15:09:50.262Z",
    "changedAt": "2026-11-11T14:18:16.632Z"
   },
   "depository-elysium": {
@@ -1446,7 +1447,7 @@
     "codeHash": "9bde975fa8a38ae7",
     "bytes": 8628
    },
-   "seenAt": "2026-12-20T12:10:24.115Z",
+   "seenAt": "2026-12-21T15:09:50.193Z",
    "changedAt": "2026-11-11T14:18:16.671Z"
   }
  }

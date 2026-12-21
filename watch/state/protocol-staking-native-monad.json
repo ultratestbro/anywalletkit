@@ -11,7 +11,7 @@
     "hash": "3f2c3ecc1e97a224",
     "chars": 22512
    },
-   "seenAt": "2026-12-20T12:10:00.839Z",
+   "seenAt": "2026-12-21T15:09:29.938Z",
    "changedAt": "2026-12-18T12:41:40.617Z"
   },
   "monad-bft-releases": {
@@ -27,7 +27,7 @@
     "url": "https://github.com/category-labs/monad-bft/releases/tag/v0.17.1",
     "prerelease": false
    },
-   "seenAt": "2026-12-20T12:10:00.832Z",
+   "seenAt": "2026-12-21T15:09:30.026Z",
    "changedAt": "2026-12-17T12:59:16.334Z"
   },
   "docs-staking-api": {
@@ -40,7 +40,7 @@
     "hash": "3351e4538c92901a",
     "chars": 55583
    },
-   "seenAt": "2026-12-20T12:10:00.927Z",
+   "seenAt": "2026-12-21T15:09:30.006Z",
    "changedAt": "2026-12-18T12:41:40.553Z"
   }
  }

@@ -15,7 +15,7 @@
     "beacon": null,
     "implCodeHash": "042418c530d19a2c"
    },
-   "seenAt": "2026-12-20T12:09:54.032Z",
+   "seenAt": "2026-12-21T15:09:25.829Z",
    "changedAt": "2026-10-14T15:10:30.832Z"
   },
   "vault-lido-earn-eth": {
@@ -32,7 +32,7 @@
     "beacon": null,
     "implCodeHash": "042418c530d19a2c"
    },
-   "seenAt": "2026-12-20T12:09:53.888Z",
+   "seenAt": "2026-12-21T15:09:25.786Z",
    "changedAt": "2026-10-14T15:10:30.850Z"
   },
   "vault-lido-conservative-earn-usd": {
@@ -49,7 +49,7 @@
     "beacon": null,
     "implCodeHash": "042418c530d19a2c"
    },
-   "seenAt": "2026-12-20T12:09:53.985Z",
+   "seenAt": "2026-12-21T15:09:25.825Z",
    "changedAt": "2026-10-14T15:10:30.853Z"
   },
   "vault-lido-earn-usd": {
@@ -66,7 +66,7 @@
     "beacon": null,
     "implCodeHash": "042418c530d19a2c"
    },
-   "seenAt": "2026-12-20T12:09:53.891Z",
+   "seenAt": "2026-12-21T15:09:25.787Z",
    "changedAt": "2026-10-14T15:10:30.853Z"
   },
   "vault-lido-strategy": {
@@ -83,7 +83,7 @@
     "beacon": null,
     "implCodeHash": "042418c530d19a2c"
    },
-   "seenAt": "2026-12-20T12:09:53.893Z",
+   "seenAt": "2026-12-21T15:09:25.788Z",
    "changedAt": "2026-10-14T15:10:30.854Z"
   },
   "registry-vaults": {
@@ -182,7 +182,7 @@
      "0xf785a3637Fb8DC057a2a23c925e83859Ef212c8d"
     ]
    },
-   "seenAt": "2026-12-20T12:09:54.422Z",
+   "seenAt": "2026-12-21T15:09:25.843Z",
    "changedAt": "2026-12-08T18:19:19.842Z"
   },
   "docs": {
@@ -195,7 +195,7 @@
     "hash": "bbb595e50a6c75a7",
     "chars": 1080
    },
-   "seenAt": "2026-12-20T12:09:54.272Z",
+   "seenAt": "2026-12-21T15:09:26.204Z",
    "changedAt": "2026-10-14T15:10:31.059Z"
   },
   "flexible-vaults": {
@@ -210,7 +210,7 @@
     "url": "https://github.com/mellow-finance/flexible-vaults/commit/eae6025608db1ee220c0a1d70bcc36d095205520",
     "note": "default branch: Merge pull request #149 from mellow-finance/feat/proeth"
    },
-   "seenAt": "2026-12-20T12:09:54.503Z",
+   "seenAt": "2026-12-21T15:09:26.495Z",
    "changedAt": "2026-12-03T07:10:35.379Z"
   }
  }
