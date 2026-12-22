@@ -247,7 +247,7 @@
      "nep245:v2_1.omni.hot.tg:9745_3aL9skCy1yhPoDB8oKMmRHRN7SJW"
     ]
    },
-   "seenAt": "2026-12-21T15:09:46.232Z",
+   "seenAt": "2026-12-22T13:59:14.179Z",
    "changedAt": "2026-12-17T12:59:31.544Z"
   },
   "docs-1click-api": {
@@ -260,7 +260,7 @@
     "hash": "56de9485ebbbe22c",
     "chars": 1749
    },
-   "seenAt": "2026-12-21T15:09:46.231Z",
+   "seenAt": "2026-12-22T13:59:14.430Z",
    "changedAt": "2026-12-21T15:09:46.231Z"
   },
   "docs-chain-support": {
@@ -273,7 +273,7 @@
     "hash": "232d2b036bf9451c",
     "chars": 7886
    },
-   "seenAt": "2026-12-21T15:09:46.281Z",
+   "seenAt": "2026-12-22T13:59:15.244Z",
    "changedAt": "2026-12-16T17:13:13.925Z"
   },
   "intents": {
@@ -281,16 +281,16 @@
    "target": {
     "repo": "near/intents"
    },
-   "value": "wallet/v0.2.0",
+   "value": "global-deployer/v0.3.0",
    "meta": {
-    "tag": "wallet/v0.2.0",
-    "name": "Wallet Contracts v0.2.0",
-    "at": "2026-06-30",
-    "url": "https://github.com/near/intents/releases/tag/wallet/v0.2.0",
+    "tag": "global-deployer/v0.3.0",
+    "name": "global-deployer/v0.3.0",
+    "at": "2026-12-21",
+    "url": "https://github.com/near/intents/releases/tag/global-deployer/v0.3.0",
     "prerelease": true
    },
-   "seenAt": "2026-12-21T15:09:46.126Z",
-   "changedAt": "2026-10-14T15:12:21.191Z"
+   "seenAt": "2026-12-22T13:59:14.100Z",
+   "changedAt": "2026-12-22T13:59:14.100Z"
   },
   "one-click-sdk-typescript": {
    "type": "github-releases",
@@ -304,7 +304,7 @@
     "url": "https://github.com/defuse-protocol/one-click-sdk-typescript/commit/ae8b24e064785c8cba8081263e03e52fed4de089",
     "note": "default branch: fix virtual (#21)"
    },
-   "seenAt": "2026-12-21T15:09:46.394Z",
+   "seenAt": "2026-12-22T13:59:14.511Z",
    "changedAt": "2026-10-14T15:12:22.239Z"
   },
   "docs-changelog": {
@@ -317,7 +317,7 @@
     "hash": "dfdf8c8565948917",
     "chars": 6750
    },
-   "seenAt": "2026-12-21T15:09:45.993Z",
+   "seenAt": "2026-12-22T13:59:14.059Z",
    "changedAt": "2026-12-11T23:26:27.062Z"
   }
  }
