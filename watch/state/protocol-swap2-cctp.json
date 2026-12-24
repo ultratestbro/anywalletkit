@@ -15,7 +15,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-23T13:44:48.106Z",
+   "seenAt": "2026-12-24T13:50:11.664Z",
    "changedAt": "2026-10-14T15:12:16.040Z"
   },
   "usdc-avalanche": {
@@ -34,7 +34,7 @@
     "implVia": "implementation()",
     "implCodeHash": "7f0ab9206998f1d0"
    },
-   "seenAt": "2026-12-23T13:44:48.362Z",
+   "seenAt": "2026-12-24T13:50:11.728Z",
    "changedAt": "2026-11-04T17:01:39.934Z"
   },
   "token-messenger-v2-ethereum": {
@@ -51,7 +51,7 @@
     "beacon": null,
     "implCodeHash": "98bda1aa1a7245d6"
    },
-   "seenAt": "2026-12-23T13:44:48.051Z",
+   "seenAt": "2026-12-24T13:50:11.668Z",
    "changedAt": "2026-10-14T15:12:16.127Z"
   },
   "message-transmitter-v2-ethereum": {
@@ -68,7 +68,7 @@
     "beacon": null,
     "implCodeHash": "e66078b40778d206"
    },
-   "seenAt": "2026-12-23T13:44:48.078Z",
+   "seenAt": "2026-12-24T13:50:11.666Z",
    "changedAt": "2026-10-14T15:12:16.132Z"
   },
   "message-transmitter-v2-avalanche": {
@@ -85,7 +85,7 @@
     "beacon": null,
     "implCodeHash": "1aa4f01f06a90039"
    },
-   "seenAt": "2026-12-23T13:44:48.224Z",
+   "seenAt": "2026-12-24T13:50:11.711Z",
    "changedAt": "2026-10-14T15:12:16.163Z"
   },
   "token-messenger-v2-avalanche": {
@@ -102,7 +102,7 @@
     "beacon": null,
     "implCodeHash": "98bda1aa1a7245d6"
    },
-   "seenAt": "2026-12-23T13:44:48.324Z",
+   "seenAt": "2026-12-24T13:50:11.707Z",
    "changedAt": "2026-10-14T15:12:16.167Z"
   },
   "usdc-op-mainnet": {
@@ -121,7 +121,7 @@
     "implVia": "implementation()",
     "implCodeHash": "6227f9109a3b5bc2"
    },
-   "seenAt": "2026-12-23T13:44:48.158Z",
+   "seenAt": "2026-12-24T13:50:11.719Z",
    "changedAt": "2026-11-04T17:01:39.919Z"
   },
   "token-messenger-v2-op-mainnet": {
@@ -138,7 +138,7 @@
     "beacon": null,
     "implCodeHash": "98bda1aa1a7245d6"
    },
-   "seenAt": "2026-12-23T13:44:48.080Z",
+   "seenAt": "2026-12-24T13:50:11.677Z",
    "changedAt": "2026-10-14T15:12:16.376Z"
   },
   "usdc-arbitrum": {
@@ -157,7 +157,7 @@
     "implVia": "implementation()",
     "implCodeHash": "af1b2ca1aa984d17"
    },
-   "seenAt": "2026-12-23T13:44:48.278Z",
+   "seenAt": "2026-12-24T13:50:11.748Z",
    "changedAt": "2026-11-04T17:01:39.981Z"
   },
   "token-messenger-v2-arbitrum": {
@@ -174,7 +174,7 @@
     "beacon": null,
     "implCodeHash": "98bda1aa1a7245d6"
    },
-   "seenAt": "2026-12-23T13:44:48.191Z",
+   "seenAt": "2026-12-24T13:50:11.711Z",
    "changedAt": "2026-10-14T15:12:16.474Z"
   },
   "message-transmitter-v2-op-mainnet": {
@@ -191,7 +191,7 @@
     "beacon": null,
     "implCodeHash": "6216e07f8da855c7"
    },
-   "seenAt": "2026-12-23T13:44:48.108Z",
+   "seenAt": "2026-12-24T13:50:11.709Z",
    "changedAt": "2026-10-14T15:12:16.476Z"
   },
   "message-transmitter-v2-arbitrum": {
@@ -208,7 +208,7 @@
     "beacon": null,
     "implCodeHash": "72959d74b8574f80"
    },
-   "seenAt": "2026-12-23T13:44:48.190Z",
+   "seenAt": "2026-12-24T13:50:11.725Z",
    "changedAt": "2026-10-14T15:12:16.548Z"
   },
   "usdc-base": {
@@ -227,7 +227,7 @@
     "implVia": "implementation()",
     "implCodeHash": "608a978f16486b71"
    },
-   "seenAt": "2026-12-23T13:44:48.250Z",
+   "seenAt": "2026-12-24T13:50:11.825Z",
    "changedAt": "2026-11-04T17:01:40.060Z"
   },
   "token-messenger-v2-base": {
@@ -244,7 +244,7 @@
     "beacon": null,
     "implCodeHash": "98bda1aa1a7245d6"
    },
-   "seenAt": "2026-12-23T13:44:48.214Z",
+   "seenAt": "2026-12-24T13:50:11.746Z",
    "changedAt": "2026-10-14T15:12:16.694Z"
   },
   "message-transmitter-v2-base": {
@@ -261,7 +261,7 @@
     "beacon": null,
     "implCodeHash": "ef1f2243cf44f00a"
    },
-   "seenAt": "2026-12-23T13:44:48.217Z",
+   "seenAt": "2026-12-24T13:50:11.767Z",
    "changedAt": "2026-10-14T15:12:16.743Z"
   },
   "usdc-polygon": {
@@ -280,7 +280,7 @@
     "implVia": "implementation()",
     "implCodeHash": "7bc61799d999e5df"
    },
-   "seenAt": "2026-12-23T13:44:48.269Z",
+   "seenAt": "2026-12-24T13:50:11.803Z",
    "changedAt": "2026-11-04T17:01:40.074Z"
   },
   "token-messenger-v2-polygon": {
@@ -297,7 +297,7 @@
     "beacon": null,
     "implCodeHash": "98bda1aa1a7245d6"
    },
-   "seenAt": "2026-12-23T13:44:48.239Z",
+   "seenAt": "2026-12-24T13:50:11.750Z",
    "changedAt": "2026-10-14T15:12:16.805Z"
   },
   "message-transmitter-v2-polygon": {
@@ -314,7 +314,7 @@
     "beacon": null,
     "implCodeHash": "3c53ab6dc413d449"
    },
-   "seenAt": "2026-12-23T13:44:48.245Z",
+   "seenAt": "2026-12-24T13:50:11.770Z",
    "changedAt": "2026-10-14T15:12:16.808Z"
   },
   "usdc-unichain": {
@@ -333,7 +333,7 @@
     "implVia": "implementation()",
     "implCodeHash": "59693a18e5da1d80"
    },
-   "seenAt": "2026-12-23T13:44:48.626Z",
+   "seenAt": "2026-12-24T13:50:11.881Z",
    "changedAt": "2026-11-04T17:01:40.245Z"
   },
   "token-messenger-v2-unichain": {
@@ -350,7 +350,7 @@
     "beacon": null,
     "implCodeHash": "98bda1aa1a7245d6"
    },
-   "seenAt": "2026-12-23T13:44:48.376Z",
+   "seenAt": "2026-12-24T13:50:11.772Z",
    "changedAt": "2026-10-14T15:12:17.093Z"
   },
   "message-transmitter-v2-unichain": {
@@ -367,7 +367,7 @@
     "beacon": null,
     "implCodeHash": "6780ef445da54d82"
    },
-   "seenAt": "2026-12-23T13:44:48.555Z",
+   "seenAt": "2026-12-24T13:50:11.832Z",
    "changedAt": "2026-10-14T15:12:17.094Z"
   },
   "usdc-linea": {
@@ -386,7 +386,7 @@
     "implVia": "implementation()",
     "implCodeHash": "3813aeb24971cd10"
    },
-   "seenAt": "2026-12-23T13:44:48.644Z",
+   "seenAt": "2026-12-24T13:50:11.880Z",
    "changedAt": "2026-11-04T17:01:40.289Z"
   },
   "token-messenger-v2-linea": {
@@ -403,7 +403,7 @@
     "beacon": null,
     "implCodeHash": "98bda1aa1a7245d6"
    },
-   "seenAt": "2026-12-23T13:44:48.398Z",
+   "seenAt": "2026-12-24T13:50:11.823Z",
    "changedAt": "2026-10-14T15:12:17.520Z"
   },
   "message-transmitter-v2-linea": {
@@ -420,7 +420,7 @@
     "beacon": null,
     "implCodeHash": "eb9103ce5d1dbd2c"
    },
-   "seenAt": "2026-12-23T13:44:48.583Z",
+   "seenAt": "2026-12-24T13:50:11.828Z",
    "changedAt": "2026-10-14T15:12:17.523Z"
   },
   "usdc-sonic": {
@@ -439,7 +439,7 @@
     "implVia": "implementation()",
     "implCodeHash": "ad414beb14d74e0c"
    },
-   "seenAt": "2026-12-23T13:44:48.627Z",
+   "seenAt": "2026-12-24T13:50:11.932Z",
    "changedAt": "2026-11-04T17:01:41.286Z"
   },
   "token-messenger-v2-sonic": {
@@ -456,7 +456,7 @@
     "beacon": null,
     "implCodeHash": "98bda1aa1a7245d6"
    },
-   "seenAt": "2026-12-23T13:44:48.499Z",
+   "seenAt": "2026-12-24T13:50:11.885Z",
    "changedAt": "2026-10-14T15:12:17.741Z"
   },
   "message-transmitter-v2-sonic": {
@@ -473,7 +473,7 @@
     "beacon": null,
     "implCodeHash": "fd5e218c05f600dd"
    },
-   "seenAt": "2026-12-23T13:44:48.529Z",
+   "seenAt": "2026-12-24T13:50:11.890Z",
    "changedAt": "2026-10-14T15:12:17.745Z"
   },
   "token-messenger-v2-monad": {
@@ -490,7 +490,7 @@
     "beacon": null,
     "implCodeHash": "9e5e097425dfe955"
    },
-   "seenAt": "2026-12-23T13:44:48.654Z",
+   "seenAt": "2026-12-24T13:50:11.937Z",
    "changedAt": "2026-10-14T15:12:17.917Z"
   },
   "usdc-world-chain": {
@@ -509,7 +509,7 @@
     "implVia": "implementation()",
     "implCodeHash": "2705ec71c7a04c11"
    },
-   "seenAt": "2026-12-23T13:44:48.912Z",
+   "seenAt": "2026-12-24T13:50:11.941Z",
    "changedAt": "2026-11-04T17:01:40.689Z"
   },
   "usdc-monad": {
@@ -528,7 +528,7 @@
     "implVia": "implementation()",
     "implCodeHash": "bac3fce5b3a3fa9d"
    },
-   "seenAt": "2026-12-23T13:44:48.692Z",
+   "seenAt": "2026-12-24T13:50:12.009Z",
    "changedAt": "2026-11-04T17:01:40.856Z"
   },
   "message-transmitter-v2-monad": {
@@ -545,7 +545,7 @@
     "beacon": null,
     "implCodeHash": "dfcc4c7ad402a9d9"
    },
-   "seenAt": "2026-12-23T13:44:48.658Z",
+   "seenAt": "2026-12-24T13:50:12.003Z",
    "changedAt": "2026-10-14T15:12:18.141Z"
   },
   "token-messenger-v2-world-chain": {
@@ -562,7 +562,7 @@
     "beacon": null,
     "implCodeHash": "98bda1aa1a7245d6"
    },
-   "seenAt": "2026-12-23T13:44:48.651Z",
+   "seenAt": "2026-12-24T13:50:11.883Z",
    "changedAt": "2026-10-14T15:12:18.213Z"
   },
   "message-transmitter-v2-world-chain": {
@@ -579,7 +579,7 @@
     "beacon": null,
     "implCodeHash": "169542aaf0db491b"
    },
-   "seenAt": "2026-12-23T13:44:48.819Z",
+   "seenAt": "2026-12-24T13:50:11.923Z",
    "changedAt": "2026-10-14T15:12:18.224Z"
   },
   "usdc-sei": {
@@ -598,7 +598,7 @@
     "implVia": "implementation()",
     "implCodeHash": "4d78d7fe7077a5e3"
    },
-   "seenAt": "2026-12-23T13:44:49.134Z",
+   "seenAt": "2026-12-24T13:50:12.073Z",
    "changedAt": "2026-11-04T17:01:41.067Z"
   },
   "token-messenger-v2-sei": {
@@ -615,7 +615,7 @@
     "beacon": null,
     "implCodeHash": "9e5e097425dfe955"
    },
-   "seenAt": "2026-12-23T13:44:48.953Z",
+   "seenAt": "2026-12-24T13:50:12.008Z",
    "changedAt": "2026-10-14T15:12:18.337Z"
   },
   "message-transmitter-v2-sei": {
@@ -632,7 +632,7 @@
     "beacon": null,
     "implCodeHash": "3367763694fc7eb1"
    },
-   "seenAt": "2026-12-23T13:44:48.979Z",
+   "seenAt": "2026-12-24T13:50:12.019Z",
    "changedAt": "2026-10-14T15:12:18.368Z"
   },
   "usdc-hyperevm": {
@@ -651,7 +651,7 @@
     "implVia": "implementation()",
     "implCodeHash": "a71462a02746e752"
    },
-   "seenAt": "2026-12-23T13:44:49.224Z",
+   "seenAt": "2026-12-24T13:50:12.097Z",
    "changedAt": "2026-11-04T17:01:41.595Z"
   },
   "token-messenger-v2-hyperevm": {
@@ -668,7 +668,7 @@
     "beacon": null,
     "implCodeHash": "9e5e097425dfe955"
    },
-   "seenAt": "2026-12-23T13:44:48.833Z",
+   "seenAt": "2026-12-24T13:50:12.006Z",
    "changedAt": "2026-10-14T15:12:18.441Z"
   },
   "message-transmitter-v2-hyperevm": {
@@ -685,7 +685,7 @@
     "beacon": null,
     "implCodeHash": "02b0f13aba2a6786"
    },
-   "seenAt": "2026-12-23T13:44:48.955Z",
+   "seenAt": "2026-12-24T13:50:12.024Z",
    "changedAt": "2026-10-14T15:12:18.585Z"
   },
   "usdc-ink": {
@@ -704,7 +704,7 @@
     "implVia": "implementation()",
     "implCodeHash": "1010112060069988"
    },
-   "seenAt": "2026-12-23T13:44:49.433Z",
+   "seenAt": "2026-12-24T13:50:12.179Z",
    "changedAt": "2026-11-04T17:01:41.960Z"
   },
   "token-messenger-v2-ink": {
@@ -721,7 +721,7 @@
     "beacon": null,
     "implCodeHash": "9e5e097425dfe955"
    },
-   "seenAt": "2026-12-23T13:44:49.034Z",
+   "seenAt": "2026-12-24T13:50:12.041Z",
    "changedAt": "2026-10-14T15:12:18.661Z"
   },
   "message-transmitter-v2-ink": {
@@ -738,7 +738,7 @@
     "beacon": null,
     "implCodeHash": "a62fdb19a66e4e1a"
    },
-   "seenAt": "2026-12-23T13:44:49.292Z",
+   "seenAt": "2026-12-24T13:50:12.075Z",
    "changedAt": "2026-10-14T15:12:18.725Z"
   },
   "usdc-plume": {
@@ -757,7 +757,7 @@
     "implVia": "implementation()",
     "implCodeHash": "c21bca8f37b01afe"
    },
-   "seenAt": "2026-12-23T13:44:49.442Z",
+   "seenAt": "2026-12-24T13:50:12.611Z",
    "changedAt": "2026-11-04T17:01:41.926Z"
   },
   "usdc-plasma": {
@@ -776,7 +776,7 @@
     "implVia": "implementation()",
     "implCodeHash": "de07b37e5a1064c6"
    },
-   "seenAt": "2026-12-23T13:44:49.651Z",
+   "seenAt": "2026-12-24T13:50:12.234Z",
    "changedAt": "2026-11-04T17:01:41.704Z"
   },
   "message-transmitter-v2-plasma": {
@@ -793,7 +793,7 @@
     "beacon": null,
     "implCodeHash": "b0d89b8c4f4aaae0"
    },
-   "seenAt": "2026-12-23T13:44:49.614Z",
+   "seenAt": "2026-12-24T13:50:12.191Z",
    "changedAt": "2026-10-14T15:12:18.963Z"
   },
   "token-messenger-v2-plasma": {
@@ -810,7 +810,7 @@
     "beacon": null,
     "implCodeHash": "9e5e097425dfe955"
    },
-   "seenAt": "2026-12-23T13:44:49.520Z",
+   "seenAt": "2026-12-24T13:50:12.177Z",
    "changedAt": "2026-10-14T15:12:18.965Z"
   },
   "usdc-x-layer": {
@@ -829,7 +829,7 @@
     "implVia": "implementation()",
     "implCodeHash": "2166324bef976270"
    },
-   "seenAt": "2026-12-23T13:44:49.900Z",
+   "seenAt": "2026-12-24T13:50:12.336Z",
    "changedAt": "2026-11-04T17:01:42.684Z"
   },
   "token-messenger-v2-x-layer": {
@@ -846,7 +846,7 @@
     "beacon": null,
     "implCodeHash": "9e5e097425dfe955"
    },
-   "seenAt": "2026-12-23T13:44:49.715Z",
+   "seenAt": "2026-12-24T13:50:12.325Z",
    "changedAt": "2026-10-14T15:12:19.241Z"
   },
   "message-transmitter-v2-plume": {
@@ -863,7 +863,7 @@
     "beacon": null,
     "implCodeHash": "fa374f28ad82fe68"
    },
-   "seenAt": "2026-12-23T13:44:49.345Z",
+   "seenAt": "2026-12-24T13:50:12.370Z",
    "changedAt": "2026-10-14T15:12:19.270Z"
   },
   "token-messenger-v2-plume": {
@@ -880,7 +880,7 @@
     "beacon": null,
     "implCodeHash": "9e5e097425dfe955"
    },
-   "seenAt": "2026-12-23T13:44:49.416Z",
+   "seenAt": "2026-12-24T13:50:12.371Z",
    "changedAt": "2026-10-14T15:12:19.275Z"
   },
   "message-transmitter-v2-x-layer": {
@@ -897,7 +897,7 @@
     "beacon": null,
     "implCodeHash": "3820de0e4032a0b1"
    },
-   "seenAt": "2026-12-23T13:44:49.743Z",
+   "seenAt": "2026-12-24T13:50:12.302Z",
    "changedAt": "2026-10-14T15:12:19.309Z"
   },
   "docs-evm-contracts": {
@@ -910,7 +910,7 @@
     "hash": "daeb7537c7f9b768",
     "chars": 15433
    },
-   "seenAt": "2026-12-23T13:44:50.294Z",
+   "seenAt": "2026-12-24T13:50:12.891Z",
    "changedAt": "2026-12-15T01:33:48.910Z"
   },
   "docs-supported-chains": {
@@ -923,7 +923,7 @@
     "hash": "45ae077f2c5815e9",
     "chars": 10110
    },
-   "seenAt": "2026-12-23T13:44:50.305Z",
+   "seenAt": "2026-12-24T13:50:12.862Z",
    "changedAt": "2026-12-19T12:00:57.952Z"
   },
   "evm-cctp-contracts": {
@@ -939,7 +939,7 @@
     "url": "https://github.com/circlefin/evm-cctp-contracts/releases/tag/release-2025-10-01T154348",
     "prerelease": false
    },
-   "seenAt": "2026-12-23T13:44:49.820Z",
+   "seenAt": "2026-12-24T13:50:12.554Z",
    "changedAt": "2026-10-14T15:12:19.617Z"
   },
   "solana-cctp-contracts": {
@@ -955,7 +955,7 @@
     "url": "https://github.com/circlefin/solana-cctp-contracts/releases/tag/release-2026-06-18T210820",
     "prerelease": false
    },
-   "seenAt": "2026-12-23T13:44:50.103Z",
+   "seenAt": "2026-12-24T13:50:12.694Z",
    "changedAt": "2026-12-21T15:09:38.461Z"
   },
   "token-messenger-minter-v2-solana": {
@@ -969,7 +969,7 @@
     "slot": 343322709,
     "authority": "HaxwvTGZFT7K8yvQKaUNZxyD593jr4gXCppu4uqQhyXK"
    },
-   "seenAt": "2026-12-23T13:44:50.073Z",
+   "seenAt": "2026-12-24T13:50:12.420Z",
    "changedAt": "2026-12-21T15:09:38.508Z"
   },
   "message-transmitter-v2-solana": {
@@ -983,7 +983,7 @@
     "slot": 343321624,
     "authority": "9SxKDZRge2ianVfwP1MxzwREMHCn28gdGbrvhTNRGWRq"
    },
-   "seenAt": "2026-12-23T13:44:50.097Z",
+   "seenAt": "2026-12-24T13:50:12.750Z",
    "changedAt": "2026-12-21T15:09:38.528Z"
   },
   "docs-solana-programs": {
@@ -996,7 +996,7 @@
     "hash": "57262fb9bd72db49",
     "chars": 11398
    },
-   "seenAt": "2026-12-23T13:44:50.324Z",
+   "seenAt": "2026-12-24T13:50:12.858Z",
    "changedAt": "2026-12-21T15:09:38.726Z"
   }
  }
