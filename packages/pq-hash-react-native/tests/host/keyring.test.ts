@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { KeyringError } from '@anywalletkit/keyring'
-import { leanSphincsVerify } from '@anywalletkit/pq-hash'
+import { leanSphincsHashMessage, leanSphincsVerifyHash } from '@anywalletkit/pq-hash'
 import { nativeLeanSphincsKeyringProvider } from '../../src/index.js'
 import { FAMILIES, PQ, keyringWith, record, vector } from '../keyring-support.js'
 import { bytes, hex, zero } from '../support.js'
@@ -41,7 +41,7 @@ describe('the keyring provider over the C core', () => {
       const accounts = PQ.vectors[family]['bip39-abandon-12']!.accounts
       expect(accounts.map((a) => a.index)).toEqual([0, 1, 2, 3, 4])
       for (const account of accounts) {
-        // Key generation in C, then a C signature of a fixed digest that the TypeScript verifier must accept.
+        // Key generation in C, then a C signature of a fixed message that the TypeScript verifier must accept.
         expect(hex(await provider.publicKey(bytes(account.secretSeed))), `${family} ${account.index}`).toBe(account.publicKey)
         rows++
       }
@@ -63,10 +63,14 @@ describe('the keyring provider over the C core', () => {
       await expect(signer.sign(TX, { context: 'evm-frame', chain: 'eip155:1' })).rejects.toThrow(/locked to testnets/)
       return signer.sign(TX, FRAME)
     })
-    expect(signature).toHaveLength(7740)
-    expect(leanSphincsVerify(key, TX, signature)).toBe(true)
-    expect(hostVerify(binary)(key, TX, signature)).toBe(true)
-    expect(hostVerify(binary)(bytes(vector('evm', 1).publicKey), TX, signature)).toBe(false)
+    expect(signature).toHaveLength(5646)
+    expect(leanSphincsVerifyHash(key, TX, signature)).toBe(true)
+    // The C verifier takes the scheme message: the hash and four zero bytes, as EIP-8141 extends it.
+    expect(hostVerify(binary)(key, leanSphincsHashMessage(TX), signature)).toBe(true)
+    expect(hostVerify(binary)(key, TX, signature)).toBe(false)
+    expect(hostVerify(binary)(bytes(vector('evm', 1).publicKey), leanSphincsHashMessage(TX), signature)).toBe(false)
+    // Computed twice in C, counted once.
+    expect(await w.keyring.pqKeyStatus(w.first.id, 'evm')).toMatchObject({ count: 1, known: false })
     expect(module.log.seeds.every((seed) => seed.length === 32 && zero(seed))).toBe(true)
 
     const bindings = await w.keyring.pqBindings(w.source.id, 'evm', ['eip155:11155111'])

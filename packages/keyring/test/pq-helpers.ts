@@ -17,6 +17,7 @@ export const vector = (family: ChainKey, index: number) => PQ.vectors[family]['b
 export const record = (family: ChainKey, index: number): PqKeyMeta => ({
   algorithm: 'lean-sphincs',
   version: PQ.version,
+  profile: PQ.profile,
   derivation: 'HBKD/v1',
   keyType: PQ.keyTypes[family],
   account: index,
@@ -50,6 +51,9 @@ export function watched(inner: KeyringPqProvider = real()): Watched {
   const provider: KeyringPqProvider = {
     algorithm: inner.algorithm,
     version: inner.version,
+    profile: inner.profile,
+    limit: inner.limit,
+    publicKeyBytes: inner.publicKeyBytes,
     derivation: inner.derivation,
     keyType(family) {
       calls.keyType++
@@ -84,6 +88,9 @@ export function pinned(): KeyringPqProvider {
   return {
     algorithm: inner.algorithm,
     version: inner.version,
+    profile: inner.profile,
+    limit: inner.limit,
+    publicKeyBytes: inner.publicKeyBytes,
     derivation: inner.derivation,
     keyType: (family) => inner.keyType(family),
     publicKey: async (secretSeed) => {

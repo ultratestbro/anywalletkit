@@ -93,7 +93,8 @@ export function toySigner(defect: Defect = {}): PqSigner {
     kind: 'seed',
     algorithm: 'lean-sphincs',
     version: 'toy/v0',
-    lifetime: 1n << 30n,
+    profile: 'standard',
+    limit: 340_000,
     async getPublicKey() {
       if (disposed && !(defect.publicKeyOnSecondTryAfterDispose && ++keysAfterDispose > 1)) ended()
       if (defect.sharesPublicKey) return publicKey

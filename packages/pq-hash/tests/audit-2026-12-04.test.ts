@@ -1,8 +1,10 @@
 // Second independent audit, 2026-12-04. Each test is a finding of that audit, written first as its reproduction.
 import { describe, expect, it } from 'vitest'
-import { SignerError } from '@anywalletkit/core'
+import { SignerError, pqSignCounter } from '@anywalletkit/core'
 import {
   LEAN_SPHINCS,
+  leanSphincsHashMessage,
+  leanSphincsVerifyHash,
   LeanSphincsSigner,
   commitBindings,
   derivePqSecretSeed,
@@ -25,10 +27,13 @@ const SEPOLIA = 'eip155:11155111'
 const frame = { context: 'evm-frame', chain: SEPOLIA }
 const hash = new Uint8Array(32).fill(0x3c)
 const fields = { domain: 'vault', account: 'TVault', nonce: 0n, payload: Uint8Array.of(1) } as const
+const counter = pqSignCounter()
+/** The scheme message a signer signs for 32 bytes: them, then four zero bytes. */
+const m36 = (m: Uint8Array) => leanSphincsHashMessage(m)
 
 describe('HIGH: what is signed in a digest context is the digest that was checked', () => {
   const secret = derivePqSecretSeed(SEED, 'lean-sphincs', 0, 'tron')
-  const tron = LeanSphincsSigner.fromSecretSeed(secret, 'tron')
+  const tron = LeanSphincsSigner.fromSecretSeed(secret, 'tron', { counter })
   const mainnet = new Uint8Array(pqDigest({ ...fields, chain: 'tron:0x2b6653dc' }))
   /** A testnet digest that hands other bytes to anything that copies it through its iterator. */
   const disguised = (how: 'own-iterator' | 'prototype', other: Uint8Array) => {
@@ -46,17 +51,17 @@ describe('HIGH: what is signed in a digest context is the digest that was checke
       // To every check it is the testnet digest.
       expect([isPqDigest(digest), pqDigestChain(digest), hex(new Uint8Array(digest))]).toEqual([true, 'tron:nile', hex(honest)])
       const signature = await tron.sign(digest, { context: 'vault' })
-      expect(leanSphincsVerify(tron.publicKey, mainnet, signature)).toBe(false)
-      expect(leanSphincsVerify(tron.publicKey, honest, signature)).toBe(true)
+      expect(leanSphincsVerifyHash(tron.publicKey, mainnet, signature)).toBe(false)
+      expect(leanSphincsVerifyHash(tron.publicKey, honest, signature)).toBe(true)
     })
 
     it(`a key held elsewhere is asked for the testnet digest only (${how})`, async () => {
       const asked: string[] = []
-      const external = externalLeanSphincsSigner({ publicKey: tron.publicKey, family: 'tron', sign: async (m) => (asked.push(hex(m)), leanSphincsSign(secret, m)) })
+      const external = externalLeanSphincsSigner({ publicKey: tron.publicKey, family: 'tron', counter, sign: async (m) => (asked.push(hex(m)), leanSphincsSign(secret, m36(m))) })
       const { digest, honest } = disguised(how, new Uint8Array(32).fill(0x66))
       const signature = await external.sign(digest, { context: 'vault' })
       expect(asked).toEqual([hex(honest)])
-      expect(leanSphincsVerify(tron.publicKey, honest, signature)).toBe(true)
+      expect(leanSphincsVerifyHash(tron.publicKey, honest, signature)).toBe(true)
     })
   }
 })
@@ -64,65 +69,67 @@ describe('HIGH: what is signed in a digest context is the digest that was checke
 describe('MEDIUM: one public key is the key of one chain family', () => {
   it('a bare secret seed cannot be made the key of a second family in the same session', async () => {
     const secret = derivePqSecretSeed(SEED, 'lean-sphincs', 21, 'evm')
-    const evm = LeanSphincsSigner.fromSecretSeed(secret, 'evm')
-    expect(() => LeanSphincsSigner.fromSecretSeed(secret, 'tron')).toThrow(/already the key of the 'evm' family/)
+    const evm = LeanSphincsSigner.fromSecretSeed(secret, 'evm', { counter })
+    expect(() => LeanSphincsSigner.fromSecretSeed(secret, 'tron', { counter })).toThrow(/already the key of the 'evm' family/)
     // A stored public key that matches does not help: it is the same key.
-    expect(() => LeanSphincsSigner.fromSecretSeed(secret, 'tron', evm.publicKey)).toThrow(SignerError)
+    expect(() => LeanSphincsSigner.fromSecretSeed(secret, 'tron', { counter, expectedPublicKey: evm.publicKey })).toThrow(SignerError)
     // The same family again is the same key in the same family.
-    expect(hex(LeanSphincsSigner.fromSecretSeed(secret, 'evm').publicKey)).toBe(hex(evm.publicKey))
+    expect(hex(LeanSphincsSigner.fromSecretSeed(secret, 'evm', { counter }).publicKey)).toBe(hex(evm.publicKey))
     expect((await evm.sign(hash, frame)).length).toBe(LEAN_SPHINCS.signatureBytes)
   })
 
   it('neither can a key held elsewhere, in either order', () => {
     const { publicKey } = leanSphincsKeygen(derivePqSecretSeed(SEED, 'lean-sphincs', 22, 'tron'))
     const backend = async () => new Uint8Array(0)
-    expect(externalLeanSphincsSigner({ publicKey, family: 'tron', sign: backend }).family).toBe('tron')
-    expect(() => externalLeanSphincsSigner({ publicKey, family: 'near', sign: backend })).toThrow(/already the key of the 'tron' family/)
-    expect(() => LeanSphincsSigner.fromSecretSeed(derivePqSecretSeed(SEED, 'lean-sphincs', 22, 'tron'), 'near')).toThrow(SignerError)
+    expect(externalLeanSphincsSigner({ publicKey, family: 'tron', counter, sign: backend }).family).toBe('tron')
+    expect(() => externalLeanSphincsSigner({ publicKey, family: 'near', counter, sign: backend })).toThrow(/already the key of the 'tron' family/)
+    expect(() => LeanSphincsSigner.fromSecretSeed(derivePqSecretSeed(SEED, 'lean-sphincs', 22, 'tron'), 'near', { counter })).toThrow(SignerError)
     // A key that came from the seed has its family in the derivation: the external wrapper cannot relabel it.
-    const derived = LeanSphincsSigner.fromSeed(SEED, 'solana', 23)
-    expect(() => externalLeanSphincsSigner({ publicKey: derived.publicKey, family: 'ton', sign: backend })).toThrow(/already the key of the 'solana' family/)
+    const derived = LeanSphincsSigner.fromSeed(SEED, 'solana', { counter, account: 23 })
+    expect(() => externalLeanSphincsSigner({ publicKey: derived.publicKey, family: 'ton', counter, sign: backend })).toThrow(/already the key of the 'solana' family/)
   })
 })
 
 describe('LOW: verification reads bytes, not what an object says about itself', () => {
   const seed = new Uint8Array(32).fill(4)
   const { publicKey } = leanSphincsKeygen(seed)
-  const signature = leanSphincsSign(seed, hash)
+  /** The scheme message of `hash`: what the scheme functions take. */
+  const message = m36(hash)
+  const signature = leanSphincsSign(seed, message)
   const withOwn = <T extends object>(target: T, name: PropertyKey, descriptor: PropertyDescriptor): T => Object.defineProperty(target, name, descriptor)
 
   it('answers false without throwing for a Proxy, a throwing getter and a replaced method', () => {
-    expect(leanSphincsVerify(publicKey, hash, signature)).toBe(true)
+    expect(leanSphincsVerify(publicKey, message, signature)).toBe(true)
     for (const at of [0, 1, 2]) {
-      const args: [Uint8Array, Uint8Array, Uint8Array] = [publicKey, hash, signature]
+      const args: [Uint8Array, Uint8Array, Uint8Array] = [publicKey, message, signature]
       args[at] = new Proxy(args[at]!, {})
       expect(leanSphincsVerify(...args), `Proxy at ${at}`).toBe(false)
     }
-    expect(leanSphincsVerify(publicKey, hash, withOwn(signature.slice(), 'length', { get() { throw new Error('boom') } }))).toBe(true) // its bytes are a signature; the getter is never read
-    expect(leanSphincsVerify(publicKey, hash, withOwn(signature.slice(), 'subarray', { value: () => undefined }))).toBe(true)
-    expect(leanSphincsVerify(publicKey, withOwn(new Uint8Array(40), 'length', { value: 32 }), signature)).toBe(false)
+    expect(leanSphincsVerify(publicKey, message, withOwn(signature.slice(), 'length', { get() { throw new Error('boom') } }))).toBe(true) // its bytes are a signature; the getter is never read
+    expect(leanSphincsVerify(publicKey, message, withOwn(signature.slice(), 'subarray', { value: () => undefined }))).toBe(true)
+    expect(leanSphincsVerify(publicKey, withOwn(new Uint8Array(44), 'length', { value: 36 }), signature)).toBe(false)
   })
 
   it('does not accept an object whose own bytes are not the signature or the message', () => {
-    // 36 bytes that say they are 32.
-    const long = new Uint8Array(36)
-    long.set(hash)
-    expect(leanSphincsVerify(publicKey, withOwn(long, 'length', { value: 32 }), signature)).toBe(false)
-    // 7,740 zero bytes that point at a real signature through `subarray` and `buffer`.
+    // 40 bytes that say they are 36.
+    const long = new Uint8Array(40)
+    long.set(message)
+    expect(leanSphincsVerify(publicKey, withOwn(long, 'length', { value: 36 }), signature)).toBe(false)
+    // 5,646 zero bytes that point at a real signature through `subarray` and `buffer`.
     class Lying extends Uint8Array {
       override subarray(begin?: number, end?: number) { return signature.subarray(begin, end) as never }
       override get buffer() { return signature.buffer as never }
     }
     const lying = new Lying(LEAN_SPHINCS.signatureBytes)
-    expect(leanSphincsVerify(publicKey, hash, lying)).toBe(false)
+    expect(leanSphincsVerify(publicKey, message, lying)).toBe(false)
     // The count of a refusal that never hashed is 0, and it is always written.
     const stats = { permutations: -1 }
-    expect([leanSphincsVerify(publicKey, hash, new Uint8Array(3), stats), stats.permutations]).toEqual([false, 0])
-    expect([leanSphincsVerify(publicKey, hash, signature, stats), stats.permutations]).toEqual([true, LEAN_SPHINCS.verifyPermutations])
+    expect([leanSphincsVerify(publicKey, message, new Uint8Array(3), stats), stats.permutations]).toEqual([false, 0])
+    expect([leanSphincsVerify(publicKey, message, signature, stats), stats.permutations]).toEqual([true, 829])
   })
 
   it('the signer refuses the same objects as a SignerError', async () => {
-    const signer = LeanSphincsSigner.fromSecretSeed(seed, 'evm')
+    const signer = LeanSphincsSigner.fromSecretSeed(seed, 'evm', { counter })
     await expect(signer.sign(new Proxy(hash, {}), frame)).rejects.toThrow(SignerError)
     await expect(signer.sign(withOwn(new Uint8Array(64), 'length', { value: 32 }), frame)).rejects.toThrow(/32-byte/)
     // A subclass and a Buffer are bytes like any other: their storage is what is signed.
@@ -135,7 +142,8 @@ describe('LOW: verification reads bytes, not what an object says about itself', 
   it('the parameters cannot be changed by another module', () => {
     expect(Object.isFrozen(LEAN_SPHINCS)).toBe(true)
     expect(() => { (LEAN_SPHINCS as { messageBytes: number }).messageBytes = 31 }).toThrow(TypeError)
-    expect(() => leanSphincsSign(seed, new Uint8Array(31))).toThrow(RangeError)
+    expect(() => leanSphincsSign(seed, new Uint8Array(35))).toThrow(RangeError)
+    expect(() => leanSphincsSign(seed, hash)).toThrow(RangeError) // 32 bytes is a hash, not a message of the scheme
   })
 })
 
@@ -145,11 +153,11 @@ describe('LOW: a key held elsewhere', () => {
 
   it('releases its own copy of the verified bytes, not the array the backend keeps', async () => {
     let kept: Uint8Array | undefined
-    const signer = externalLeanSphincsSigner({ publicKey, family: 'evm', sign: async (m) => (kept = leanSphincsSign(secret, m)) })
+    const signer = externalLeanSphincsSigner({ publicKey, family: 'evm', counter, sign: async (m) => (kept = leanSphincsSign(secret, m36(m))) })
     const released = await signer.sign(hash, frame)
     expect(released).not.toBe(kept)
     kept!.fill(0)
-    expect(leanSphincsVerify(publicKey, hash, released)).toBe(true)
+    expect(leanSphincsVerifyHash(publicKey, hash, released)).toBe(true)
     expect(Object.getPrototypeOf(released)).toBe(Uint8Array.prototype)
   })
 
@@ -159,21 +167,22 @@ describe('LOW: a key held elsewhere', () => {
     const options = {
       get publicKey() { return reads++ === 0 ? publicKey : other },
       family: 'evm' as const,
-      sign: async (m: Uint8Array) => leanSphincsSign(secret, m),
+      counter,
+      sign: async (m: Uint8Array) => leanSphincsSign(secret, m36(m)),
     }
     const signer = externalLeanSphincsSigner(options)
     expect(reads).toBe(1)
     expect(hex(await signer.getPublicKey())).toBe(hex(publicKey))
-    expect(leanSphincsVerify(publicKey, hash, await signer.sign(hash, frame))).toBe(true)
+    expect(leanSphincsVerifyHash(publicKey, hash, await signer.sign(hash, frame))).toBe(true)
     expect(Object.isFrozen(signer)).toBe(true)
     expect(() => { (signer as { sign: unknown }).sign = async () => new Uint8Array(0) }).toThrow(TypeError)
   })
 })
 
 describe('LOW: verifyBinding reads a proof and a binding once', () => {
-  const key = (n: number) => new Uint8Array(32).fill(n)
+  const key = (n: number) => new Uint8Array(36).fill(n)
   const salt = new Uint8Array(32).fill(9)
-  const bindings: PqBinding[] = [0, 1, 2, 3].map((i) => ({ chain: SEPOLIA, address: `0x${String(i + 1).repeat(40)}`, version: 'lean-sphincs/v0+c4474ed', publicKey: key(i + 1) }))
+  const bindings: PqBinding[] = [0, 1, 2, 3].map((i) => ({ chain: SEPOLIA, address: `0x${String(i + 1).repeat(40)}`, version: 'lean-sphincs/e03316d', publicKey: key(i + 1) }))
   const { root, proofs } = commitBindings(bindings, salt)
 
   it('a public key that changes between reads is read once', () => {
@@ -219,7 +228,7 @@ describe('LOW: the signer class', () => {
   })
 
   it('its shared getters and methods cannot be replaced, and a look-alike is not a signer', () => {
-    const signer = LeanSphincsSigner.fromSeed(SEED, 'evm', 41)
+    const signer = LeanSphincsSigner.fromSeed(SEED, 'evm', { counter, account: 41 })
     const expected = hex(signer.publicKey)
     expect(() => Object.defineProperty(LeanSphincsSigner.prototype, 'publicKey', { get: () => new Uint8Array(32).fill(0xee) })).toThrow(TypeError)
     expect(() => { (LeanSphincsSigner.prototype as { sign: unknown }).sign = async () => new Uint8Array(0) }).toThrow(TypeError)
@@ -231,16 +240,16 @@ describe('LOW: the signer class', () => {
   })
 
   it('a getter on the options that disposes the signer ends the call as "disposed", with nothing computed', async () => {
-    const signer = LeanSphincsSigner.fromSeed(SEED, 'evm', 42)
+    const signer = LeanSphincsSigner.fromSeed(SEED, 'evm', { counter, account: 42 })
     const options = { context: 'evm-frame', get chain() { signer.dispose(); return SEPOLIA } }
     await expect(signer.sign(hash, options)).rejects.toThrow(/disposed/)
   })
 
   it('answers bad input with the error class it documents', () => {
-    expect(() => LeanSphincsSigner.fromSeed(SEED.slice(0, 63), 'evm')).toThrow(SignerError)
-    for (const account of [-1, 2 ** 32, 1.5, NaN, '1', 1n]) expect(() => LeanSphincsSigner.fromSeed(SEED, 'evm', account as never), String(account)).toThrow(SignerError)
-    const proxy = new Proxy(new Uint8Array(32), { get: () => Symbol('x') })
-    expect(() => LeanSphincsSigner.fromSeed(SEED, 'evm', 43, proxy)).toThrow(/not the key of this seed/)
+    expect(() => LeanSphincsSigner.fromSeed(SEED.slice(0, 63), 'evm', { counter })).toThrow(SignerError)
+    for (const account of [-1, 2 ** 32, 1.5, NaN, '1', 1n]) expect(() => LeanSphincsSigner.fromSeed(SEED, 'evm', { counter, account: account as never }), String(account)).toThrow(SignerError)
+    const proxy = new Proxy(new Uint8Array(36), { get: () => Symbol('x') })
+    expect(() => LeanSphincsSigner.fromSeed(SEED, 'evm', { counter, account: 43, expectedPublicKey: proxy })).toThrow(/not the key of this seed/)
   })
 })
 

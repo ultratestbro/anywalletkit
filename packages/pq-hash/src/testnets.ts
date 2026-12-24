@@ -38,6 +38,7 @@ export const PQ_TESTNET_CHAINS: readonly string[] = Object.freeze([
   'eip155:80002', // Polygon Amoy
   'eip155:97', // BSC testnet
   'eip155:10143', // Monad testnet
+  'eip155:705632405', // hegota-devnet-0: Ethereum's post-quantum devnet
   'solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1', // Solana devnet
   'bip122:00000000da84f2bafbbc53dee25a72ae', // Bitcoin testnet4
   'ton:-3', // TON testnet

@@ -1,6 +1,7 @@
 export * from './errors.js'
 export * from './signer.js'
 export * from './pq-signer.js'
+export * from './pq-counter.js'
 export * from './account.js'
 export * from './mnemonic.js'
 export * from './derive.js'

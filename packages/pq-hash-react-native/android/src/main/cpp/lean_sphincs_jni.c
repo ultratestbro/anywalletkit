@@ -24,7 +24,7 @@ JNIEXPORT jstring JNICALL Java_tech_anywallet_pqhash_LeanSphincsNative_version(J
     return (*env)->NewStringUTF(env, lean_sphincs_version());
 }
 
-/* out: the public key (32 bytes) followed by the top tree (32,752 bytes). */
+/* out: the public key (36 bytes) followed by the kept top tree (36,846 bytes). */
 JNIEXPORT jint JNICALL Java_tech_anywallet_pqhash_LeanSphincsNative_keygen(JNIEnv *env, jclass type, jbyteArray secretSeed, jbyteArray out)
 {
     uint8_t seed[LEAN_SPHINCS_SEED_BYTES];
@@ -40,7 +40,7 @@ JNIEXPORT jint JNICALL Java_tech_anywallet_pqhash_LeanSphincsNative_keygen(JNIEn
     return status;
 }
 
-/* topTree: NULL to rebuild it, or the 32,752 bytes keygen gave for this seed. out: 7,740 bytes. */
+/* topTree: NULL to rebuild it, or the 36,846 bytes keygen gave for this seed. out: 5,646 bytes. */
 JNIEXPORT jint JNICALL Java_tech_anywallet_pqhash_LeanSphincsNative_sign(JNIEnv *env, jclass type, jbyteArray secretSeed, jbyteArray message, jbyteArray topTree,
                                                                          jboolean checked, jbyteArray out)
 {

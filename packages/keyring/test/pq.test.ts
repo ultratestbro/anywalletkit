@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { mnemonicNew } from '@ton/crypto'
 import { SignerError, seedFromMnemonicSync, type PqSigner } from '@anywalletkit/core'
-import { LeanSphincsSigner, commitBindings, derivePqSecretSeed, leanSphincsVerify, pqDigest, verifyBinding } from '@anywalletkit/pq-hash'
+import { LeanSphincsSigner, commitBindings, derivePqSecretSeed, leanSphincsVerifyHash as leanSphincsVerify, pqDigest, verifyBinding } from '@anywalletkit/pq-hash'
 import { Keyring, KeyringError, type ChainKey, type KeyringPqProvider } from '../src/index.js'
 import { pqSecretSeed } from '../src/pq.js'
 import { ABANDON, CHAINS } from './helpers.js'
@@ -158,7 +158,7 @@ describe('the signer the keyring hands out', () => {
     expect(evm.signer.version).toBe(PQ.version)
     expect(hex(await evm.signer.getPublicKey())).toBe(vector('evm', 0).publicKey)
     const signature = await evm.signer.sign(TX, FRAME)
-    expect(signature).toHaveLength(7740)
+    expect(signature).toHaveLength(5646)
     expect(leanSphincsVerify(bytes(vector('evm', 0).publicKey), TX, signature)).toBe(true)
     expect(leanSphincsVerify(bytes(vector('tron', 0).publicKey), TX, signature)).toBe(false)
     await expect(evm.signer.sign(TX, { context: 'evm-frame', chain: 'eip155:1' })).rejects.toThrow(/locked to testnets/)
@@ -286,11 +286,14 @@ describe('the stored public key is never the source of a signer or a binding', (
     const loose: KeyringPqProvider = {
       algorithm: inner.algorithm,
       version: inner.version,
+      profile: inner.profile,
+      limit: inner.limit,
+      publicKeyBytes: inner.publicKeyBytes,
       derivation: inner.derivation,
       keyType: (family) => inner.keyType(family),
       publicKey: (seed) => inner.publicKey(seed),
-      signer: async ({ secretSeed, family }) => {
-        const signer = LeanSphincsSigner.fromSecretSeed(secretSeed, family)
+      signer: async ({ secretSeed, family, counter }) => {
+        const signer = LeanSphincsSigner.fromSecretSeed(secretSeed, family, { counter })
         made.push(signer)
         return signer
       },
@@ -452,6 +455,10 @@ describe('who gets a post-quantum key, and who is refused', () => {
       ['no version', { version: '' }, /no usable version/],
       ['a key type without a definer', { keyType: () => 'SLH-DSA-SHA2-128s' }, /no usable key type/],
       ['an incomplete provider', { signer: undefined as unknown as KeyringPqProvider['signer'] }, /not complete/],
+      ['no profile', { profile: '' }, /no usable profile/],
+      ['no signature limit', { limit: 0 }, /no signature limit/],
+      ['a limit that is a bigint', { limit: 1n as never }, /no signature limit/],
+      ['a public key size it cannot store', { publicKeyBytes: 128 }, /public key size/],
     ]
     for (const [name, change, message] of others) {
       const odd = await Keyring.load({ storage, secrets, chains: evmOnly, pq: { ...inner, ...change } })
@@ -459,9 +466,9 @@ describe('who gets a post-quantum key, and who is refused', () => {
       expect(refused, name).toMatchObject({ code: 'unsupported' })
       expect((refused as Error).message, name).toMatch(message)
     }
-    // A provider that answers with something that is not a 32-byte public key stores nothing.
-    const short = await Keyring.load({ storage, secrets, chains: evmOnly, pq: { ...inner, publicKey: async () => new Uint8Array(31) } })
-    await expect(short.addPqKey(id, 'evm')).rejects.toThrow(/not a 32-byte public key/)
+    // A provider that answers with a public key of another size than it states stores nothing.
+    const short = await Keyring.load({ storage, secrets, chains: evmOnly, pq: { ...inner, publicKey: async () => new Uint8Array(32) } })
+    await expect(short.addPqKey(id, 'evm')).rejects.toThrow(/not a 36-byte public key/)
     expect(storage.state!.accounts[0]!.pq).toBeUndefined()
   })
 })

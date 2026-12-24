@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SignerError } from '@anywalletkit/core'
+import { SignerError, pqSignCounter } from '@anywalletkit/core'
 import { CATALOG_NETWORKS, DEFAULT_TESTNETS, familyOf } from '@anywalletkit/networks'
 import {
   HBKD_VERSION,
@@ -11,12 +11,15 @@ import {
   commitBindings,
   externalLeanSphincsSigner,
   isPqChainAllowed,
+  leanSphincsHashMessage,
   leanSphincsKeyType,
   leanSphincsSign,
   PQ_CHAIN_FAMILIES,
   pqFamilyOf,
   pqDigest,
 } from '../src/index.js'
+
+const counter = pqSignCounter()
 
 const bytes = (hex: string) => Uint8Array.from(hex.match(/../g)!.map((b) => parseInt(b, 16)))
 // BIP-39 seed of "abandon … about" with an empty passphrase.
@@ -35,15 +38,16 @@ const MAINNETS = ['eip155:1', 'eip155:8453', 'solana:5eykt4UsFv8P8NJdTREpY1vzqKq
 describe('the testnet lock', () => {
   it('is on, and the key type says it is a draft for testnets', () => {
     expect(PQ_TESTNET_ONLY).toBe(true)
-    expect(LEAN_SPHINCS_KEY_TYPE_DRAFT).toMatch(/^[a-z.]+\/lean-sphincs\/draft-\d+-testnet$/)
-    for (const family of PQ_CHAIN_FAMILIES) expect(leanSphincsKeyType(family)).toBe(`${LEAN_SPHINCS_KEY_TYPE_DRAFT}/${family}`)
-    const signer = LeanSphincsSigner.fromSeed(SEED, 'evm')
+    expect(LEAN_SPHINCS_KEY_TYPE_DRAFT).toMatch(/^[a-z.]+\/lean-sphincs\/[0-9a-z-]+-testnet$/)
+    for (const family of PQ_CHAIN_FAMILIES) expect(leanSphincsKeyType(family)).toBe(`${LEAN_SPHINCS_KEY_TYPE_DRAFT}/std/${family}`)
+    const signer = LeanSphincsSigner.fromSeed(SEED, 'evm', { counter })
     expect([signer.derivation, signer.keyType, signer.account, signer.family]).toEqual([HBKD_VERSION, leanSphincsKeyType('evm'), 0, 'evm'])
   })
 
-  it("allows exactly the SDK's default testnets", () => {
+  it("allows exactly the SDK's default testnets, Ethereum's post-quantum devnet among them", () => {
     expect([...PQ_TESTNET_CHAINS].sort()).toEqual(DEFAULT_TESTNETS.map((n) => n.caip2).sort())
     for (const chain of PQ_TESTNET_CHAINS) expect(isPqChainAllowed(chain)).toBe(true)
+    expect(isPqChainAllowed('eip155:705632405')).toBe(true) // hegota-devnet-0
   })
 
   it("names the chain families as the SDK's network table does, for every network it knows", () => {
@@ -67,8 +71,8 @@ describe('the testnet lock', () => {
 })
 
 describe('a seed-derived signer under the lock', () => {
-  const signer = LeanSphincsSigner.fromSeed(SEED, 'evm')
-  const tron = LeanSphincsSigner.fromSeed(SEED, 'tron')
+  const signer = LeanSphincsSigner.fromSeed(SEED, 'evm', { counter })
+  const tron = LeanSphincsSigner.fromSeed(SEED, 'tron', { counter })
 
   it('does not sign a transaction hash without a chain, or for a mainnet', async () => {
     await expect(signer.sign(hash, { context: 'evm-frame' })).rejects.toThrow(/needs the CAIP-2 id/)
@@ -82,11 +86,11 @@ describe('a seed-derived signer under the lock', () => {
     // Saying "testnet" about a mainnet digest does not help.
     await expect(tron.sign(mainnet, { context: 'vault', chain: 'tron:nile' })).rejects.toThrow(/is for 'tron:0x2b6653dc'/)
     const testnet = pqDigest({ domain: 'vault', chain: 'tron:nile', account: 'TVault', nonce: 0n, payload: Uint8Array.of(1) })
-    expect((await tron.sign(testnet, { context: 'vault' })).length).toBe(7740)
+    expect((await tron.sign(testnet, { context: 'vault' })).length).toBe(5646)
   })
 
   it('a bare secret seed is under the same lock', async () => {
-    const bare = LeanSphincsSigner.fromSecretSeed(new Uint8Array(32).fill(9), 'evm')
+    const bare = LeanSphincsSigner.fromSecretSeed(new Uint8Array(32).fill(9), 'evm', { counter })
     expect([bare.derivation, bare.keyType, bare.account, bare.family]).toEqual(['none', null, null, 'evm'])
     await expect(bare.sign(hash, { context: 'evm-frame', chain: 'eip155:1' })).rejects.toThrow(/locked to testnets/)
   })
@@ -95,20 +99,21 @@ describe('a seed-derived signer under the lock', () => {
 describe('the rest of the package under the lock', () => {
   it('an external signer is never asked for a mainnet signature', async () => {
     const secret = new Uint8Array(32).fill(3)
-    const local = LeanSphincsSigner.fromSecretSeed(secret, 'evm')
+    const local = LeanSphincsSigner.fromSecretSeed(secret, 'evm', { counter })
     let asked = 0
-    const external = externalLeanSphincsSigner({ publicKey: local.publicKey, family: 'evm', sign: async (m) => (asked++, leanSphincsSign(secret, m)) })
+    const external = externalLeanSphincsSigner({ publicKey: local.publicKey, family: 'evm', counter, sign: async (m) => (asked++, leanSphincsSign(secret, leanSphincsHashMessage(m))) })
     await expect(external.sign(hash, { context: 'evm-frame', chain: 'eip155:1' })).rejects.toThrow(/locked to testnets/)
     await expect(external.sign(hash, { context: 'evm-frame' })).rejects.toThrow(/needs the CAIP-2 id/)
     expect(asked).toBe(0)
-    expect((await external.sign(hash, { context: 'evm-frame', chain: 'eip155:11155111' })).length).toBe(7740)
-    expect(asked).toBe(1)
+    expect((await external.sign(hash, { context: 'evm-frame', chain: 'eip155:11155111' })).length).toBe(5646)
+    expect((await external.sign(hash, { context: 'evm-frame', chain: 'eip155:705632405' })).length).toBe(5646)
+    expect(asked).toBe(2)
   })
 
   it('a binding commitment refuses a mainnet address', () => {
-    const publicKey = new Uint8Array(32).fill(1)
+    const publicKey = new Uint8Array(36).fill(1)
     const salt = new Uint8Array(32).fill(2)
-    const testnet = { chain: 'eip155:11155111', address: '0x9858effd232b4033e47d90003d41ec34ecaeda94', version: 'lean-sphincs/v0+c4474ed', publicKey }
+    const testnet = { chain: 'eip155:11155111', address: '0x9858effd232b4033e47d90003d41ec34ecaeda94', version: 'lean-sphincs/e03316d', publicKey }
     expect(commitBindings([testnet], salt).root).toHaveLength(32)
     expect(() => commitBindings([testnet, { ...testnet, chain: 'eip155:1' }], salt)).toThrow(/locked to testnets/)
   })

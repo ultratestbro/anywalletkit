@@ -171,6 +171,10 @@ export const DEFAULT_TESTNETS: readonly Network[] = Object.freeze([
   evm(80002, 'Polygon Amoy', 'POL', ['https://polygon-amoy-bor-rpc.publicnode.com', 'https://polygon-amoy.drpc.org'], 'https://amoy.polygonscan.com', 'testnet'),
   evm(97, 'BSC testnet', 'tBNB', ['https://bsc-testnet-rpc.publicnode.com', 'https://data-seed-prebsc-1-s1.bnbchain.org:8545'], 'https://testnet.bscscan.com', 'testnet'),
   evm(10143, 'Monad testnet', 'MON', ['https://testnet-rpc.monad.xyz'], 'https://testnet.monadexplorer.com', 'testnet'),
+  // Ethereum's post-quantum devnet (EIP-8141 frame transactions, leanSPHINCS at 0x81a3), live since
+  // 2026-12-14. Devnets are reset and replaced (devnet-1 follows): expect this entry to change.
+  // Its explorer (Dora) shows the beacon chain, not transactions, so none is listed.
+  evm(705632405, 'Hegota devnet 0', 'ETH', ['https://rpc.hegota-devnet-0.ethpandaops.io'], undefined, 'testnet'),
   testnet('solana', SOLANA_DEVNET_CHAIN, 'Solana devnet', 'SOL', 9, ['https://api.devnet.solana.com'], 'https://solscan.io?cluster=devnet'),
   testnet('btc', BTC_TESTNET4_CHAIN, 'Bitcoin testnet4', 'tBTC', 8, ['https://mempool.space/testnet4/api'], 'https://mempool.space/testnet4'),
   testnet('ton', TON_TESTNET_CHAIN, 'TON testnet', 'GRAM', 9, ['https://testnet.toncenter.com/api/v2/jsonRPC'], 'https://testnet.tonviewer.com'),

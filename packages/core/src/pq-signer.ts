@@ -15,8 +15,15 @@
  * | `pq-message`               | `lean-sphincs` | a message digest built by `pq-hash` (32 bytes)       |
  * | `solana-recovery-register` | `slh-dsa-*`    | what the recovery-key program specifies              |
  * | `solana-recovery-sign`     | `slh-dsa-*`    | what the recovery-key program specifies              |
+ *
+ * A leanSPHINCS signer is handed 32 bytes and signs them followed by four zero bytes: the scheme's
+ * message is 36 bytes, and EIP-8141's verifier extends the signature hash the same way.
+ *
+ * Every signer counts its signing requests with a {@link PqSignCounter} before it signs: a
+ * leanSPHINCS key has a limit (see `pq-counter.ts`).
  */
 import { SignerError } from './errors.js'
+import { pqSignKeyId, type PqSignCounter } from './pq-counter.js'
 
 /**
  * Signature schemes a {@link PqSigner} can carry. The first four are hash-based. `ml-dsa-*` and
@@ -61,18 +68,23 @@ export interface PqSigner {
   /** The signature scheme. */
   readonly algorithm: PqAlgorithm
   /**
-   * The pinned parameter set, e.g. `lean-sphincs/v0+c4474ed`. A changed specification is a new
+   * The pinned parameter set, e.g. `lean-sphincs/e03316d`. A changed specification is a new
    * version: keys and signatures of two versions are not interchangeable.
    */
   readonly version: string
   /**
-   * Signatures one key may produce under the scheme's security proof (2^30 for leanSPHINCS).
-   * Informational: stateless schemes keep no counter. A server that signs at volume counts its own.
+   * The key's profile, where the scheme has one: leanSPHINCS keys are `standard` or `automated`.
+   * The profile is part of the key: the same secret gives another public key under another profile.
    */
-  readonly lifetime: bigint
-  /** The public key (32 bytes for the hash-based schemes). */
+  readonly profile?: string
+  /**
+   * Signing requests one key may make under its key type (340,000 for a standard leanSPHINCS key
+   * of the pinned set). Every signer counts them ({@link PqSignCounter}) and refuses well before.
+   */
+  readonly limit: number
+  /** The public key (36 bytes for leanSPHINCS of the pinned set, 32 for SLH-DSA-128). */
   getPublicKey(): Promise<Uint8Array>
-  /** Sign `message`. `lean-sphincs` signs exactly 32 bytes. */
+  /** Sign `message`. `lean-sphincs` signs exactly 32 bytes (see the module summary). */
   sign(message: Uint8Array, options: PqSignOptions): Promise<Uint8Array>
   /** Zeroize key material. Idempotent; the signer is unusable afterwards. */
   dispose(): void
@@ -85,14 +97,24 @@ export type PqVerify = (publicKey: Uint8Array, message: Uint8Array, signature: U
 export interface ExternalPqSignerOptions {
   algorithm: PqAlgorithm
   version: string
-  lifetime: bigint
+  profile?: string
+  /** Signing requests the key's type allows. */
+  limit: number
   publicKey: Uint8Array
   /** The scheme's verifier. Every signature the backend returns is checked with it before release. */
   verify: PqVerify
   /** Asks the backend, HSM or device for a signature. Throw `UserRejectedError` when it declines. */
   sign: (message: Uint8Array, options: PqSignOptions) => Promise<Uint8Array>
-  /** Called once before every signature, with the running count: a place to enforce a signature budget. */
-  onSign?: (count: bigint) => void | Promise<void>
+  /**
+   * Counts every request before the backend is asked, and refuses past its threshold. Share it
+   * with every other signer of the same key on this device.
+   */
+  counter: PqSignCounter
+  /**
+   * Signatures of the key one request uses. Default 1. A backend that computes the same signature
+   * twice to catch faults still uses 1: a deterministic scheme gives the same bytes again.
+   */
+  requestsPerSignature?: number
   /** Called once by the signer's `dispose()`. */
   dispose?: () => void
 }
@@ -137,13 +159,17 @@ function plainBytes(value: unknown): Uint8Array | undefined {
  * released is the signer's own copy of the bytes that were verified, not the backend's array.
  */
 export function externalPqSigner(options: ExternalPqSignerOptions): PqSigner {
-  const { algorithm, version, lifetime, verify, sign, onSign, dispose } = options
+  const { algorithm, version, profile, limit, verify, sign, counter, dispose } = options
+  const requests = options.requestsPerSignature ?? 1
   // A real copy: `slice()` of a Node Buffer is a view of the caller's memory.
   const publicKey = plainBytes(options.publicKey)
   if (!publicKey) throw new SignerError('A public key is a Uint8Array.')
   if (typeof verify !== 'function' || typeof sign !== 'function') throw new SignerError('An external signer needs a verifier and a signing callback.')
+  if (!counter || typeof counter.reserve !== 'function') throw new SignerError('A post-quantum signer counts its signing requests: pass a counter (pqSignCounter).')
+  if (typeof limit !== 'number' || !Number.isSafeInteger(limit) || limit < 1) throw new SignerError('A signature limit is a positive safe integer.')
+  if (!Number.isSafeInteger(requests) || requests < 1 || requests > 16) throw new SignerError('requestsPerSignature is 1 to 16.')
+  const keyId = pqSignKeyId(version, publicKey)
   let disposed = false
-  let count = 0n
   const alive = (): void => {
     if (disposed) throw new SignerError('This signer has been disposed.')
   }
@@ -151,7 +177,8 @@ export function externalPqSigner(options: ExternalPqSignerOptions): PqSigner {
     kind: 'external' as const,
     algorithm,
     version,
-    lifetime,
+    ...(profile !== undefined ? { profile } : {}),
+    limit,
     async getPublicKey() {
       alive()
       return new Uint8Array(publicKey)
@@ -165,8 +192,8 @@ export function externalPqSigner(options: ExternalPqSignerOptions): PqSigner {
       const asked = plainBytes(message)
       if (!asked) throw new SignerError('A message to sign is a Uint8Array.')
       const askedOptions: PqSignOptions = Object.freeze({ ...signOptions, context })
-      count += 1n
-      await onSign?.(count)
+      // Counted and stored before the backend is asked: a request that fails still counts.
+      await counter.reserve({ key: keyId, limit, requests })
       alive()
       // The backend's answer is copied once. The copy is what is verified and what is released.
       const signature = plainBytes(await sign(new Uint8Array(asked), askedOptions))
