@@ -12,7 +12,7 @@
     "codeHash": "977d1ac2e903b062",
     "bytes": 9152
    },
-   "seenAt": "2026-12-24T13:50:00.499Z",
+   "seenAt": "2026-12-25T13:42:31.982Z",
    "changedAt": "2026-10-14T15:10:22.440Z"
   },
   "permit2-polygon": {
@@ -26,7 +26,7 @@
     "codeHash": "9d00ae84c1e424cd",
     "bytes": 9152
    },
-   "seenAt": "2026-12-24T13:50:00.584Z",
+   "seenAt": "2026-12-25T13:42:32.010Z",
    "changedAt": "2026-10-14T15:10:22.456Z"
   },
   "permit2-base": {
@@ -40,7 +40,7 @@
     "codeHash": "597df4c55f25c8ef",
     "bytes": 9152
    },
-   "seenAt": "2026-12-24T13:50:00.582Z",
+   "seenAt": "2026-12-25T13:42:32.043Z",
    "changedAt": "2026-10-14T15:10:22.457Z"
   },
   "permit2-arbitrum": {
@@ -54,7 +54,7 @@
     "codeHash": "6f7371c60f58dcfa",
     "bytes": 9152
    },
-   "seenAt": "2026-12-24T13:50:00.569Z",
+   "seenAt": "2026-12-25T13:42:32.023Z",
    "changedAt": "2026-10-14T15:10:22.457Z"
   },
   "permit2-gnosis": {
@@ -68,7 +68,7 @@
     "codeHash": "39cdf44a53c20f98",
     "bytes": 9152
    },
-   "seenAt": "2026-12-24T13:50:00.560Z",
+   "seenAt": "2026-12-25T13:42:32.245Z",
    "changedAt": "2026-10-14T15:10:22.458Z"
   },
   "permit2-ethereum": {
@@ -82,7 +82,7 @@
     "codeHash": "6edcbff6f4da0cef",
     "bytes": 9152
    },
-   "seenAt": "2026-12-24T13:50:00.494Z",
+   "seenAt": "2026-12-25T13:42:32.061Z",
    "changedAt": "2026-10-14T15:10:22.541Z"
   },
   "multicall3-op-mainnet": {
@@ -96,7 +96,7 @@
     "codeHash": "0fb6a9dbcc4e1709",
     "bytes": 3808
    },
-   "seenAt": "2026-12-24T13:50:00.587Z",
+   "seenAt": "2026-12-25T13:42:32.094Z",
    "changedAt": "2026-10-14T15:10:22.543Z"
   },
   "multicall3-gnosis": {
@@ -110,7 +110,7 @@
     "codeHash": "0fb6a9dbcc4e1709",
     "bytes": 3808
    },
-   "seenAt": "2026-12-24T13:50:00.596Z",
+   "seenAt": "2026-12-25T13:42:32.427Z",
    "changedAt": "2026-10-14T15:10:22.645Z"
   },
   "multicall3-base": {
@@ -124,7 +124,7 @@
     "codeHash": "0fb6a9dbcc4e1709",
     "bytes": 3808
    },
-   "seenAt": "2026-12-24T13:50:00.599Z",
+   "seenAt": "2026-12-25T13:42:32.148Z",
    "changedAt": "2026-10-14T15:10:22.655Z"
   },
   "multicall3-arbitrum": {
@@ -138,7 +138,7 @@
     "codeHash": "0fb6a9dbcc4e1709",
     "bytes": 3808
    },
-   "seenAt": "2026-12-24T13:50:00.606Z",
+   "seenAt": "2026-12-25T13:42:32.149Z",
    "changedAt": "2026-10-14T15:10:22.713Z"
   },
   "multicall3-ethereum": {
@@ -152,7 +152,7 @@
     "codeHash": "0fb6a9dbcc4e1709",
     "bytes": 3808
    },
-   "seenAt": "2026-12-24T13:50:00.583Z",
+   "seenAt": "2026-12-25T13:42:32.241Z",
    "changedAt": "2026-10-14T15:10:22.715Z"
   },
   "multicall3-polygon": {
@@ -166,7 +166,7 @@
     "codeHash": "0fb6a9dbcc4e1709",
     "bytes": 3808
    },
-   "seenAt": "2026-12-24T13:50:00.595Z",
+   "seenAt": "2026-12-25T13:42:32.123Z",
    "changedAt": "2026-10-14T15:10:22.789Z"
   },
   "multicall3-scroll": {
@@ -180,7 +180,7 @@
     "codeHash": "0fb6a9dbcc4e1709",
     "bytes": 3808
    },
-   "seenAt": "2026-12-24T13:50:00.608Z",
+   "seenAt": "2026-12-25T13:42:32.180Z",
    "changedAt": "2026-10-14T15:10:22.939Z"
   },
   "permit2-scroll": {
@@ -194,7 +194,7 @@
     "codeHash": "61257c37379f1399",
     "bytes": 9152
    },
-   "seenAt": "2026-12-24T13:50:00.598Z",
+   "seenAt": "2026-12-25T13:42:32.090Z",
    "changedAt": "2026-10-14T15:10:23.020Z"
   },
   "multicall3-linea": {
@@ -208,7 +208,7 @@
     "codeHash": "d57a1dc2389322df",
     "bytes": 3808
    },
-   "seenAt": "2026-12-24T13:50:00.667Z",
+   "seenAt": "2026-12-25T13:42:32.175Z",
    "changedAt": "2026-10-14T15:10:23.205Z"
   },
   "multicall3": {
@@ -224,7 +224,7 @@
     "url": "https://github.com/mds1/multicall3/releases/tag/v3.1.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-24T13:50:00.944Z",
+   "seenAt": "2026-12-25T13:42:32.420Z",
    "changedAt": "2026-10-14T15:10:23.264Z"
   },
   "docs-permit2": {
@@ -237,7 +237,7 @@
     "hash": "872bfef9311e3375",
     "chars": 4603
    },
-   "seenAt": "2026-12-24T13:50:01.073Z",
+   "seenAt": "2026-12-25T13:42:32.687Z",
    "changedAt": "2026-12-19T12:00:37.471Z"
   },
   "permit2": {
@@ -251,7 +251,7 @@
     "url": "https://github.com/Uniswap/permit2/releases/tag/0x000000000022D473030F116dDEE9F6B43aC78BA3",
     "note": "tags only"
    },
-   "seenAt": "2026-12-24T13:50:01.053Z",
+   "seenAt": "2026-12-25T13:42:32.568Z",
    "changedAt": "2026-10-14T15:10:23.909Z"
   },
   "docs-etherscan-v2": {
@@ -264,7 +264,7 @@
     "hash": "fca660e71ff39680",
     "chars": 1514
    },
-   "seenAt": "2026-12-24T13:50:01.101Z",
+   "seenAt": "2026-12-25T13:42:32.685Z",
    "changedAt": "2026-11-13T14:33:23.376Z"
   },
   "permit2-linea": {
@@ -278,7 +278,7 @@
     "codeHash": "636bc147c6726ec9",
     "bytes": 9152
    },
-   "seenAt": "2026-12-24T13:50:00.668Z",
+   "seenAt": "2026-12-25T13:42:32.110Z",
    "changedAt": "2026-10-14T15:10:24.070Z"
   },
   "permit2-zksync-era": {
@@ -292,7 +292,7 @@
     "codeHash": "f442bbbcd776b63b",
     "bytes": 50720
    },
-   "seenAt": "2026-12-24T13:50:00.661Z",
+   "seenAt": "2026-12-25T13:42:32.208Z",
    "changedAt": "2026-11-04T17:01:27.429Z"
   }
  }

@@ -11,7 +11,7 @@
     "hash": "cc9f6feb04cd4705",
     "chars": 3633
    },
-   "seenAt": "2026-12-24T13:50:08.008Z",
+   "seenAt": "2026-12-25T13:42:41.333Z",
    "changedAt": "2026-12-11T23:26:17.256Z"
   },
   "docs-staking-tokens": {
@@ -24,7 +24,7 @@
     "hash": "57a56a37bbeb3415",
     "chars": 7983
    },
-   "seenAt": "2026-12-24T13:50:08.006Z",
+   "seenAt": "2026-12-25T13:42:41.306Z",
    "changedAt": "2026-12-11T23:26:17.279Z"
   },
   "docs-gas": {
@@ -37,7 +37,7 @@
     "hash": "1c0f234cb801f588",
     "chars": 13341
    },
-   "seenAt": "2026-12-24T13:50:08.063Z",
+   "seenAt": "2026-12-25T13:42:41.366Z",
    "changedAt": "2026-12-11T23:26:17.266Z"
   },
   "docs-epoch": {
@@ -50,7 +50,7 @@
     "hash": "0428d1e45ba20be1",
     "chars": 3046
    },
-   "seenAt": "2026-12-24T13:50:08.041Z",
+   "seenAt": "2026-12-25T13:42:41.356Z",
    "changedAt": "2026-12-11T23:26:17.596Z"
   },
   "staking-pool-source": {
@@ -65,7 +65,7 @@
     "sha": "4c6ab0b68b",
     "url": "https://github.com/near/core-contracts/blob/master/staking-pool/src/lib.rs"
    },
-   "seenAt": "2026-12-24T13:50:08.109Z",
+   "seenAt": "2026-12-25T13:42:41.410Z",
    "changedAt": "2026-11-09T16:13:31.654Z"
   },
   "nearcore-releases": {
@@ -81,7 +81,7 @@
     "url": "https://github.com/near/nearcore/releases/tag/2.15.3",
     "prerelease": false
    },
-   "seenAt": "2026-12-24T13:50:08.179Z",
+   "seenAt": "2026-12-25T13:42:41.458Z",
    "changedAt": "2026-12-20T12:10:01.182Z"
   },
   "staking-farm": {
@@ -96,7 +96,7 @@
     "url": "https://github.com/referencedev/staking-farm/commit/f0b0e69134aa88c59343607b844b0c4fb2f8cd44",
     "note": "default branch: chore: Added explicit MIT or Apache-2.0 licensing - this has been always the int"
    },
-   "seenAt": "2026-12-24T13:50:08.630Z",
+   "seenAt": "2026-12-25T13:42:41.782Z",
    "changedAt": "2026-11-09T16:13:32.324Z"
   }
  }

@@ -247,7 +247,7 @@
      "nep245:v2_1.omni.hot.tg:9745_3aL9skCy1yhPoDB8oKMmRHRN7SJW"
     ]
    },
-   "seenAt": "2026-12-24T13:50:17.153Z",
+   "seenAt": "2026-12-25T13:42:56.460Z",
    "changedAt": "2026-12-17T12:59:31.544Z"
   },
   "docs-1click-api": {
@@ -260,7 +260,7 @@
     "hash": "56de9485ebbbe22c",
     "chars": 1749
    },
-   "seenAt": "2026-12-24T13:50:17.193Z",
+   "seenAt": "2026-12-25T13:42:56.454Z",
    "changedAt": "2026-12-21T15:09:46.231Z"
   },
   "docs-chain-support": {
@@ -273,7 +273,7 @@
     "hash": "232d2b036bf9451c",
     "chars": 7886
    },
-   "seenAt": "2026-12-24T13:50:17.205Z",
+   "seenAt": "2026-12-25T13:42:56.650Z",
    "changedAt": "2026-12-16T17:13:13.925Z"
   },
   "intents": {
@@ -289,7 +289,7 @@
     "url": "https://github.com/near/intents/releases/tag/outlayer-app/v0.2.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-24T13:50:17.159Z",
+   "seenAt": "2026-12-25T13:42:56.339Z",
    "changedAt": "2026-12-23T13:44:57.524Z"
   },
   "one-click-sdk-typescript": {
@@ -304,7 +304,7 @@
     "url": "https://github.com/defuse-protocol/one-click-sdk-typescript/commit/ae8b24e064785c8cba8081263e03e52fed4de089",
     "note": "default branch: fix virtual (#21)"
    },
-   "seenAt": "2026-12-24T13:50:17.586Z",
+   "seenAt": "2026-12-25T13:42:56.588Z",
    "changedAt": "2026-10-14T15:12:22.239Z"
   },
   "docs-changelog": {
@@ -317,7 +317,7 @@
     "hash": "dfdf8c8565948917",
     "chars": 6750
    },
-   "seenAt": "2026-12-24T13:50:17.084Z",
+   "seenAt": "2026-12-25T13:42:56.293Z",
    "changedAt": "2026-12-11T23:26:27.062Z"
   }
  }

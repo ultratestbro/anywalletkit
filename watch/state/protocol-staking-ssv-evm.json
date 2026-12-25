@@ -12,7 +12,7 @@
     "codeHash": "5616319396d34d32",
     "bytes": 3603
    },
-   "seenAt": "2026-12-24T13:50:09.203Z",
+   "seenAt": "2026-12-25T13:42:42.605Z",
    "changedAt": "2026-10-14T15:10:38.260Z"
   },
   "ssv-network": {
@@ -28,7 +28,7 @@
     "url": "https://github.com/ssvlabs/ssv-network/releases/tag/v2.0.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-24T13:50:09.410Z",
+   "seenAt": "2026-12-25T13:42:42.804Z",
    "changedAt": "2026-10-14T15:10:38.507Z"
   },
   "ssv-network-views-ethereum": {
@@ -45,7 +45,7 @@
     "beacon": null,
     "implCodeHash": "b1052b925c557a29"
    },
-   "seenAt": "2026-12-24T13:50:09.212Z",
+   "seenAt": "2026-12-25T13:42:42.667Z",
    "changedAt": "2026-10-14T15:10:38.741Z"
   },
   "docs-smart-contracts": {
@@ -58,7 +58,7 @@
     "hash": "501d48a8a8380b59",
     "chars": 1573
    },
-   "seenAt": "2026-12-24T13:50:09.419Z",
+   "seenAt": "2026-12-25T13:42:42.834Z",
    "changedAt": "2026-12-15T01:33:44.748Z"
   },
   "ssv-network-ethereum": {
@@ -75,7 +75,7 @@
     "beacon": null,
     "implCodeHash": "76abd70c3df865ef"
    },
-   "seenAt": "2026-12-24T13:50:09.207Z",
+   "seenAt": "2026-12-25T13:42:42.664Z",
    "changedAt": "2026-10-14T15:10:38.975Z"
   },
   "cssv-token-ethereum": {
@@ -92,7 +92,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-24T13:50:09.211Z",
+   "seenAt": "2026-12-25T13:42:42.780Z",
    "changedAt": "2026-10-14T15:10:39.238Z"
   }
  }
