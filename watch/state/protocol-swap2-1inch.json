@@ -12,7 +12,7 @@
     "codeHash": "c6f55844657d7e4e",
     "bytes": 24151
    },
-   "seenAt": "2026-12-25T13:42:44.385Z",
+   "seenAt": "2026-12-26T13:00:26.828Z",
    "changedAt": "2026-12-07T19:12:37.255Z"
   },
   "router-owner-base": {
@@ -28,7 +28,7 @@
     "call": "owner()",
     "result": "0xa4659995dc39d891c1ba9131aaf5f000e5b57224"
    },
-   "seenAt": "2026-12-25T13:42:44.423Z",
+   "seenAt": "2026-12-26T13:00:26.834Z",
    "changedAt": "2026-12-07T19:12:37.294Z"
   },
   "router-owner-ethereum": {
@@ -44,7 +44,7 @@
     "call": "owner()",
     "result": "0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a"
    },
-   "seenAt": "2026-12-25T13:42:44.388Z",
+   "seenAt": "2026-12-26T13:00:26.824Z",
    "changedAt": "2026-12-07T19:12:37.312Z"
   },
   "router-ethereum": {
@@ -58,7 +58,7 @@
     "codeHash": "f6a1bcb19af2678d",
     "bytes": 24294
    },
-   "seenAt": "2026-12-25T13:42:44.405Z",
+   "seenAt": "2026-12-26T13:00:26.827Z",
    "changedAt": "2026-12-07T19:12:37.334Z"
   },
   "router-bnb-chain": {
@@ -72,7 +72,7 @@
     "codeHash": "a325486211f999ea",
     "bytes": 24294
    },
-   "seenAt": "2026-12-25T13:42:44.440Z",
+   "seenAt": "2026-12-26T13:00:26.840Z",
    "changedAt": "2026-12-07T19:12:37.348Z"
   },
   "router-owner-bnb-chain": {
@@ -88,7 +88,7 @@
     "call": "owner()",
     "result": "0x7a4c2f97069f874a355607ebc52aefcc4eac9202"
    },
-   "seenAt": "2026-12-25T13:42:44.443Z",
+   "seenAt": "2026-12-26T13:00:26.838Z",
    "changedAt": "2026-12-07T19:12:37.352Z"
   },
   "router-owner-polygon": {
@@ -104,7 +104,7 @@
     "call": "owner()",
     "result": "0xa154b43eea8905ef684995424ff476656ab50a61"
    },
-   "seenAt": "2026-12-25T13:42:44.474Z",
+   "seenAt": "2026-12-26T13:00:26.850Z",
    "changedAt": "2026-12-07T19:12:37.383Z"
   },
   "router-polygon": {
@@ -118,7 +118,7 @@
     "codeHash": "f96944375fae41e6",
     "bytes": 24294
    },
-   "seenAt": "2026-12-25T13:42:44.468Z",
+   "seenAt": "2026-12-26T13:00:26.848Z",
    "changedAt": "2026-12-07T19:12:37.384Z"
   },
   "fusion-settlement-ethereum": {
@@ -132,7 +132,7 @@
     "codeHash": "536bc2f4330b0180",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:44.917Z",
+   "seenAt": "2026-12-26T13:00:26.992Z",
    "changedAt": "2026-12-07T19:12:37.439Z"
   },
   "docs-supported-chains": {
@@ -145,7 +145,7 @@
     "hash": "04aa0a451d5f46ae",
     "chars": 2820
    },
-   "seenAt": "2026-12-25T13:42:44.598Z",
+   "seenAt": "2026-12-26T13:00:26.930Z",
    "changedAt": "2026-12-07T19:12:37.447Z"
   },
   "docs-swap": {
@@ -158,7 +158,7 @@
     "hash": "c450c4b0525337c2",
     "chars": 8930
    },
-   "seenAt": "2026-12-25T13:42:44.748Z",
+   "seenAt": "2026-12-26T13:00:26.923Z",
    "changedAt": "2026-12-07T19:12:37.463Z"
   },
   "fusion-settlement-base": {
@@ -172,7 +172,7 @@
     "codeHash": "4bbd2b7710103723",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:44.933Z",
+   "seenAt": "2026-12-26T13:00:27.009Z",
    "changedAt": "2026-12-07T19:12:37.489Z"
   },
   "fusion-settlement-owner-ethereum": {
@@ -188,7 +188,7 @@
     "call": "owner()",
     "result": "0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a"
    },
-   "seenAt": "2026-12-25T13:42:44.927Z",
+   "seenAt": "2026-12-26T13:00:27.001Z",
    "changedAt": "2026-12-07T19:12:37.491Z"
   },
   "router-robinhood-chain": {
@@ -202,7 +202,7 @@
     "codeHash": "12763c1c46c96d2c",
     "bytes": 24542
    },
-   "seenAt": "2026-12-25T13:42:44.553Z",
+   "seenAt": "2026-12-26T13:00:26.877Z",
    "changedAt": "2026-12-07T19:12:37.499Z"
   },
   "fusion-settlement-owner-base": {
@@ -218,7 +218,7 @@
     "call": "owner()",
     "result": "0xa4659995dc39d891c1ba9131aaf5f000e5b57224"
    },
-   "seenAt": "2026-12-25T13:42:44.935Z",
+   "seenAt": "2026-12-26T13:00:27.011Z",
    "changedAt": "2026-12-07T19:12:37.503Z"
   },
   "router-owner-robinhood-chain": {
@@ -234,7 +234,7 @@
     "call": "owner()",
     "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
    },
-   "seenAt": "2026-12-25T13:42:44.568Z",
+   "seenAt": "2026-12-26T13:00:26.878Z",
    "changedAt": "2026-12-07T19:12:37.516Z"
   },
   "fusion-settlement-bnb-chain": {
@@ -248,7 +248,7 @@
     "codeHash": "7406aaa9cf0163e8",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:44.958Z",
+   "seenAt": "2026-12-26T13:00:27.014Z",
    "changedAt": "2026-12-07T19:12:37.533Z"
   },
   "fusion-settlement-owner-bnb-chain": {
@@ -264,7 +264,7 @@
     "call": "owner()",
     "result": "0x7a4c2f97069f874a355607ebc52aefcc4eac9202"
    },
-   "seenAt": "2026-12-25T13:42:44.966Z",
+   "seenAt": "2026-12-26T13:00:27.019Z",
    "changedAt": "2026-12-07T19:12:37.533Z"
   },
   "fusion-settlement-owner-polygon": {
@@ -280,7 +280,7 @@
     "call": "owner()",
     "result": "0xa154b43eea8905ef684995424ff476656ab50a61"
    },
-   "seenAt": "2026-12-25T13:42:44.961Z",
+   "seenAt": "2026-12-26T13:00:27.023Z",
    "changedAt": "2026-12-07T19:12:37.538Z"
   },
   "fusion-settlement-polygon": {
@@ -294,7 +294,7 @@
     "codeHash": "e492296be8f026d9",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:44.969Z",
+   "seenAt": "2026-12-26T13:00:27.022Z",
    "changedAt": "2026-12-07T19:12:37.539Z"
   },
   "fusion-settlement-robinhood-chain": {
@@ -308,7 +308,7 @@
     "codeHash": "0995652c08900057",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:44.967Z",
+   "seenAt": "2026-12-26T13:00:27.025Z",
    "changedAt": "2026-12-07T19:12:37.558Z"
   },
   "fusion-settlement-owner-robinhood-chain": {
@@ -324,7 +324,7 @@
     "call": "owner()",
     "result": "0x4134e66d52efc4c77dd8ccc952d87b9e92e0c352"
    },
-   "seenAt": "2026-12-25T13:42:44.989Z",
+   "seenAt": "2026-12-26T13:00:27.027Z",
    "changedAt": "2026-12-07T19:12:37.569Z"
   },
   "docs-robinhood-router": {
@@ -337,7 +337,7 @@
     "hash": "30b748bf28458d8a",
     "chars": 2529
    },
-   "seenAt": "2026-12-25T13:42:44.684Z",
+   "seenAt": "2026-12-26T13:00:27.132Z",
    "changedAt": "2026-12-07T19:12:37.591Z"
   },
   "fusion-sdk": {
@@ -353,7 +353,7 @@
     "url": "https://github.com/1inch/fusion-sdk/releases/tag/v2.4.17",
     "prerelease": false
    },
-   "seenAt": "2026-12-25T13:42:45.285Z",
+   "seenAt": "2026-12-26T13:00:27.322Z",
    "changedAt": "2026-12-25T13:42:45.285Z"
   },
   "limit-order-sdk": {
@@ -369,7 +369,7 @@
     "url": "https://github.com/1inch/limit-order-sdk/releases/tag/v5.4.5",
     "prerelease": false
    },
-   "seenAt": "2026-12-25T13:42:45.318Z",
+   "seenAt": "2026-12-26T13:00:27.358Z",
    "changedAt": "2026-12-25T13:42:45.318Z"
   },
   "router-arbitrum": {
@@ -383,7 +383,7 @@
     "codeHash": "2697e2c96046b3e4",
     "bytes": 24294
    },
-   "seenAt": "2026-12-25T13:42:44.513Z",
+   "seenAt": "2026-12-26T13:00:26.864Z",
    "changedAt": "2026-12-08T18:19:27.001Z"
   },
   "router-owner-arbitrum": {
@@ -399,7 +399,7 @@
     "call": "owner()",
     "result": "0x0f6e3fb5d73afd2e594ac4b962e57e603e650875"
    },
-   "seenAt": "2026-12-25T13:42:44.540Z",
+   "seenAt": "2026-12-26T13:00:26.869Z",
    "changedAt": "2026-12-08T18:19:27.005Z"
   },
   "router-optimism": {
@@ -413,7 +413,7 @@
     "codeHash": "afeb1a01347afa70",
     "bytes": 24151
    },
-   "seenAt": "2026-12-25T13:42:44.587Z",
+   "seenAt": "2026-12-26T13:00:26.874Z",
    "changedAt": "2026-12-08T18:19:27.019Z"
   },
   "router-owner-optimism": {
@@ -429,7 +429,7 @@
     "call": "owner()",
     "result": "0x5b18c756f4d9b54255a17bf120da2cf74743247f"
    },
-   "seenAt": "2026-12-25T13:42:44.580Z",
+   "seenAt": "2026-12-26T13:00:26.879Z",
    "changedAt": "2026-12-08T18:19:27.030Z"
   },
   "router-linea": {
@@ -443,7 +443,7 @@
     "codeHash": "bf493308877e0420",
     "bytes": 24545
    },
-   "seenAt": "2026-12-25T13:42:44.700Z",
+   "seenAt": "2026-12-26T13:00:26.933Z",
    "changedAt": "2026-12-08T18:19:27.062Z"
   },
   "router-gnosis": {
@@ -457,7 +457,7 @@
     "codeHash": "9b9f6a923a9b79dc",
     "bytes": 24294
    },
-   "seenAt": "2026-12-25T13:42:44.698Z",
+   "seenAt": "2026-12-26T13:00:26.932Z",
    "changedAt": "2026-12-08T18:19:27.063Z"
   },
   "router-owner-linea": {
@@ -473,7 +473,7 @@
     "call": "owner()",
     "result": "0x9ccf4d6b76976ab11cf9f9219a38ba28983a9a27"
    },
-   "seenAt": "2026-12-25T13:42:44.699Z",
+   "seenAt": "2026-12-26T13:00:26.938Z",
    "changedAt": "2026-12-08T18:19:27.065Z"
   },
   "router-owner-gnosis": {
@@ -489,7 +489,7 @@
     "call": "owner()",
     "result": "0x9e05fa5a389d782c17369a76d8e59a268973275f"
    },
-   "seenAt": "2026-12-25T13:42:44.682Z",
+   "seenAt": "2026-12-26T13:00:26.908Z",
    "changedAt": "2026-12-08T18:19:27.078Z"
   },
   "router-owner-avalanche": {
@@ -505,7 +505,7 @@
     "call": "owner()",
     "result": "0x3b26f6325868ddd8cb223ac766ce02a2906653a5"
    },
-   "seenAt": "2026-12-25T13:42:44.740Z",
+   "seenAt": "2026-12-26T13:00:26.954Z",
    "changedAt": "2026-12-08T18:19:27.092Z"
   },
   "router-avalanche": {
@@ -519,7 +519,7 @@
     "codeHash": "160456f9cb9afe00",
     "bytes": 24545
    },
-   "seenAt": "2026-12-25T13:42:44.790Z",
+   "seenAt": "2026-12-26T13:00:26.951Z",
    "changedAt": "2026-12-08T18:19:27.103Z"
   },
   "router-owner-sonic": {
@@ -535,7 +535,7 @@
     "call": "owner()",
     "result": "0x385004992b43f1a73c6cb2f7d2b88b79a3c0120f"
    },
-   "seenAt": "2026-12-25T13:42:44.832Z",
+   "seenAt": "2026-12-26T13:00:26.956Z",
    "changedAt": "2026-12-08T18:19:27.118Z"
   },
   "router-sonic": {
@@ -549,7 +549,7 @@
     "codeHash": "bfb25c945757c6a4",
     "bytes": 24294
    },
-   "seenAt": "2026-12-25T13:42:44.838Z",
+   "seenAt": "2026-12-26T13:00:26.962Z",
    "changedAt": "2026-12-08T18:19:27.119Z"
   },
   "router-owner-monad": {
@@ -565,7 +565,7 @@
     "call": "owner()",
     "result": "0x323d2567433fa40f4de372e53c4b996bf9a7100d"
    },
-   "seenAt": "2026-12-25T13:42:44.829Z",
+   "seenAt": "2026-12-26T13:00:26.973Z",
    "changedAt": "2026-12-08T18:19:27.130Z"
   },
   "router-unichain": {
@@ -579,7 +579,7 @@
     "codeHash": "71264454055b168b",
     "bytes": 24151
    },
-   "seenAt": "2026-12-25T13:42:44.862Z",
+   "seenAt": "2026-12-26T13:00:26.982Z",
    "changedAt": "2026-12-08T18:19:27.138Z"
   },
   "router-owner-unichain": {
@@ -595,7 +595,7 @@
     "call": "owner()",
     "result": "0xc985620f2f18a6560ca68f1f85107674735cf8e7"
    },
-   "seenAt": "2026-12-25T13:42:44.872Z",
+   "seenAt": "2026-12-26T13:00:26.980Z",
    "changedAt": "2026-12-08T18:19:27.142Z"
   },
   "router-monad": {
@@ -609,7 +609,7 @@
     "codeHash": "0de6ebb6dca6dbbb",
     "bytes": 24574
    },
-   "seenAt": "2026-12-25T13:42:44.812Z",
+   "seenAt": "2026-12-26T13:00:26.969Z",
    "changedAt": "2026-12-08T18:19:27.159Z"
   },
   "router-owner-hyperevm": {
@@ -625,7 +625,7 @@
     "call": "owner()",
     "result": "0x323d2567433fa40f4de372e53c4b996bf9a7100d"
    },
-   "seenAt": "2026-12-25T13:42:44.934Z",
+   "seenAt": "2026-12-26T13:00:26.999Z",
    "changedAt": "2026-12-08T18:19:27.162Z"
   },
   "router-hyperevm": {
@@ -639,7 +639,7 @@
     "codeHash": "1e9ab1487bc450ae",
     "bytes": 24574
    },
-   "seenAt": "2026-12-25T13:42:44.961Z",
+   "seenAt": "2026-12-26T13:00:27.004Z",
    "changedAt": "2026-12-08T18:19:27.174Z"
   },
   "router-arc": {
@@ -653,7 +653,7 @@
     "codeHash": "ccb8c663dad78cea",
     "bytes": 24574
    },
-   "seenAt": "2026-12-25T13:42:44.899Z",
+   "seenAt": "2026-12-26T13:00:27.013Z",
    "changedAt": "2026-12-08T18:19:27.186Z"
   },
   "router-owner-arc": {
@@ -669,7 +669,7 @@
     "call": "owner()",
     "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
    },
-   "seenAt": "2026-12-25T13:42:44.892Z",
+   "seenAt": "2026-12-26T13:00:27.016Z",
    "changedAt": "2026-12-08T18:19:27.189Z"
   },
   "fusion-settlement-owner-arbitrum": {
@@ -685,7 +685,7 @@
     "call": "owner()",
     "result": "0x0f6e3fb5d73afd2e594ac4b962e57e603e650875"
    },
-   "seenAt": "2026-12-25T13:42:44.988Z",
+   "seenAt": "2026-12-26T13:00:27.028Z",
    "changedAt": "2026-12-08T18:19:27.195Z"
   },
   "fusion-settlement-arbitrum": {
@@ -699,7 +699,7 @@
     "codeHash": "bc72fb57e5802406",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:44.990Z",
+   "seenAt": "2026-12-26T13:00:27.024Z",
    "changedAt": "2026-12-08T18:19:27.201Z"
   },
   "fusion-settlement-owner-optimism": {
@@ -715,7 +715,7 @@
     "call": "owner()",
     "result": "0x5b18c756f4d9b54255a17bf120da2cf74743247f"
    },
-   "seenAt": "2026-12-25T13:42:44.997Z",
+   "seenAt": "2026-12-26T13:00:27.028Z",
    "changedAt": "2026-12-08T18:19:27.204Z"
   },
   "fusion-settlement-optimism": {
@@ -729,7 +729,7 @@
     "codeHash": "4bbd2b7710103723",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:45.005Z",
+   "seenAt": "2026-12-26T13:00:27.034Z",
    "changedAt": "2026-12-08T18:19:27.206Z"
   },
   "fusion-settlement-linea": {
@@ -743,7 +743,7 @@
     "codeHash": "97d74c2a9d1b9ce9",
     "bytes": 8084
    },
-   "seenAt": "2026-12-25T13:42:45.015Z",
+   "seenAt": "2026-12-26T13:00:27.039Z",
    "changedAt": "2026-12-08T18:19:27.206Z"
   },
   "fusion-settlement-gnosis": {
@@ -757,7 +757,7 @@
     "codeHash": "e2c89da96e4eb10b",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:45.001Z",
+   "seenAt": "2026-12-26T13:00:27.036Z",
    "changedAt": "2026-12-08T18:19:27.207Z"
   },
   "fusion-settlement-owner-gnosis": {
@@ -773,7 +773,7 @@
     "call": "owner()",
     "result": "0x9e05fa5a389d782c17369a76d8e59a268973275f"
    },
-   "seenAt": "2026-12-25T13:42:45.022Z",
+   "seenAt": "2026-12-26T13:00:27.037Z",
    "changedAt": "2026-12-08T18:19:27.209Z"
   },
   "fusion-settlement-owner-linea": {
@@ -789,7 +789,7 @@
     "call": "owner()",
     "result": "0x9ccf4d6b76976ab11cf9f9219a38ba28983a9a27"
    },
-   "seenAt": "2026-12-25T13:42:45.021Z",
+   "seenAt": "2026-12-26T13:00:27.038Z",
    "changedAt": "2026-12-08T18:19:27.222Z"
   },
   "fusion-settlement-sonic": {
@@ -803,7 +803,7 @@
     "codeHash": "804d3bfc343758cf",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:45.037Z",
+   "seenAt": "2026-12-26T13:00:27.051Z",
    "changedAt": "2026-12-08T18:19:27.229Z"
   },
   "fusion-settlement-owner-sonic": {
@@ -819,7 +819,7 @@
     "call": "owner()",
     "result": "0x385004992b43f1a73c6cb2f7d2b88b79a3c0120f"
    },
-   "seenAt": "2026-12-25T13:42:45.049Z",
+   "seenAt": "2026-12-26T13:00:27.072Z",
    "changedAt": "2026-12-08T18:19:27.231Z"
   },
   "fusion-settlement-avalanche": {
@@ -833,7 +833,7 @@
     "codeHash": "88cafff53aa94208",
     "bytes": 8084
    },
-   "seenAt": "2026-12-25T13:42:45.079Z",
+   "seenAt": "2026-12-26T13:00:27.067Z",
    "changedAt": "2026-12-08T18:19:27.232Z"
   },
   "fusion-settlement-unichain": {
@@ -847,7 +847,7 @@
     "codeHash": "4bbd2b7710103723",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:45.069Z",
+   "seenAt": "2026-12-26T13:00:27.069Z",
    "changedAt": "2026-12-08T18:19:27.241Z"
   },
   "fusion-settlement-owner-unichain": {
@@ -863,7 +863,7 @@
     "call": "owner()",
     "result": "0xc985620f2f18a6560ca68f1f85107674735cf8e7"
    },
-   "seenAt": "2026-12-25T13:42:45.066Z",
+   "seenAt": "2026-12-26T13:00:27.067Z",
    "changedAt": "2026-12-08T18:19:27.241Z"
   },
   "fusion-settlement-owner-monad": {
@@ -879,7 +879,7 @@
     "call": "owner()",
     "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
    },
-   "seenAt": "2026-12-25T13:42:45.090Z",
+   "seenAt": "2026-12-26T13:00:27.084Z",
    "changedAt": "2026-12-08T18:19:27.242Z"
   },
   "fusion-settlement-owner-hyperevm": {
@@ -895,7 +895,7 @@
     "call": "owner()",
     "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
    },
-   "seenAt": "2026-12-25T13:42:45.100Z",
+   "seenAt": "2026-12-26T13:00:27.077Z",
    "changedAt": "2026-12-08T18:19:27.250Z"
   },
   "fusion-settlement-owner-avalanche": {
@@ -911,7 +911,7 @@
     "call": "owner()",
     "result": "0x3b26f6325868ddd8cb223ac766ce02a2906653a5"
    },
-   "seenAt": "2026-12-25T13:42:45.076Z",
+   "seenAt": "2026-12-26T13:00:27.069Z",
    "changedAt": "2026-12-08T18:19:27.251Z"
   },
   "fusion-settlement-hyperevm": {
@@ -925,7 +925,7 @@
     "codeHash": "877a51293109c717",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:45.106Z",
+   "seenAt": "2026-12-26T13:00:27.079Z",
    "changedAt": "2026-12-08T18:19:27.252Z"
   },
   "fusion-settlement-monad": {
@@ -939,7 +939,7 @@
     "codeHash": "7507b9523beec756",
     "bytes": 7648
    },
-   "seenAt": "2026-12-25T13:42:45.087Z",
+   "seenAt": "2026-12-26T13:00:27.085Z",
    "changedAt": "2026-12-08T18:19:27.262Z"
   },
   "fusion-settlement-arc": {
@@ -953,7 +953,7 @@
     "codeHash": "08ca46acced4c2dc",
     "bytes": 7347
    },
-   "seenAt": "2026-12-25T13:42:45.119Z",
+   "seenAt": "2026-12-26T13:00:27.104Z",
    "changedAt": "2026-12-08T18:19:27.277Z"
   },
   "fusion-settlement-owner-arc": {
@@ -969,7 +969,7 @@
     "call": "owner()",
     "result": "0x0bd61d605c64a857c3d94779aef7ca295702b3a2"
    },
-   "seenAt": "2026-12-25T13:42:45.116Z",
+   "seenAt": "2026-12-26T13:00:27.100Z",
    "changedAt": "2026-12-08T18:19:27.283Z"
   }
  }
