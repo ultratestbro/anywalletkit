@@ -36,19 +36,19 @@
     "verify:live": "node scripts/verify-live.mjs"
   },
   "dependencies": {
-    "@solana/addresses": "^8.6.0",
-    "@solana/instructions": "^8.6.0"
+    "@solana/addresses": "^8.7.0",
+    "@solana/instructions": "^8.7.0"
   },
   "peerDependencies": {
     "@anywalletkit/core": "workspace:*"
   },
   "devDependencies": {
-    "@solana/transaction-messages": "^8.6.0",
-    "@solana/transactions": "^8.6.0",
+    "@solana/transaction-messages": "^8.7.0",
+    "@solana/transactions": "^8.7.0",
     "@anywalletkit/core": "workspace:*",
     "@anywalletkit/conformance": "workspace:*",
     "@anywalletkit/wallet-solana": "workspace:*",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "protocol",
