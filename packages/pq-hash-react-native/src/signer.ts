@@ -1,9 +1,18 @@
-import { SignerError, type PqSignOptions, type PqSigner } from '@anywalletkit/core'
-import { LEAN_SPHINCS, LEAN_SPHINCS_VERSION, externalLeanSphincsSigner, keccak256, leanSphincsVerify, type PqChainFamily } from '@anywalletkit/pq-hash'
+import { SignerError, type PqSignCounter, type PqSignOptions, type PqSignReservation, type PqSignStatus, type PqSigner } from '@anywalletkit/core'
+import { LEAN_SPHINCS_PINNED, LEAN_SPHINCS_VERSION, externalLeanSphincsSigner, keccak256, leanSphincsHashMessage, leanSphincsVerify, type LeanSphincsProfile, type PqChainFamily } from '@anywalletkit/pq-hash'
 import { equalBytes, plainBytes, wipe } from './bytes.js'
 import { loadNative, type NativePqHash } from './native.js'
 
-const TOP_TREE_BYTES = 32752
+/**
+ * The profile the native module signs with. The C core keeps 2^b leaves of the top tree on the
+ * stack: the standard profile fits on a phone, the automated one (the whole tree, 9.4 MB) is for
+ * servers and is not built into the module.
+ */
+export const NATIVE_PROFILE: LeanSphincsProfile = 'standard'
+
+const SET = LEAN_SPHINCS_PINNED
+/** The kept top tree the native `keygen` returns after the public key: 2^(b+1) - 1 nodes of n bytes (36,846 bytes). */
+export const TOP_TREE_BYTES = ((2 << SET.profiles[NATIVE_PROFILE].b) - 1) * SET.n
 const EMPTY = new Uint8Array(0)
 
 /** Options every entry point takes. */
@@ -15,7 +24,7 @@ export interface NativeLeanSphincsOptions {
 /** Options for {@link nativeLeanSphincsSigner}. */
 export interface NativeLeanSphincsSignerOptions extends NativeLeanSphincsOptions {
   /**
-   * The key's public key (32 bytes), from the keyring's metadata. Before the first signature the
+   * The key's public key (36 bytes), from the keyring's metadata. Before the first signature the
    * native module derives the public key of the seed it is handed, and the signer refuses when the
    * two differ.
    */
@@ -28,20 +37,24 @@ export interface NativeLeanSphincsSignerOptions extends NativeLeanSphincsOptions
   family: PqChainFamily
   /**
    * Hands over the 32-byte secret seed for one signature. Called once per signature, after every
-   * check has passed, and never for a refused request. The signer copies the bytes and zeroizes
-   * the array it was handed at once: return an array the signer may destroy. An error it throws
-   * (the user declined to unlock) is passed on as it is.
+   * check has passed and the request is counted, and never for a refused request. The signer
+   * copies the bytes and zeroizes the array it was handed at once: return an array the signer may
+   * destroy. An error it throws (the user declined to unlock) is passed on as it is.
    */
   secretSeed: () => Uint8Array | Promise<Uint8Array>
+  /**
+   * Counts every request before the native module is asked, and refuses past its threshold
+   * (`pqSignCounter` of `@anywalletkit/core`, over durable storage). Share it with every other
+   * signer of the same key on this device: a keyring passes its own.
+   */
+  counter: PqSignCounter
   /**
    * Compute every signature twice in native code and release it only when both agree. On by
    * default. A computation that goes wrong below the top layer gives a signature that still
    * verifies, and it makes a one-time key sign a second value: verification cannot catch that, a
-   * second computation can. Costs one more signature each time.
+   * second computation can. Costs one more signature each time, and the counter counts both.
    */
   faultCheck?: boolean
-  /** Called before every signature with the running count: enforce a budget well below 2^30 here. */
-  onSign?: (count: bigint) => void | Promise<void>
   /** Called once by the signer's `dispose()`. */
   dispose?: () => void
 }
@@ -108,16 +121,16 @@ export async function keygen(native: NativePqHash, secretSeed: Uint8Array): Prom
     handed.fill(0)
   }
   const out = plainBytes(answer)
-  if (!out || out.length !== LEAN_SPHINCS.publicKeyBytes + TOP_TREE_BYTES) {
+  if (!out || out.length !== SET.publicKeyBytes + TOP_TREE_BYTES) {
     throw new SignerError('Native leanSPHINCS key generation returned something that is not a public key and a top tree.')
   }
-  return { publicKey: out.slice(0, LEAN_SPHINCS.publicKeyBytes), topTree: out.slice(LEAN_SPHINCS.publicKeyBytes) }
+  return { publicKey: out.slice(0, SET.publicKeyBytes), topTree: out.slice(SET.publicKeyBytes) }
 }
 
 /**
- * The signature the native module gives for `message`, as a copy of this package's own. The
- * module's array is not kept: it is zeroized as soon as it has been copied, and the copy is what
- * is checked and handed on. `secretSeed` is handled as in {@link keygen}.
+ * The signature the native module gives for `message` (a scheme message: 36 bytes), as a copy of
+ * this package's own. The module's array is not kept: it is zeroized as soon as it has been copied,
+ * and the copy is what is checked and handed on. `secretSeed` is handled as in {@link keygen}.
  */
 async function sign(native: NativePqHash, secretSeed: Uint8Array, message: Uint8Array, topTree: Uint8Array, checked: boolean): Promise<Uint8Array> {
   const handed = new Uint8Array(secretSeed)
@@ -131,7 +144,7 @@ async function sign(native: NativePqHash, secretSeed: Uint8Array, message: Uint8
   }
   const signature = plainBytes(answer)
   wipe(answer)
-  if (!signature || signature.length !== LEAN_SPHINCS.signatureBytes) {
+  if (!signature || signature.length !== SET.signatureBytes) {
     signature?.fill(0)
     throw new SignerError('Native leanSPHINCS signing returned something that is not a signature.')
   }
@@ -139,18 +152,33 @@ async function sign(native: NativePqHash, secretSeed: Uint8Array, message: Uint8
 }
 
 /**
- * The public key of `secretSeed`, computed in native code (pure TypeScript takes about 18 s on
- * Hermes). The seed is copied when the call is made: `secretSeed` stays the caller's, is not
- * changed here, and is the caller's to zeroize.
+ * What the key generation check signs for `publicKey`: a hash that names the key, followed by four
+ * 0xff bytes. The signers of `@anywalletkit/pq-hash` sign a hash followed by four zero bytes, and
+ * EIP-8141 verifies nothing else, so this signature can never pass for one of a transaction.
+ */
+function checkMessage(publicKey: Uint8Array): Uint8Array {
+  const message = new Uint8Array(SET.messageBytes)
+  message.set(keccak256('anywalletkit/pq-hash-react-native/keygen-check/v2', publicKey), 0)
+  message.fill(0xff, 32)
+  return message
+}
+
+/**
+ * The public key of `secretSeed`, computed in native code (pure TypeScript takes tens of seconds
+ * on Hermes). The seed is copied when the call is made: `secretSeed` stays the caller's, is not
+ * changed here, and is the caller's to zeroize. Keys are of the standard profile ({@link NATIVE_PROFILE}).
  *
  * The seed is the one `derivePqSecretSeed(seed, 'lean-sphincs', account, family)` gives for the
  * account and the chain family the key is for. Nothing in the 32 bytes says which family that is:
  * store the family next to the public key, and hand both to {@link nativeLeanSphincsSigner}.
  *
  * A wrong public key would be registered on a chain and could never sign, so the result is checked
- * before it is returned: the native module signs a fixed digest with the same seed, rebuilding the
- * top tree on its own, and the TypeScript verifier must accept that signature under this public
- * key. The check uses one of the key's 2^30 signatures; the signature is zeroized, never released.
+ * before it is returned: the native module signs a fixed message with the same seed, rebuilding
+ * the top tree on its own, and the TypeScript verifier must accept that signature under this public
+ * key. The message names the key and ends in four 0xff bytes, so the signature is of no use for a
+ * transaction; it is zeroized, never released. Signing is deterministic, so every check of one key
+ * makes the same signature: the key spends one of its signatures on the check, once in its life,
+ * however often it is checked. No counter is asked for it.
  *
  * @throws {@link SignerError} for a seed that is not 32 bytes in a `Uint8Array`, a native module
  * built for another parameter set, a native failure, or a public key the check does not confirm.
@@ -158,16 +186,16 @@ async function sign(native: NativePqHash, secretSeed: Uint8Array, message: Uint8
 export async function nativeLeanSphincsKeygen(secretSeed: Uint8Array, options?: NativeLeanSphincsOptions): Promise<Uint8Array> {
   const injected = options?.native
   const seed = plainBytes(secretSeed)
-  if (!seed || seed.length !== LEAN_SPHINCS.secretSeedBytes) {
+  if (!seed || seed.length !== SET.secretSeedBytes) {
     seed?.fill(0)
     throw new SignerError(`A leanSPHINCS secret seed is 32 bytes in a Uint8Array; got ${seed ? `${seed.length} bytes` : typeof secretSeed}.`)
   }
   try {
     const native = await ready(injected)
     const { publicKey } = await keygen(native, seed)
-    const digest = keccak256('anywalletkit/pq-hash-react-native/keygen-check/v1', publicKey)
-    const signature = await sign(native, seed, digest, EMPTY, false)
-    const confirmed = leanSphincsVerify(publicKey, digest, signature)
+    const message = checkMessage(publicKey)
+    const signature = await sign(native, seed, message, EMPTY, false)
+    const confirmed = leanSphincsVerify(publicKey, message, signature)
     signature.fill(0)
     if (!confirmed) throw new SignerError('Native key generation and native signing disagree about this key; no public key was released.')
     return publicKey
@@ -188,16 +216,23 @@ const MISMATCH = 'Use matching versions of @anywalletkit/core, @anywalletkit/pq-
 const disposed = (): SignerError => new SignerError('This signer has been disposed.')
 
 /**
- * A leanSPHINCS key that signs in native code: the key of one chain family. It is
- * `externalLeanSphincsSigner` over the native call, so every signature is verified in TypeScript
- * against `publicKey` before it is released: two independent implementations have to agree. The
- * checks of every leanSPHINCS signer run before the native module or the seed is touched: a
- * context this scheme signs in, 32 bytes, a digest built by `pqDigest` in the 'vault' and
- * 'pq-message' contexts, a chain of the key's own family, and a testnet while `PQ_TESTNET_ONLY`
- * holds. They run in the `sign` call itself, on copies made there: what the caller does with its
- * message or its options afterwards changes nothing.
+ * A leanSPHINCS key of the standard profile that signs in native code: the key of one chain
+ * family. It is `externalLeanSphincsSigner` over the native call, so every signature is verified
+ * in TypeScript against `publicKey` before it is released: two independent implementations have
+ * to agree. The checks of every leanSPHINCS signer run before the native module or the seed is
+ * touched: a context this scheme signs in, 32 bytes, a digest built by `pqDigest` in the 'vault'
+ * and 'pq-message' contexts, a chain of the key's own family, and a testnet while
+ * `PQ_TESTNET_ONLY` holds. They run in the `sign` call itself, on copies made there: what the
+ * caller does with its message or its options afterwards changes nothing.
+ *
+ * The 32 bytes are signed followed by four zero bytes (`leanSphincsHashMessage`), as EIP-8141's
+ * verifier checks them.
  *
  * On top of that:
+ * - every request that passed the checks is counted by `counter` and stored before the seed is
+ *   asked for; once, also when it is computed twice (`faultCheck`): both computations sign the
+ *   same message and give the same bytes. Past the counter's threshold
+ *   the request is refused (`PqLimitError`) and nothing is signed;
  * - a refused request reaches neither the native module nor `secretSeed`;
  * - before the first signature the seed is checked against `publicKey` in native code, and the
  *   signer refuses a seed of another key without signing anything;
@@ -219,17 +254,20 @@ const disposed = (): SignerError => new SignerError('This signer has been dispos
  * memory to be wiped: the module is handed the seed for one call, and the C core wipes its work
  * area before that call returns.
  *
- * @throws {@link SignerError} without a `secretSeed` callback, for a public key that is not 32
- * bytes in a `Uint8Array`, a family the SDK does not have, and a public key that is already the
- * key of another family in this session.
+ * @throws {@link SignerError} without a `secretSeed` callback or a counter, for a public key that
+ * is not 36 bytes in a `Uint8Array`, a family the SDK does not have, and a public key that is
+ * already the key of another family in this session.
  */
-export function nativeLeanSphincsSigner(options: NativeLeanSphincsSignerOptions): PqSigner & { readonly family: PqChainFamily } {
+export function nativeLeanSphincsSigner(options: NativeLeanSphincsSignerOptions): PqSigner & { readonly family: PqChainFamily; readonly profile: LeanSphincsProfile } {
   // Every option is read once: what was checked is what the signer is made of.
-  const { family, onSign, dispose, native: injected } = options
+  const { family, counter, dispose, native: injected } = options
   let seedSource: NativeLeanSphincsSignerOptions['secretSeed'] | undefined = options.secretSeed
   if (typeof seedSource !== 'function') throw new SignerError('nativeLeanSphincsSigner needs a secretSeed callback: a function that returns the 32-byte secret seed for one signature.')
+  if (counter === null || typeof counter !== 'object' || typeof counter.reserve !== 'function') {
+    throw new SignerError('nativeLeanSphincsSigner counts its signing requests: pass a counter (pqSignCounter of @anywalletkit/core) that keeps its counts in durable storage.')
+  }
   const publicKey = plainBytes(options.publicKey)
-  if (!publicKey || publicKey.length !== LEAN_SPHINCS.publicKeyBytes) throw new SignerError('A leanSPHINCS public key is 32 bytes in a Uint8Array.')
+  if (!publicKey || publicKey.length !== SET.publicKeyBytes) throw new SignerError(`A leanSPHINCS public key is ${SET.publicKeyBytes} bytes in a Uint8Array.`)
   const checked = options.faultCheck !== false
 
   /** The top tree of this key, as the native module built it from the seed. Public values. */
@@ -241,28 +279,39 @@ export function nativeLeanSphincsSigner(options: NativeLeanSphincsSignerOptions)
   /** The request whose turn it is: the only one that may reach the native module. */
   let current: Request | undefined
 
-  const inner = externalLeanSphincsSigner({
-    publicKey,
-    family,
-    // `externalLeanSphincsSigner` calls this once a request has passed every check, inside the
-    // `sign` call below. The request takes its place in line here and waits for its turn.
-    async onSign(count) {
+  // `externalLeanSphincsSigner` reserves once a request has passed every check, inside the `sign`
+  // call below and before it asks for the signature. The request is counted, then takes its place
+  // in line and waits for its turn.
+  const lined: PqSignCounter = Object.freeze({
+    reserve(reservation: PqSignReservation): Promise<PqSignStatus> {
       const request = entering
-      if (!request) throw new SignerError(`The native signer could not tell which request passed the checks; nothing was signed. ${MISMATCH}`)
+      if (!request) return Promise.reject(new SignerError(`The native signer could not tell which request passed the checks; nothing was signed. ${MISMATCH}`))
       const before = line
       const settled = new Promise<void>((done) => {
         request.release = done
       })
       line = before.then(() => settled)
-      await onSign?.(count)
-      await before
-      current = request
+      return (async () => {
+        const status = await counter.reserve(reservation)
+        await before
+        current = request
+        return status
+      })()
     },
+    status: (key: string, limit: number) => counter.status(key, limit),
+  })
+
+  const inner = externalLeanSphincsSigner({
+    publicKey,
+    family,
+    profile: NATIVE_PROFILE,
+    counter: lined,
     // Only the request whose turn it is gets here. `dispose()` drops the seed source, and a request
     // in flight then goes no further: it asks for no seed and starts no native call.
-    async sign(message) {
+    async sign(hash) {
       const request = current
       if (!request) throw new SignerError(`The native signer was asked outside a request's turn; nothing was signed. ${MISMATCH}`)
+      const message = leanSphincsHashMessage(hash)
       const native = await ready(injected)
       const source = seedSource
       if (!source) throw disposed()
@@ -271,7 +320,7 @@ export function nativeLeanSphincsSigner(options: NativeLeanSphincsSignerOptions)
       wipe(handed)
       try {
         if (!seedSource) throw disposed()
-        if (!seed || seed.length !== LEAN_SPHINCS.secretSeedBytes) {
+        if (!seed || seed.length !== SET.secretSeedBytes) {
           throw new SignerError(`A leanSPHINCS secret seed is 32 bytes in a Uint8Array; the secretSeed callback returned ${seed ? `${seed.length} bytes` : typeof handed}.`)
         }
         if (!topTree) {
@@ -312,7 +361,7 @@ export function nativeLeanSphincsSigner(options: NativeLeanSphincsSignerOptions)
         entering = outer
       }
       const { release } = request
-      // Refused by the checks: nothing was asked of the module or of the seed, and nothing waits.
+      // Refused by the checks: nothing was counted or asked of the module or of the seed, and nothing waits.
       if (!release) return released
       const settle = (refused: boolean): void => {
         if (request.answer) {
@@ -339,13 +388,17 @@ export function nativeLeanSphincsSigner(options: NativeLeanSphincsSignerOptions)
   })
 }
 
-/** The first signing vector of `@anywalletkit/pq-hash` (`sign_known_answer`); tests check it against the file. */
+/**
+ * The signing vector of `@anywalletkit/pq-hash` (`vectors/lean-sphincs.json`, from the Lean
+ * specification's tests); tests check it against the file. The message is a scheme message (36
+ * bytes), signed as it is.
+ */
 export const SELF_TEST_VECTOR = Object.freeze({
-  secretSeed: '0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186',
-  publicKey: 'e316da87de2d05b3ccd0a39c30bfda68303b3741edeb4da5f028855bcd31b9ee',
-  message: '030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc',
-  /** Keccak-256 of the 7,740-byte signature. */
-  signatureDigest: '676ecd15e87b08a88d73dfe8c73387f060cc8239c25afbceb5aa0c9142898ff1',
+  secretSeed: '808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f',
+  publicKey: '44912ee3d24337b15f6a4a72f5a7660a52498f47d487be44cb276ae40de787f98b48a2d3',
+  message: 'a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3',
+  /** Keccak-256 of the 5,646-byte signature. */
+  signatureDigest: '019dc710359151e63233a782b4de7afc368345ebcbb716226de87b7c52628d2c',
 })
 
 const fromHex = (hex: string): Uint8Array => Uint8Array.from(hex.match(/../g) ?? [], (byte) => parseInt(byte, 16))
@@ -357,7 +410,8 @@ const toHex = (bytes: Uint8Array): string => Array.from(bytes, (byte) => byte.to
  * reference bytes, and the TypeScript verifier must accept them. Resolves when all of it holds.
  *
  * Signing is deterministic, so this proves the build on the device byte for byte. It costs about
- * as much as three signatures; call it once after an install or update, or from a diagnostics screen.
+ * as much as four signatures; call it once after an install or update, or from a diagnostics
+ * screen. The key is the reference key, not one of the wallet: nothing is counted.
  *
  * @throws {@link SignerError} naming the first step that failed.
  */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SignerError, externalPqSigner, pqAssumption, type PqVerify } from '../src/index.js'
+import { PqLimitError, SignerError, externalPqSigner, pqAssumption, pqSignCounter, pqSignKeyId, type PqVerify } from '../src/index.js'
 
 // RFC 0001: post-quantum keys have their own interface. Core carries no scheme, so the verifier is
 // supplied by the package that implements one; a stand-in is enough to test the wrapper.
@@ -7,14 +7,14 @@ const publicKey = new Uint8Array(32).fill(1)
 const message = new Uint8Array(32).fill(2)
 const good = new Uint8Array(8).fill(3)
 const verify: PqVerify = (pk, msg, sig) => pk.every((b) => b === 1) && msg.length === 32 && sig.every((b) => b === 3)
-const base = { algorithm: 'lean-sphincs', version: 'lean-sphincs/test', lifetime: 1n << 30n, publicKey, verify } as const
+const base = { algorithm: 'lean-sphincs', version: 'lean-sphincs/test', limit: 340_000, publicKey, verify, counter: pqSignCounter() } as const
 
 describe('externalPqSigner', () => {
   it('releases a signature that verifies, and reports the scheme', async () => {
     const signer = externalPqSigner({ ...base, sign: async () => good })
     expect(signer.kind).toBe('external')
     expect(signer.algorithm).toBe('lean-sphincs')
-    expect(signer.lifetime).toBe(1n << 30n)
+    expect(signer.limit).toBe(340_000)
     expect(await signer.getPublicKey()).toEqual(publicKey)
     expect(await signer.sign(message, { context: 'evm-frame' })).toEqual(good)
   })
@@ -63,13 +63,35 @@ describe('externalPqSigner', () => {
     await expect(signer.sign(message, undefined as never)).rejects.toThrow(/context/)
   })
 
-  it('counts signatures before asking the backend, so a budget can stop one', async () => {
+  it('counts every request before asking the backend, and refuses past the threshold', async () => {
     let asked = 0
-    const signer = externalPqSigner({ ...base, sign: async () => { asked++; return good }, onSign: (n) => { if (n > 2n) throw new SignerError('budget') } })
+    const counter = pqSignCounter()
+    // limit 6, refuse at half: three requests.
+    const signer = externalPqSigner({ ...base, limit: 6, counter, sign: async () => { asked++; return good } })
     await signer.sign(message, { context: 'evm-frame' })
     await signer.sign(message, { context: 'evm-frame' })
-    await expect(signer.sign(message, { context: 'evm-frame' })).rejects.toThrow('budget')
-    expect(asked).toBe(2)
+    await signer.sign(message, { context: 'evm-frame' })
+    await expect(signer.sign(message, { context: 'evm-frame' })).rejects.toThrow(PqLimitError)
+    expect(asked).toBe(3)
+    expect(await counter.status(pqSignKeyId('lean-sphincs/test', publicKey), 6)).toMatchObject({ count: 3, refuseAt: 3, remaining: 0 })
+  })
+
+  it('counts a request the backend fails, and two for a backend that signs twice', async () => {
+    const counter = pqSignCounter()
+    const id = pqSignKeyId('lean-sphincs/test', publicKey)
+    const failing = externalPqSigner({ ...base, counter, sign: async () => { throw new Error('device busy') } })
+    await expect(failing.sign(message, { context: 'evm-frame' })).rejects.toThrow('device busy')
+    expect((await counter.status(id, 340_000)).count).toBe(1)
+    const twice = externalPqSigner({ ...base, counter, requestsPerSignature: 2, sign: async () => good })
+    await twice.sign(message, { context: 'evm-frame' })
+    expect((await counter.status(id, 340_000)).count).toBe(3)
+  })
+
+  it('cannot be built without a counter or a limit', () => {
+    expect(() => externalPqSigner({ ...base, counter: undefined as never, sign: async () => good })).toThrow(/counter/)
+    expect(() => externalPqSigner({ ...base, limit: 0, sign: async () => good })).toThrow(/limit/)
+    expect(() => externalPqSigner({ ...base, limit: 2n as never, sign: async () => good })).toThrow(/limit/)
+    expect(() => externalPqSigner({ ...base, requestsPerSignature: 0, sign: async () => good })).toThrow(/requestsPerSignature/)
   })
 
   it('does not share its public key buffer, and stops after dispose()', async () => {

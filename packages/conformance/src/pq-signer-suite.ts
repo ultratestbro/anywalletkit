@@ -43,10 +43,16 @@ export interface PqSignerSuiteOptions {
     kind?: PqSigner['kind']
     algorithm?: PqAlgorithm
     version?: string
-    lifetime?: bigint
+    profile?: string
+    limit?: number
     publicKey?: Uint8Array
     signatureBytes?: number
   }
+  /**
+   * The count of signing requests the signer's counter holds for its key. When given, the suite
+   * checks that every signature was counted before it was returned.
+   */
+  counted?: () => Promise<number>
   /** True when the same key and message always give the same signature (leanSPHINCS, SLH-DSA deterministic). */
   deterministic?: boolean
   /** Known answers for the key `create` returns. They imply `deterministic`. */
@@ -282,19 +288,20 @@ export function describePqSigner(name: string, o: PqSignerSuiteOptions): void {
   }
 
   describe(`${name}: post-quantum signer conformance`, () => {
-    it('states its scheme: kind, algorithm, pinned version and signature limit', async () => {
+    it('states its scheme: kind, algorithm, pinned version, profile and signature limit', async () => {
       const signer = await make()
       try {
         expect(['seed', 'external']).toContain(signer.kind)
         expect(ALGORITHMS).toContain(signer.algorithm)
         expect(typeof signer.version).toBe('string')
         expect(signer.version.length).toBeGreaterThan(0)
-        expect(typeof signer.lifetime).toBe('bigint')
-        expect(signer.lifetime > 0n).toBe(true)
+        expect(Number.isSafeInteger(signer.limit) && signer.limit > 0, 'the limit is a positive safe integer').toBe(true)
+        if (signer.algorithm === 'lean-sphincs') expect(['standard', 'automated']).toContain(signer.profile)
         if (o.expected?.kind !== undefined) expect(signer.kind).toBe(o.expected.kind)
         if (o.expected?.algorithm !== undefined) expect(signer.algorithm).toBe(o.expected.algorithm)
         if (o.expected?.version !== undefined) expect(signer.version).toBe(o.expected.version)
-        if (o.expected?.lifetime !== undefined) expect(signer.lifetime).toBe(o.expected.lifetime)
+        if (o.expected?.profile !== undefined) expect(signer.profile).toBe(o.expected.profile)
+        if (o.expected?.limit !== undefined) expect(signer.limit).toBe(o.expected.limit)
       } finally { signer.dispose() }
     })
 
@@ -304,7 +311,8 @@ export function describePqSigner(name: string, o: PqSignerSuiteOptions): void {
       try {
         const first = await signer.getPublicKey()
         expect(first).toBeInstanceOf(Uint8Array)
-        if (pqAssumption(signer.algorithm) === 'hash') expect(first.length).toBe(32)
+        // Hash-based keys are two hashes: 32 bytes for SLH-DSA-128, 36 for leanSPHINCS of the pinned set.
+        if (pqAssumption(signer.algorithm) === 'hash') expect(first.length >= 32 && first.length <= 64).toBe(true)
         if (o.expected?.publicKey) expect(hex(first)).toBe(hex(o.expected.publicKey))
         const before = hex(first)
         first.fill(0xff)
@@ -414,6 +422,18 @@ export function describePqSigner(name: string, o: PqSignerSuiteOptions): void {
           expect(o.verify(publicKey, shown, signature), 'it signed what the methods answered, not what the array holds').toBe(false)
           expect(o.verify(publicKey, message, signature)).toBe(true)
         }
+      } finally { signer.dispose() }
+    })
+
+    it('counts every signature before it returns it', async ({ skip }) => {
+      if (!o.counted) return skip()
+      const signer = await make()
+      try {
+        const before = await o.counted()
+        const signature = await signAs(signer)
+        const after = await o.counted()
+        expect(signature).toBeInstanceOf(Uint8Array)
+        expect(after - before, 'one signature is at least one counted request').toBeGreaterThanOrEqual(1)
       } finally { signer.dispose() }
     })
 

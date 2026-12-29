@@ -1,11 +1,13 @@
+import { createHash } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { PqVerify } from '@anywalletkit/core'
-import { keccak256, leanSphincsVerify } from '@anywalletkit/pq-hash'
+import { leanSphincsHashMessage, leanSphincsVerifyHash } from '@anywalletkit/pq-hash'
 import { nativeLeanSphincsSelfTest, nativeLeanSphincsSigner } from '../../src/index.js'
 import { describeNativeLeanSphincsSigner, frame, publicKey, secretSeed, txHash } from '../native-signer.js'
+import { hex, memoryCounter, reference } from '../support.js'
 import { buildHarness } from './build.mjs'
 import { hostVerify, startHostModule, type HostModule } from './module.js'
 
@@ -28,9 +30,15 @@ afterAll(async () => {
   if (out) rmSync(out, { recursive: true, force: true })
 })
 
-/** The TypeScript verifier and the C verifier, which have to agree on every answer. */
-const verify: PqVerify = (key, message, signature) => {
-  const inTypeScript = leanSphincsVerify(key, message, signature)
+/** The TypeScript verifier and the C verifier, which have to agree on every answer: of a 32-byte hash, signed with four zero bytes after it. */
+const verify: PqVerify = (key, hash, signature) => {
+  const inTypeScript = leanSphincsVerifyHash(key, hash, signature)
+  let message: Uint8Array
+  try {
+    message = leanSphincsHashMessage(hash)
+  } catch {
+    return false
+  }
   const inC = hostVerify(binary)(key, message, signature)
   if (inTypeScript !== inC) throw new Error(`The verifiers disagree: TypeScript says ${inTypeScript}, C says ${inC}.`)
   return inC
@@ -39,8 +47,22 @@ const verify: PqVerify = (key, message, signature) => {
 describeNativeLeanSphincsSigner('nativeLeanSphincsSigner over the C core', { module: () => host.module(), verify })
 
 describe('nativeLeanSphincsSigner over the C core: the native side', () => {
-  /** SK.prf of a seed: the other secret the C core holds while it signs. */
-  const skPrf = (seed: Uint8Array): Uint8Array => keccak256('leanSPHINCS', seed, Uint8Array.of(1))
+  /**
+   * SK.prf of a seed, standard profile: the other secret the C core holds while it signs. Bytes n
+   * to n + 32 of SHAKE256('leanSPHINCS', zeros, b = 10 (n bytes), the address of type 9 (22 bytes), seed).
+   */
+  const skPrf = (seed: Uint8Array): Uint8Array => {
+    const input = new Uint8Array(18 + 22 + 32)
+    input.set(new TextEncoder().encode('leanSPHINCS'), 0)
+    input[17] = 10
+    input[18 + 9] = 9
+    input.set(seed, 18 + 22)
+    return Uint8Array.from(createHash('shake256', { outputLength: 50 }).update(input).digest().subarray(18))
+  }
+
+  it('computes SK.prf the way the reference does', () => {
+    expect(`0x${hex(skPrf(secretSeed))}`).toBe(reference.parts.prf)
+  })
 
   it('the tests above were answered by the C process: it was asked for their keys and their signatures', () => {
     const asked = host.asked()
@@ -53,7 +75,7 @@ describe('nativeLeanSphincsSigner over the C core: the native side', () => {
   })
 
   it('leaves neither the seed nor SK.prf on the stack of the native process, after a signature and after dispose()', async () => {
-    const signer = nativeLeanSphincsSigner({ publicKey, family: 'evm', secretSeed: () => Uint8Array.from(secretSeed), native: host.module().native })
+    const signer = nativeLeanSphincsSigner({ publicKey, family: 'evm', counter: memoryCounter(), secretSeed: () => Uint8Array.from(secretSeed), native: host.module().native })
     expect(verify(publicKey, txHash, await signer.sign(txHash, { ...frame }))).toBe(true)
     expect(await host.stackHolds([secretSeed, skPrf(secretSeed)]), 'after a signature').toBe(false)
     signer.dispose()

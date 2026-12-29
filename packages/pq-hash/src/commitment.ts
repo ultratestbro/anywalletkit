@@ -7,12 +7,15 @@
  * salted. Later, a chain rule or a recovery program can prefer bindings that were committed early,
  * and the holder opens one leaf with its proof.
  *
- *   leafSalt_i = keccak256("anywalletkit/pq-binding/v1/salt" ‖ salt ‖ keccak256(family) ‖ uint256(i))
+ *   leafSalt_i = keccak256("anywalletkit/pq-binding/v2/salt" ‖ salt ‖ keccak256(family) ‖ uint256(i))
  *   leaf_i     = keccak256(0x00 ‖ leafSalt_i ‖ keccak256(chain) ‖ keccak256(address)
- *                               ‖ keccak256(version) ‖ publicKey)
+ *                               ‖ keccak256(version) ‖ keccak256(publicKey))
  *   node       = keccak256(0x01 ‖ left ‖ right)
  *
- * Leaves are padded to a power of two with keccak256(0x02).
+ * Leaves are padded to a power of two with keccak256(0x02). `keccak256(publicKey)` is the key hash
+ * EIP-8141 names a leanSPHINCS key by. Version 1 put the 32-byte public key of the old parameter
+ * set in the leaf as it was; a key of the pinned set is 36 bytes, and every part of a leaf is 32.
+ * The version must be a leanSPHINCS set this package knows, and the public key of its size.
  *
  * ONE FAMILY PER COMMITMENT. Each chain family has its own leanSPHINCS key so that nothing links
  * an account's addresses across families. A root over two families would undo that the day two of
@@ -26,6 +29,7 @@
  */
 import { canonicalAccount, pqFamilyOf, type PqChainFamily } from './derive.js'
 import { keccak256, plainBytes, uint256 } from './keccak.js'
+import { LEAN_SPHINCS_SETS } from './lean-sphincs.js'
 import { assertPqTestnet } from './testnets.js'
 
 /** One legacy address and the post-quantum key that takes it over. */
@@ -34,9 +38,9 @@ export interface PqBinding {
   chain: string
   /** The legacy address, in the chain's canonical form. */
   address: string
-  /** Pinned scheme version of the key, e.g. `lean-sphincs/v0+c4474ed`. */
+  /** Scheme version of the key, e.g. `lean-sphincs/e03316d`. */
   version: string
-  /** The post-quantum public key. */
+  /** The post-quantum public key, of the size its version sets (36 bytes in `lean-sphincs/e03316d`). */
   publicKey: Uint8Array
 }
 
@@ -51,13 +55,21 @@ const EMPTY = keccak256(Uint8Array.of(2))
 const LEAF = Uint8Array.of(0)
 const NODE = Uint8Array.of(1)
 
+/** The size of a public key of `version`, for a leanSPHINCS set this package knows; `undefined` for any other version. */
+function publicKeyBytesOf(version: unknown): number | undefined {
+  if (typeof version !== 'string' || !version.startsWith('lean-sphincs/')) return undefined
+  const id = version.slice('lean-sphincs/'.length)
+  return Object.prototype.hasOwnProperty.call(LEAN_SPHINCS_SETS, id) ? LEAN_SPHINCS_SETS[id]!.publicKeyBytes : undefined
+}
+
 /** Every part of a leaf has a fixed length, so two different bindings never give the same input. */
 function leafOf(binding: PqBinding, leafSalt: Uint8Array): Uint8Array {
   if (leafSalt.length !== 32) throw new RangeError('A leaf salt is 32 bytes.')
-  if (!(binding.publicKey instanceof Uint8Array) || binding.publicKey.length !== 32) throw new RangeError('A binding names a 32-byte public key.')
+  const size = publicKeyBytesOf(binding.version)
+  if (size === undefined) throw new RangeError(`A binding names the version of its key, a leanSPHINCS set this package knows (${Object.values(LEAN_SPHINCS_SETS).map((s) => s.version).join(', ')}); got ${JSON.stringify(String(binding.version).slice(0, 64))}.`)
+  if (!(binding.publicKey instanceof Uint8Array) || binding.publicKey.length !== size) throw new RangeError(`A binding of ${binding.version} names a ${size}-byte public key.`)
   if (typeof binding.address !== 'string' || binding.address === '') throw new RangeError('A binding names an address.')
-  if (typeof binding.version !== 'string' || binding.version === '') throw new RangeError('A binding names the pinned version of its key.')
-  return keccak256(LEAF, leafSalt, keccak256(binding.chain), keccak256(canonicalAccount(binding.chain, binding.address)), keccak256(binding.version), binding.publicKey)
+  return keccak256(LEAF, leafSalt, keccak256(binding.chain), keccak256(canonicalAccount(binding.chain, binding.address)), keccak256(binding.version), keccak256(binding.publicKey))
 }
 
 /** The family every binding of a commitment belongs to. */
@@ -82,8 +94,10 @@ function familyOfBindings(bindings: readonly PqBinding[]): PqChainFamily {
  * chain family. `salt` is 32 random bytes the holder keeps (it can be derived from the seed);
  * without it a proof cannot be rebuilt.
  *
- * @throws RangeError for no bindings, bindings of two chain families, a salt or a public key that
- * is not 32 bytes, and an EVM address that is not `0x` and 40 hex digits.
+ * @throws RangeError for no bindings, bindings of two chain families, a salt that is not 32 bytes,
+ * a version that is not a leanSPHINCS set this package knows (`LEAN_SPHINCS_SETS`), a public key
+ * of another size than that set's (36 bytes for `lean-sphincs/e03316d`), and an EVM address that
+ * is not `0x` and 40 hex digits.
  * @throws `SignerError` for a binding on a chain that is not a testnet, while the package is
  * locked to testnets (`PQ_TESTNET_ONLY`).
  */
@@ -92,7 +106,7 @@ export function commitBindings(bindings: readonly PqBinding[], salt: Uint8Array)
   // Read once: a caller's array or getter cannot show one thing to the checks and another to the tree.
   bindings = Array.from({ length: Math.min(bindings.length, 2 ** 20) }, (_, i) => bindings[i]!).map((b) => ({ chain: b.chain, address: b.address, version: b.version, publicKey: plainBytes(b.publicKey) ?? new Uint8Array(0) }))
   const family = familyOfBindings(bindings)
-  const salts = bindings.map((_, i) => keccak256('anywalletkit/pq-binding/v1/salt', salt, keccak256(family), uint256(BigInt(i))))
+  const salts = bindings.map((_, i) => keccak256('anywalletkit/pq-binding/v2/salt', salt, keccak256(family), uint256(BigInt(i))))
   let width = 1
   while (width < bindings.length) width *= 2
   let row = Array.from({ length: width }, (_, i) => (i < bindings.length ? leafOf(bindings[i]!, salts[i]!) : EMPTY))

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { externalPqSigner } from '@anywalletkit/core'
+import { externalPqSigner, pqSignCounter } from '@anywalletkit/core'
 import { describePqSigner } from '../src/index.js'
 
 // describePqSigner against core's own wrapper for keys held elsewhere, with a toy scheme behind it.
@@ -14,11 +14,13 @@ const sha256 = (...parts: Uint8Array[]): Uint8Array => {
 }
 const publicKey = sha256(new TextEncoder().encode('toy key held elsewhere'))
 const verify = (pk: Uint8Array, message: Uint8Array, signature: Uint8Array): boolean => Buffer.from(sha256(pk, message)).equals(Buffer.from(signature))
+const counter = pqSignCounter()
 describePqSigner('externalPqSigner (core)', {
-  create: () => externalPqSigner({ algorithm: 'slh-dsa-sha2-128s', version: 'toy/v0', lifetime: 1n << 64n, publicKey, verify, sign: async (message) => sha256(publicKey, message) }),
+  create: () => externalPqSigner({ algorithm: 'slh-dsa-sha2-128s', version: 'toy/v0', limit: 2 ** 53 - 1, publicKey, verify, counter, sign: async (message) => sha256(publicKey, message) }),
   verify,
   signOptions: { context: 'solana-recovery-sign' },
-  expected: { kind: 'external', algorithm: 'slh-dsa-sha2-128s', lifetime: 1n << 64n, publicKey },
+  expected: { kind: 'external', algorithm: 'slh-dsa-sha2-128s', limit: 2 ** 53 - 1, publicKey },
+  counted: async () => (await counter.status(`toy/v0:${Buffer.from(publicKey).toString('hex')}`, 2 ** 53 - 1)).count,
   deterministic: true,
 })
 

@@ -21,7 +21,7 @@ describe('catalog', () => {
     expect(CATALOG_NETWORKS.every((n) => n.kind === 'catalog' && n.enabled)).toBe(true)
     expect(DEFAULT_TESTNETS.every((n) => n.kind === 'testnet' && !n.enabled)).toBe(true)
     expect(EVM_MAINNETS.length).toBe(31)
-    expect(DEFAULT_TESTNETS.length).toBe(13)
+    expect(DEFAULT_TESTNETS.length).toBe(14)
   })
   it('Elysium (Kinetiq, 99901): HYPE gas, its public RPC and explorer, enabled; chain 1339 is not it', () => {
     const ely = EVM_MAINNETS.find((n) => n.caip2 === 'eip155:99901')

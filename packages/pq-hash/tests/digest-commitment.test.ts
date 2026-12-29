@@ -37,12 +37,12 @@ describe('pqDigest', () => {
 })
 
 describe('binding commitment', () => {
-  const key = (n: number) => new Uint8Array(32).fill(n)
+  const key = (n: number) => new Uint8Array(36).fill(n)
   // One chain family per commitment: three accounts of the EVM family.
   const bindings: PqBinding[] = [
-    { chain: 'eip155:11155111', address: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94', version: 'lean-sphincs/v0+c4474ed', publicKey: key(1) },
-    { chain: 'eip155:84532', address: '0x6fac4d18c912343bf86fa7049364dd4e424ab9c0', version: 'lean-sphincs/v0+c4474ed', publicKey: key(2) },
-    { chain: 'eip155:11155111', address: '0xb6716976a3ebe8d39aceb04372f22ff8e6802d7a', version: 'lean-sphincs/v0+c4474ed', publicKey: key(3) },
+    { chain: 'eip155:11155111', address: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94', version: 'lean-sphincs/e03316d', publicKey: key(1) },
+    { chain: 'eip155:84532', address: '0x6fac4d18c912343bf86fa7049364dd4e424ab9c0', version: 'lean-sphincs/e03316d', publicKey: key(2) },
+    { chain: 'eip155:11155111', address: '0xb6716976a3ebe8d39aceb04372f22ff8e6802d7a', version: 'lean-sphincs/e03316d', publicKey: key(3) },
   ]
   const salt = new Uint8Array(32).fill(9)
 
@@ -80,5 +80,12 @@ describe('binding commitment', () => {
     expect(verifyBinding(root.subarray(0, 31), binding, proof)).toBe(false)
     if (proof.siblings.length > 0) expect(verifyBinding(root, binding, { ...proof, siblings: [proof.siblings[0]!.subarray(0, 31), ...proof.siblings.slice(1)] })).toBe(false)
     expect(() => commitBindings([{ ...binding, publicKey: new Uint8Array(33) }], salt)).toThrow(RangeError)
+    // A key of the pinned set is 36 bytes; the 32-byte keys of the dead set, and its version, are refused.
+    expect(() => commitBindings([{ ...binding, publicKey: new Uint8Array(32) }], salt)).toThrow(/36-byte public key/)
+    expect(() => commitBindings([{ ...binding, version: 'lean-sphincs/v0+c4474ed' }], salt)).toThrow(/a leanSPHINCS set this package knows/)
+    expect(verifyBinding(root, { ...binding, version: 'lean-sphincs/v0+c4474ed' }, proof)).toBe(false)
+    // A key of the other set this package knows is 40 bytes, and is another leaf.
+    const wide = { ...binding, version: 'lean-sphincs/160-v1', publicKey: new Uint8Array(40).fill(1) }
+    expect(commitBindings([wide], salt).root).toHaveLength(32)
   })
 })

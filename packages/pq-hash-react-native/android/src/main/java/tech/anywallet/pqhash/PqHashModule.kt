@@ -52,8 +52,8 @@ class PqHashModule : Module() {
   private fun sign(secretSeed: ByteArray, message: ByteArray, topTree: ByteArray, checked: Boolean): ByteArray {
     try {
       if (secretSeed.size != LeanSphincsNative.SEED_BYTES) throw PqArgumentException("The secret seed is 32 bytes.")
-      if (message.size != LeanSphincsNative.MESSAGE_BYTES) throw PqArgumentException("The message is 32 bytes.")
-      if (topTree.isNotEmpty() && topTree.size != LeanSphincsNative.TOP_TREE_BYTES) throw PqArgumentException("The top tree is 32,752 bytes, or empty.")
+      if (message.size != LeanSphincsNative.MESSAGE_BYTES) throw PqArgumentException("The message is ${LeanSphincsNative.MESSAGE_BYTES} bytes.")
+      if (topTree.isNotEmpty() && topTree.size != LeanSphincsNative.TOP_TREE_BYTES) throw PqArgumentException("The top tree is ${LeanSphincsNative.TOP_TREE_BYTES} bytes, or empty.")
       val out = ByteArray(LeanSphincsNative.SIGNATURE_BYTES)
       requireOk(LeanSphincsNative.sign(secretSeed, message, topTree.takeIf { it.isNotEmpty() }, checked, out))
       return out

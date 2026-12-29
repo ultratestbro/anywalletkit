@@ -15,7 +15,7 @@
  */
 import { expand, extract } from '@noble/hashes/hkdf.js'
 import { sha512 } from '@noble/hashes/sha2.js'
-import type { PqAlgorithm, PqSigner } from '@anywalletkit/core'
+import type { PqAlgorithm, PqSignCounter, PqSigner } from '@anywalletkit/core'
 import { CHAIN_KEYS, type ChainKey } from './chains.js'
 import { KeyringError } from './errors.js'
 
@@ -23,12 +23,14 @@ import { KeyringError } from './errors.js'
 export const PQ_DERIVATION = 'HBKD/v1'
 /** The one scheme whose keys the keyring stores. */
 const PQ_ALGORITHM: PqAlgorithm = 'lean-sphincs'
-/** A key's secret (leanSPHINCS's `SK.seed`) and its public key are 32 bytes each. */
-const PQ_KEY_BYTES = 32
-/** A pinned version: printable ASCII without a space, as `lean-sphincs/v0+c4474ed`. */
+/** A key's secret (leanSPHINCS's `SK.seed`) is 32 bytes. */
+const PQ_SECRET_BYTES = 32
+/** A pinned version: printable ASCII without a space, as `lean-sphincs/e03316d`. */
 const VERSION = /^[\x21-\x7e]{1,64}$/
-/** A stored public key: lowercase hex, 32 bytes. */
-const PUBLIC_KEY_HEX = /^[0-9a-f]{64}$/
+/** A profile: lowercase letters, as `standard`. */
+const PROFILE = /^[a-z]{1,32}$/
+/** A stored public key: lowercase hex, 32 to 64 bytes (36 in `lean-sphincs/e03316d`, 32 in the old set). */
+const PUBLIC_KEY_HEX = /^(?:[0-9a-f]{2}){32,64}$/
 
 /**
  * True for an ERC-8499 key type the keyring derives a 32-byte secret under: 1 to 255 printable
@@ -48,16 +50,34 @@ function isKeyType(value: unknown): value is string {
 export interface PqKeyMeta {
   /** The signature scheme: `lean-sphincs`. */
   algorithm: PqAlgorithm
-  /** The pinned parameter set the key was generated under, e.g. `lean-sphincs/v0+c4474ed`. */
+  /** The pinned parameter set the key was generated under, e.g. `lean-sphincs/e03316d`. */
   version: string
+  /**
+   * The key's profile, e.g. `standard`: part of the key and of its key type. Absent only on a
+   * record of the old parameter set (`lean-sphincs/v0+c4474ed`), whose keys no provider makes.
+   */
+  profile?: string
   /** How the key's secret comes from the BIP-39 seed: ERC-8499's version. */
   derivation: 'HBKD/v1'
-  /** The ERC-8499 key type the key was derived under. It names the chain family, and says `draft` and `testnet` until a proposal defines the final one. */
+  /** The ERC-8499 key type the key was derived under. It names the set, the profile and the chain family, and says `testnet` until a proposal defines the final one. */
   keyType: string
   /** The ERC-8499 account of the key: the account's BIP-44 index. */
   account: number
-  /** The public key: lowercase hex, 32 bytes. */
+  /** The public key: lowercase hex, of the provider's size (36 bytes in `lean-sphincs/e03316d`). */
   publicKey: string
+}
+
+/**
+ * What the keyring stores of one key's signing count (see `PqSignCounter` in
+ * `@anywalletkit/core`), under the key's id (`<version>:<public key in hex>`). Public data.
+ */
+export interface PqCountRecord {
+  /** The source whose seed the key comes from: its counts go when the source goes, and not before. */
+  sourceId: string
+  /** Signing requests counted on this device. */
+  count: number
+  /** False when the key may have signed where this keyring did not count (an imported phrase). */
+  known: boolean
 }
 
 /**
@@ -73,20 +93,27 @@ export interface PqKeyMeta {
 export interface KeyringPqProvider {
   /** The signature scheme. The keyring stores keys of `lean-sphincs` and refuses a provider of another. */
   readonly algorithm: PqAlgorithm
-  /** The pinned parameter set, e.g. `lean-sphincs/v0+c4474ed`. Stored with every key. */
+  /** The pinned parameter set, e.g. `lean-sphincs/e03316d`. Stored with every key. */
   readonly version: string
+  /** The profile of the keys it makes, e.g. `standard`. Stored with every key. */
+  readonly profile: string
+  /** Signing requests a key of this profile allows (340,000 for a standard key of `lean-sphincs/e03316d`). */
+  readonly limit: number
+  /** The size of a public key: 36 bytes in `lean-sphincs/e03316d`. */
+  readonly publicKeyBytes: number
   /** How a key's secret comes from the BIP-39 seed. The keyring derives `HBKD/v1` (ERC-8499) and refuses a provider that names another. */
   readonly derivation: string
   /** The ERC-8499 key type of the key of one chain family. Each family has its own, so each has its own key. */
   keyType(family: ChainKey): string
-  /** Key generation: the 32-byte public key of a 32-byte secret seed. */
+  /** Key generation: the public key of a 32-byte secret seed. */
   publicKey(secretSeed: Uint8Array): Promise<Uint8Array>
   /**
    * A signer for the key of `secretSeed`, as the key of `family`. `expectedPublicKey` is the key
    * the keyring has stored. The provider computes the public key from `secretSeed` and must throw
    * when it is not `expectedPublicKey`: it never makes a signer for a key it was only told about.
+   * The signer counts every request with `counter`, which keeps the count in the keyring's state.
    */
-  signer(key: { secretSeed: Uint8Array; family: ChainKey; expectedPublicKey: Uint8Array }): Promise<PqSigner>
+  signer(key: { secretSeed: Uint8Array; family: ChainKey; expectedPublicKey: Uint8Array; counter: PqSignCounter }): Promise<PqSigner>
 }
 
 /**
@@ -112,9 +139,9 @@ export interface KeyringPqBinding {
   chain: string
   /** The account's legacy address in that chain family. */
   address: string
-  /** The pinned parameter set of the key, e.g. `lean-sphincs/v0+c4474ed`. */
+  /** The pinned parameter set of the key, e.g. `lean-sphincs/e03316d`. */
   version: string
-  /** The post-quantum public key, 32 bytes. */
+  /** The post-quantum public key: 36 bytes in `lean-sphincs/e03316d`. */
   publicKey: Uint8Array
 }
 
@@ -127,13 +154,13 @@ export function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
 }
 
 /**
- * A copy of a 32-byte public key a provider or a signer returned.
+ * A copy of a public key a provider or a signer returned, of the provider's size.
  *
- * @throws {@link KeyringError} `unsupported` for anything that is not 32 bytes in a `Uint8Array`.
+ * @throws {@link KeyringError} `unsupported` for anything that is not `size` bytes in a `Uint8Array`.
  */
-export function pqPublicKeyBytes(value: unknown): Uint8Array {
-  if (!(value instanceof Uint8Array) || value.length !== PQ_KEY_BYTES) {
-    throw new KeyringError('The post-quantum provider returned something that is not a 32-byte public key; nothing was stored or signed. Use matching versions of the keyring and the provider.', 'unsupported')
+export function pqPublicKeyBytes(value: unknown, size: number): Uint8Array {
+  if (!(value instanceof Uint8Array) || value.length !== size) {
+    throw new KeyringError(`The post-quantum provider returned something that is not a ${size}-byte public key; nothing was stored or signed. Use matching versions of the keyring and the provider.`, 'unsupported')
   }
   return new Uint8Array(value)
 }
@@ -161,6 +188,10 @@ export function requirePqProvider(provider: KeyringPqProvider | undefined): Keyr
   if (provider.derivation !== PQ_DERIVATION) {
     throw new KeyringError(`The keyring derives post-quantum keys as ${PQ_DERIVATION} (ERC-8499); the provider names '${String(provider.derivation)}'. Use matching versions of the keyring and the provider.`, 'unsupported')
   }
+  const { limit, publicKeyBytes } = provider
+  if (typeof limit !== 'number' || !Number.isSafeInteger(limit) || limit < 1 || typeof publicKeyBytes !== 'number' || !Number.isInteger(publicKeyBytes) || publicKeyBytes < 32 || publicKeyBytes > 64) {
+    throw new KeyringError('The post-quantum provider states no signature limit or public key size the keyring can use. Use matching versions of the keyring and the provider.', 'unsupported')
+  }
   return provider
 }
 
@@ -172,13 +203,15 @@ export function requirePqProvider(provider: KeyringPqProvider | undefined): Keyr
  * @throws {@link KeyringError} `unsupported` for a version or a key type that cannot be stored,
  * `invalid-input` for an account outside 0 … 2^32 − 1.
  */
-export function pqKeyFacts(provider: KeyringPqProvider, family: ChainKey, account: number): Omit<PqKeyMeta, 'publicKey'> {
+export function pqKeyFacts(provider: KeyringPqProvider, family: ChainKey, account: number): Omit<PqKeyMeta, 'publicKey'> & { profile: string } {
   if (!Number.isInteger(account) || account < 0 || account > 0xffffffff) throw new KeyringError(`A post-quantum key is derived for an account index of 0 to 4294967295; got ${String(account)}.`)
   const version: unknown = provider.version
+  const profile: unknown = provider.profile
   const keyType: unknown = provider.keyType(family)
   if (typeof version !== 'string' || !VERSION.test(version)) throw new KeyringError('The post-quantum provider states no usable version: it is 1 to 64 printable ASCII characters without a space.', 'unsupported')
+  if (typeof profile !== 'string' || !PROFILE.test(profile)) throw new KeyringError('The post-quantum provider states no usable profile: it is 1 to 32 lowercase letters.', 'unsupported')
   if (!isKeyType(keyType)) throw new KeyringError(`The post-quantum provider states no usable key type for the ${family} family: it is 1 to 255 printable ASCII characters without a space, starting with the name of its definer and '/'.`, 'unsupported')
-  return { algorithm: PQ_ALGORITHM, version, derivation: PQ_DERIVATION, keyType, account }
+  return { algorithm: PQ_ALGORITHM, version, profile, derivation: PQ_DERIVATION, keyType, account }
 }
 
 /**
@@ -203,12 +236,12 @@ export function pqSecretSeed(seed: Uint8Array, account: number, keyType: string)
   const view = new DataView(info.buffer)
   info[0] = 0x01 // a stateless key
   view.setUint32(1, account, false)
-  view.setUint16(5, PQ_KEY_BYTES, false)
+  view.setUint16(5, PQ_SECRET_BYTES, false)
   info[7] = keyType.length
   for (let i = 0; i < keyType.length; i++) info[8 + i] = keyType.charCodeAt(i)
   const root = extract(sha512, seed, new TextEncoder().encode(PQ_DERIVATION))
   try {
-    return expand(sha512, root, info, PQ_KEY_BYTES)
+    return expand(sha512, root, info, PQ_SECRET_BYTES)
   } finally {
     root.fill(0)
   }
@@ -225,13 +258,40 @@ function readPqKey(raw: unknown, index: number): PqKeyMeta | undefined {
   // lose the key. Nothing is trusted in either case; every value below is only ever compared.
   if (!KEY_FIELDS.every((field) => Object.prototype.hasOwnProperty.call(record, field))) return undefined
   const { algorithm, version, derivation, keyType, account, publicKey } = record
+  // Optional: a record of the old parameter set has none, and is kept so the keyring can say what it is.
+  const profile: unknown = Object.prototype.hasOwnProperty.call(record, 'profile') ? record.profile : undefined
   if (algorithm !== PQ_ALGORITHM || derivation !== PQ_DERIVATION) return undefined
   if (typeof version !== 'string' || !VERSION.test(version)) return undefined
+  if (profile !== undefined && (typeof profile !== 'string' || !PROFILE.test(profile))) return undefined
   if (!isKeyType(keyType)) return undefined
   // The ERC-8499 account of a key is its account's BIP-44 index: a record that names another is not this account's.
   if (account !== index) return undefined
   if (typeof publicKey !== 'string' || !PUBLIC_KEY_HEX.test(publicKey)) return undefined
-  return { algorithm: PQ_ALGORITHM, version, derivation: PQ_DERIVATION, keyType, account: index, publicKey }
+  return { algorithm: PQ_ALGORITHM, version, ...(profile !== undefined ? { profile } : {}), derivation: PQ_DERIVATION, keyType, account: index, publicKey }
+}
+
+/**
+ * The well-formed signing counts of a stored state; anything else is left out. A count that is
+ * left out is a count that is not known: the key may have signed, and the signer says so.
+ */
+export function validPqCounts(raw: unknown): Record<string, PqCountRecord> | undefined {
+  try {
+    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return undefined
+    const out: Record<string, PqCountRecord> = {}
+    let found = false
+    for (const key of Object.keys(raw)) {
+      if (key.length > 512 || !/^[\x21-\x7e]+:(?:[0-9a-f]{2})+$/.test(key)) continue
+      const entry: unknown = (raw as Record<string, unknown>)[key]
+      if (entry === null || typeof entry !== 'object') continue
+      const { sourceId, count, known } = entry as Record<string, unknown>
+      if (typeof sourceId !== 'string' || typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0 || typeof known !== 'boolean') continue
+      out[key] = { sourceId, count, known }
+      found = true
+    }
+    return found ? out : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /**

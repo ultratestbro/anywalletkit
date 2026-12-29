@@ -1,10 +1,10 @@
 // RFC 0001 (rfcs/0001-pqai-hash-signatures.md) as running code. Each #region is one step.
 
 // #region imports
-import type { IWalletAccount, PqSigner } from '@anywalletkit/core'
+import type { IWalletAccount, PqSignCounter, PqSigner } from '@anywalletkit/core'
 import { applyPolicies, type Policies } from '@anywalletkit/kit'
 import { ExposureLedger, bunkerPolicies, evmNonceProbe, nextSealedIndex, scanExposure, type ExposureReport, type LedgerStorage } from '@anywalletkit/bunker'
-import { LEAN_SPHINCS_VERSION, LeanSphincsSigner, commitBindings, externalLeanSphincsSigner, leanSphincsVerify, pqDigest, pqFamilyOf, type PqBinding, type PqBindingProof, type PqChainFamily } from '@anywalletkit/pq-hash'
+import { LEAN_SPHINCS_VERSION, LeanSphincsSigner, commitBindings, derivePqSecretSeed, externalLeanSphincsSigner, leanSphincsKeygen, leanSphincsVerifyHash, pqDigest, pqFamilyOf, type PqBinding, type PqBindingProof, type PqChainFamily } from '@anywalletkit/pq-hash'
 // #endregion imports
 
 // #region step1-scan
@@ -77,20 +77,39 @@ export function planFor(report: ExposureReport): AccountPlan {
  * families, so nothing on-chain links them. Nothing new to back up. Generate it once and keep the
  * public key in the keyring's metadata with `signer.family` and `signer.keyType`: the key type is a
  * draft, and the key signs for testnets only until a published proposal defines the final one.
+ *
+ * A key of the standard profile keeps its security level for 340,000 signatures, and the scheme
+ * does not count them: `counter` does (`pqSignCounter` of `@anywalletkit/core` over durable
+ * storage, one for every signer of the key). It stores each request before the signature exists,
+ * and refuses at half the limit by default: then move the account to a new key.
  */
-export function leanKey(seed: Uint8Array, chain: string, account = 0): LeanSphincsSigner {
+export function leanKey(seed: Uint8Array, chain: string, counter: PqSignCounter, account = 0): LeanSphincsSigner {
   const family = pqFamilyOf(chain)
   if (!family) throw new RangeError(`No chain family for '${chain}'.`)
-  return LeanSphincsSigner.fromSeed(seed, family, account)
+  return LeanSphincsSigner.fromSeed(seed, family, { counter, account })
+}
+
+/** Step 1b. Only the public key of that key: nothing is signed, so nothing is counted. */
+export function leanPublicKey(seed: Uint8Array, chain: string, account = 0): { family: PqChainFamily; publicKey: Uint8Array } {
+  const family = pqFamilyOf(chain)
+  if (!family) throw new RangeError(`No chain family for '${chain}'.`)
+  const secretSeed = derivePqSecretSeed(seed, 'lean-sphincs', account, family)
+  try {
+    return { family, publicKey: leanSphincsKeygen(secretSeed).publicKey }
+  } finally {
+    secretSeed.fill(0)
+  }
 }
 
 /**
  * Step 1b on a phone. Hermes is too slow to sign in JavaScript, so a native module signs and
  * TypeScript verifies every signature before it is released: two implementations have to agree.
- * The native module is asked only for testnets of the key's own family.
+ * The native module is asked only for testnets of the key's own family, and every request is
+ * counted first. (`nativeLeanSphincsSigner` of `@anywalletkit/pq-hash-react-native` is this, over
+ * the C core; it computes each signature twice and counts it once.)
  */
-export function leanKeyOnPhone(publicKey: Uint8Array, family: PqChainFamily, native: { sign(message: Uint8Array): Promise<Uint8Array> }): PqSigner {
-  return externalLeanSphincsSigner({ publicKey, family, sign: (message) => native.sign(message) })
+export function leanKeyOnPhone(publicKey: Uint8Array, family: PqChainFamily, counter: PqSignCounter, native: { sign(message: Uint8Array): Promise<Uint8Array> }): PqSigner {
+  return externalLeanSphincsSigner({ publicKey, family, counter, sign: (message) => native.sign(message) })
 }
 // #endregion step1-key
 
@@ -114,14 +133,10 @@ export interface FamilyCommitment {
 export function commitAccounts(seed: Uint8Array, salt: Uint8Array, accounts: Array<{ account: number; chain: string; address: string }>): FamilyCommitment[] {
   const byFamily = new Map<PqChainFamily, PqBinding[]>()
   for (const { account, chain, address } of accounts) {
-    const signer = leanKey(seed, chain, account)
-    try {
-      const bindings = byFamily.get(signer.family) ?? []
-      bindings.push({ chain, address, version: LEAN_SPHINCS_VERSION, publicKey: signer.publicKey })
-      byFamily.set(signer.family, bindings)
-    } finally {
-      signer.dispose()
-    }
+    const { family, publicKey } = leanPublicKey(seed, chain, account)
+    const bindings = byFamily.get(family) ?? []
+    bindings.push({ chain, address, version: LEAN_SPHINCS_VERSION, publicKey })
+    byFamily.set(family, bindings)
   }
   return [...byFamily].map(([family, bindings]) => ({ family, ...commitBindings(bindings, salt), bindings }))
 }
@@ -130,9 +145,9 @@ export function commitAccounts(seed: Uint8Array, salt: Uint8Array, accounts: Arr
 // #region step2-evm
 /**
  * Step 2 (Ethereum). The leanSPHINCS account's transaction hash is what the key signs: 32 bytes
- * that already bind the chain, the account and the nonce. The standard account is not published
- * yet, so the transport that builds and submits the transaction is the missing piece; the signature
- * is ready today. A hash does not show its chain, so the caller names it: `chain` is the chain id
+ * that already bind the chain, the account and the nonce, signed followed by four zero bytes as
+ * EIP-8141's verifier extends them (the frame transactions of the Hegota devnet). Building and
+ * submitting the frame transaction is the missing piece; the signature is ready today. A hash does not show its chain, so the caller names it: `chain` is the chain id
  * the transaction was built with, and the signer refuses anything that is not a testnet of its own
  * family. That statement is trusted today. In Step 2 the signer takes the transaction and computes
  * the hash itself, so the chain comes from what is signed.
@@ -157,6 +172,6 @@ export async function signVaultCall(signer: PqSigner, call: { chain: string; vau
 /** What the vault does on-chain, in TypeScript: rebuild the digest, check the signature and the nonce. */
 export function vaultWouldAccept(vault: { chain: string; address: string; publicKey: Uint8Array; nonce: bigint }, payload: Uint8Array, signature: Uint8Array): boolean {
   const digest = pqDigest({ domain: 'vault', chain: vault.chain, account: vault.address, nonce: vault.nonce, payload })
-  return leanSphincsVerify(vault.publicKey, digest, signature)
+  return leanSphincsVerifyHash(vault.publicKey, digest, signature)
 }
 // #endregion step3-vault

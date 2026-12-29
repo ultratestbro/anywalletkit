@@ -10,6 +10,40 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## Next release: post-quantum keys of the Hegota devnet's set, with signing counts
+
+Experimental and testnets only, as before. **Only an app that uses the post-quantum packages has anything to change**;
+for every other app this is a `core` release like any other: bump the packages together.
+
+- **Every post-quantum key changes.** leanSPHINCS now follows [`ethereum/lean-sphincs`](https://github.com/ethereum/lean-sphincs)
+  at `e03316d`, the parameter set the Hegota devnet verifies (`hegota-devnet-0`, `eip155:705632405`, now in
+  `DEFAULT_TESTNETS`). Public keys are 36 bytes, signatures 5,646. Keys and signatures of `pq-hash` 0.1.x
+  (`lean-sphincs/v0+c4474ed`) are of another set, and the key types changed with it
+  (`anywallet.tech/lean-sphincs/e03316d-testnet/std/<family>`): run `addPqKey` again for every key you made. The keyring
+  keeps an old record as it is and says so in the error of `getPqSigner`.
+- **Signers count.** A leanSPHINCS key keeps its security level for 340,000 signatures (standard profile). Every
+  signer now takes a `PqSignCounter` (`pqSignCounter` of `@anywalletkit/core`) and counts each request, stored before
+  the signature exists; past half the limit it refuses with `PqLimitError`. With the keyring there is nothing to
+  pass: it keeps the counts in its state. Without it, give every signer of a key the same counter over durable
+  storage:
+
+  ```ts
+  const counter = pqSignCounter({ storage: countStorage })            // one for the app
+  const signer = LeanSphincsSigner.fromSeed(seed, 'evm', { counter })  // was fromSeed(seed, 'evm', 0)
+  ```
+
+- **A restored phrase.** A key of an imported phrase may have signed elsewhere: its count is not known. Decide what
+  your app does then with `Keyring.load({ …, pqSigning: { onUnknown } })` (warn, or refuse and offer a new key);
+  `keyring.pqKeyStatus(accountId, family)` shows a key's count.
+- **Renamed.** `PqSigner.lifetime` (a bigint) is `limit` (a number), and signers have a `profile`. `onSign` of
+  `externalPqSigner` and `nativeLeanSphincsSigner` is gone: pass `counter`. A signature counts once, also when
+  it is computed twice to catch faults (`requestsPerSignature` stays 1). In `describePqSigner`, `expected`
+  takes `profile` and `limit`.
+- **What is signed.** A 32-byte hash followed by four zero bytes, as EIP-8141's verifier checks it. Verify a signer's
+  signature with `leanSphincsVerifyHash(publicKey, hash, signature)`; `leanSphincsVerify` takes the 36-byte message.
+- **On a phone** the native signer is rebuilt for the new set (on an iPhone 16 Pro: 108 ms per signature, verified
+  in TypeScript before it is released); run `nativeLeanSphincsSelfTest()` once after the update.
+
 ## 2026-12-21: CCTP between EVM chains and Solana, both ways
 
 `@anywalletkit/protocol-swap2-cctp` 0.7.0, `@anywalletkit/protocol-swap2-core` 0.22.0, `@anywalletkit/protocol-swap2-router`

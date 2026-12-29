@@ -27,18 +27,18 @@ describe('golden vectors are complete', () => {
     const families = ['evm', 'btc', 'ton', 'tron', 'solana', 'near', 'zcash'] as const
     expect(Object.keys(pq.vectors).sort()).toEqual([...families].sort())
     expect(Object.keys(pq.keyTypes).sort()).toEqual([...families].sort())
-    expect(pq).toMatchObject({ algorithm: 'lean-sphincs', version: 'lean-sphincs/v0+c4474ed', derivation: 'HBKD/v1' })
+    expect(pq).toMatchObject({ algorithm: 'lean-sphincs', version: 'lean-sphincs/e03316d', profile: 'standard', derivation: 'HBKD/v1' })
     const seeds = new Set<string>()
     const keys = new Set<string>()
     for (const family of families) {
       // One key type per family, each naming it: that is what makes the seven keys of an account differ.
-      expect(pq.keyTypes[family]).toBe(`anywallet.tech/lean-sphincs/draft-0-testnet/${family}`)
+      expect(pq.keyTypes[family]).toBe(`anywallet.tech/lean-sphincs/e03316d-testnet/std/${family}`)
       expect(Object.keys(pq.vectors[family])).toEqual(['bip39-abandon-12'])
       const { accounts } = pq.vectors[family]['bip39-abandon-12']!
       expect(accounts.map((a) => a.index)).toEqual([0, 1, 2, 3, 4])
       for (const a of accounts) {
         expect(a.secretSeed).toMatch(/^[0-9a-f]{64}$/)
-        expect(a.publicKey).toMatch(/^[0-9a-f]{64}$/)
+        expect(a.publicKey).toMatch(/^[0-9a-f]{72}$/) // 36 bytes: P ‖ root, 18 bytes each
         seeds.add(a.secretSeed)
         keys.add(a.publicKey)
       }

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { PqLimitError, pqSignCounter } from '@anywalletkit/core'
 import { createMockAccount } from '@anywalletkit/conformance'
-import { PQ_CHAIN_FAMILIES, PQ_TESTNET_CHAINS, canonicalAccount, leanSphincsSign, leanSphincsVerify, pqDigest, pqFamilyOf, verifyBinding } from '@anywalletkit/pq-hash'
+import { PQ_CHAIN_FAMILIES, PQ_TESTNET_CHAINS, canonicalAccount, leanSphincsHashMessage, leanSphincsSign, leanSphincsVerifyHash, pqDigest, pqFamilyOf, verifyBinding } from '@anywalletkit/pq-hash'
 import { ExposureLedger, SealedIndexError, bunkerGate, exposureKey, sealability, type ExposureEntry, type LedgerStorage } from '@anywalletkit/bunker'
-import { commitAccounts, exposureOf, inBunker, leanKey, leanKeyOnPhone, planFor, signForLeanAccount, signVaultCall, sweepTarget, vaultWouldAccept } from '../src/pqai.ts'
+import { commitAccounts, exposureOf, inBunker, leanKey, leanKeyOnPhone, leanPublicKey, planFor, signForLeanAccount, signVaultCall, sweepTarget, vaultWouldAccept } from '../src/pqai.ts'
 
 const bytes = (hex: string) => Uint8Array.from(hex.match(/../g)!.map((b) => parseInt(b, 16)))
 // BIP-39 seed of "abandon … about".
@@ -82,7 +83,7 @@ describe('Bunker mode and the leanSPHINCS key, together', () => {
     }
     // And a chain neither knows is unknown to both: no key is made for it, and it is never called sealed.
     expect([pqFamilyOf('cosmos:cosmoshub-4'), sealability('cosmos:cosmoshub-4', 'cosmos1abc').code]).toEqual([undefined, 'unknown-chain'])
-    expect(() => leanKey(SEED, 'cosmos:cosmoshub-4')).toThrow(RangeError)
+    expect(() => leanKey(SEED, 'cosmos:cosmoshub-4', pqSignCounter())).toThrow(RangeError)
     // `bitcoin:` is the same family as `bip122:` in both.
     expect([pqFamilyOf('bitcoin:testnet'), sealability('bitcoin:testnet', ADDRESS.btc!).code]).toEqual(['btc', 'key-or-script-hash'])
   })
@@ -140,9 +141,9 @@ describe('Bunker mode and the leanSPHINCS key, together', () => {
     // for a testnet; the gate is asked about the old key only when the old key signs.
     const ledger = await ExposureLedger.load(storage())
     const gate = bunkerGate(ledger, { protect: (request) => request.from === HOLDING })
-    const pq = leanKey(SEED, SEPOLIA)
+    const pq = leanKey(SEED, SEPOLIA, pqSignCounter())
     const digest = pqDigest({ domain: 'pq-message', chain: SEPOLIA, account: HOLDING, nonce: 0n, payload: new TextEncoder().encode('Sign in to example.org') })
-    expect(leanSphincsVerify(pq.publicKey, digest, await pq.sign(digest, { context: 'pq-message' }))).toBe(true)
+    expect(leanSphincsVerifyHash(pq.publicKey, digest, await pq.sign(digest, { context: 'pq-message' }))).toBe(true)
     expect(ledger.isExposed(SEPOLIA, HOLDING)).toBe(false)
     // The same sign-in with the old key is what Bunker mode refuses, for the wallet's own screens and for a site.
     await expect(gate.admit({ kind: 'message', chain: SEPOLIA, from: HOLDING })).rejects.toMatchObject({ rule: 'off-chain-signature' })
@@ -152,12 +153,19 @@ describe('Bunker mode and the leanSPHINCS key, together', () => {
 })
 
 describe('Steps 2 and 3: what the key signs', () => {
-  const signer = leanKey(SEED, SEPOLIA)
-  const tron = leanKey(SEED, 'tron:nile')
+  // One counter for the app, as it keeps one per device: it counts each key apart.
+  const counter = pqSignCounter()
+  const signer = leanKey(SEED, SEPOLIA, counter)
+  const tron = leanKey(SEED, 'tron:nile', counter)
 
-  it('signs an account transaction hash (Step 2)', async () => {
+  it('signs an account transaction hash (Step 2), as the Hegota devnet verifies it', async () => {
     const hash = new Uint8Array(32).fill(0xee)
-    expect(leanSphincsVerify(signer.publicKey, hash, await signForLeanAccount(signer, SEPOLIA, hash))).toBe(true)
+    const signature = await signForLeanAccount(signer, SEPOLIA, hash)
+    expect(leanSphincsVerifyHash(signer.publicKey, hash, signature)).toBe(true)
+    // What EIP-8141's verifier checks: leansphincs_verify(pk, hash ‖ 00000000, signature).
+    expect(Array.from(leanSphincsHashMessage(hash).subarray(32))).toEqual([0, 0, 0, 0])
+    expect(signature).toHaveLength(5646)
+    expect(signer.publicKey).toHaveLength(36)
     // Testnets only, until the derivation is settled and the package audited.
     await expect(signForLeanAccount(signer, 'eip155:1', hash)).rejects.toThrow(/locked to testnets/)
     // And only the EVM key: each chain family has its own.
@@ -168,7 +176,7 @@ describe('Steps 2 and 3: what the key signs', () => {
     const vault = { chain: 'tron:nile', address: 'TLeanVault1111111111111111111111111', publicKey: tron.publicKey, nonce: 4n }
     const payload = new TextEncoder().encode('transfer 25 USDT to TRecipient')
     const { signature } = await signVaultCall(tron, { chain: vault.chain, vault: vault.address, nonce: vault.nonce, payload })
-    expect(signature).toHaveLength(7740)
+    expect(signature).toHaveLength(5646)
     expect(vaultWouldAccept(vault, payload, signature)).toBe(true)
     expect(vaultWouldAccept({ ...vault, nonce: 5n }, payload, signature)).toBe(false) // replay
     expect(vaultWouldAccept({ ...vault, chain: 'tron:0x2b6653dc' }, payload, signature)).toBe(false) // another network
@@ -182,10 +190,22 @@ describe('Steps 2 and 3: what the key signs', () => {
 
   it('on a phone: the native module signs, TypeScript checks before release', async () => {
     const key = bytes('11'.repeat(32))
-    const honest = leanKeyOnPhone(signer.publicKey, 'evm', { sign: async (m) => signer.sign(m, { context: 'evm-frame', chain: SEPOLIA }) })
+    const honest = leanKeyOnPhone(signer.publicKey, 'evm', counter, { sign: async (m) => signer.sign(m, { context: 'evm-frame', chain: SEPOLIA }) })
     const hash = new Uint8Array(32).fill(1)
-    expect((await signForLeanAccount(honest, SEPOLIA, hash)).length).toBe(7740)
-    const faulty = leanKeyOnPhone(signer.publicKey, 'evm', { sign: async (m) => leanSphincsSign(key, m) })
+    expect((await signForLeanAccount(honest, SEPOLIA, hash)).length).toBe(5646)
+    const faulty = leanKeyOnPhone(signer.publicKey, 'evm', counter, { sign: async (m) => leanSphincsSign(key, leanSphincsHashMessage(m)) })
     await expect(signForLeanAccount(faulty, SEPOLIA, hash)).rejects.toThrow(/does not verify/)
+  })
+
+  it('counts every signature of a key, and stops at the share of its limit the app sets', async () => {
+    const strict = pqSignCounter({ refuseAt: 2.5 / 340_000 })
+    const key = leanKey(SEED, SEPOLIA, strict, 1)
+    const hash = new Uint8Array(32).fill(2)
+    await signForLeanAccount(key, SEPOLIA, hash)
+    await signForLeanAccount(key, SEPOLIA, hash)
+    // A repeated request counts as well: whoever signs counts requests, not distinct messages.
+    await expect(signForLeanAccount(key, SEPOLIA, hash)).rejects.toBeInstanceOf(PqLimitError)
+    expect(leanPublicKey(SEED, SEPOLIA, 1).publicKey).toEqual(key.publicKey)
+    key.dispose()
   })
 })

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { SignerError } from '@anywalletkit/core'
 import { KeyringError, type KeyringPqProvider } from '@anywalletkit/keyring'
-import { HBKD_VERSION, LEAN_SPHINCS_VERSION, PQ_CHAIN_FAMILIES, commitBindings, leanSphincsKeyType, leanSphincsVerify, pqDigest, verifyBinding } from '@anywalletkit/pq-hash'
+import { HBKD_VERSION, LEAN_SPHINCS_VERSION, PQ_CHAIN_FAMILIES, commitBindings, leanSphincsKeyType, leanSphincsVerifyHash, pqDigest, verifyBinding } from '@anywalletkit/pq-hash'
 import { nativeLeanSphincsKeyringProvider } from '../src/index.js'
 import { PQ, keyringWith, record, vector } from './keyring-support.js'
-import { bytes, hex, keyOf, standInNative, zero } from './support.js'
+import { bytes, hex, keyOf, memoryCounter, standInNative, zero } from './support.js'
 
 // The provider a keyring on a phone is given (`Keyring.load({ …, pq: nativeLeanSphincsKeyringProvider() })`),
 // with @anywalletkit/pq-hash standing in for the native module (tests/support.ts): this proves the
@@ -23,8 +23,12 @@ describe('nativeLeanSphincsKeyringProvider', () => {
     const provider: KeyringPqProvider = nativeLeanSphincsKeyringProvider({ native: standInNative().native })
     expect(provider.algorithm).toBe('lean-sphincs')
     expect(provider.version).toBe(LEAN_SPHINCS_VERSION)
+    expect(provider.profile).toBe('standard')
+    expect(provider.limit).toBe(340_000)
+    expect(provider.publicKeyBytes).toBe(36)
     expect(provider.derivation).toBe(HBKD_VERSION)
-    for (const family of PQ_CHAIN_FAMILIES) expect(provider.keyType(family)).toBe(leanSphincsKeyType(family))
+    for (const family of PQ_CHAIN_FAMILIES) expect(provider.keyType(family)).toBe(leanSphincsKeyType(family, 'standard'))
+    expect(provider.keyType('evm')).toBe('anywallet.tech/lean-sphincs/e03316d-testnet/std/evm')
     expect(Object.isFrozen(provider)).toBe(true)
   })
 
@@ -45,7 +49,7 @@ describe('nativeLeanSphincsKeyringProvider', () => {
     const { native, log } = standInNative()
     const provider = nativeLeanSphincsKeyringProvider({ native })
     const handed = Uint8Array.from(SEED)
-    const signer = await provider.signer({ secretSeed: handed, family: 'evm', expectedPublicKey: publicKey })
+    const signer = await provider.signer({ secretSeed: handed, family: 'evm', expectedPublicKey: publicKey, counter: memoryCounter() })
     expect(log.keygen, 'one native key generation to check the stored key').toBe(1)
     expect(log.sign, 'and no signature').toHaveLength(0)
     // The keyring zeroizes its array as soon as the call has settled: the signer must not depend on it.
@@ -54,8 +58,9 @@ describe('nativeLeanSphincsKeyringProvider', () => {
 
     expect(signer.kind).toBe('external')
     expect(signer.family).toBe('evm')
+    expect(signer.profile).toBe('standard')
     expect(hex(await signer.getPublicKey())).toBe(hex(publicKey))
-    for (let n = 1; n <= 2; n++) expect(leanSphincsVerify(publicKey, TX, await signer.sign(TX, FRAME)), `signature ${n}`).toBe(true)
+    for (let n = 1; n <= 2; n++) expect(leanSphincsVerifyHash(publicKey, TX, await signer.sign(TX, FRAME)), `signature ${n}`).toBe(true)
     expect(log.sign.every((call) => call.checked), 'computed twice by default').toBe(true)
     await expect(signer.sign(TX, { context: 'evm-frame', chain: 'eip155:1' })).rejects.toThrow(/locked to testnets/)
     await expect(signer.sign(TX, { context: 'evm-frame', chain: 'tron:nile' })).rejects.toThrow(/Each chain family has its own key/)
@@ -74,18 +79,20 @@ describe('nativeLeanSphincsKeyringProvider', () => {
   it('there is no signer for a stored public key that is not the key of the seed, and nothing is signed', async () => {
     const { native, log } = standInNative()
     const provider = nativeLeanSphincsKeyringProvider({ native })
-    await expect(provider.signer({ secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: keyOf(OTHER).publicKey })).rejects.toThrow(/not the key of this seed/)
+    await expect(provider.signer({ secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: keyOf(OTHER).publicKey, counter: memoryCounter() })).rejects.toThrow(/not the key of this seed/)
     expect(log.keygen).toBe(1)
     expect(log.sign).toHaveLength(0)
     expect(log.seeds.every(zero)).toBe(true)
     // Wrong shapes are refused before the module is reached.
     const calls = log.calls
+    const counter = memoryCounter()
     for (const [what, key] of [
-      ['a stored key of 31 bytes', { secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: new Uint8Array(31) }],
-      ['no stored key', { secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: undefined }],
-      ['a seed of 16 bytes', { secretSeed: new Uint8Array(16), family: 'evm', expectedPublicKey: publicKey }],
-      ['a seed that is not bytes', { secretSeed: Array.from(SEED), family: 'evm', expectedPublicKey: publicKey }],
-      ['a chain family the SDK does not have', { secretSeed: Uint8Array.from(SEED), family: 'cosmos', expectedPublicKey: publicKey }],
+      ['a stored key of 32 bytes (the old parameter set)', { secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: new Uint8Array(32), counter }],
+      ['no stored key', { secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: undefined, counter }],
+      ['no counter', { secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: publicKey, counter: undefined }],
+      ['a seed of 16 bytes', { secretSeed: new Uint8Array(16), family: 'evm', expectedPublicKey: publicKey, counter }],
+      ['a seed that is not bytes', { secretSeed: Array.from(SEED), family: 'evm', expectedPublicKey: publicKey, counter }],
+      ['a chain family the SDK does not have', { secretSeed: Uint8Array.from(SEED), family: 'cosmos', expectedPublicKey: publicKey, counter }],
     ] as const) {
       await expect(provider.signer(key as never), what).rejects.toBeInstanceOf(SignerError)
       expect(log.calls, what).toBe(calls)
@@ -94,14 +101,14 @@ describe('nativeLeanSphincsKeyringProvider', () => {
 
   it('passes faultCheck on, and refuses a native module built for another parameter set', async () => {
     const single = standInNative()
-    const signer = await nativeLeanSphincsKeyringProvider({ native: single.native, faultCheck: false }).signer({ secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: publicKey })
+    const signer = await nativeLeanSphincsKeyringProvider({ native: single.native, faultCheck: false }).signer({ secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: publicKey, counter: memoryCounter() })
     await signer.sign(TX, FRAME)
     expect(single.log.sign[0]!.checked).toBe(false)
 
     const other = standInNative({ version: async () => 'lean-sphincs/v1+0000000' })
     const provider = nativeLeanSphincsKeyringProvider({ native: other.native })
     await expect(provider.publicKey(Uint8Array.from(SEED))).rejects.toThrow(/matching versions/)
-    await expect(provider.signer({ secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: publicKey })).rejects.toThrow(/matching versions/)
+    await expect(provider.signer({ secretSeed: Uint8Array.from(SEED), family: 'evm', expectedPublicKey: publicKey, counter: memoryCounter() })).rejects.toThrow(/matching versions/)
     expect(other.log.keygen).toBe(0)
   })
 })
@@ -123,9 +130,11 @@ describe('a keyring with the native provider', () => {
       await expect(signer.sign(TX, { context: 'evm-frame', chain: 'eip155:1' })).rejects.toThrow(/locked to testnets/)
       return signer.sign(TX, FRAME)
     })
-    expect(leanSphincsVerify(key, TX, signature)).toBe(true)
+    expect(leanSphincsVerifyHash(key, TX, signature)).toBe(true)
+    // Counted in the keyring's state once, though the native module computed it twice.
+    expect(await w.keyring.pqKeyStatus(w.first.id, 'evm')).toMatchObject({ count: 1, known: false, limit: 340_000 })
     const vault = pqDigest({ domain: 'vault', chain: 'tron:nile', account: 'TUEZSdKsoDHQMeZwihtdoBiN46zxhGWYdH', nonce: 1n, payload: Uint8Array.of(1) })
-    expect(leanSphincsVerify(bytes(vector('tron', 0).publicKey), vault, await w.keyring.withPqSigner(w.first.id, 'tron', (signer) => signer.sign(vault, { context: 'vault' })))).toBe(true)
+    expect(leanSphincsVerifyHash(bytes(vector('tron', 0).publicKey), vault, await w.keyring.withPqSigner(w.first.id, 'tron', (signer) => signer.sign(vault, { context: 'vault' })))).toBe(true)
     // The module was only ever handed 32-byte secrets of single keys, and each array is wiped.
     expect(log.seeds.every((seed) => seed.length === 32 && zero(seed))).toBe(true)
 

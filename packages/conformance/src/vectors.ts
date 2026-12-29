@@ -21,7 +21,7 @@ export interface PqVectorAccount {
   index: number
   /** Hex, 32 bytes: the key's secret, derived from the BIP-39 seed as ERC-8499 does under the family's key type. */
   secretSeed: string
-  /** Hex, 32 bytes: leanSPHINCS key generation of `secretSeed`. */
+  /** Hex, 36 bytes in `lean-sphincs/e03316d`: leanSPHINCS key generation of `secretSeed` under the vectors' profile. */
   publicKey: string
 }
 
@@ -36,8 +36,10 @@ export interface PqDerivationVectors {
   source: string
   /** The signature scheme: `lean-sphincs`. */
   algorithm: string
-  /** The pinned parameter set, e.g. `lean-sphincs/v0+c4474ed`. */
+  /** The pinned parameter set, e.g. `lean-sphincs/e03316d`. */
   version: string
+  /** The keys' profile: `standard`. The profile is part of the key type and of the key. */
+  profile: string
   /** The derivation's version: `HBKD/v1` (ERC-8499). */
   derivation: string
   /** The ERC-8499 key type of each chain family. */

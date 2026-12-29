@@ -5,9 +5,11 @@
 // commitment covers one.
 import { describe, expect, it } from 'vitest'
 import { keccak_256 } from '@noble/hashes/sha3.js'
-import { SignerError } from '@anywalletkit/core'
+import { SignerError, pqSignCounter } from '@anywalletkit/core'
 import {
   LEAN_SPHINCS,
+  leanSphincsHashMessage,
+  leanSphincsVerifyHash,
   LeanSphincsSigner,
   PQ_CHAIN_FAMILIES,
   PQ_TESTNET_CHAINS,
@@ -17,7 +19,6 @@ import {
   externalLeanSphincsSigner,
   leanSphincsKeyType,
   leanSphincsSign,
-  leanSphincsVerify,
   pqDigest,
   pqFamilyOf,
   verifyBinding,
@@ -31,7 +32,8 @@ const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '
 const SEED = bytes('5eb00bbddcf069084889a8ab9155568165f5c453ccb85e70811aaed6f6da5fc19a5ac40b389cd370d086206dec8aa6c43daea6690f20ad3d8d48b2d2ce9e38e4')
 const SEPOLIA = 'eip155:11155111'
 const hash = new Uint8Array(32).fill(0x5a)
-const VERSION = 'lean-sphincs/v0+c4474ed'
+const VERSION = 'lean-sphincs/e03316d'
+const counter = pqSignCounter()
 /** An account name each family's digest accepts. */
 const ACCOUNT: Record<PqChainFamily, string> = {
   evm: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94',
@@ -53,7 +55,7 @@ const keccak = (...parts: Array<Uint8Array | string>) => {
 const word = (n: bigint) => bytes(n.toString(16).padStart(64, '0'))
 
 describe('one leanSPHINCS key per chain family', () => {
-  const signers = Object.fromEntries(PQ_CHAIN_FAMILIES.map((family) => [family, LeanSphincsSigner.fromSeed(SEED, family)])) as Record<PqChainFamily, LeanSphincsSigner>
+  const signers = Object.fromEntries(PQ_CHAIN_FAMILIES.map((family) => [family, LeanSphincsSigner.fromSeed(SEED, family, { counter })])) as Record<PqChainFamily, LeanSphincsSigner>
 
   it('gives an account seven different keys, and every (family, account) pair its own seed', () => {
     expect(new Set(PQ_CHAIN_FAMILIES.map((family) => hex(signers[family].publicKey))).size).toBe(7)
@@ -65,7 +67,7 @@ describe('one leanSPHINCS key per chain family', () => {
     }
     // No key type is the start of another: `…/ton` and `…/tron` are different strings of different lengths, and
     // ERC-8499 puts the length in front of the string.
-    const types = PQ_CHAIN_FAMILIES.map(leanSphincsKeyType)
+    const types = PQ_CHAIN_FAMILIES.map((family) => leanSphincsKeyType(family))
     for (const a of types) for (const b of types) if (a !== b) expect(b.startsWith(`${a}/`) || a === b.slice(0, a.length)).toBe(false)
   })
 
@@ -76,9 +78,9 @@ describe('one leanSPHINCS key per chain family', () => {
       // One real signature per family; the checks before it are the same for the family's other testnets.
       const digest = message(chains[0]!)
       const signature = await signers[family].sign(digest, { context: 'pq-message' })
-      expect(leanSphincsVerify(signers[family].publicKey, digest, signature), family).toBe(true)
+      expect(leanSphincsVerifyHash(signers[family].publicKey, digest, signature), family).toBe(true)
       // And it verifies under no other family's key.
-      for (const other of PQ_CHAIN_FAMILIES) if (other !== family) expect(leanSphincsVerify(signers[other].publicKey, digest, signature), `${family} under ${other}`).toBe(false)
+      for (const other of PQ_CHAIN_FAMILIES) if (other !== family) expect(leanSphincsVerifyHash(signers[other].publicKey, digest, signature), `${family} under ${other}`).toBe(false)
     }
   })
 
@@ -109,16 +111,16 @@ describe('one leanSPHINCS key per chain family', () => {
       // A lean vault: the chains that get one. The EVM networks have the standard account, Bitcoin and Zcash no contracts.
       const vault = pqDigest({ domain: 'vault', chain, account: ACCOUNT[family], nonce: 0n, payload: Uint8Array.of(1) })
       const asked = signers[family].sign(vault, { context: 'vault' })
-      if (vaults.includes(family)) expect(leanSphincsVerify(signers[family].publicKey, vault, await asked), family).toBe(true)
+      if (vaults.includes(family)) expect(leanSphincsVerifyHash(signers[family].publicKey, vault, await asked), family).toBe(true)
       else await expect(asked, `${family} vault`).rejects.toThrow(/context exists in the chain families tron, solana, ton, near/)
     }
   })
 
   it('a signer is made for a family the SDK has, and for nothing else', () => {
     for (const family of ['EVM', 'eip155', 'bitcoin', '', 'evm ', '__proto__', 'constructor', undefined, null, 0, ['evm']]) {
-      expect(() => LeanSphincsSigner.fromSeed(SEED, family as never), String(family)).toThrow(SignerError)
-      expect(() => LeanSphincsSigner.fromSecretSeed(new Uint8Array(32).fill(1), family as never), String(family)).toThrow(SignerError)
-      expect(() => externalLeanSphincsSigner({ publicKey: new Uint8Array(32), family: family as never, sign: async () => new Uint8Array(0) }), String(family)).toThrow(SignerError)
+      expect(() => LeanSphincsSigner.fromSeed(SEED, family as never, { counter }), String(family)).toThrow(SignerError)
+      expect(() => LeanSphincsSigner.fromSecretSeed(new Uint8Array(32).fill(1), family as never, { counter }), String(family)).toThrow(SignerError)
+      expect(() => externalLeanSphincsSigner({ publicKey: new Uint8Array(36), family: family as never, counter, sign: async () => new Uint8Array(0) }), String(family)).toThrow(SignerError)
     }
     // The family cannot be changed afterwards.
     expect(() => { (signers.evm as { family: string }).family = 'tron' }).toThrow(TypeError)
@@ -132,7 +134,8 @@ describe('one leanSPHINCS key per chain family', () => {
     const options = {
       publicKey: signers.near.publicKey,
       get family(): PqChainFamily { return reads++ === 0 ? 'near' : 'evm' },
-      sign: async (m: Uint8Array) => (asked++, leanSphincsSign(secret, m)),
+      counter,
+      sign: async (m: Uint8Array) => (asked++, leanSphincsSign(secret, leanSphincsHashMessage(m))),
     }
     const external = externalLeanSphincsSigner(options)
     expect([external.family, reads]).toEqual(['near', 1])
@@ -141,7 +144,7 @@ describe('one leanSPHINCS key per chain family', () => {
     await expect(external.sign(message(SEPOLIA), { context: 'pq-message' })).rejects.toThrow(/Each chain family has its own key/)
     expect(asked).toBe(0)
     const digest = message('near:testnet')
-    expect(leanSphincsVerify(signers.near.publicKey, digest, await external.sign(digest, { context: 'pq-message' }))).toBe(true)
+    expect(leanSphincsVerifyHash(signers.near.publicKey, digest, await external.sign(digest, { context: 'pq-message' }))).toBe(true)
     expect([asked, reads]).toEqual([1, 1])
   })
 })
@@ -179,7 +182,7 @@ describe('one spelling of an EVM account', () => {
 })
 
 describe('a commitment covers one chain family', () => {
-  const key = (n: number) => new Uint8Array(32).fill(n)
+  const key = (n: number) => new Uint8Array(36).fill(n)
   const salt = new Uint8Array(32).fill(9)
   const evm: PqBinding[] = [
     { chain: SEPOLIA, address: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94', version: VERSION, publicKey: key(1) },
@@ -216,9 +219,9 @@ describe('a commitment covers one chain family', () => {
 
   it('is the documented tree: leaf salts with the family, leaves, nodes, padding', () => {
     const { root, proofs } = commitBindings(evm, salt)
-    const salts = evm.map((_, i) => keccak('anywalletkit/pq-binding/v1/salt', salt, keccak('evm'), word(BigInt(i))))
+    const salts = evm.map((_, i) => keccak('anywalletkit/pq-binding/v2/salt', salt, keccak('evm'), word(BigInt(i))))
     expect(proofs.map((p) => hex(p.leafSalt))).toEqual(salts.map(hex))
-    const leaves = evm.map((b, i) => keccak(Uint8Array.of(0), salts[i]!, keccak(b.chain), keccak(b.address.toLowerCase()), keccak(b.version), b.publicKey))
+    const leaves = evm.map((b, i) => keccak(Uint8Array.of(0), salts[i]!, keccak(b.chain), keccak(b.address.toLowerCase()), keccak(b.version), keccak(b.publicKey)))
     const node = (l: Uint8Array, r: Uint8Array) => keccak(Uint8Array.of(1), l, r)
     expect(hex(root)).toBe(hex(node(node(leaves[0]!, leaves[1]!), node(leaves[2]!, keccak(Uint8Array.of(2))))))
   })
@@ -295,8 +298,8 @@ describe('a commitment covers one chain family', () => {
  * that shows the refusal.
  */
 describe("still open until Step 2: the EVM contexts go by the caller's word", () => {
-  const evm = LeanSphincsSigner.fromSeed(SEED, 'evm')
-  const tron = LeanSphincsSigner.fromSeed(SEED, 'tron')
+  const evm = LeanSphincsSigner.fromSeed(SEED, 'evm', { counter })
+  const tron = LeanSphincsSigner.fromSeed(SEED, 'tron', { counter })
 
   it('closed today: a copied vault digest of another family is signed by a key no vault of that family has', async () => {
     const vault = pqDigest({ domain: 'vault', chain: 'tron:0x2b6653dc', account: ACCOUNT.tron, nonce: 0n, payload: Uint8Array.of(1) })
@@ -306,7 +309,7 @@ describe("still open until Step 2: the EVM contexts go by the caller's word", ()
     await expect(tron.sign(vault.slice(), { context: 'evm-frame', chain: SEPOLIA })).rejects.toThrow(/this is the key of 'tron'/)
     // The EVM key signs the copy as "a transaction hash on Sepolia". The Tron vault checks the Tron key: worthless there.
     const signature = await evm.sign(vault.slice(), { context: 'evm-frame', chain: SEPOLIA })
-    expect(leanSphincsVerify(tron.publicKey, vault, signature)).toBe(false)
+    expect(leanSphincsVerifyHash(tron.publicKey, vault, signature)).toBe(false)
   })
 
   it('KNOWN LIMIT: a copy of an EVM mainnet digest is signed when the caller says "Sepolia"', async () => {
@@ -317,7 +320,7 @@ describe("still open until Step 2: the EVM contexts go by the caller's word", ()
     // Its copy is not: 32 bytes and a stated testnet are all the signer can see.
     for (const context of ['evm-frame', 'evm-userop']) {
       const signature = await evm.sign(mainnet.slice(), { context, chain: SEPOLIA })
-      expect(leanSphincsVerify(evm.publicKey, mainnet, signature)).toBe(true)
+      expect(leanSphincsVerifyHash(evm.publicKey, mainnet, signature)).toBe(true)
     }
   })
 })

@@ -3,11 +3,11 @@
 // tests/conformance.test.ts runs this over the TypeScript stand-in, tests/host/conformance.test.ts
 // over the compiled C core.
 import { describe, expect, it } from 'vitest'
-import { SignerError, type PqSigner, type PqVerify } from '@anywalletkit/core'
+import { SignerError, pqSignCounter, pqSignKeyId, type PqSigner, type PqVerify } from '@anywalletkit/core'
 import { describePqSigner, type PqSignerRefusal } from '@anywalletkit/conformance'
 import { LEAN_SPHINCS, LEAN_SPHINCS_VERSION, pqDigest } from '@anywalletkit/pq-hash'
 import { nativeLeanSphincsKeygen, nativeLeanSphincsSigner, type NativePqHash } from '../src/index.js'
-import { bytes, hex, reference, seedSource, zero, type NativeUnderTest } from './support.js'
+import { bytes, hashSigner, hex, memoryCounter, reference, seedSource, zero, type NativeUnderTest } from './support.js'
 
 const known = reference.keygen[0]!
 /** The first reference key: the key of every signer made here, as the key of the EVM family. */
@@ -15,7 +15,8 @@ export const secretSeed = bytes(known.seed)
 export const publicKey = bytes(known.publicKey)
 export const frame = { context: 'evm-frame', chain: 'eip155:11155111' }
 export const txHash = new Uint8Array(32).fill(0xab)
-const vectors = reference.sign.filter((v) => v.seed === known.seed).map((v) => ({ name: v.name, message: bytes(v.message), signature: bytes(v.signature) }))
+// Signatures of 32-byte hashes by this key, as the upstream reference makes them (the hash and four zero bytes).
+const vectors = hashSigner.signatures.filter((v) => v.seed === known.seed.slice(2)).map((v) => ({ name: v.name, message: bytes(v.hash), signature: bytes(v.signature) }))
 
 const ACCOUNT = '0x9858effd232b4033e47d90003d41ec34ecaeda94'
 // The same requests the signers of @anywalletkit/pq-hash must refuse (its tests/conformance.test.ts).
@@ -35,7 +36,7 @@ const refuses: PqSignerRefusal[] = [
 export interface NativeSignerSuiteOptions {
   /** A native module with an empty log, on every call. The modules may share one implementation underneath. */
   module: () => NativeUnderTest
-  /** The verifier the checks use. Where the module is another implementation, one that asks it too. */
+  /** The verifier the checks use, of a 32-byte hash. Where the module is another implementation, one that asks it too. */
   verify: PqVerify
 }
 
@@ -43,12 +44,16 @@ export function describeNativeLeanSphincsSigner(name: string, o: NativeSignerSui
   // One module for the whole conformance suite, as an app has one. Made on first use: the module
   // may not exist yet while the tests are collected.
   let shared: NativeUnderTest | undefined
+  // One counter for every signer of the suite, as a keyring has one per key.
+  const counter = pqSignCounter()
+  const limit = LEAN_SPHINCS.limits.standard
 
   describePqSigner(name, {
-    create: () => nativeLeanSphincsSigner({ publicKey, family: 'evm', secretSeed: () => Uint8Array.from(secretSeed), native: (shared ??= o.module()).native }),
+    create: () => nativeLeanSphincsSigner({ publicKey, family: 'evm', counter, secretSeed: () => Uint8Array.from(secretSeed), native: (shared ??= o.module()).native }),
     verify: o.verify,
     signOptions: frame,
-    expected: { kind: 'external', algorithm: 'lean-sphincs', version: LEAN_SPHINCS_VERSION, lifetime: LEAN_SPHINCS.lifetime, publicKey, signatureBytes: LEAN_SPHINCS.signatureBytes },
+    expected: { kind: 'external', algorithm: 'lean-sphincs', version: LEAN_SPHINCS_VERSION, profile: 'standard', limit, publicKey, signatureBytes: LEAN_SPHINCS.signatureBytes },
+    counted: async () => (await counter.status(pqSignKeyId(LEAN_SPHINCS_VERSION, publicKey), limit)).count,
     deterministic: true,
     vectors,
     refuses,
@@ -60,7 +65,7 @@ export function describeNativeLeanSphincsSigner(name: string, o: NativeSignerSui
     const make = (): { signer: PqSigner; handed: Uint8Array[]; module: NativeUnderTest } => {
       const module = o.module()
       const source = seedSource(secretSeed)
-      return { signer: nativeLeanSphincsSigner({ publicKey, family: 'evm', secretSeed: source.secretSeed, native: module.native }), handed: source.handed, module }
+      return { signer: nativeLeanSphincsSigner({ publicKey, family: 'evm', counter: memoryCounter(), secretSeed: source.secretSeed, native: module.native }), handed: source.handed, module }
     }
 
     it('a refused request reaches neither the native module nor the seed', async () => {
@@ -145,6 +150,7 @@ export function describeNativeLeanSphincsSigner(name: string, o: NativeSignerSui
       const signer: PqSigner = nativeLeanSphincsSigner({
         publicKey,
         family: 'evm',
+        counter: memoryCounter(),
         native: module.native,
         secretSeed: () => {
           signer.dispose()
@@ -175,7 +181,7 @@ export function describeNativeLeanSphincsSigner(name: string, o: NativeSignerSui
             return module.native.sign(seed, message, topTree, checked)
           },
         }
-        const signer: PqSigner = nativeLeanSphincsSigner({ publicKey, family: 'evm', native, secretSeed: source.secretSeed })
+        const signer: PqSigner = nativeLeanSphincsSigner({ publicKey, family: 'evm', counter: memoryCounter(), native, secretSeed: source.secretSeed })
         const first = signer.sign(txHash, { ...frame })
         const behind = signer.sign(txHash, { ...frame })
         await expect(first, during).rejects.toThrow(/disposed/)
@@ -213,7 +219,7 @@ export function describeNativeLeanSphincsSigner(name: string, o: NativeSignerSui
           return answer
         },
       }
-      const signer = nativeLeanSphincsSigner({ publicKey, family: 'evm', secretSeed: () => Uint8Array.from(secretSeed), native })
+      const signer = nativeLeanSphincsSigner({ publicKey, family: 'evm', counter: memoryCounter(), secretSeed: () => Uint8Array.from(secretSeed), native })
       try {
         const signature = await signer.sign(txHash, { ...frame })
         expect([signature.byteOffset, signature.buffer.byteLength]).toEqual([0, LEAN_SPHINCS.signatureBytes])
@@ -253,7 +259,7 @@ export function describeNativeLeanSphincsSigner(name: string, o: NativeSignerSui
     it('has no method that hands the key out, and cannot be given one', () => {
       const { signer } = make()
       try {
-        expect(Reflect.ownKeys(signer).map(String).sort()).toEqual(['algorithm', 'dispose', 'family', 'getPublicKey', 'kind', 'lifetime', 'sign', 'version'])
+        expect(Reflect.ownKeys(signer).map(String).sort()).toEqual(['algorithm', 'dispose', 'family', 'getPublicKey', 'kind', 'limit', 'profile', 'sign', 'version'])
         expect(Object.isFrozen(signer)).toBe(true)
         expect((signer as PqSigner & { family: string }).family).toBe('evm')
       } finally {

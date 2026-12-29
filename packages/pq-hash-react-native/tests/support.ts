@@ -1,8 +1,12 @@
 // Shared by the tests of this package: the reference vectors, a log every stand-in for the native
 // module keeps, and the TypeScript stand-in itself. tests/host/module.ts is the other one: the C core.
 import { readFileSync } from 'node:fs'
-import { LEAN_SPHINCS_VERSION, keccak256, leanSphincsKeygen, leanSphincsSign, type LeanSphincsTopTree } from '@anywalletkit/pq-hash'
+import { pqSignCounter, type PqSignCounter } from '@anywalletkit/core'
+import { LEAN_SPHINCS_VERSION, keccak256, leanSphincsHashMessage, leanSphincsKeygen, leanSphincsSign, type LeanSphincsTopTree } from '@anywalletkit/pq-hash'
 import type { NativePqHash } from '../src/index.js'
+import { TOP_TREE_BYTES } from '../src/signer.js'
+
+export { TOP_TREE_BYTES }
 
 export const bytes = (hex: string): Uint8Array => Uint8Array.from((hex.replace(/^0x/, '').match(/../g) ?? []).map((b) => parseInt(b, 16)))
 export const hex = (b: Uint8Array): string => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')
@@ -17,14 +21,25 @@ export const concat = (...parts: Uint8Array[]): Uint8Array => {
 }
 export const zero = (b: Uint8Array): boolean => b.every((x) => x === 0)
 
-/** The known answers of the Lean 4 reference (ethereum/EthLib), as `@anywalletkit/pq-hash` pins them. */
+/** The known answers of the Lean specification (ethereum/lean-sphincs at e03316d), as `@anywalletkit/pq-hash` pins them. */
 export const reference = JSON.parse(readFileSync(new URL('../../pq-hash/vectors/lean-sphincs.json', import.meta.url), 'utf8')) as {
   scheme: string
   keygen: Array<{ name: string; seed: string; publicKey: string }>
   sign: Array<{ name: string; seed: string; message: string; signature: string }>
+  parts: { P: string; prf: string; firstWotsSecretTopLeaf0: string }
 }
 
-export const TOP_TREE_BYTES = 32752
+/** Signatures of 32-byte hashes as the signers make them (the hash and four zero bytes), from the upstream reference. */
+export const hashSigner = JSON.parse(readFileSync(new URL('../../pq-hash/vectors/lean-sphincs-hash-signer.json', import.meta.url), 'utf8')) as {
+  scheme: string
+  signatures: Array<{ name: string; seed: string; publicKey: string; hash: string; message: string; signature: string }>
+}
+
+/** The scheme message the signers sign for a 32-byte hash. */
+export const framed = (hash: Uint8Array): Uint8Array => leanSphincsHashMessage(hash)
+
+/** A counter in memory, for a test: every key starts at 0, not known. */
+export const memoryCounter = (): PqSignCounter => pqSignCounter()
 
 /** What a stand-in for the native module saw, and what it gave back. */
 export interface NativeLog {
@@ -72,13 +87,13 @@ export const keyOf = (seed: Uint8Array): { publicKey: Uint8Array; topTree: LeanS
 const SIGNATURES = new Map<string, Uint8Array>()
 export const signatureOf = (seed: Uint8Array, message: Uint8Array): Uint8Array => {
   const id = `${hex(seed)}/${hex(message)}`
-  if (!SIGNATURES.has(id)) SIGNATURES.set(id, leanSphincsSign(Uint8Array.from(seed), message, keyOf(seed).topTree))
+  if (!SIGNATURES.has(id)) SIGNATURES.set(id, leanSphincsSign(Uint8Array.from(seed), message, { topTree: keyOf(seed).topTree }))
   return Uint8Array.from(SIGNATURES.get(id)!)
 }
 
 /**
  * What the stand-in returns as the top tree of a public key. `@anywalletkit/pq-hash` keeps its own
- * top tree behind a handle with no data in it, so these are not the nodes: 32,752 bytes that
+ * top tree behind a handle with no data in it, so these are not the nodes: 36,846 bytes that
  * depend on the public key and on nothing else, which is all the signer may assume about them.
  */
 export const standInTopTree = (publicKey: Uint8Array): Uint8Array => {

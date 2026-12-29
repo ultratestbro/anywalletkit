@@ -1,6 +1,6 @@
 import { seedFromMnemonicSync } from '@anywalletkit/core'
 import { describePqSigner, type PqSignerRefusal } from '@anywalletkit/conformance'
-import { LEAN_SPHINCS, leanSphincsVerify, pqDigest } from '@anywalletkit/pq-hash'
+import { LEAN_SPHINCS, leanSphincsVerifyHash, pqDigest } from '@anywalletkit/pq-hash'
 import type { Keyring } from '../src/index.js'
 import { ABANDON } from './helpers.js'
 import { PQ, bytes, freshPq, vector } from './pq-helpers.js'
@@ -37,9 +37,14 @@ describePqSigner('the signer Keyring.getPqSigner hands out', {
     const { keyring, id } = await opened()
     return (await keyring.getPqSigner(id, 'evm')).signer
   },
-  verify: leanSphincsVerify,
+  verify: leanSphincsVerifyHash,
   signOptions: frame,
-  expected: { kind: 'seed', algorithm: 'lean-sphincs', version: PQ.version, lifetime: LEAN_SPHINCS.lifetime, publicKey: bytes(vector('evm', 0).publicKey), signatureBytes: LEAN_SPHINCS.signatureBytes },
+  expected: { kind: 'seed', algorithm: 'lean-sphincs', version: PQ.version, profile: 'standard', limit: LEAN_SPHINCS.limits.standard, publicKey: bytes(vector('evm', 0).publicKey), signatureBytes: LEAN_SPHINCS.signatureBytes },
+  // The count the keyring keeps in its state.
+  counted: async () => {
+    const { keyring, id } = await opened()
+    return (await keyring.pqKeyStatus(id, 'evm')).count
+  },
   deterministic: true,
   refuses,
   // The secret of the key, and the seed of the wallet it was derived from.

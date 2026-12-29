@@ -2,6 +2,24 @@
 
 What this pull request already contains, and what each later step needs: the files to add or change, with the shape of the code. The design and its sources are in [`../0001-pqai-hash-signatures.md`](../0001-pqai-hash-signatures.md).
 
+## 0. The rebase on `ethereum/lean-sphincs@e03316d` (2026-12-15, branch `feat/pq-lean-sphincs-devnet`)
+
+The set the Hegota devnet verifies, with signing counts (RFC, status note of 2026-12-15). Section 1 below describes the 0.1.x code; these files replace or extend it.
+
+| Path | What changed | Tests |
+|---|---|---|
+| `packages/pq-hash/src/lean-sphincs.ts` | Rewritten from `formal/Scheme/Spec.lean`; parameter sets as data (`LEAN_SPHINCS_SETS`: `e03316d` pinned, `160-v1` to verify); profiles `standard` / `automated`; SHAKE256 for keys and secrets, FIPS 205 framing with the set's context, surrogates for the pruned top tree | `tests/lean-sphincs.test.ts`: the specification's known answers of both sets, 38 verification cases (35 upstream EVM cases), 829 permutations; the automated profile behind `PQ_SLOW=1` |
+| `packages/pq-hash/vectors/lean-sphincs.json`, `lean-sphincs-160-v1.json`, `lean-sphincs-hash-signer.json` | Known answers of both sets (extracted by our own parsers, no upstream code run), and two signatures of hashes by the upstream Python reference (`hash ‖ 00000000`) | |
+| `packages/core/src/pq-counter.ts` (new) | `pqSignCounter`, `PqSignCounter`, `PqSignCounterStorage`, `PqLimitError`, `pqSignKeyId`: write-ahead counts, refusal at a share of the limit (0.5 by default), counts known or not, `onUnknown`, `fresh`, `restore` | `packages/core/test/pq-counter.test.ts` |
+| `packages/core/src/pq-signer.ts` | `PqSigner.limit` and `profile` (was `lifetime`); `externalPqSigner` takes `counter` and `requestsPerSignature`, `onSign` removed | `packages/core/test/pq-signer.test.ts` |
+| `packages/pq-hash/src/signer.ts`, `derive.ts`, `keyring.ts`, `commitment.ts`, `testnets.ts` | Signers take a counter and a profile and sign `hash ‖ 00000000` (`leanSphincsHashMessage`, `leanSphincsVerifyHash`); key types `…/e03316d-testnet/<std|auto>/<family>`; the provider states profile, limit and key size; commitment leaf v2 binds `keccak256(pk)`; `hegota-devnet-0` listed | the ported pq-hash suites (165) |
+| `packages/keyring/src/keyring.ts`, `pq.ts` | Counts in `KeyringState.pqCounts`, `SourceMeta.generated`, `pqKeyStatus`, `KeyringOptions.pqSigning`; records carry the profile; a record of the old set is kept and named | `packages/keyring/test/pq-counter.test.ts` (10) and the ported suites (163 in all) |
+| `packages/conformance` | `describePqSigner`: `profile`, `limit`, `counted`; the `pq` vectors regenerated (secrets checked with Python's `hmac`, public keys with the upstream Python reference) | 103 |
+| `packages/networks/src/catalog.ts` | `Hegota devnet 0` in `DEFAULT_TESTNETS` | 62 |
+| `packages/pq-hash-react-native/cpp/lean_sphincs.c`, `.h` | Rewritten for `e03316d`, standard profile; `-DLEAN_SPHINCS_SET_160_V1` builds the other set for tests | `node tests/host/run.mjs`: both sets' known answers, 200 random cross-checks with TypeScript under ASan/UBSan, fault injection, stack use and residue, 829 permutations, the Swift glue, conformance over the C core (41) |
+| `packages/pq-hash-react-native/src/*`, `ios/*`, Kotlin/JNI constants | Counter required (once per signature, also when computed twice), `hash ‖ 00000000`, 36-byte keys, `NATIVE_PROFILE`; Android constants updated only (Android stays deferred) | 67 |
+| `examples/pqai`, `examples/hermes-smoke` | The example takes a counter; the Hermes check verifies the new vectors and the keyring's count | 11; `pnpm test:hermes` |
+
 ## 1. What is in this pull request
 
 Everything here is Step 1 of the roadmap. Nothing touches mainnet funds, and the new package, `pq-hash`, is `private` (not published).

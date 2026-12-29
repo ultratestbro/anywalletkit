@@ -8,14 +8,15 @@
  * tree, a signature).
  */
 export interface NativePqHash {
-  /** The parameter set the C core in this build implements, e.g. `lean-sphincs/v0+c4474ed`. */
+  /** The parameter set the C core in this build implements, e.g. `lean-sphincs/e03316d`. */
   version(): Promise<string>
-  /** The public key (32 bytes) followed by the top tree (32,752 bytes) of a 32-byte secret seed. */
+  /** The public key (36 bytes) followed by the kept top tree (36,846 bytes) of a 32-byte secret seed, standard profile. */
   keygen(secretSeed: Uint8Array): Promise<Uint8Array>
   /**
-   * The 7,740-byte signature of a 32-byte message.
+   * The 5,646-byte signature of a 36-byte scheme message (a 32-byte hash and four zero bytes, as the
+   * signer frames it), standard profile.
    *
-   * `topTree` is the 32,752 bytes `keygen` gave for this seed, or an empty array to rebuild it.
+   * `topTree` is the 36,846 bytes `keygen` gave for this seed, or an empty array to rebuild it.
    * With `checked` the signature is computed twice and compared; `ERR_PQ_FAULT` when the two differ.
    */
   sign(secretSeed: Uint8Array, message: Uint8Array, topTree: Uint8Array, checked: boolean): Promise<Uint8Array>

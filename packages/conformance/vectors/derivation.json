@@ -521,19 +521,20 @@
     }
   },
   "pq": {
-    "recordedAt": "2026-12-04",
-    "source": "Post-quantum keys from the BIP-39 seed (RFC 0001, section 5.3). ERC-8499, HBKD/v1: R = HKDF-Extract(salt = \"HBKD/v1\", IKM = bip39Seed), secretSeed = HKDF-Expand(R, 0x01 || be32(index) || be16(32) || len8(keyType) || keyType, 32), SHA-512. The public key is leanSPHINCS key generation of the secret seed. Secret seeds recorded from two implementations (Python hmac/hashlib, @anywalletkit/pq-hash), public keys from two (the TypeScript key generation of @anywalletkit/pq-hash, the C core of @anywalletkit/pq-hash-react-native). The key types are drafts: these are testnet keys, and a final key type is another string with other vectors.",
+    "recordedAt": "2026-12-15",
+    "source": "Post-quantum keys from the BIP-39 seed (RFC 0001, section 5.3). ERC-8499, HBKD/v1: R = HKDF-Extract(salt = \"HBKD/v1\", IKM = bip39Seed), secretSeed = HKDF-Expand(R, 0x01 || be32(index) || be16(32) || len8(keyType) || keyType, 32), SHA-512. The public key is leanSPHINCS key generation (ethereum/lean-sphincs@e03316d, the set of hegota-devnet-0) of the secret seed in the standard profile, 36 bytes. Secret seeds recorded from two implementations (Python hmac/hashlib, @anywalletkit/pq-hash), public keys from two (the TypeScript key generation of @anywalletkit/pq-hash, and leanSPHINCS's own Python, evm/sphincs.py at e03316d). The key types are drafts: these are testnet keys, and a final key type is another string with other vectors.",
     "algorithm": "lean-sphincs",
-    "version": "lean-sphincs/v0+c4474ed",
+    "version": "lean-sphincs/e03316d",
+    "profile": "standard",
     "derivation": "HBKD/v1",
     "keyTypes": {
-      "evm": "anywallet.tech/lean-sphincs/draft-0-testnet/evm",
-      "btc": "anywallet.tech/lean-sphincs/draft-0-testnet/btc",
-      "ton": "anywallet.tech/lean-sphincs/draft-0-testnet/ton",
-      "tron": "anywallet.tech/lean-sphincs/draft-0-testnet/tron",
-      "solana": "anywallet.tech/lean-sphincs/draft-0-testnet/solana",
-      "near": "anywallet.tech/lean-sphincs/draft-0-testnet/near",
-      "zcash": "anywallet.tech/lean-sphincs/draft-0-testnet/zcash"
+      "evm": "anywallet.tech/lean-sphincs/e03316d-testnet/std/evm",
+      "btc": "anywallet.tech/lean-sphincs/e03316d-testnet/std/btc",
+      "ton": "anywallet.tech/lean-sphincs/e03316d-testnet/std/ton",
+      "tron": "anywallet.tech/lean-sphincs/e03316d-testnet/std/tron",
+      "solana": "anywallet.tech/lean-sphincs/e03316d-testnet/std/solana",
+      "near": "anywallet.tech/lean-sphincs/e03316d-testnet/std/near",
+      "zcash": "anywallet.tech/lean-sphincs/e03316d-testnet/std/zcash"
     },
     "vectors": {
       "evm": {
@@ -541,28 +542,28 @@
           "accounts": [
             {
               "index": 0,
-              "secretSeed": "e712ca37522c86b99bab4bbfda2851d9443c786eab25b460bde31ec45239752d",
-              "publicKey": "4edf2036350a91a424df1b77ee84708d4a55aa05156edb8aa89072aa66acd4a7"
+              "secretSeed": "e9634ea0fcac1319337d9d1a7b77f0f063b3cdda91229b6fc6f884267aebb57e",
+              "publicKey": "c6b8793844bc809ebdff87e49f67b24d63c83d34b72b8928d641666c9e0dfa4ff9adf043"
             },
             {
               "index": 1,
-              "secretSeed": "49996929cadb354fbc55108ffd01a242625645480374d136c396e2ebdf4e85b0",
-              "publicKey": "eaee6b7806fbd80eedf3562d30d574ecae0b5ed7d7b35d9ec3e1b761ec17d067"
+              "secretSeed": "e057e859360cd2cc9148567494fff8457ec36eaaf195d6b5616cddb10794d8d1",
+              "publicKey": "cbdd24e030c95fea42eecc68a61bfec266a54397d7d967eea7d8d010c5b6002e677de94c"
             },
             {
               "index": 2,
-              "secretSeed": "73dd3214fd92ee7b11c17a95e92750923ee4d4ec2e30b828309c8465f943e869",
-              "publicKey": "c416b51c210167c23152be94c0ab59f7854686ab0461b1d7b03b03e3cabfb258"
+              "secretSeed": "762cdee2f2a0a68f454cdef1bab2ca5c66b7f425ad0a976a24f2294aa1a079ac",
+              "publicKey": "a67fff93dbef3e24c169fabc75b44e58770868b072cde34287361c96506261579d8f6a64"
             },
             {
               "index": 3,
-              "secretSeed": "0eaef5d802f61f60103d75f5f2493914861ff294a0a9e1fe9102eec30c1a7416",
-              "publicKey": "1512e208a798e838552adaa9beef58e352b672c424d5a894fc4e10dae39ca7a7"
+              "secretSeed": "c60e50134d3aa8341bd306d1564788553d3329cf50f35c4e4c6df81598b15a9b",
+              "publicKey": "57f41ba085b8581e39b5079f7ec4cfb793b5b3e517cfd04cc51cee78b600d0a2bdd374aa"
             },
             {
               "index": 4,
-              "secretSeed": "237f0f42440f4acad64641b17427df4cc091ce8189a894b44c9cc8444ac6f6e4",
-              "publicKey": "3a1a2911ea83d110d4e8fcd3640fd0fb56401f2c4aaeebce09113f4d4f4d92be"
+              "secretSeed": "54e1c3038b332ac69e30a1399eef29417762ece66f851385790a89aabf563e6b",
+              "publicKey": "e45bba378311a75ae71fa45c14b1950c7f2a46942f2b757a430b41133593e378515b6af6"
             }
           ]
         }
@@ -572,28 +573,28 @@
           "accounts": [
             {
               "index": 0,
-              "secretSeed": "641f5e08c2f4a5ab0637d7b9b958ffb7303dbcf196112537a89df56e9d95c87e",
-              "publicKey": "4315e078468c5ae2daad2a1132afed6d104053638b77871b8fba113f4aba68c7"
+              "secretSeed": "1ba2d2dc8fe252c9962f13defa58187fc804280d6eb19687f075541af986ca25",
+              "publicKey": "11d71aacc38d0caf26b456e763cd14045a8c9aaa6778fafcf29d0f00d9aea77fdf467129"
             },
             {
               "index": 1,
-              "secretSeed": "b2626f9d2ed5e7ffcf2dbfe46d14d86f485e54128695885409cda673888b467c",
-              "publicKey": "3a34bdd7abe9101de39c90ea3a856c063eca77f78c126144e5c49d3ca6f27eef"
+              "secretSeed": "0f2bb7ce82dc89881324aedc7ff4dd5cf42ec6dc59fb9f7077bf73aba5a2f47a",
+              "publicKey": "f79622472844a0e2482e07039362e003d2a16df3ec2aad55d3bc84d889c3acada3f5f2ed"
             },
             {
               "index": 2,
-              "secretSeed": "b3cedffa8f538779f2cd7ea2bc949fac1d582eb9bc381b073db1e75ea6f7e480",
-              "publicKey": "1388ed3910f0c5eb64f086301ba449ad6eea8b53b7f3e88028884c687ef58dfa"
+              "secretSeed": "b637c00bc03492a7caeffd7adce2222cb6c38db744af8855a05b81e246bb1e77",
+              "publicKey": "47ac8af8443b5c43762f19ef7cb844b7f90710a14172f888ca7ac42798cc127372d7f5a4"
             },
             {
               "index": 3,
-              "secretSeed": "878f698fedc696bccbfe353d7e418c08dc62681d08d50c4525f0bfcd982e3c9a",
-              "publicKey": "a66e3df22c7e0506963c0d1ec7142f6c29302aaae12510ad398c31dc7a91d1bd"
+              "secretSeed": "d62bbcb0564caaa29889b8de51195bfbcd58f931410cea5353438ce01c2af262",
+              "publicKey": "af149868bdfbae9946745f24dab4974ef959a264d136ca49ffacbca18b7c586aab53c98c"
             },
             {
               "index": 4,
-              "secretSeed": "61073f1fbff8a08c98d30a7a10b1f73b63b294f5c9f5b5eb803cdc507c7d3995",
-              "publicKey": "f1a66fc7780eae5908c23feea0edb4abefe91fb1a3fbcda15e9022344051256e"
+              "secretSeed": "7c02194141565b677880475cdcccae63e6388f23dc0cdadd643ed2087e7a89ef",
+              "publicKey": "f39449cc9ae10657645de63823cd99aedd4e78552bc5cf6ae8fcaf99cb871a876cbb0655"
             }
           ]
         }
@@ -603,28 +604,28 @@
           "accounts": [
             {
               "index": 0,
-              "secretSeed": "bf4c61608b821ae73ce2458102d17412e48c0a137797000f02adf265e01a4c34",
-              "publicKey": "47a65c55032f832c5c26fced6efcc4f8f2989414c39acb386d1c3bdd51cbc8dd"
+              "secretSeed": "f9229f0f400b506475b7256666015cae2c0da94b0b1ece6e8fe8636f862020cb",
+              "publicKey": "adb1ecdde37c2dab695c67b0e158a7e00597c18540b9414d613a572826bb6504e4e75d85"
             },
             {
               "index": 1,
-              "secretSeed": "05dc9b5efe8c335a485f33ac0c5f29d32cee405f5645416bcf90e14416e61574",
-              "publicKey": "f5bdc043d4771186060d414da17f1053a1727233597b83fd60a49b37b169e43a"
+              "secretSeed": "30cebaa919d0be766e03cf0c3ed840fbc075d6a75c4efb314b3ffe1756f7fb09",
+              "publicKey": "5eb3c943220d1360a5ff177996830ea9375e1e22d1e252c61303b24a14edf48c0aa4971e"
             },
             {
               "index": 2,
-              "secretSeed": "ab9224b444e89a63cbc186f86a3d48defe520ceab7aa0a231f90f3364081da43",
-              "publicKey": "4d676495782ccf5912338cfd40ca6da8f476ea2cca9e88a885e3bdd9a03b02f5"
+              "secretSeed": "c2cd7d31a1d3a502aaf3f225cb1756cb71dc065274b8056d5516fa8dc9ee21b0",
+              "publicKey": "1127e1dee39ab661673dbcb1e0d50fd6595cfc03dcc6d828379173adf4f3d1331ce3f483"
             },
             {
               "index": 3,
-              "secretSeed": "a645eb64c7e56d4f7821af0270ef8fc7ede87c61c2832b2dfa7f8f9e675b0391",
-              "publicKey": "90d87dd6dd775e3a9cc00178bea07f0debae346d358fc2367f368451c0e5d1e9"
+              "secretSeed": "5647cebe044264a440a45d651e9be88f696708d0b9e3b2e4b9128bf9ec091ca1",
+              "publicKey": "a2d831a3b4aabe4a55bcbaed61ee3770fb45cf327a915f7a062cdfaf286c755dbf180455"
             },
             {
               "index": 4,
-              "secretSeed": "2a0ad5696ec60b8faf95533292674595df5a6bedfc7f7c8b6d893d2d1960f313",
-              "publicKey": "b94d908d441e8627c76e7d4028965e1f4a08637939ff7b4ea52490b67dbb8e1f"
+              "secretSeed": "ab650864b3fee6c5c128196deaa6471ae8f0f498d83b54caaf0d5f4ec2c14f99",
+              "publicKey": "7dd3cd56fe99960ba8b8b517f0c36da51e1653620865663b8e2ee746d218378adf545427"
             }
           ]
         }
@@ -634,28 +635,28 @@
           "accounts": [
             {
               "index": 0,
-              "secretSeed": "fc3b9d937470d9e83ec4941e4515a8431330eb3d6d06fbf23bb9fde95bd4c7f0",
-              "publicKey": "1131aae980488cca9564971bff4e75c2ccd9cb8944628d50ffe7cfa6b77f86ce"
+              "secretSeed": "61cf5eb3caf289c6486afd82b559651180e94c7af51b0fd9b158a8b797d915b3",
+              "publicKey": "dfb90b9ea12276e8771a32b5b968fb062eb47e67db5a3c8f7faebe4ccab96bb05c24d30c"
             },
             {
               "index": 1,
-              "secretSeed": "8c0af8a558c3f94a512498584beffd3b1e550c289d3ad87c1e3f428947b92743",
-              "publicKey": "ba14fef30258e7513437eb82b1501577507c07c649668e3aadf62ef587889f89"
+              "secretSeed": "cd710d9bb2308b66e138b6149063f698096fbc6b73e5262d569845fd06ee7d17",
+              "publicKey": "e66f1da86ffcaa99aff4a9d8d05463115bcef201a7244848364c64c36f1423e26fabdde3"
             },
             {
               "index": 2,
-              "secretSeed": "e176111da6872abc8a30a0d995dc4b886839b60658b44bb0d04053b18f4c0230",
-              "publicKey": "acbdff4b72f95bcc6879034b3a37ee1f3c20b8a15d39dbee6e36f76016b0cde3"
+              "secretSeed": "a8221381539a82f68a5dbbeaf41fee05ca1a622f1e1d23ce2ca0e47926dd3160",
+              "publicKey": "70fb8f63e86ec4e1a6d13abcdd08bbf88168f30089ac81c2e32f9650f9e7a04757ad88cf"
             },
             {
               "index": 3,
-              "secretSeed": "389a1a3c836c4bf1917931563a7a54f2405c3aee7bd63010fd8ba84cbeff121b",
-              "publicKey": "a5c706bb4d759f34c74c3d7693718ca3089197967d6d8f3a0bffb22185885eb3"
+              "secretSeed": "bf22fa0eb3f872ea022a2cb7660b312b5f50cb2d36f9b50e7725d89de5ffe65a",
+              "publicKey": "4cf2880f058e38cbc0b09b80c00e6596a4d7c285eb7a13f38a2edd1214c68a04efcd26a8"
             },
             {
               "index": 4,
-              "secretSeed": "973510f87a0b0298186a05df3a4d8776a68d0244d2966bced29e04954d871d0d",
-              "publicKey": "424e4fc7910e22f98845b5b880e57cde07f52aa68e1c14f33da07fb454771b13"
+              "secretSeed": "8c55d713f576f07bc671f57d2c7472a5c037ccd177f4542e2225f522b853a7b6",
+              "publicKey": "43b4fb67fc71b904573e51815bae78ea8a597aa86f91107baba7a26d78778740ee00aded"
             }
           ]
         }
@@ -665,28 +666,28 @@
           "accounts": [
             {
               "index": 0,
-              "secretSeed": "27a105ac5f48a03727c4939cb06d241819c03ce2c1111d4e5ddab217348f7067",
-              "publicKey": "084ad662ef86506f6eb29ae5ba1d58a3ca7db8166a4ec1e9697a2146ed235864"
+              "secretSeed": "ebe608c3a83f3d77d660cb3326c9e7fae32ff5acd010db94e582f5883f745f86",
+              "publicKey": "d193887c02c73398f9f0b28c1ba4484605a80bd7af22cb7ca79c342876d8bf56ecda41d6"
             },
             {
               "index": 1,
-              "secretSeed": "02c9805b164bbd6cacc4edd69ca904c457df7dd7408ac6cb9f485976fd68073c",
-              "publicKey": "18373371db5e088905a84573c2b8938a14fbc30471b223914b222c099e9bfdaf"
+              "secretSeed": "cd7d27fd99c06eb388912834c0e606ada4b9c0c59f5ce9b2f055537ceca45871",
+              "publicKey": "586300761cec3c00ea5d2b08051b08002d71e9e2daa4e2e81ae3a29526a9e298573c8bf5"
             },
             {
               "index": 2,
-              "secretSeed": "3fd2a449022640f4fc303c1e1afbfc1b1381ae9382bb0a02dc71d8f080f3d3c7",
-              "publicKey": "c8d9064552315c05e93ba2d74106920e5a8088e9ac2521a35aeefa608f8f0d42"
+              "secretSeed": "7aba81b96d028efe4cdaf433b836a14e53aad42469d8f370f7323e3f3783562b",
+              "publicKey": "42912116e77e9950bf5338fc838355f63bd10a06880df90964aa20922365be77c6a45eb7"
             },
             {
               "index": 3,
-              "secretSeed": "e7a0d28b5eb77441dcbc56a172728bf5da0fe8c1d4a42ca72e0c8ce4df96a15f",
-              "publicKey": "ee2a06f3ee1741b74d519bb4621f9595dc01b4d65d5e6f8c94ad7987137a94f1"
+              "secretSeed": "f4846d3fce8e0d415ff2a1a7c40805e5a11fc9ff74ed3da17ec89a86d6fab2bd",
+              "publicKey": "f7eb742632a544ea21fbbc98e2941445728e437ea3f732dd1a62900ad2204a10c8e51d6c"
             },
             {
               "index": 4,
-              "secretSeed": "ac9976ce839d473986629671db4d93f2f166bc14cb65919f9de7375110cc1b04",
-              "publicKey": "e48dd54be0ab1db8c6fc3c01eec57b74f755d1d2d6b5f4059dc7730fc5196332"
+              "secretSeed": "ccb638b9eee4a52db488da85d6f89b0da4ae764c3add1e5fabe5bb9c0d2670a8",
+              "publicKey": "30439260b8365dd36a789398292ac2019d6d2ad3fa2d98ae0b6e8029152cf0859bcab855"
             }
           ]
         }
@@ -696,28 +697,28 @@
           "accounts": [
             {
               "index": 0,
-              "secretSeed": "3caf45f53dbec7df59259ce2eca58445599367046a92631c64ebb8bcdad1b048",
-              "publicKey": "a18b70f82331fce14af794d9b26157c99eb5a5990604f5fa061830fe7b1d5ee7"
+              "secretSeed": "476f857c474014c38047645e30bce298feb8bff1cb58e2162a60456048a722d5",
+              "publicKey": "8f3579e3f4ea57f96bd923f39a9560de23c0a9f2d090e090942fa3abfc4c2ed3400e60c2"
             },
             {
               "index": 1,
-              "secretSeed": "5e768280aecb0d460d8c3ae18fcb82f8a0cc7e5b5a8544131c50f711dc16fc15",
-              "publicKey": "2ae3b11bb0f42174b4164588fc8ba6a606f22492be481eaa62c19973bb1934dc"
+              "secretSeed": "ae896ca87e00c6e6fbe7e2c0707e75801eed2d60b5736bb958ea869539083cc9",
+              "publicKey": "eebab4767685b432e9cd729b8dc407389bf565447ad707e36d44a02edfb1f1a00cc470e7"
             },
             {
               "index": 2,
-              "secretSeed": "2a3533e2d52cafa903331aa1c33e6bf8c7223c41bde210c8c0f50ff4f2148daf",
-              "publicKey": "1aebe87bd9d1a74f08ef812bb9f303637bcf81dd925a9f47e0e5702711a7e1ed"
+              "secretSeed": "ba92e7cb42126e099ac6c3f2efa818563f959079adbe1f37b200bcc0575ce15e",
+              "publicKey": "6bf7435c2d750002b7ad772a2579d68f00647210a052d8b6c83ca2dbfd24398054d23b37"
             },
             {
               "index": 3,
-              "secretSeed": "94e82920d9c6427b1c789cd3379c559b7c10b6c9a5729195333c269a7acf1743",
-              "publicKey": "065a82a1345ccf3e3d7c8dff37cef0e5197b73ac3d3c68b9580fa4d63c7de1c5"
+              "secretSeed": "0205c17f1ef81511908791ca6d9639342457492f3f234f8a27b865fb94a63f66",
+              "publicKey": "76d3b83affc15a2a163550198a3defcf79bf93fdc040db6c26d2a4017a403b0384fb866f"
             },
             {
               "index": 4,
-              "secretSeed": "65ef4ff7cbd26a3d94f9d7073189531c5df20a5e3331dd60cf1b5017eabfb508",
-              "publicKey": "13d1b7d2450621edb7421365d03ad034c70ccb3174c871e53733e90615cc6967"
+              "secretSeed": "fc328e8904da0c9c6e8801f8661d0399d226c7211cb758d36fb298cb8ec77da3",
+              "publicKey": "e840ec2da1b1ff58acbd1b8e69d86a9bbfb636e2cea76e1e891c781ff2ee9c12ef5000df"
             }
           ]
         }
@@ -727,28 +728,28 @@
           "accounts": [
             {
               "index": 0,
-              "secretSeed": "29caf6c0b30eee40a3f8c84b2a8e9e86dd4fa2afb49de43ad1be9e29c823343d",
-              "publicKey": "1c241f9662e390e7b4eaaf40d8bff76acbc6b44b61ab2132be628a2c2c9be146"
+              "secretSeed": "e1d79eb908df6152f96e39e59a921968a7815e0ae21ebd9652198f09d05af550",
+              "publicKey": "ff005802d03fdcc73fdebc9217ff8f8eea2c8a895c3c3d5f40eac1079ffab47f46cfd2f5"
             },
             {
               "index": 1,
-              "secretSeed": "c1e8addae60cb72d935839f474272e5b5fc687f27d50a69cb31294707e3616d5",
-              "publicKey": "0bd127a0336cf237e3977531c02103f73aafb47ec4edcde5e293639aefc42f7d"
+              "secretSeed": "4955988275898a44316137117402068f444defaeec87cf286fa3aa322381e1ac",
+              "publicKey": "8cfb5801b2f1c020572ac307b8a53ab47725e9c3af29cec084627ef759fb80f996630678"
             },
             {
               "index": 2,
-              "secretSeed": "41ffd2cd47afe151caa6f6652713fdda69285bc47411ad765b2e460744db72ed",
-              "publicKey": "ae6ff5b7bc36d0ea2c9fda7ef11a6ecaddd226222b2cb079de2f426eefcc814c"
+              "secretSeed": "37bdfb8374775468c17a42217da291c72fbb78976ac79a58973de38d2ef00544",
+              "publicKey": "a07676d83bf722d32a50d67502326fc876fd6d552edf67eb9a4fb5d85b6523de27f8865b"
             },
             {
               "index": 3,
-              "secretSeed": "069b47200a304317119123d810ab6f82463a4c3e1f380b0319454a363902b5d2",
-              "publicKey": "5de006398bcb69df0f584edfe40179c8070bf648dbedc8e4313592b563564af8"
+              "secretSeed": "b1a22fb663dfa9ddecfd501e2f69c80c625645a61bf77d871dde5d18d28d321d",
+              "publicKey": "24725a3671b91dc5189f489d0d00d336e8489fc4847307368210767a04bfec579f4d5666"
             },
             {
               "index": 4,
-              "secretSeed": "a06e58a6128f8061de2725ab2efb30a1e5f815d53abf937427696aa9a8568206",
-              "publicKey": "b20f1699726bb97430a480f7debd62a159e851bb244d047f87121ed4416fd483"
+              "secretSeed": "1bae847f6d6e20ce6bb9cee12dfdc044c963fd59782308bb70678995210eb3a4",
+              "publicKey": "6377f2ed785dd1982d0d0564ca9e3b09d68bf51728a522f496f7f315b3b66c2ee10a7e62"
             }
           ]
         }

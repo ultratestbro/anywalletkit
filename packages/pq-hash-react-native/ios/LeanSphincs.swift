@@ -24,12 +24,12 @@ enum LeanSphincs {
   static let signatureBytes = Int(LEAN_SPHINCS_SIGNATURE_BYTES)
   static let topTreeBytes = Int(LEAN_SPHINCS_TOP_TREE_BYTES)
 
-  /// The parameter set of the C core, e.g. `lean-sphincs/v0+c4474ed`.
+  /// The parameter set of the C core, e.g. `lean-sphincs/e03316d`.
   static var version: String {
     String(cString: lean_sphincs_version())
   }
 
-  /// The public key (32 bytes) followed by the top tree (32,752 bytes) of a 32-byte secret seed.
+  /// The public key (36 bytes) followed by the kept top tree (36,846 bytes) of a 32-byte secret seed.
   static func keygen(secretSeed: Data) throws -> Data {
     guard secretSeed.count == seedBytes else { throw LeanSphincsError.argument("The secret seed is 32 bytes.") }
     var out = Data(count: publicKeyBytes + topTreeBytes)
@@ -46,13 +46,14 @@ enum LeanSphincs {
   }
 
   /**
-   The 7,740-byte signature of a 32-byte message. `topTree` is what `keygen` gave for this seed
-   (32,752 bytes), or empty to rebuild it. With `checked` the signature is computed twice and compared.
+   The 5,646-byte signature of a 36-byte scheme message. `topTree` is what `keygen` gave for this
+   seed (36,846 bytes), or empty to rebuild it. With `checked` the signature is computed twice and
+   compared.
    */
   static func sign(secretSeed: Data, message: Data, topTree: Data, checked: Bool) throws -> Data {
     guard secretSeed.count == seedBytes else { throw LeanSphincsError.argument("The secret seed is 32 bytes.") }
-    guard message.count == messageBytes else { throw LeanSphincsError.argument("The message is 32 bytes.") }
-    guard topTree.isEmpty || topTree.count == topTreeBytes else { throw LeanSphincsError.argument("The top tree is 32,752 bytes, or empty.") }
+    guard message.count == messageBytes else { throw LeanSphincsError.argument("The message is \(messageBytes) bytes.") }
+    guard topTree.isEmpty || topTree.count == topTreeBytes else { throw LeanSphincsError.argument("The top tree is \(topTreeBytes) bytes, or empty.") }
     var out = Data(count: signatureBytes)
     let status: Int32 = out.withUnsafeMutableBytes { outBuffer in
       secretSeed.withUnsafeBytes { seedBuffer in

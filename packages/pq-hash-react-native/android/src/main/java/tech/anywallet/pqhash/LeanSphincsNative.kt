@@ -9,10 +9,10 @@ package tech.anywallet.pqhash
  */
 internal object LeanSphincsNative {
   const val SEED_BYTES = 32
-  const val PUBLIC_KEY_BYTES = 32
-  const val MESSAGE_BYTES = 32
-  const val SIGNATURE_BYTES = 7740
-  const val TOP_TREE_BYTES = 32752
+  const val PUBLIC_KEY_BYTES = 36
+  const val MESSAGE_BYTES = 36
+  const val SIGNATURE_BYTES = 5646
+  const val TOP_TREE_BYTES = 36846
 
   const val OK = 0
   const val ERR_ARGUMENT = -1
@@ -22,15 +22,15 @@ internal object LeanSphincsNative {
     System.loadLibrary("anywalletkit_pq_hash")
   }
 
-  /** The parameter set of the C core, e.g. `lean-sphincs/v0+c4474ed`. */
+  /** The parameter set of the C core, e.g. `lean-sphincs/e03316d`. */
   @JvmStatic
   external fun version(): String
 
-  /** `out` (32 + 32,752 bytes) receives the public key followed by the top tree. */
+  /** `out` (36 + 36,846 bytes) receives the public key followed by the top tree. */
   @JvmStatic
   external fun keygen(secretSeed: ByteArray, out: ByteArray): Int
 
-  /** `topTree` is null to rebuild it. `out` (7,740 bytes) receives the signature. */
+  /** `topTree` is null to rebuild it. `out` (5,646 bytes) receives the signature. */
   @JvmStatic
   external fun sign(secretSeed: ByteArray, message: ByteArray, topTree: ByteArray?, checked: Boolean, out: ByteArray): Int
 }
