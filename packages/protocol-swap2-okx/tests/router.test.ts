@@ -1,5 +1,6 @@
 import {describe, expect, it} from "vitest";
-import {decodeFunctionData, encodeFunctionData, type Abi, type Hex} from "viem";
+import {existsSync, readFileSync} from "node:fs";
+import {decodeFunctionData, encodeFunctionData, getAddress, type Abi, type Hex} from "viem";
 import {refusalOf} from "@anywalletkit/protocol-swap2-core/errors";
 import {OKX_CHAINS, OKX_NATIVE, OKX_ROUTER_ABI, OKX_TRIM_RECEIVER, checkOkxTransaction, type ExpectedOkxSwap} from "../src/router.js";
 // Live answers of GET /api/v6/dex/aggregator/swap (disableRFQ=true, 0.5 % slippage, sender 0x4444…4444), 2026-12-14:
@@ -58,6 +59,82 @@ describe("OKX router calldata (live answers)", () => {
   for (const f of v3) {
     it(`${f.chainId} ${f.fromToken.slice(0, 8)} → ${f.toToken.slice(0, 8)}: uniswapV3SwapTo is refused (it names pools, not the output)`, () => {
       refuses(() => checkOkxTransaction(txOf(f), expectOf(f)), /uniswapV3SwapTo/);
+    });
+  }
+});
+
+describe("OKX_CHAINS", () => {
+  it("names every contract with its EIP-55 checksum (txRequest.to goes to plain viem wallets as it is)", () => {
+    for (const c of Object.values(OKX_CHAINS)) for (const a of [c.router, c.tokenApprove, c.tokenApproveProxy]) expect(a).toBe(getAddress(a.toLowerCase()));
+  });
+  it("is frozen, entries included", () => {
+    expect(() => { (OKX_CHAINS as Record<number, unknown>)[8453] = {}; }).toThrow(TypeError);
+    for (const c of Object.values(OKX_CHAINS)) expect(() => { (c as {router: string}).router = W; }).toThrow(TypeError);
+  });
+});
+
+describe("the entry points no live answer has used", () => {
+  const OTHER = "0x5555555555555555555555555555555555555555";
+  const f = accepted.find((x) => x.chainId === 8453 && x.fromToken.startsWith("0x833589"))!;
+  const {args} = decodeFunctionData({abi: ABI, data: f.tx.data as Hex});
+  type Path = {fromToken: bigint};
+  const [id, base, paths] = args as unknown as [bigint, {fromTokenAmount: bigint; deadLine: bigint}, Path[]];
+  const amounts = [base.fromTokenAmount];
+  const pmm = {pathIndex: 0n, payer: OTHER, fromToken: f.fromToken, toToken: f.toToken, fromTokenAmountMax: 1n, toTokenAmountMax: 1n, salt: 1n, deadLine: base.deadLine, isPushOrder: false, extension: "0x"};
+  const check = (functionName: string, a: unknown[], over: Partial<ExpectedOkxSwap> = {}) =>
+    checkOkxTransaction(txOf(f, {data: encodeFunctionData({abi: ABI, functionName, args: a} as never) + tailOf(f)}), expectOf(f, over));
+
+  for (const [entry, make] of [
+    ["dagSwapTo", (to: string) => [id, to, base, paths]],
+    ["smartSwapTo", (to: string) => [id, to, base, amounts, [paths], []]],
+  ] as const) {
+    it(`${entry} pays the receiver it names, and nobody else is accepted`, () => {
+      const d = check(entry, make(OTHER), {receiver: OTHER});
+      expect(d).toMatchObject({entry, receiver: OTHER, amount: BigInt(f.amount)});
+      expect(d.trim!.rate).toBe(100n);
+      refuses(() => check(entry, make(OTHER)), /pays/);
+      refuses(() => check(entry, make(W), {receiver: OTHER}), /pays/);
+    });
+    it(`${entry} with receiver 0 pays the sender, as the router does`, () => {
+      expect(check(entry, make(ZERO)).receiver).toBe(W);
+      refuses(() => check(entry, make(ZERO), {receiver: OTHER}), /pays/);
+    });
+  }
+  it("smartSwapByOrderId pays the sender", () => {
+    expect(check("smartSwapByOrderId", [id, base, amounts, [paths], []])).toMatchObject({entry: "smartSwapByOrderId", receiver: W});
+    refuses(() => check("smartSwapByOrderId", [id, base, amounts, [paths], []], {receiver: OTHER}), /pays/);
+  });
+  it("a market-maker leg is refused in both smartSwap entry points", () => {
+    refuses(() => check("smartSwapByOrderId", [id, base, amounts, [paths], [pmm]]), /market-maker/);
+    refuses(() => check("smartSwapTo", [id, OTHER, base, amounts, [paths], [pmm]], {receiver: OTHER}), /market-maker/);
+  });
+  it("any other transfer mode in the first batch is refused", () => {
+    for (const mode of [0x02n, 0x04n, 0x08n]) {
+      const p = [{...paths[0]!, fromToken: paths[0]!.fromToken | (mode << 248n)}, ...paths.slice(1)];
+      refuses(() => check("smartSwapByOrderId", [id, base, amounts, [p], []]), /plain approval/);
+      refuses(() => check("dagSwapTo", [id, W, base, p]), /plain approval/);
+    }
+  });
+  it("an empty route is refused", () => {
+    refuses(() => check("dagSwapTo", [id, W, base, []]), /route is empty/);
+    refuses(() => check("smartSwapByOrderId", [id, base, [], [], []]), /route is empty/);
+  });
+});
+
+// Live answers with swapReceiverAddress set: recorded by `scripts/record-fixtures.mjs receiver` (needs an OKX key).
+const RECEIVER_FIXTURES = new URL("./fixtures/swaps-receiver.json", import.meta.url);
+describe("OKX router calldata (live answers to another recipient)", () => {
+  if (!existsSync(RECEIVER_FIXTURES)) {
+    it.todo("record tests/fixtures/swaps-receiver.json");
+    return;
+  }
+  for (const f of JSON.parse(readFileSync(RECEIVER_FIXTURES, "utf8")) as (Fixture & {receiver: string})[]) {
+    it(`${f.chainId} ${f.fromToken.slice(0, 8)} → ${f.toToken.slice(0, 8)}: pays the recipient asked for, or is refused by name`, () => {
+      if (f.tx.data.startsWith("0x0d5f0e3b")) return refuses(() => checkOkxTransaction(txOf(f), expectOf(f, {receiver: f.receiver})), /uniswapV3SwapTo/);
+      const d = checkOkxTransaction(txOf(f), expectOf(f, {receiver: f.receiver}));
+      expect(d.entry).toMatch(/To$/);
+      expect(d.receiver.toLowerCase()).toBe(f.receiver.toLowerCase());
+      refuses(() => checkOkxTransaction(txOf(f), expectOf(f)), /pays/);
     });
   }
 });

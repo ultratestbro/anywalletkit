@@ -5,17 +5,27 @@ The OKX DEX aggregator as a same-chain swap2 provider. OKX's Trade API v6 finds 
 approves OKX's `TokenApprove` for the exact input and sends that transaction. No intents, no solvers: the swap runs in
 the account's own transaction and reverts under its minimum.
 
+**What to know when comparing routes.** On a key without a partner fee OKX keeps everything the swap gives above its
+quote, up to 10 % of the output: the user carries the downside to the minimum and gets no upside above the quote (up to
+that cap). All 9 accepted live answers were encoded this way, with the trim starting exactly at the quoted output. The quote's
+`fees` say so; see [OKX's fee](#okxs-fee-the-trim). A new key is on OKX's Trial tier: one request a second, valid for
+60 days.
+
+**Most simple pairs on Ethereum are refused today.** For them the API answers with `uniswapV3SwapTo`, which this module
+does not accept: two of the three Ethereum answers recorded (USDC → ETH and ETH → USDT). Expect no OKX quote there,
+and run another provider next to it.
+
 Status: unreleased (`private`). Checked against the router's source
 ([okxlabs/Web3-DEX-Router-EVM-V1](https://github.com/okxlabs/Web3-DEX-Router-EVM-V1), DexRouter v1.0.10) and 11 live
 answers of the API on the five chains (2026-12-14). No swap has been sent with funds yet.
 
 | Chain | DexRouter | TokenApprove (spender) |
 |---|---|---|
-| Ethereum | `0x8feab81D36e7576107D5De0758C1b839BE31B4F6` | `0x40aA958dd87FC8305b97f2BA922CDdCa374bcD7f` |
-| BNB Chain | `0x5994814F2C4040B863A0125a45dE152A8C2A4dEC` | `0x2c34A2Fb1d0b4f55de51E1d0bDEfaDDce6b7cDD6` |
-| Polygon | `0x3C4829196BfAdfF4394726B45159aeaaC6fcD41C` | `0x3B86917369B83a6892f553609F3c2F439C184e31` |
-| Base | `0x67D03631FE51b741C0C00C4e16EB662aC84381DF` | `0x57df6092665eb6058DE53939612413ff4B09114E` |
-| Arbitrum | `0x09f94B5FC68E227c323a6FbAe3Bd98c97FD8C849` | `0x70cBb871E8f30Fc8Ce23609E9E0Ea87B6b222F58` |
+| Ethereum | `0x8feAB81D36E7576107D5dE0758c1b839Be31B4F6` | `0x40aA958dd87FC8305b97f2BA922CDdCa374bcD7f` |
+| BNB Chain | `0x5994814f2C4040b863A0125A45DE152a8c2A4DEc` | `0x2c34A2Fb1d0b4f55de51E1d0bDEfaDDce6b7cDD6` |
+| Polygon | `0x3C4829196BFadFF4394726b45159aeaAC6FCd41c` | `0x3B86917369B83a6892f553609F3c2F439C184e31` |
+| Base | `0x67d03631FE51B741C0C00c4E16eb662AC84381df` | `0x57df6092665eb6058DE53939612413ff4B09114E` |
+| Arbitrum | `0x09f94b5Fc68e227C323A6FbaE3Bd98C97fD8c849` | `0x70cBb871E8f30Fc8Ce23609E9E0Ea87B6b222F58` |
 
 Read from two RPC operators per chain: each router answers `version()` "v1.0.10-rfq-anti-arbitrage" and its code hash is
 pinned (an execution quote reads it again); the spender is the one the API names, its `tokenApproveProxy()` names a proxy
@@ -73,14 +83,30 @@ carry a line saying so.
 The router itself measures the receiver's balance of the output token before and after and reverts under the minimum,
 so the adapters inside the route can only spend the input.
 
-Refused by name: `uniswapV3SwapTo*` and `unxswap*` (they name pools, not the output token; the API returns
-`uniswapV3SwapTo` for some simple pairs on Ethereum) and `swapWrap*`. Requests always carry `disableRFQ=true`.
+Refused by name: `uniswapV3SwapTo*`, `unxswap*` and `swapWrap*`. Requests always carry `disableRFQ=true`.
+
+`uniswapV3SwapTo` names pools, not the output token: the router derives the token from the pools and checks the
+receiver's balance of that one. So the module would have to establish the pools' tokens itself. Reading `token0()` /
+`token1()` over RPC is not enough, because a hostile pool can answer one thing to `eth_call` and another during the
+swap; the pools would have to be proven by the factory's CREATE2 address. That is not in this version.
+`uniswapV3SwapToWithBaseRequest`, where the router itself holds the pools' tokens to the `BaseRequest`, could be checked
+from the calldata alone, but the API's documentation has no parameter that asks for it.
 
 An execution quote is then simulated from the account (with the exact approval in the same simulated block when it is
 missing) before any approval, and again right before signing.
 
 ## Tests
 
-`pnpm test`: the 11 live answers (`tests/fixtures/swaps.json`, recorder in `scripts/record-fixtures.mjs`) accepted on
-the five chains, the Ethereum `uniswapV3SwapTo` answers refused, and refusals for every changed field, a foreign trim,
-a commission, extra bytes, Permit2 mode and refused entry points.
+`pnpm test`:
+
+- `router.test.ts`: the 11 live answers (`tests/fixtures/swaps.json`, recorder in `scripts/record-fixtures.mjs`): 9
+  accepted on the five chains, the two Ethereum `uniswapV3SwapTo` answers refused. Refusals for every changed field, a
+  foreign trim, a commission, extra bytes, Permit2 mode, market-maker legs and refused entry points. All 9 accepted
+  answers are `dagSwapByOrderId`; `dagSwapTo`, `smartSwapByOrderId` and `smartSwapTo` are tested on the same routes
+  re-encoded.
+- `verify-quote.test.ts`: `okxVerifyQuote`, the app's check of a backend's quote.
+- `execution.test.ts`: the code hash (against the router's real code on Base), the simulation before the approval and
+  the preflight, over a stubbed RPC.
+- `conformance.test.ts`: `describeProtocolModule` and `describeProtocolBehaviour` from `@anywalletkit/conformance`.
+
+`node --env-file=… scripts/record-fixtures.mjs receiver` records live answers paid to another address.

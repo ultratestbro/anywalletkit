@@ -17,7 +17,7 @@
       "id": "router-ethereum",
       "type": "evm-code",
       "chainId": 1,
-      "address": "0x8feab81D36e7576107D5De0758C1b839BE31B4F6",
+      "address": "0x8feAB81D36E7576107D5dE0758c1b839Be31B4F6",
       "label": "OKX DexRouter \u00b7 Ethereum"
     },
     {
@@ -38,7 +38,7 @@
       "id": "router-bnb-chain",
       "type": "evm-code",
       "chainId": 56,
-      "address": "0x5994814F2C4040B863A0125a45dE152A8C2A4dEC",
+      "address": "0x5994814f2C4040b863A0125A45DE152a8c2A4DEc",
       "label": "OKX DexRouter \u00b7 BNB Chain"
     },
     {
@@ -59,7 +59,7 @@
       "id": "router-polygon",
       "type": "evm-code",
       "chainId": 137,
-      "address": "0x3C4829196BfAdfF4394726B45159aeaaC6fcD41C",
+      "address": "0x3C4829196BFadFF4394726b45159aeaAC6FCd41c",
       "label": "OKX DexRouter \u00b7 Polygon"
     },
     {
@@ -80,7 +80,7 @@
       "id": "router-base",
       "type": "evm-code",
       "chainId": 8453,
-      "address": "0x67D03631FE51b741C0C00C4e16EB662aC84381DF",
+      "address": "0x67d03631FE51B741C0C00c4E16eb662AC84381df",
       "label": "OKX DexRouter \u00b7 Base"
     },
     {
@@ -101,7 +101,7 @@
       "id": "router-arbitrum",
       "type": "evm-code",
       "chainId": 42161,
-      "address": "0x09f94B5FC68E227c323a6FbAe3Bd98c97FD8C849",
+      "address": "0x09f94b5Fc68e227C323A6FbaE3Bd98C97fD8c849",
       "label": "OKX DexRouter \u00b7 Arbitrum"
     },
     {

@@ -47,15 +47,15 @@ export interface OkxChain {
  * repository's DEPLOYMENT.md; its TokenApproveProxy column is wrong for Base (it names 0x70cB…2F58, which has no
  * `tokenApprove()` there).
  */
-export const OKX_CHAINS: Readonly<Record<number, OkxChain>> = Object.freeze({
-  1: {name: "Ethereum", router: "0x8feab81D36e7576107D5De0758C1b839BE31B4F6", routerCodeHash: "0xf5a69e4fc3789e006ed07598693488e3ab76c1106f698c054c6365565957c735", tokenApprove: "0x40aA958dd87FC8305b97f2BA922CDdCa374bcD7f", tokenApproveProxy: "0x70cBb871E8f30Fc8Ce23609E9E0Ea87B6b222F58"},
-  56: {name: "BNB Chain", router: "0x5994814F2C4040B863A0125a45dE152A8C2A4dEC", routerCodeHash: "0x281df27171714da102e62d164aad2e9770be72bacfde1025d2de4b6822e38700", tokenApprove: "0x2c34A2Fb1d0b4f55de51E1d0bDEfaDDce6b7cDD6", tokenApproveProxy: "0xd99cAE3FAC551f6b6Ba7B9f19bDD316951eeEE98"},
-  137: {name: "Polygon", router: "0x3C4829196BfAdfF4394726B45159aeaaC6fcD41C", routerCodeHash: "0xb4ec76b6b012b8be7b40c92cd0a740f8c97bb458aacb918cf6efe2d66e23f978", tokenApprove: "0x3B86917369B83a6892f553609F3c2F439C184e31", tokenApproveProxy: "0x40aA958dd87FC8305b97f2BA922CDdCa374bcD7f"},
-  8453: {name: "Base", router: "0x67D03631FE51b741C0C00C4e16EB662aC84381DF", routerCodeHash: "0x6fad50114eb664a3d6b8aaffcff875f5c5e12697869fa6ff278ee65cafce865f", tokenApprove: "0x57df6092665eb6058DE53939612413ff4B09114E", tokenApproveProxy: "0x1b5d39419C268b76Db06DE49e38B010fbFB5e226"},
-  42161: {name: "Arbitrum", router: "0x09f94B5FC68E227c323a6FbAe3Bd98c97FD8C849", routerCodeHash: "0x5ec8b71bc1ef18cea420413ca1831395370a2f0f44d5abf5d246a86da60ad941", tokenApprove: "0x70cBb871E8f30Fc8Ce23609E9E0Ea87B6b222F58", tokenApproveProxy: "0xE9BBD6eC0c9Ca71d3DcCD1282EE9de4F811E50aF"},
+export const OKX_CHAINS: Readonly<Record<number, Readonly<OkxChain>>> = Object.freeze({
+  1: Object.freeze({name: "Ethereum", router: "0x8feAB81D36E7576107D5dE0758c1b839Be31B4F6", routerCodeHash: "0xf5a69e4fc3789e006ed07598693488e3ab76c1106f698c054c6365565957c735", tokenApprove: "0x40aA958dd87FC8305b97f2BA922CDdCa374bcD7f", tokenApproveProxy: "0x70cBb871E8f30Fc8Ce23609E9E0Ea87B6b222F58"}),
+  56: Object.freeze({name: "BNB Chain", router: "0x5994814f2C4040b863A0125A45DE152a8c2A4DEc", routerCodeHash: "0x281df27171714da102e62d164aad2e9770be72bacfde1025d2de4b6822e38700", tokenApprove: "0x2c34A2Fb1d0b4f55de51E1d0bDEfaDDce6b7cDD6", tokenApproveProxy: "0xd99cAE3FAC551f6b6Ba7B9f19bDD316951eeEE98"}),
+  137: Object.freeze({name: "Polygon", router: "0x3C4829196BFadFF4394726b45159aeaAC6FCd41c", routerCodeHash: "0xb4ec76b6b012b8be7b40c92cd0a740f8c97bb458aacb918cf6efe2d66e23f978", tokenApprove: "0x3B86917369B83a6892f553609F3c2F439C184e31", tokenApproveProxy: "0x40aA958dd87FC8305b97f2BA922CDdCa374bcD7f"}),
+  8453: Object.freeze({name: "Base", router: "0x67d03631FE51B741C0C00c4E16eb662AC84381df", routerCodeHash: "0x6fad50114eb664a3d6b8aaffcff875f5c5e12697869fa6ff278ee65cafce865f", tokenApprove: "0x57df6092665eb6058DE53939612413ff4B09114E", tokenApproveProxy: "0x1b5d39419C268b76Db06DE49e38B010fbFB5e226"}),
+  42161: Object.freeze({name: "Arbitrum", router: "0x09f94b5Fc68e227C323A6FbaE3Bd98C97fD8c849", routerCodeHash: "0x5ec8b71bc1ef18cea420413ca1831395370a2f0f44d5abf5d246a86da60ad941", tokenApprove: "0x70cBb871E8f30Fc8Ce23609E9E0Ea87B6b222F58", tokenApproveProxy: "0xE9BBD6eC0c9Ca71d3DcCD1282EE9de4F811E50aF"}),
 });
 
-export function okxChain(chainId: number): OkxChain | undefined {
+export function okxChain(chainId: number): Readonly<OkxChain> | undefined {
   return Object.prototype.hasOwnProperty.call(OKX_CHAINS, chainId) ? OKX_CHAINS[chainId] : undefined;
 }
 
@@ -290,7 +290,7 @@ export function okxVerifyQuote(params: QuoteParams, quote: Quote, opts: {default
     if (min <= 0n || min > out) return notes.note("invalid quote amounts", "price_check_failed");
     if (params.minAmountOut !== undefined && min < BigInt(params.minAmountOut)) return notes.note("the quote's minimum is under the floor", "price_check_failed");
     const bps = params.slippageBps ?? opts.defaultSlippageBps ?? OKX_DEFAULT_SLIPPAGE_BPS;
-    if (!Number.isInteger(bps) || bps < 0 || bps >= OKX_MAX_SLIPPAGE_BPS) return notes.note("invalid slippage", "price_check_failed");
+    if (!Number.isInteger(bps) || bps <= 0 || bps >= OKX_MAX_SLIPPAGE_BPS) return notes.note("invalid slippage", "price_check_failed");
     if (min < slippageFloor(out, bps)) return notes.note("the quote's minimum allows more slippage than requested", "price_check_failed");
     const tx = quote.txRequest;
     if (!tx) return params.dry === false ? notes.note("the quote carries no router transaction", "policy_refused") : null;
