@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-jupiter
 
+## 0.3.21
+
+### Patch Changes
+
+- Updated dependencies [3545261]
+  - @anywalletkit/protocol-swap2-core@0.22.0
+
 ## 0.3.20
 
 ### Patch Changes

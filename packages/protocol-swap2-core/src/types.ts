@@ -185,6 +185,12 @@ export interface IntentRef {
    * take it as the delivery; a bare `destTxHash` proves only that a claim was sent.
    */
   destTxConfirmed?: boolean;
+  /**
+   * Two-phase routes whose claim is a transaction the provider must build for its signer (a Solana claim names its fee
+   * payer inside the signed message): the address of the destination account that will sign and pay the claim.
+   * `claimSwap2` sets it for a Solana destination account; a provider refuses such a claim without it.
+   */
+  claimer?: string;
   /** A separately reviewed recovery transaction; never replaces the original source hash. */
   recoveryTxHash?: string;
   recoveryChain?: string;
@@ -340,6 +346,8 @@ export interface RemotePins {
   /** Read-only client check of a remote build against its quote: reason or null.
    * May run repeatedly, including after preflight immediately before signing. */
   verifyBuild?(quote: Quote, tx: UnsignedTx, params?: QuoteParams): string | null | Promise<string | null>;
+  /** The provider's {@link CrossChainProvider.verifyClaim}, run on the client against the backend's claims (`cctpPins`). */
+  verifyClaim?(ref: IntentRef, tx: UnsignedTx): string | null | Promise<string | null>;
   /**
    * The classification of a text `verifyQuote` or `verifyBuild` returned (`reason`, see Swap2RefusalReason), so a
    * remote stub's refusal carries it; undefined for a text these pins did not produce.
@@ -442,8 +450,17 @@ export interface CrossChainProvider {
    * delivery (CCTP `receiveMessage(message, attestation)`), or `null` while
    * the attestation is not available yet. The engine executes it through a
    * destination-chain account (`claimSwap2`); `tx.chain` names that chain.
+   * On Solana it is a serialized transaction (`serializedTx`) paid by `ref.claimer`.
    */
   buildClaim?(ref: IntentRef): Promise<UnsignedTx | null>;
+  /**
+   * The provider's own check of a claim from {@link buildClaim} against the swap it completes (CCTP: the attested
+   * message names this burn's recipient and amount, the transaction holds nothing else): the reason it fails, or null.
+   * `claimSwap2` runs it on every claim before anything is signed, and refuses a claim on a non-EVM chain from a
+   * provider without it. Kept on the client: for a remote provider this is the app's check (its pins), never the
+   * server's. The router's snapshot carries it.
+   */
+  verifyClaim?(ref: IntentRef, tx: UnsignedTx): string | null | Promise<string | null>;
   /** Fresh recovery offers, on the source or destination; no signing or side effects. */
   getRecoveryQuotes?(ref: IntentRef): Promise<RecoveryQuote[]>;
   /** Local/client pins, never addresses supplied by a backend response. */

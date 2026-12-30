@@ -55,8 +55,64 @@ export const CCTP_BY_DOMAIN: Readonly<Record<number, CctpDomain>> = Object.freez
   Object.fromEntries(Object.values(CCTP_DOMAINS).map((x) => [x.domain, x])),
 );
 
-/** Solana is CCTP domain 5 (not executed by this package yet: the engine runs calldata on EVM only). */
+/** Solana is CCTP domain 5 ({@link CCTP_SOLANA}). */
 export const CCTP_SOLANA_DOMAIN = 5;
+
+/** The swap2 id of Solana mainnet (a wallet account names it `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`; the engine maps it). */
+export const SOLANA_MAINNET = "solana:mainnet";
+
+/** Circle CCTP V2 on Solana mainnet: the two programs and the native USDC mint. */
+export interface CctpSolanaDomain {
+  caip2: string;
+  domain: number;
+  name: string;
+  /** Native USDC mint (classic SPL Token program). */
+  usdc: string;
+  /** MessageTransmitterV2 program: `receive_message`, `reclaim_event_account`. */
+  messageTransmitter: string;
+  /** TokenMessengerMinterV2 program: `deposit_for_burn`. */
+  tokenMessengerMinter: string;
+}
+
+/**
+ * Solana, CCTP domain 5. Sources, read 2026-12-19:
+ * - developers.circle.com/cctp/solana-programs: MessageTransmitterV2 `CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC` and
+ *   TokenMessengerMinterV2 `CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe`, domain 5 (the same ids on mainnet and devnet).
+ *   A Solana `mintRecipient` is "a hex encoded USDC token account address. The token account must exist at the time
+ *   receiveMessage is called"; a zero `destinationCaller` lets any address call it; `reclaim_event_account` only after
+ *   a 5-day window.
+ * - developers.circle.com/stablecoins/usdc-contract-addresses: Solana USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`.
+ * - github.com/circlefin/solana-cctp-contracts at ec16e95d28ee (master, 2026-06-18): `programs/v2` (`declare_id!`, the
+ *   instruction handlers, `message.rs`, `burn_message.rs`, `state.rs`) and `examples/target/idl/*_v2.json`
+ *   (discriminators, account order, PDA seeds) — see `solana.ts`.
+ * - Mainnet, api.mainnet-beta.solana.com, 2026-12-19: both programs executable (BPF upgradeable loader); the
+ *   MessageTransmitter state reports local domain 5, version 1; the TokenMessenger state message-body version 1 and
+ *   `min_fee` 0; the LocalToken of this mint has custody `6xTB…x72L` and a burn limit of 10 000 000 USDC per message;
+ *   the remote token messengers of domains 0 and 6 name TokenMessengerV2 `0x28b5…cf5d` (tests/solana-live.test.ts).
+ */
+export const CCTP_SOLANA: CctpSolanaDomain = Object.freeze({
+  caip2: SOLANA_MAINNET,
+  domain: CCTP_SOLANA_DOMAIN,
+  name: "Solana",
+  usdc: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  messageTransmitter: "CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC",
+  tokenMessengerMinter: "CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe",
+});
+
+/** An EVM domain or Solana. */
+export type CctpEndpoint = CctpDomain | CctpSolanaDomain;
+/** True for the Solana endpoint. */
+export const isSolanaEndpoint = (d: CctpEndpoint): d is CctpSolanaDomain => d.domain === CCTP_SOLANA_DOMAIN;
+const own = <T>(table: Readonly<Record<string | number, T>>, key: string | number): T | undefined =>
+  Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined;
+/** The CCTP endpoint of a swap2 chain id: an EVM domain of {@link CCTP_DOMAINS}, or Solana. */
+export function cctpEndpoint(chain: string): CctpEndpoint | undefined {
+  return own(CCTP_DOMAINS, chain) ?? (chain === SOLANA_MAINNET ? CCTP_SOLANA : undefined);
+}
+/** The CCTP endpoint of a domain number. */
+export function cctpEndpointByDomain(domain: number): CctpEndpoint | undefined {
+  return own(CCTP_BY_DOMAIN, domain) ?? (domain === CCTP_SOLANA_DOMAIN ? CCTP_SOLANA : undefined);
+}
 
 export const CCTP_API = "https://iris-api.circle.com";
 
@@ -90,13 +146,23 @@ export const STANDARD_ATTESTATION_SECONDS: Readonly<Record<number, number>> = Ob
   30: 1800, // Morph ~20–30 min
   33: 1, // Plasma
   37: 1140, // X Layer
+  5: 17, // Solana ~17 s (32 blocks; read 2026-12-19)
 });
 
+/**
+ * How long Circle takes to attest a Fast Transfer, in seconds, where it differs from the 45 s (Ethereum: 180 s) the
+ * provider assumes for an EVM source: from Solana "2-3 blocks, ~0.4-0.6 seconds"
+ * (developers.circle.com/cctp/required-block-confirmations, read 2026-12-19).
+ */
+export const FAST_ATTESTATION_SECONDS: Readonly<Record<number, number>> = Object.freeze({5: 1});
+
 export const cctp = {
-  supportsChain(chain: string): boolean {
+  /** An EVM CCTP domain; Solana too with `{solana: true}` (a provider with a Solana RPC). */
+  supportsChain(chain: string, opts?: {solana?: boolean}): boolean {
+    if (chain === SOLANA_MAINNET) return opts?.solana === true;
     return isEvm(chain) && !!CCTP_DOMAINS[`eip155:${evmRef(chain)}`];
   },
-  supports(from: string, to: string): boolean {
-    return from !== to && this.supportsChain(from) && this.supportsChain(to);
+  supports(from: string, to: string, opts?: {solana?: boolean}): boolean {
+    return from !== to && this.supportsChain(from, opts) && this.supportsChain(to, opts);
   },
 };

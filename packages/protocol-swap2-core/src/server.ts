@@ -543,6 +543,8 @@ function intentRef(v: unknown): IntentRef {
   const recoveryTxHash = optStr(r.recoveryTxHash, "ref.recoveryTxHash", 256);
   const recoveryChain = optStr(r.recoveryChain, "ref.recoveryChain", 64);
   const recoveryActionId = optStr(r.recoveryActionId, "ref.recoveryActionId", 256);
+  // The claiming account (a Solana claim names its fee payer): passed to the provider, which checks it.
+  const claimer = optStr(r.claimer, "ref.claimer", 128);
   return {
     intentId: str(r.intentId, "ref.intentId", WIRE_INTENT_MAX),
     ...(sourceTxHash !== undefined ? {sourceTxHash} : {}),
@@ -550,6 +552,7 @@ function intentRef(v: unknown): IntentRef {
     ...(recoveryTxHash !== undefined ? {recoveryTxHash} : {}),
     ...(recoveryChain !== undefined ? {recoveryChain} : {}),
     ...(recoveryActionId !== undefined ? {recoveryActionId} : {}),
+    ...(claimer !== undefined ? {claimer} : {}),
   };
 }
 

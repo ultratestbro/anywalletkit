@@ -1,0 +1,551 @@
+{
+ "date": "2026-12-18",
+ "counts": {
+  "ok": 36,
+  "warn": 12,
+  "fail": 15
+ },
+ "transitions": [
+  {
+   "id": "native-near",
+   "module": "native-near",
+   "from": "fail",
+   "to": "ok",
+   "note": ""
+  },
+  {
+   "id": "cow:42161",
+   "module": "cow",
+   "from": "ok",
+   "to": "fail",
+   "note": "ok 42161 eth-flow: createOrder estimates on-chain and goes out with the account's own estimate — estimate 58176, ownGasEstimate true | ok 42161 eth-flow: no such order exists yet (nothing was sent); status and refund say so — uid 0xc04681a159935e5960a948a6… | FAIL 42161 status: a fulfilled order rea"
+  },
+  {
+   "id": "kyberswap",
+   "module": "kyberswap",
+   "from": "fail",
+   "to": "ok",
+   "note": ""
+  }
+ ],
+ "failing": [
+  {
+   "id": "morpho:8453",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:1",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:42161",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:10",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:137",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:130",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:999",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:747474",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:143",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:4663",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "curve:100",
+   "status": "fail",
+   "note": "FAIL 100 Gnosis: router 1.1.0 ng5 code 0x38dc1cc4… weth ok | preflight pool check 2/2 | pools 2 | ok Curve.fi wxDAI/USDC/USDT [Curve.fi wxDAI/USDC/USDT] in 1000000000000000000 → out 999984, min 989984, simulated 999985, impact 0 bps | FAIL simulate USDCe/EURe: execution reverted: !balance | blockNum"
+  },
+  {
+   "id": "lido-lend",
+   "status": "fail",
+   "note": " at process.processTicksAndRejections (node:internal/process/task_queues:103:5) | at async Promise.all (index 1) | at async LidoLendProtocolEvm.checkPins (file:///home/runner/work/anywalle | # 1 check(s) FAILED · no transaction was sent, nothing was signed"
+  },
+  {
+   "id": "cow:1",
+   "status": "fail",
+   "note": "ok 1 eth-flow: createOrder estimates on-chain and goes out with the account's own estimate — estimate 57046, ownGasEstimate true | ok 1 eth-flow: no such order exists yet (nothing was sent); status and refund say so — uid 0x271608d31c98c00c405faa58… | FAIL 1 status: a fulfilled order reads as comple"
+  },
+  {
+   "id": "cow:8453",
+   "status": "fail",
+   "note": "ok 8453 native buy: USDC → native coin dry quote — 25000000 → 17392389576814572 (min 17305427628930500), verified=true | FAIL 8453 eth-flow: native → USDC quote — cow: rate limited (HTTP 429) | FAIL 8453 status: a real fulfilled order reads as completed with its settlement hash; nothing to cancel — "
+  },
+  {
+   "id": "cow:42161",
+   "status": "fail",
+   "note": "ok 42161 eth-flow: createOrder estimates on-chain and goes out with the account's own estimate — estimate 58176, ownGasEstimate true | ok 42161 eth-flow: no such order exists yet (nothing was sent); status and refund say so — uid 0xc04681a159935e5960a948a6… | FAIL 42161 status: a fulfilled order rea"
+  }
+ ],
+ "results": [
+  {
+   "id": "ssv",
+   "module": "ssv",
+   "status": "ok",
+   "ms": 1539,
+   "note": ""
+  },
+  {
+   "id": "jito",
+   "module": "spl-stake-pool",
+   "status": "ok",
+   "ms": 2035,
+   "note": ""
+  },
+  {
+   "id": "lido",
+   "module": "lido",
+   "status": "ok",
+   "ms": 3163,
+   "note": ""
+  },
+  {
+   "id": "tonstakers",
+   "module": "tonstakers",
+   "status": "ok",
+   "ms": 3332,
+   "note": ""
+  },
+  {
+   "id": "native-stake",
+   "module": "native-stake",
+   "status": "ok",
+   "ms": 2440,
+   "note": ""
+  },
+  {
+   "id": "mellow:lido-earn-eth",
+   "module": "mellow",
+   "status": "ok",
+   "ms": 2305,
+   "note": ""
+  },
+  {
+   "id": "mellow:lido-earn-usd",
+   "module": "mellow",
+   "status": "ok",
+   "ms": 2142,
+   "note": ""
+  },
+  {
+   "id": "aave:1:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1881,
+   "note": ""
+  },
+  {
+   "id": "aave:1:lido",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1178,
+   "note": ""
+  },
+  {
+   "id": "aave:1:etherfi",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1051,
+   "note": "quoteSupply → AaveError weETH: supply cap reached (0 base units left)."
+  },
+  {
+   "id": "aave:10:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1123,
+   "note": "quoteSupply → AaveError DAI: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:56:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1055,
+   "note": "quoteSupply → AaveError Cake: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:100:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1201,
+   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:137:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1448,
+   "note": ""
+  },
+  {
+   "id": "aave:146:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1368,
+   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:324:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1411,
+   "note": "quoteSupply → AaveError USDC: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:1088:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1422,
+   "note": "quoteSupply → AaveError m.DAI: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:1868:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1069,
+   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:5000:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1345,
+   "note": ""
+  },
+  {
+   "id": "aave:8453:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1159,
+   "note": ""
+  },
+  {
+   "id": "aave:9745:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1338,
+   "note": ""
+  },
+  {
+   "id": "aave:42161:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1456,
+   "note": "quoteSupply → AaveError DAI: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:42220:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1902,
+   "note": ""
+  },
+  {
+   "id": "aave:43114:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1683,
+   "note": "quoteSupply → AaveError DAI.e: supply cap reached (0 base units left)."
+  },
+  {
+   "id": "native-monad",
+   "module": "native-monad",
+   "status": "ok",
+   "ms": 30073,
+   "note": ""
+  },
+  {
+   "id": "aave:57073:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1462,
+   "note": ""
+  },
+  {
+   "id": "aave:59144:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1282,
+   "note": ""
+  },
+  {
+   "id": "aave:534352:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1200,
+   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "morpho:8453",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 995,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:1",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 907,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:42161",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 923,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:10",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 1046,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "liquid-near",
+   "module": "liquid-near",
+   "status": "ok",
+   "ms": 80266,
+   "note": ""
+  },
+  {
+   "id": "morpho:137",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 948,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:130",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 878,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:999",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 1059,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:747474",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 972,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:143",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 822,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "approvals:8453",
+   "module": "approvals",
+   "status": "ok",
+   "ms": 993,
+   "note": ""
+  },
+  {
+   "id": "approvals:1",
+   "module": "approvals",
+   "status": "ok",
+   "ms": 1641,
+   "note": ""
+  },
+  {
+   "id": "approvals:42161",
+   "module": "approvals",
+   "status": "ok",
+   "ms": 1200,
+   "note": ""
+  },
+  {
+   "id": "morpho:4663",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 875,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "curve:10",
+   "module": "curve",
+   "status": "ok",
+   "ms": 1906,
+   "note": ""
+  },
+  {
+   "id": "kamino",
+   "module": "kamino",
+   "status": "ok",
+   "ms": 5871,
+   "note": ""
+  },
+  {
+   "id": "curve:143",
+   "module": "curve",
+   "status": "ok",
+   "ms": 6914,
+   "note": ""
+  },
+  {
+   "id": "curve:1",
+   "module": "curve",
+   "status": "ok",
+   "ms": 12102,
+   "note": ""
+  },
+  {
+   "id": "curve:196",
+   "module": "curve",
+   "status": "ok",
+   "ms": 3658,
+   "note": ""
+  },
+  {
+   "id": "curve:8453",
+   "module": "curve",
+   "status": "ok",
+   "ms": 6518,
+   "note": ""
+  },
+  {
+   "id": "curve:9745",
+   "module": "curve",
+   "status": "ok",
+   "ms": 3398,
+   "note": ""
+  },
+  {
+   "id": "scrvusd",
+   "module": "scrvusd",
+   "status": "ok",
+   "ms": 2420,
+   "note": ""
+  },
+  {
+   "id": "curve:100",
+   "module": "curve",
+   "status": "fail",
+   "ms": 2697,
+   "note": "FAIL 100 Gnosis: router 1.1.0 ng5 code 0x38dc1cc4… weth ok | preflight pool check 2/2 | pools 2 | ok Curve.fi wxDAI/USDC/USDT [Curve.fi wxDAI/USDC/USDT] in 1000000000000000000 → out 999984, min 989984, simulated 999985, impact 0 bps | FAIL simulate USDCe/EURe: execution reverted: !balance | blockNum"
+  },
+  {
+   "id": "curve:42161",
+   "module": "curve",
+   "status": "ok",
+   "ms": 20451,
+   "note": ""
+  },
+  {
+   "id": "relay",
+   "module": "relay",
+   "status": "ok",
+   "ms": 9929,
+   "note": ""
+  },
+  {
+   "id": "zeroex",
+   "module": "zeroex",
+   "status": "ok",
+   "ms": 1434,
+   "note": ""
+  },
+  {
+   "id": "across",
+   "module": "across",
+   "status": "ok",
+   "ms": 14874,
+   "note": ""
+  },
+  {
+   "id": "trueo",
+   "module": "trueo",
+   "status": "ok",
+   "ms": 36044,
+   "note": ""
+  },
+  {
+   "id": "lido-lend",
+   "module": "lido-lend",
+   "status": "fail",
+   "ms": 22723,
+   "note": " at process.processTicksAndRejections (node:internal/process/task_queues:103:5) | at async Promise.all (index 1) | at async LidoLendProtocolEvm.checkPins (file:///home/runner/work/anywalle | # 1 check(s) FAILED · no transaction was sent, nothing was signed"
+  },
+  {
+   "id": "native-near",
+   "module": "native-near",
+   "status": "ok",
+   "ms": 123654,
+   "note": ""
+  },
+  {
+   "id": "cow:1",
+   "module": "cow",
+   "status": "fail",
+   "ms": 16777,
+   "note": "ok 1 eth-flow: createOrder estimates on-chain and goes out with the account's own estimate — estimate 57046, ownGasEstimate true | ok 1 eth-flow: no such order exists yet (nothing was sent); status and refund say so — uid 0x271608d31c98c00c405faa58… | FAIL 1 status: a fulfilled order reads as comple"
+  },
+  {
+   "id": "cow:8453",
+   "module": "cow",
+   "status": "fail",
+   "ms": 6769,
+   "note": "ok 8453 native buy: USDC → native coin dry quote — 25000000 → 17392389576814572 (min 17305427628930500), verified=true | FAIL 8453 eth-flow: native → USDC quote — cow: rate limited (HTTP 429) | FAIL 8453 status: a real fulfilled order reads as completed with its settlement hash; nothing to cancel — "
+  },
+  {
+   "id": "cow:42161",
+   "module": "cow",
+   "status": "fail",
+   "ms": 17964,
+   "note": "ok 42161 eth-flow: createOrder estimates on-chain and goes out with the account's own estimate — estimate 58176, ownGasEstimate true | ok 42161 eth-flow: no such order exists yet (nothing was sent); status and refund say so — uid 0xc04681a159935e5960a948a6… | FAIL 42161 status: a fulfilled order rea"
+  },
+  {
+   "id": "kyberswap",
+   "module": "kyberswap",
+   "status": "ok",
+   "ms": 58526,
+   "note": ""
+  },
+  {
+   "id": "nordstern",
+   "module": "nordstern",
+   "status": "warn",
+   "ms": 112018,
+   "note": " WARN Ethereum: executor 0x939E398d2c31b0757d009222de99c6e461d3de15 not found in the list observed on 2026-12-09 (0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88): the API named a new one (not pinned; record it in src/pins.ts) | WARN Ethereum: executor 0x939E398d2c31b0757d009222de99c6e461d3de15 not found"
+  }
+ ]
+}

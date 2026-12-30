@@ -383,6 +383,34 @@
     "</main>"
    ],
    "label": "Circle docs \u00b7 CCTP supported blockchains"
+  },
+  {
+   "id": "message-transmitter-v2-solana",
+   "type": "solana-program",
+   "programId": "CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC",
+   "label": "CCTP MessageTransmitterV2 program \u00b7 Solana"
+  },
+  {
+   "id": "token-messenger-minter-v2-solana",
+   "type": "solana-program",
+   "programId": "CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe",
+   "label": "CCTP TokenMessengerMinterV2 program \u00b7 Solana"
+  },
+  {
+   "id": "solana-cctp-contracts",
+   "type": "github-releases",
+   "repo": "circlefin/solana-cctp-contracts",
+   "label": "Circle CCTP Solana programs releases"
+  },
+  {
+   "id": "docs-solana-programs",
+   "type": "http-text",
+   "url": "https://developers.circle.com/cctp/solana-programs",
+   "between": [
+    "<main",
+    "</main>"
+   ],
+   "label": "Circle docs \u00b7 CCTP Solana programs"
   }
  ]
 }

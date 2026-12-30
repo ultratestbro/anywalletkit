@@ -52,7 +52,7 @@ inside the router.
 | `@anywalletkit/protocol-swap2-chainflip` | Chainflip — native BTC, ETH, SOL, TRX and stablecoins between Ethereum, Arbitrum, Solana, Tron and Bitcoin; no key, 0 bps |
 | `@anywalletkit/protocol-swap2-symbiosis` | Symbiosis — cross-chain swaps between seven EVM chains, Tron and TON (EVM and TON sources, Tron opt-in); calldata decoded and bound before signing; no key, 0 bps |
 | `@anywalletkit/protocol-swap2-omniston` | STON.fi Omniston — TON swaps, TON ↔ EVM and EVM ↔ EVM stablecoin orders |
-| `@anywalletkit/protocol-swap2-cctp` | Circle CCTP V2 — native USDC between EVM chains |
+| `@anywalletkit/protocol-swap2-cctp` | Circle CCTP V2 — native USDC between EVM chains and Solana |
 | `@anywalletkit/protocol-swap2-usdt0` | USDT0 — Tether's LayerZero OFT: USDT between 16 EVM chains in one transaction; USDT into TON (Tron opt-in) through the Legacy Mesh |
 | `@anywalletkit/protocol-swap2-stargate` | Stargate V2 Taxi — USDC, USDT and ETH between 15 EVM chains straight from the pools, client-verified delivery and recovery; opt-in Ethereum compose swap |
 | `@anywalletkit/protocol-swap2-uniswap` | Uniswap v3 and (opt-in) v4 straight from the contracts |

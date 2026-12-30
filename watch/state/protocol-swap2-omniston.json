@@ -6,28 +6,28 @@
    "target": {
     "url": "https://docs.ston.fi/docs/developer-section/omniston"
    },
-   "value": "ba4d8c349cd37e2fb9ef69f4a5e5da5fd43655ae8ff460b9f70772dee09d7e12",
+   "value": "ccd63abed8aaf78eae75c81f839d35a930c3e413bb313168da7b65e3f1194740",
    "meta": {
-    "hash": "ba4d8c349cd37e2f",
-    "chars": 3327
+    "hash": "ccd63abed8aaf78e",
+    "chars": 3328
    },
-   "seenAt": "2026-12-13T21:29:52.916Z",
-   "changedAt": "2026-11-28T15:31:09.127Z"
+   "seenAt": "2026-12-30T14:17:13.084Z",
+   "changedAt": "2026-12-29T15:01:00.899Z"
   },
   "omniston-sdk": {
    "type": "github-releases",
    "target": {
     "repo": "ston-fi/omniston-sdk"
    },
-   "value": "eceb788bb2d7e9bde6831cdee9acbee1e534a861",
+   "value": "0fa2439c089d2f6a6c144c0eb87c6dfdefa19dd3",
    "meta": {
-    "tag": "commit eceb788",
-    "at": "2026-12-01",
-    "url": "https://github.com/ston-fi/omniston-sdk/commit/eceb788bb2d7e9bde6831cdee9acbee1e534a861",
-    "note": "default branch: chore(demo-app): upgrade nextjs"
+    "tag": "commit 0fa2439",
+    "at": "2026-12-29",
+    "url": "https://github.com/ston-fi/omniston-sdk/commit/0fa2439c089d2f6a6c144c0eb87c6dfdefa19dd3",
+    "note": "default branch: release(sdk-react): v.0.8.15"
    },
-   "seenAt": "2026-12-13T21:29:53.085Z",
-   "changedAt": "2026-12-02T02:18:30.763Z"
+   "seenAt": "2026-12-30T14:17:13.390Z",
+   "changedAt": "2026-12-30T14:17:13.390Z"
   },
   "ton-escrow-minter-rev2-code": {
    "type": "ton-code",
@@ -39,7 +39,7 @@
     "codeHash": "5b4ee4f1ae234a06",
     "state": "active"
    },
-   "seenAt": "2026-12-13T21:29:52.832Z",
+   "seenAt": "2026-12-30T14:17:13.054Z",
    "changedAt": "2026-11-13T14:33:41.085Z"
   },
   "ton-escrow-minter-rev2-data": {
@@ -52,7 +52,7 @@
    "meta": {
     "hash": "853978cb4754dcb9"
    },
-   "seenAt": "2026-12-13T21:29:52.666Z",
+   "seenAt": "2026-12-30T14:17:12.934Z",
    "changedAt": "2026-11-13T14:33:41.088Z"
   }
  }

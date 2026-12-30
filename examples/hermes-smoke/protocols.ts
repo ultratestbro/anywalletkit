@@ -8,6 +8,7 @@
 import { createMockAccount, parseActivityFixture, type ActivityFixtureJson } from '@anywalletkit/conformance'
 import { smokeStargate } from './stargate.js'
 import { smokeUniswap } from './uniswap.js'
+import { smokeCctpSolana } from './cctp-solana.js'
 import { bigintToNumber, bigintToUnits } from '@anywalletkit/core'
 import { Address } from '@ton/core'
 import { RouterSwap2Protocol } from '@anywalletkit/protocol-swap2-router/swap2/router'
@@ -336,6 +337,7 @@ export async function smokeProtocols(check: Check): Promise<void> {
   const cctp = cctpProvider({})
   check('cctp: route USDC Base → Arbitrum', cctp.supportsRoute({ chain: 'eip155:8453', token: 'USDC' }, { chain: 'eip155:42161', token: 'USDC' }) && !cctp.supportsRoute({ chain: 'eip155:56', token: 'USDC' }, { chain: 'eip155:1', token: 'USDC' }))
   await tolerates(check, 'cctp: getQuote (network)', () => cctp.getQuote({ sourceChain: 'eip155:8453', sourceToken: 'USDC', destChain: 'eip155:42161', destToken: 'USDC', amountIn: '10000000', destAddress: '0x000000000000000000000000000000000000dEaD' }))
+  await smokeCctpSolana(check)
   const usdt0 = usdt0Provider({ rpcUrls: { 'eip155:42161': 'https://arbitrum-one-rpc.publicnode.com' } })
   check('usdt0: route USDT0 Arbitrum → HyperEVM, none from BSC', usdt0.supportsRoute({ chain: 'eip155:42161', token: 'USDT0' }, { chain: 'eip155:999', token: 'USDT0' }) && !usdt0.supportsRoute({ chain: 'eip155:56', token: 'USDT' }, { chain: 'eip155:1', token: 'USDT' }))
   await tolerates(check, 'usdt0: getQuote (network)', () => usdt0.getQuote({ sourceChain: 'eip155:42161', sourceToken: 'USDT0', destChain: 'eip155:999', destToken: 'USDT0', amountIn: '10000000', destAddress: '0x000000000000000000000000000000000000dEaD' }))
@@ -610,7 +612,7 @@ export async function smokeProtocols(check: Check): Promise<void> {
     check('okx: the credentials are refused under Hermes; a live answer passes with OKX\'s trim and one paying someone else is refused', keyRefused && d.trim?.rate === 100n && d.amount === BigInt(f.amount) && foreignRefused)
   }
   {
-    // 1inch Aggregation Router V6: the key refused under Hermes, swap() decoded and re-encoded with the API's 4-byte tag,
+    // 1inch Aggregation Router V6: the key refused under Hermes, swap() decoded and re-encoded with the API's tag (8 bytes, 4 before December 2026),
     // the fee read from /quote, and an unoswap pool proven by its CREATE2 address (keccak, bigint words) under Hermes.
     let keyRefused = false
     try { oneInchProvider({ apiKey: 'smoke' }) } catch (e) { keyRefused = /belongs on a server/.test(e instanceof Error ? e.message : '') }
@@ -623,9 +625,11 @@ export async function smokeProtocols(check: Check): Promise<void> {
     const enc = (d: typeof desc) => `${encodeFunctionData({ abi: ONEINCH_ROUTER_ABI, functionName: 'swap', args: ['0x990636ecb3ff04d33d92e970d3d588bf5cdbc3e4', d as never, '0xdeadbeef'] })}c6d1a0e9`
     const expected = { chainId: 8453, tokenIn: usdc, tokenOut: weth, amountIn: 10n ** 9n, sender: me, receiver: me, minAmountOut: desc.minReturnAmount }
     const refusedBy = (data: string, over: Partial<typeof expected> = {}) => { try { checkOneInchTransaction({ to: ONEINCH_ROUTER_V6, value: 0n, data }, { ...expected, ...over }); return '' } catch (e) { return e instanceof Error ? e.message : 'x' } }
-    check('oneinch: decodes swap() with the 4-byte tag (canonical re-encode)', refusedBy(enc(desc)) === '' && checkOneInchTransaction({ to: ONEINCH_ROUTER_V6, value: 0n, data: enc(desc) }, expected).tag === '0xc6d1a0e9')
+    const tag8 = `${enc(desc).slice(0, -8)}3f45db47798ae8bc`
+    check('oneinch: decodes swap() with the API\'s 8-byte tag and its old 4-byte one (canonical re-encode)', refusedBy(enc(desc)) === '' && checkOneInchTransaction({ to: ONEINCH_ROUTER_V6, value: 0n, data: enc(desc) }, expected).tag === '0xc6d1a0e9'
+      && refusedBy(tag8) === '' && checkOneInchTransaction({ to: ONEINCH_ROUTER_V6, value: 0n, data: tag8 }, expected).tag === '0x3f45db47798ae8bc')
     check('oneinch: refuses another receiver, router flags, a longer tail and clipperSwap', /pays/.test(refusedBy(enc({ ...desc, dstReceiver: '0x1111111111111111111111111111111111111111' })))
-      && /flags/.test(refusedBy(enc({ ...desc, flags: 1n }))) && /canonical/.test(refusedBy(`${enc(desc)}00`)) && /clipperSwap/.test(refusedBy(`0xd2d374e5${enc(desc).slice(10)}`)))
+      && /flags/.test(refusedBy(enc({ ...desc, flags: 1n }))) && /canonical/.test(refusedBy(`${enc(desc)}00`)) && /canonical/.test(refusedBy(`${tag8}${'00'.repeat(4)}`)) && /clipperSwap/.test(refusedBy(`0xd2d374e5${enc(desc).slice(10)}`)))
     const fee = oneInchFee({ feeAmount: '3000000', feeToken: usdc.toLowerCase(), feePercent: '0.30' }, usdc, 10n ** 9n)
     check('oneinch: reads 1inch\'s fee to the unit and refuses one in another token', typeof fee === 'object' && fee.amount === 3_000_000n && typeof oneInchFee({ feeAmount: '3000000', feeToken: weth, feePercent: '0.30' }, usdc, 10n ** 9n) === 'string')
     // A genuine Base UniswapV3 USDC/WETH 0.05 % pool: its address is the factory's CREATE2 child of (WETH, USDC, 500).

@@ -51,6 +51,10 @@ const CASES = [
   ["hyperevm-hype-usdc", 999, NATIVE, "0xb88339CB7199b77E23DB6E890353E22632Ba630f", "2000000000000000000"],
   ["arc-usdc-eurc", 5042, "0x3600000000000000000000000000000000000000", "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1", "50000000"],
   ["arc-eurc-usdc", 5042, "0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1", "0x3600000000000000000000000000000000000000", "50000000"],
+  // Recorded 2026-12-14, when the API's tag after the ABI encoding had grown from 4 bytes to 8 (README, "The tag"):
+  // the two swaps of that day's live check. The recordings above keep the 4-byte answers of 2026-12-03 … 12-08.
+  ["tag8-ethereum-eth-usdc", 1, NATIVE, "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "700000000000000000"],
+  ["tag8-base-usdc-eth", 8453, "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", NATIVE, "1000000000"],
 ];
 const SLIPPAGE_BPS = 50;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -50,6 +50,11 @@ export interface RemoteProviderOptions {
    * refuses claims from this stub (round 3, M24).
    */
   claimTargets?: (chain: string) => readonly string[];
+  /**
+   * The provider's own check of a claim against the swap it completes (e.g. `cctpVerifyClaim`, shipped in `cctpPins`).
+   * The app's check, run on the client on every claim the backend builds; a claim on a non-EVM chain needs it.
+   */
+  verifyClaim?: (ref: IntentRef, tx: UnsignedTx) => string | null | Promise<string | null>;
   /** Paid recovery is opt-in: both pins and a client-side on-chain validator are required. */
   recoveryTargets?: (chain: string) => readonly string[];
   verifyRecovery?: (ref: IntentRef, quote: RecoveryQuote, actor: string) => Promise<string | null>;
@@ -315,6 +320,7 @@ export function remoteProvider(opts: RemoteProviderOptions): CrossChainProvider 
     ...(opts.supportsChainPair ? {supportsChainPair: opts.supportsChainPair.bind(opts)} : {}),
     ...(opts.supportsSameChain !== undefined ? {supportsSameChain: opts.supportsSameChain} : {}),
     ...(opts.claimTargets ? {claimTargets: opts.claimTargets} : {}),
+    ...(opts.verifyClaim ? {verifyClaim: opts.verifyClaim} : {}),
     ...(opts.recoveryTargets && opts.verifyRecovery ? {
       recoveryTargets: opts.recoveryTargets,
       verifyRecovery: opts.verifyRecovery,

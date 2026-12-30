@@ -1,0 +1,56 @@
+{
+  "note": "CCTP V2 deposit_for_burn 50.631401 USDC Solana \u2192 Base, Standard (public mainnet 4SwUqiDvB9\u2026, captured 2026-12-21 via wallet-solana history; the burner signs, another account pays the fee)",
+  "own": [
+    "6QXE3aJYYtJCWtxHk2dQRXddxhf6rwVNpLzWgn6EFc28"
+  ],
+  "tx": {
+    "chain": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+    "hash": "4SwUqiDvB9irAzFWo5NafZHhPoEiMQcxTHJwT84fE3KTu7SNfDHRvYdcG3dUQfFq7Xdj49qV157f5qYVbD9i5ruf",
+    "time": 1797671431,
+    "status": "confirmed",
+    "address": "6QXE3aJYYtJCWtxHk2dQRXddxhf6rwVNpLzWgn6EFc28",
+    "from": "8DYYiuNFFXJaAUn3N4LBPaMe1oSYLUro1Vt3JXLoGguK",
+    "to": "CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe",
+    "nativeValue": "0",
+    "transfers": [
+      {
+        "token": null,
+        "from": "8DYYiuNFFXJaAUn3N4LBPaMe1oSYLUro1Vt3JXLoGguK",
+        "to": "J7AbgBoeKBZZiUUrC2deZNw5GaLq4PnmjifkXzExuqDT",
+        "amount": "1431700"
+      },
+      {
+        "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "from": "6QXE3aJYYtJCWtxHk2dQRXddxhf6rwVNpLzWgn6EFc28",
+        "to": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "amount": "50631401",
+        "standard": "spl",
+        "decimals": 6
+      }
+    ],
+    "fee": "15000",
+    "call": {
+      "to": "CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe",
+      "programs": [
+        "CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC",
+        "11111111111111111111111111111111",
+        "CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe"
+      ],
+      "data": "2H9Ja8XuEQYAZA91QaLuqHQ1UDSGtdwpngQ6Un7aY1ZdHJWCrTPJsGioYv9afFSJNjL5HqAYULnkkxZxygKn7qrrekmcNyxdAdbLLQWK9C7gi9FR7Au24vf4Uhkw4B3bi25m"
+    },
+    "block": "483347175"
+  },
+  "expect": {
+    "kind": "bridge",
+    "title": "Bridged USDC",
+    "assetsOut": [
+      {
+        "token": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "amount": "50631401"
+      }
+    ],
+    "counterparty": "CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe"
+  }
+}
