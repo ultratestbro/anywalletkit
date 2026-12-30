@@ -1,0 +1,20 @@
+{
+  "name": "@anywalletkit/protocol-swap2-velora",
+  "type": "swap2",
+  "chains": [
+    "eip155:1",
+    "eip155:56",
+    "eip155:137",
+    "eip155:8453",
+    "eip155:42161"
+  ],
+  "tier": "core",
+  "maintainers": [
+    "@vpakhomov03"
+  ],
+  "conformance": "0.x",
+  "repo": "https://github.com/ultratestbro/anywalletkit",
+  "path": "packages/protocol-swap2-velora",
+  "description": "Velora (formerly ParaSwap) same-chain swaps on Ethereum, Base, BNB Chain, Polygon and Arbitrum through Velora's Market API (no key): on-chain routes only (excludeRFQ, market-maker venues refused), settled through Augustus v6.2's generic swapExactAmountIn (verified on Sourcify, code hash pinned). The calldata is decoded strictly and held to the request (tokens, amount, beneficiary, no permit, value); Velora's fee is held to its two known forms (the anonymous partner's 1 bp, or no fee with a surplus capped at 1 % above the quote) and the minimum is checked after it. Simulated before it is signed, an exact approval to Augustus.",
+  "addedAt": "2026-12-14"
+}

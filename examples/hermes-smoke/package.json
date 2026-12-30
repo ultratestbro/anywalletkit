@@ -55,6 +55,7 @@
     "@anywalletkit/protocol-swap2-uniswap": "workspace:*",
     "@anywalletkit/protocol-swap2-uniswapx": "workspace:*",
     "@anywalletkit/protocol-swap2-usdt0": "workspace:*",
+    "@anywalletkit/protocol-swap2-velora": "workspace:*",
     "@anywalletkit/runtime-hermes": "workspace:*",
     "@anywalletkit/seed-vault": "workspace:*",
     "@anywalletkit/shutter": "workspace:*",
