@@ -1,0 +1,20 @@
+{
+  "name": "@anywalletkit/protocol-swap2-1inch-fusion-plus",
+  "type": "swap2",
+  "chains": [
+    "eip155:1",
+    "eip155:56",
+    "eip155:137",
+    "eip155:8453",
+    "eip155:42161"
+  ],
+  "tier": "core",
+  "maintainers": [
+    "@vladislavpakhomov03"
+  ],
+  "conformance": "0.x",
+  "repo": "https://github.com/ultratestbro/anywalletkit",
+  "path": "packages/protocol-swap2-1inch-fusion-plus",
+  "description": "1inch Fusion+ cross-chain swaps, EVM to EVM, between Ethereum, Base, BNB Chain, Polygon and Arbitrum: the maker approves the 1inch router for the exact input and signs one Limit Order Protocol order, built on the device and held to the request (the pinned escrow factory, the destination chain, token, receiver and minimum committed in the extension, one fill, no extra call, bounded timelocks and deposits). The secret is drawn on the device and kept in the app's store; it is handed out only after the device's own RPCs prove both escrows (factory events, CREATE2 addresses, balances, confirmations, a margin before the destination cancellation). The API key stays on a backend proxy.",
+  "addedAt": "2026-12-14"
+}
