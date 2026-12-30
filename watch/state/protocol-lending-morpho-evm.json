@@ -15,7 +15,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.640Z",
+   "seenAt": "2026-12-30T14:16:49.640Z",
    "changedAt": "2026-10-14T15:10:31.919Z"
   },
   "morpho-blue-base": {
@@ -32,7 +32,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.694Z",
+   "seenAt": "2026-12-30T14:16:49.681Z",
    "changedAt": "2026-10-14T15:10:31.929Z"
   },
   "vault-v2-factory-ethereum": {
@@ -49,7 +49,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.637Z",
+   "seenAt": "2026-12-30T14:16:49.641Z",
    "changedAt": "2026-10-14T15:10:31.931Z"
   },
   "vault-v1-factory-ethereum-2": {
@@ -66,7 +66,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.643Z",
+   "seenAt": "2026-12-30T14:16:49.664Z",
    "changedAt": "2026-10-14T15:10:31.932Z"
   },
   "vault-v1-factory-ethereum-1": {
@@ -83,7 +83,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.645Z",
+   "seenAt": "2026-12-30T14:16:49.666Z",
    "changedAt": "2026-10-14T15:10:31.937Z"
   },
   "vault-v1-factory-base-1": {
@@ -100,7 +100,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.759Z",
+   "seenAt": "2026-12-30T14:16:49.679Z",
    "changedAt": "2026-10-14T15:10:31.944Z"
   },
   "morpho-blue-arbitrum": {
@@ -117,7 +117,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.862Z",
+   "seenAt": "2026-12-30T14:16:49.802Z",
    "changedAt": "2026-10-14T15:10:32.094Z"
   },
   "vault-v1-factory-base-2": {
@@ -134,7 +134,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.830Z",
+   "seenAt": "2026-12-30T14:16:49.769Z",
    "changedAt": "2026-10-14T15:10:32.097Z"
   },
   "vault-v2-factory-base": {
@@ -151,7 +151,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.859Z",
+   "seenAt": "2026-12-30T14:16:49.766Z",
    "changedAt": "2026-10-14T15:10:32.099Z"
   },
   "vault-v2-factory-arbitrum": {
@@ -168,7 +168,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.945Z",
+   "seenAt": "2026-12-30T14:16:49.816Z",
    "changedAt": "2026-10-14T15:10:32.313Z"
   },
   "morpho-blue-op-mainnet": {
@@ -185,7 +185,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.968Z",
+   "seenAt": "2026-12-30T14:16:49.825Z",
    "changedAt": "2026-10-14T15:10:32.329Z"
   },
   "morpho-blue-polygon": {
@@ -202,7 +202,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.070Z",
+   "seenAt": "2026-12-30T14:16:49.933Z",
    "changedAt": "2026-10-14T15:10:32.378Z"
   },
   "vault-v1-factory-op-mainnet": {
@@ -219,7 +219,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.999Z",
+   "seenAt": "2026-12-30T14:16:49.923Z",
    "changedAt": "2026-10-14T15:10:32.411Z"
   },
   "vault-v2-factory-op-mainnet": {
@@ -236,7 +236,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.031Z",
+   "seenAt": "2026-12-30T14:16:49.925Z",
    "changedAt": "2026-10-14T15:10:32.416Z"
   },
   "vault-v1-factory-arbitrum": {
@@ -253,7 +253,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:36.913Z",
+   "seenAt": "2026-12-30T14:16:49.812Z",
    "changedAt": "2026-10-14T15:10:32.507Z"
   },
   "vault-v1-factory-polygon": {
@@ -270,7 +270,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.093Z",
+   "seenAt": "2026-12-30T14:16:49.957Z",
    "changedAt": "2026-10-14T15:10:32.920Z"
   },
   "vault-v2-factory-polygon": {
@@ -287,7 +287,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.122Z",
+   "seenAt": "2026-12-30T14:16:49.962Z",
    "changedAt": "2026-10-14T15:10:33.366Z"
   },
   "vault-v2-factory-hyperevm": {
@@ -304,7 +304,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.427Z",
+   "seenAt": "2026-12-30T14:16:50.237Z",
    "changedAt": "2026-10-14T15:10:33.448Z"
   },
   "morpho-blue-hyperevm": {
@@ -321,7 +321,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.365Z",
+   "seenAt": "2026-12-30T14:16:50.215Z",
    "changedAt": "2026-10-14T15:10:33.452Z"
   },
   "morpho-blue-unichain": {
@@ -338,7 +338,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.277Z",
+   "seenAt": "2026-12-30T14:16:50.107Z",
    "changedAt": "2026-10-14T15:10:33.463Z"
   },
   "vault-v1-factory-unichain": {
@@ -355,7 +355,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.309Z",
+   "seenAt": "2026-12-30T14:16:50.218Z",
    "changedAt": "2026-10-14T15:10:33.474Z"
   },
   "vault-v1-factory-hyperevm": {
@@ -372,7 +372,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.391Z",
+   "seenAt": "2026-12-30T14:16:50.231Z",
    "changedAt": "2026-10-14T15:10:33.825Z"
   },
   "vault-v1-factory-monad": {
@@ -389,7 +389,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.703Z",
+   "seenAt": "2026-12-30T14:16:50.386Z",
    "changedAt": "2026-10-14T15:10:33.881Z"
   },
   "morpho-blue-katana": {
@@ -406,7 +406,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.579Z",
+   "seenAt": "2026-12-30T14:16:50.456Z",
    "changedAt": "2026-10-14T15:10:33.904Z"
   },
   "morpho-blue-monad": {
@@ -423,7 +423,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.700Z",
+   "seenAt": "2026-12-30T14:16:50.373Z",
    "changedAt": "2026-10-14T15:10:34.194Z"
   },
   "vault-v2-factory-monad": {
@@ -440,7 +440,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.706Z",
+   "seenAt": "2026-12-30T14:16:50.393Z",
    "changedAt": "2026-10-14T15:10:34.469Z"
   },
   "morpho-blue": {
@@ -456,7 +456,7 @@
     "url": "https://github.com/morpho-org/morpho-blue/releases/tag/v1.0.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-29T15:00:38.104Z",
+   "seenAt": "2026-12-30T14:16:50.863Z",
    "changedAt": "2026-10-14T15:10:34.602Z"
   },
   "sdks": {
@@ -464,16 +464,16 @@
    "target": {
     "repo": "morpho-org/sdks"
    },
-   "value": "@morpho-org/morpho-ts-v4.11.0",
+   "value": "@morpho-org/morpho-ts-v4.12.0",
    "meta": {
-    "tag": "@morpho-org/morpho-ts-v4.11.0",
-    "name": "@morpho-org/morpho-ts-v4.11.0",
-    "at": "2026-12-28",
-    "url": "https://github.com/morpho-org/sdks/releases/tag/%40morpho-org/morpho-ts-v4.11.0",
+    "tag": "@morpho-org/morpho-ts-v4.12.0",
+    "name": "@morpho-org/morpho-ts-v4.12.0",
+    "at": "2026-12-29",
+    "url": "https://github.com/morpho-org/sdks/releases/tag/%40morpho-org/morpho-ts-v4.12.0",
     "prerelease": false
    },
-   "seenAt": "2026-12-29T15:00:38.279Z",
-   "changedAt": "2026-12-29T15:00:38.279Z"
+   "seenAt": "2026-12-30T14:16:51.061Z",
+   "changedAt": "2026-12-30T14:16:51.061Z"
   },
   "morpho-blue-robinhood-chain": {
    "type": "evm-proxy",
@@ -489,7 +489,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.865Z",
+   "seenAt": "2026-12-30T14:16:50.451Z",
    "changedAt": "2026-10-14T15:10:34.923Z"
   },
   "vault-v2": {
@@ -505,7 +505,7 @@
     "url": "https://github.com/morpho-org/vault-v2/releases/tag/2026-12-11",
     "prerelease": false
    },
-   "seenAt": "2026-12-29T15:00:38.334Z",
+   "seenAt": "2026-12-30T14:16:51.112Z",
    "changedAt": "2026-12-11T23:26:14.948Z"
   },
   "vault-v2-factory-katana": {
@@ -522,7 +522,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.645Z",
+   "seenAt": "2026-12-30T14:16:50.584Z",
    "changedAt": "2026-10-14T15:10:35.065Z"
   },
   "vault-v2-factory-robinhood-chain": {
@@ -539,7 +539,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.871Z",
+   "seenAt": "2026-12-30T14:16:50.453Z",
    "changedAt": "2026-10-14T15:10:35.231Z"
   },
   "vault-v1-factory-katana": {
@@ -556,7 +556,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.635Z",
+   "seenAt": "2026-12-30T14:16:50.584Z",
    "changedAt": "2026-10-14T15:10:35.239Z"
   },
   "docs-addresses": {
@@ -569,7 +569,7 @@
     "hash": "d5f759162dab7c8f",
     "chars": 61004
    },
-   "seenAt": "2026-12-29T15:00:39.298Z",
+   "seenAt": "2026-12-30T14:16:51.949Z",
    "changedAt": "2026-12-29T15:00:39.298Z"
   },
   "vault-v2-factory-unichain": {
@@ -586,7 +586,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.352Z",
+   "seenAt": "2026-12-30T14:16:50.220Z",
    "changedAt": "2026-11-04T17:01:33.881Z"
   },
   "vault-v2-factory-arc": {
@@ -603,7 +603,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.892Z",
+   "seenAt": "2026-12-30T14:16:50.550Z",
    "changedAt": "2026-11-04T17:01:34.833Z"
   },
   "morpho-blue-arc": {
@@ -620,7 +620,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:37.898Z",
+   "seenAt": "2026-12-30T14:16:50.521Z",
    "changedAt": "2026-11-04T17:01:34.862Z"
   },
   "morpho-blue-flare": {
@@ -637,7 +637,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:38.495Z",
+   "seenAt": "2026-12-30T14:16:51.223Z",
    "changedAt": "2026-11-04T17:01:34.923Z"
   },
   "vault-v2-factory-flare": {
@@ -654,7 +654,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:38.077Z",
+   "seenAt": "2026-12-30T14:16:51.405Z",
    "changedAt": "2026-11-04T17:01:35.197Z"
   },
   "morpho-blue-morph": {
@@ -671,7 +671,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:38.412Z",
+   "seenAt": "2026-12-30T14:16:50.955Z",
    "changedAt": "2026-11-04T17:01:36.797Z"
   },
   "vault-v2-factory-morph": {
@@ -688,7 +688,7 @@
     "beacon": null,
     "implProbe": true
    },
-   "seenAt": "2026-12-29T15:00:38.497Z",
+   "seenAt": "2026-12-30T14:16:50.942Z",
    "changedAt": "2026-11-04T17:01:36.836Z"
   }
  }
