@@ -53,6 +53,8 @@ import { ZeroExSwap2Protocol } from '@anywalletkit/protocol-swap2-0x/protocol'
 import { UNISWAPX_REACTORS, uniswapXOrderHash, uniswapXProvider } from '@anywalletkit/protocol-swap2-uniswapx/provider'
 import { checkUniswapXOrder, decodeUniswapXOrder, uniswapXSigningHash } from '@anywalletkit/protocol-swap2-uniswapx/orders'
 import uniswapXVectors from '../../packages/protocol-swap2-uniswapx/tests/vectors/sdk-orders.json'
+import { checkVeloraTransaction, veloraNetOut } from '@anywalletkit/protocol-swap2-velora/router'
+import veloraSwaps from '../../packages/protocol-swap2-velora/tests/fixtures/swaps.json'
 import { oneInchFee, oneInchProvider } from '@anywalletkit/protocol-swap2-1inch/provider'
 import { OneInchSwap2Protocol } from '@anywalletkit/protocol-swap2-1inch/protocol'
 import { ONEINCH_CHAINS, ONEINCH_ROUTER_ABI, ONEINCH_ROUTER_V6, checkOneInchTransaction, type DecodedOneInchUnoswap } from '@anywalletkit/protocol-swap2-1inch/router'
@@ -592,6 +594,20 @@ export async function smokeProtocols(check: Check): Promise<void> {
     let foreignRefused = false
     try { checkUniswapXOrder(v3, { ...want, recipient: '0x1111111111111111111111111111111111111111' }) } catch (e) { foreignRefused = /another recipient/.test(e instanceof Error ? e.message : '') }
     check('uniswapx: accepts the order the user asked for (floor = minAmount) and refuses one that pays someone else', checkUniswapXOrder(v3, want).floor === 396_000_000_000_000n && foreignRefused)
+  }
+  {
+    // Velora Augustus v6.2: a live swapExactAmountIn answer decoded, re-encoded and held to the request (the fee read from
+    // partnerAndFee, the ERC-8021 suffix on Base) under Hermes, and one paying someone else refused.
+    const f = veloraSwaps.find((x) => x.chainId === 8453 && x.srcToken.startsWith('0x833589'))!
+    const me = '0x4444444444444444444444444444444444444444'
+    const net = veloraNetOut(BigInt(f.destAmount), 1)
+    const want = { chainId: 8453, tokenIn: f.srcToken, tokenOut: f.destToken, amountIn: BigInt(f.amount), sender: me, receiver: me,
+      minAmountOut: (net * 9949n) / 10_000n, quotedAmountOut: BigInt(f.destAmount) }
+    const tx = { to: f.tx.to, data: f.tx.data, value: BigInt(f.tx.value) }
+    const d = checkVeloraTransaction(tx, want)
+    let foreignRefused = false
+    try { checkVeloraTransaction(tx, { ...want, receiver: '0x1111111111111111111111111111111111111111' }) } catch (e) { foreignRefused = /pays/.test(e instanceof Error ? e.message : '') }
+    check('velora: a live answer passes with its 1 bp fee and attribution suffix; one paying someone else is refused', d.feeBps === 1 && d.attribution?.startsWith('bc_') === true && foreignRefused)
   }
   {
     // 1inch Aggregation Router V6: the key refused under Hermes, swap() decoded and re-encoded with the API's tag (8 bytes, 4 before December 2026),

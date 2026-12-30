@@ -1,0 +1,46 @@
+{
+  "module": "@anywalletkit/protocol-swap2-velora",
+  "sources": [
+    {
+      "id": "api-docs",
+      "type": "http-text",
+      "url": "https://docs.velora.xyz/docs/api-reference/market/transactions",
+      "label": "Velora Market API: POST /transactions"
+    },
+    {
+      "id": "augustus-v6-2-ethereum",
+      "type": "evm-code",
+      "chainId": 1,
+      "address": "0x6A000F20005980200259B80c5102003040001068",
+      "label": "Velora Augustus v6.2 \u00b7 Ethereum"
+    },
+    {
+      "id": "augustus-v6-2-bnb-chain",
+      "type": "evm-code",
+      "chainId": 56,
+      "address": "0x6A000F20005980200259B80c5102003040001068",
+      "label": "Velora Augustus v6.2 \u00b7 BNB Chain"
+    },
+    {
+      "id": "augustus-v6-2-polygon",
+      "type": "evm-code",
+      "chainId": 137,
+      "address": "0x6A000F20005980200259B80c5102003040001068",
+      "label": "Velora Augustus v6.2 \u00b7 Polygon"
+    },
+    {
+      "id": "augustus-v6-2-base",
+      "type": "evm-code",
+      "chainId": 8453,
+      "address": "0x6A000F20005980200259B80c5102003040001068",
+      "label": "Velora Augustus v6.2 \u00b7 Base"
+    },
+    {
+      "id": "augustus-v6-2-arbitrum",
+      "type": "evm-code",
+      "chainId": 42161,
+      "address": "0x6A000F20005980200259B80c5102003040001068",
+      "label": "Velora Augustus v6.2 \u00b7 Arbitrum"
+    }
+  ]
+}
