@@ -393,12 +393,34 @@ export interface DecodedOneInchUnoswap {
 export type DecodedOneInchCall = DecodedOneInchSwap | DecodedOneInchUnoswap;
 
 /**
- * The API appends a 4-byte tag after the canonical ABI encoding of `swap()` (`c6d1a0e9` on every chain and sender,
- * live 2026-12-02; most likely tied to the API key). The router never reads it: Solidity reads `data` through its
- * offset and length, and the executor gets `data` only. Exactly this many trailing bytes are accepted, whatever their
- * value; any other trailing length is refused.
+ * How many bytes may follow the canonical ABI encoding of `swap()` and `unoswap*`: none, or the tag 1inch's API appends.
+ * - 8 bytes since about 2026-12-09 (the last 4-byte answer recorded here is of 12-08; the 8-byte one was live by 12-10):
+ *   four bytes that differ on every answer, then the four fixed per API key (`798ae8bc` for the key the fixtures were
+ *   recorded with, the same value its Fusion quotes carry as `source`). So were all 30 answers of 2026-12-14, on all
+ *   fifteen chains, API v6.0 and v6.1, any sender or parameters. On-chain that day, 106 of 111 recent `swap()` /
+ *   `unoswap*` calls to the router (Ethereum, Base, Arbitrum; many integrators) ended in such 8 bytes, 4 in those 8
+ *   plus 4 more (an integrator's own suffix: refused here), 1 in none, and none in 4 bytes alone.
+ * - 4 bytes before that: the per-key four alone (`c6d1a0e9`, `798ae8bc`; 2026-12-02 … 12-08). Still accepted.
+ * - None: the bare canonical encoding.
+ * 1inch does not document the tag.
+ *
+ * Why a tail cannot change the swap (AggregationRouterV6, the verified source of the pinned router): no function on
+ * these paths reads `msg.data`, `_msgData()` or `calldatasize`. `swap()` reads `desc` from its fixed words and copies
+ * `data` into the executor's call by `data`'s own offset and length (`_execute`: `calldatacopy(…, data.offset,
+ * data.length)`), so the executor never sees the tail. `unoswap*` / `ethUnoswap*` take only fixed `uint256` words,
+ * and the router's only raw calldata reads there (`uniswapV3SwapCallback`: `calldataload(0x84)`, `(0xa4)`) read the
+ * pool's callback, not the wallet's call. Bytes past the last argument are never read: who is paid, which tokens, the
+ * amount and the minimum are what the decoded arguments say. Exactly these lengths are accepted, whatever their
+ * value; any other length is refused, including a whole extra ABI word.
  */
+export const ONEINCH_TAG_LENGTHS: readonly number[] = Object.freeze([0, 4, 8]);
+
+/** @deprecated The API's tag is 8 bytes since December 2026 and was 4 before: see {@link ONEINCH_TAG_LENGTHS}. */
 export const ONEINCH_TAG_BYTES = 4;
+
+const TAG_RULE = "plus nothing, or the API's 4- or 8-byte tag";
+/** A tail of `hexChars` hex digits after the canonical encoding is one {@link ONEINCH_TAG_LENGTHS} allows. */
+const tagAllowed = (hexChars: number): boolean => hexChars % 2 === 0 && ONEINCH_TAG_LENGTHS.includes(hexChars / 2);
 
 const isAddr = (a: unknown): a is string => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a);
 const same = (a: string, b: string): boolean => isAddr(a) && isAddr(b) && a.toLowerCase() === b.toLowerCase();
@@ -439,17 +461,15 @@ export function checkOneInchTransaction(tx: EncodedTx, expected: ExpectedOneInch
     const call = decodeFunctionData({abi: ONEINCH_ROUTER_ABI, data: tx.data as Hex});
     const [e, desc, data] = call.args as readonly [string, typeof d, Hex];
     // Strict: the calldata must be exactly the canonical encoding of what was decoded (no odd offsets or padding), plus
-    // at most the API's 4-byte tag (see ONEINCH_TAG_BYTES).
+    // nothing or the API's tag (see ONEINCH_TAG_LENGTHS).
     const again = encodeFunctionData({abi: ONEINCH_ROUTER_ABI, functionName: "swap", args: [e as Hex, desc as never, data]}).toLowerCase();
     const got = tx.data.toLowerCase();
-    if (got !== again) {
-      if (!got.startsWith(again) || got.length - again.length !== 2 * ONEINCH_TAG_BYTES) throw new Error("non-canonical");
-      tag = `0x${got.slice(again.length)}`;
-    }
+    if (!got.startsWith(again) || !tagAllowed(got.length - again.length)) throw new Error("non-canonical");
+    if (got.length > again.length) tag = `0x${got.slice(again.length)}`;
     executor = e;
     d = desc;
   } catch {
-    throw fail(`the calldata is not a canonical router swap() encoding (with at most a ${ONEINCH_TAG_BYTES}-byte tag)`, "policy_refused");
+    throw fail(`the calldata is not a canonical router swap() encoding (${TAG_RULE})`, "policy_refused");
   }
   if (same(executor, ZERO) || same(executor, chain.router)) throw fail(`the swap runs through ${named(executor)}, not an executor contract`, "policy_refused");
   if (!same(d.srcToken, routerToken(expected.tokenIn)) || !same(d.dstToken, routerToken(expected.tokenOut))) throw fail("calldata swaps other tokens than requested", "policy_refused");
@@ -508,8 +528,8 @@ function checkUnoswap(tx: EncodedTx, expected: ExpectedOneInchSwap, chain: OneIn
   const n = argCount(entry);
   const body = tx.data.slice(10).toLowerCase();
   // Every argument is a uint256, so any 32-byte word decodes: the calldata is canonical exactly when it has n words,
-  // plus at most the API's tag.
-  if (body.length !== 64 * n && body.length !== 64 * n + 2 * ONEINCH_TAG_BYTES) throw fail(`the calldata is not a canonical ${entry.name}() encoding (with at most a ${ONEINCH_TAG_BYTES}-byte tag)`, "policy_refused");
+  // plus nothing or the API's tag (see ONEINCH_TAG_LENGTHS).
+  if (body.length < 64 * n || !tagAllowed(body.length - 64 * n)) throw fail(`the calldata is not a canonical ${entry.name}() encoding (${TAG_RULE})`, "policy_refused");
   const words = Array.from({length: n}, (_, i) => BigInt(`0x${body.slice(64 * i, 64 * i + 64)}`));
   const tag = body.length > 64 * n ? `0x${body.slice(64 * n)}` : undefined;
   let k = 0;

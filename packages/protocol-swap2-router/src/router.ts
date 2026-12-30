@@ -241,6 +241,9 @@ export class CrossChainRouter {
       ...(provider.recoveryTargets ? {recoveryTargets: provider.recoveryTargets.bind(provider)} : {}),
       ...(provider.verifyRecovery ? {verifyRecovery: provider.verifyRecovery.bind(provider)} : {}),
       ...(provider.claimTargets ? {claimTargets: provider.claimTargets.bind(provider)} : {}),
+      // The provider's own check of a claim (CCTP's routes touching Solana): dropped here, the engine refused every routed
+      // Solana claim as from a provider without one, and signed EVM claims without it.
+      ...(provider.verifyClaim ? {verifyClaim: provider.verifyClaim.bind(provider)} : {}),
       // A remote stub's marker and the app's pins (scan 2026-10-27 modules, F8/F9/F16): dropped here, the engine took a
       // remote provider for a local one and checked its calldata against the backend's own addresses.
       ...(provider.remote === true ? {remote: true} : {}),

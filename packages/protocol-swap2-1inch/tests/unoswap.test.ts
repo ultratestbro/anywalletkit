@@ -41,11 +41,21 @@ const proven = async (tx: {to: string; value: bigint; data: string}, pools: read
 };
 
 describe("checkOneInchTransaction — unoswap*", () => {
-  it("decodes unoswapTo through one UniswapV3 pool, the API's 4-byte tag included", () => {
+  it("decodes unoswapTo through one UniswapV3 pool, the API's 8-byte or old 4-byte tag included", () => {
     expect(decodedOf(good())).toMatchObject({kind: "unoswap", entry: {name: "unoswapTo"}, receiver: ME, amount: IN, minReturnAmount: MIN, hops: [{protocol: "uniswap-v3", pool: V3.address, zeroForOne: false, unwrapWeth: false}]});
+    expect(decodedOf(good()).tag).toBeUndefined();
+    expect(decodedOf({...good(), data: `${good().data}3f45db47798ae8bc`}).tag).toBe("0x3f45db47798ae8bc");
     expect(decodedOf({...good(), data: `${good().data}c6d1a0e9`}).tag).toBe("0xc6d1a0e9");
-    expect(refused({...good(), data: `${good().data}00`})?.message).toMatch(/canonical/);
-    expect(refused({...good(), data: `${good().data}${"00".repeat(8)}`})?.message).toMatch(/canonical/);
+  });
+
+  it("refuses every other trailing length, an extra word among them (the same rule as swap())", () => {
+    for (let n = 1; n <= 40; n++) {
+      if (n === 4 || n === 8) continue;
+      expect(refused({...good(), data: `${good().data}${"a5".repeat(n)}`}), `${n}-byte tail`).toMatchObject({reason: "policy_refused", message: expect.stringMatching(/not a canonical unoswapTo\(\) encoding \(plus nothing, or the API's 4- or 8-byte tag\)/)});
+    }
+    // One word short: the last argument is cut, whatever follows.
+    expect(refused({...good(), data: good().data.slice(0, -64)})?.message).toMatch(/canonical/);
+    expect(refused({...good(), data: `${good().data.slice(0, -64)}3f45db47798ae8bc`})?.message).toMatch(/canonical/);
   });
 
   it("pays the caller in unoswap (no To): accepted when the recipient is the sender", () => {

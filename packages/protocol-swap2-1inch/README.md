@@ -60,8 +60,8 @@ Standalone (Node, key in the process): `new OneInchSwap2Protocol(account, {fromC
 - `checkOneInchTransaction` decodes the calldata strictly (re-encoded byte for byte) and refuses unless:
   - the target is the chain's pinned Aggregation Router V6 and the call is the generic `swap(executor, desc, data)`
     or one of `unoswap*` / `ethUnoswap*` (below);
-    the calldata is the canonical ABI encoding plus, at most, the 4-byte tag the API appends (`ONEINCH_TAG_BYTES`: the
-    router never reads it; any other trailing length is refused);
+    the calldata is the canonical ABI encoding plus nothing, or the tag the API appends: 8 bytes since December 2026,
+    4 before (`ONEINCH_TAG_LENGTHS`: the router never reads it; any other trailing length is refused, see "The tag");
   - the input token and amount are the request's (a native input sends exactly the amount as value, a token input
     sends none), and so is the output token;
   - the router pays the request's recipient (`dstReceiver`, or the sender when it is the zero address);
@@ -188,10 +188,11 @@ All three passed on 2026-12-08. The other pinned contracts are exact matches on 
   `floor(dstAmount × (1 − slippage))`. With this key 1inch charged its fee on every pair, which only the executor of
   `swap()` can take: a key without 1inch's fee may well be answered with `unoswap*`, which this module accepts
   once its pools are proven (above);
-- every answer carried the same 4-byte tag `c6d1a0e9` after the ABI encoding;
+- every answer carried the same 4-byte tag `c6d1a0e9` after the ABI encoding (8 bytes since December 2026: "The tag");
 - `unoswap*` from other integrators on-chain (2026-12-03, 23 recent calls on Ethereum and Polygon): 18 accepted, every
   pool proven (Uniswap V3, Uniswap V2, SushiSwap, QuickSwap V2, chains of two pools); refused: 4 with an 8-byte tag
-  (another integrator's, never this API's), 1 through a pair of an unpinned 6-pair fork;
+  (then another integrator's, not in this API's answers; since about 2026-12-09 the API sends 8 bytes to this key too,
+  accepted from 0.3.3), 1 through a pair of an unpinned 6-pair fork;
 - execution quotes through the provider pass `checkOneInchTransaction`, `oneInchVerifyQuote` and the simulation on
   those five chains, both directions.
 
@@ -277,6 +278,37 @@ Chain notes:
 
 No swap with funds was made on these six chains.
 
+### The tag (read-only, 2026-12-14)
+
+From about 2026-12-09 the API appends 8 bytes after the ABI encoding instead of 4, and up to 0.3.2 the module refused
+every Classic quote as "not a canonical router swap() encoding". What was measured with the key, read-only:
+
+- 30 of 30 `/swap` answers carried 8 bytes: all fifteen chains, the module's own request, three repeats of one request,
+  five random senders, one-protocol and few-part routes, only the required parameters, `compatibility=true`, and API
+  v6.0 as well as v6.1. Every answer was `swap()` (no `unoswap*`, as on 2026-12-02).
+- The last four bytes are fixed per API key: `798ae8bc` for the key used here, which is also the `source` its Fusion
+  quotes carry, and which the API sent alone as the 4-byte tag on 2026-12-07 and 12-08 (`c6d1a0e9` was another key's,
+  2026-12-03). The first four differ on every answer (30 distinct of 30) and are no hash of the calldata tried
+  (keccak, sha256 of the encoding, of the arguments, with the key's four): most likely a request id.
+- On-chain the same day, the latest blocks of Ethereum (300), Base (900) and Arbitrum (1,500): 106 of 111 direct
+  `swap()` / `unoswap*` calls to the router ended in 8 such bytes (89 `swap()`, 9 `unoswap*` on Ethereum alone), 4 in
+  those 8 plus 4 more bytes of one integrator's own (refused here), 1 in nothing; none in 4 bytes alone. So the 8 bytes
+  are the API's format for every integrator, `unoswap*` included.
+- 1inch does not document the tag (its developer docs, 2026-12-14).
+
+`ONEINCH_TAG_LENGTHS` accepts exactly 0, 4 or 8 trailing bytes, whatever their value, for `swap()` and `unoswap*`
+alike; any other length, a whole extra ABI word included, is refused. The verified router source shows the tail is
+never read: no function on these paths reads `msg.data` or `calldatasize`; `swap()` copies `data` into the executor's
+call by its own offset and length, so the executor never sees the tail; `unoswap*` take fixed `uint256` words only,
+and the raw calldata reads in `uniswapV3SwapCallback` read the pool's callback, not the wallet's call. The comment on
+`ONEINCH_TAG_LENGTHS` has the details. Everything else the check holds is unchanged.
+
+Live after the fix (read-only, the provider built from this tree, public RPCs): Ethereum 0.7 ETH → USDC and Base 1,000
+USDC → ETH were quoted for execution with an 8-byte tag and passed `checkOneInchTransaction`, `oneInchVerifyQuote`,
+`oneInchPins`, `oneInchRemotePins` (`verifyQuote` and `verifyBuild`) and the simulation: the provider's own for the
+native input, and for the USDC input an `eth_call` under a balance and exact-allowance override that spent exactly the
+input and returned more than the minimum. `fixtures/quotes/tag8-*.json` are those two requests, recorded the same day.
+
 ### Fusion slippage (read-only)
 
 `ONEINCH_API_KEY=… node scripts/verify-fusion-slippage.mjs` (after `pnpm build`) calls only the Fusion quoter: no
@@ -304,7 +336,8 @@ the quote at 1.4 %): the provider must not return it, must ask for 1.19 %, and m
 The rule itself (the slippage sent, when a retry happens, by how much, how often) is tested on a fake quoter that
 honours the slippage it is asked for. Re-record with
 `ONEINCH_API_KEY=… node scripts/record-fixtures.mjs` (read-only; `--only 'avalanche|sonic'` records the cases whose
-name or chain id matches and leaves the others). `examples/hermes-smoke`
+name or chain id matches and leaves the others). The recordings up to 2026-12-08 carry the API's old 4-byte tag; the
+two `tag8-*` ones (2026-12-14) its 8-byte tag, so both formats are tested on real answers. `examples/hermes-smoke`
 runs the key refusal, the calldata checks, the fee parsing and a CREATE2 pool proof in the Hermes VM.
 
 ## Activity

@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-layerswap
 
+## 0.1.7
+
+### Patch Changes
+
+- Updated dependencies [3545261]
+  - @anywalletkit/protocol-swap2-core@0.22.0
+
 ## 0.1.6
 
 ### Patch Changes

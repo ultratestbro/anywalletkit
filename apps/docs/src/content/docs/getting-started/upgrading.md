@@ -10,6 +10,40 @@ release by itself: you take these changes when you bump. Each package's CHANGELO
 the lines marked **Breaking** are the ones that need something from you. This page groups them by what
 your app does.
 
+## 2026-12-21: CCTP between EVM chains and Solana, both ways
+
+`@anywalletkit/protocol-swap2-cctp` 0.7.0, `@anywalletkit/protocol-swap2-core` 0.22.0, `@anywalletkit/protocol-swap2-router`
+0.10.1; every other swap2 provider and `extension-kit` get a patch because they depend on the core. EVM ↔ EVM CCTP
+routes are unchanged. USDC now moves between the 19 EVM CCTP domains and Solana (domain 5), Fast and Standard, once you
+give the provider a Solana RPC:
+
+```ts
+cctpProvider({rpcUrls: {"eip155:8453": BASE_RPC, "solana:mainnet": SOLANA_RPC}})
+```
+
+- **EVM → Solana** mints to the recipient's USDC account, so the recipient must be a Solana wallet address, not a token
+  account. The claim is on Solana: when the status is `action-required` with `claim.chain: "solana:mainnet"`, call
+  `claimSwap2(id, solanaAccount)` with an account that has `sendSerializedTransaction` (wallet-solana:
+  `(tx, e) => account.sendSerialized(tx, serializedGuardFromExecution(e))`). Any Solana wallet can pay the claim; it
+  costs at most 0.003 SOL of rent (`claimNativeAllowance`) plus the network fee, and the USDC goes to the recipient.
+- **Solana → EVM** needs `QuoteParams.sender` (the Solana wallet) on the execution quote. The burn locks about 0.0014 SOL
+  of rent in an event account; `reclaimEventAccount` in `@anywalletkit/protocol-swap2-cctp/solana` returns it after 5
+  days. The claim is the usual `receiveMessage` on the EVM chain.
+- **With a backend** (`remoteProvider`): upgrade the server together with the app. `claimSwap2` now sends the claiming
+  account to the provider (`IntentRef.claimer`), and an older server drops it, so Solana claims are refused. Keep
+  `...cctpPins` on the stub: it now carries `verifyClaim`, the device's own check of a Solana claim.
+- **New in the core** for other two-phase providers: an optional `verifyClaim(ref, tx)` (required for a Solana claim)
+  and `claimTargets` for `solana:` chains.
+
+## 2026-12-14: 1inch Classic quotes again
+
+`@anywalletkit/protocol-swap2-1inch` 0.3.3. Bump it; nothing else to change. Since about 2026-12-09 1inch's API
+appends an 8-byte tag to the calldata instead of a 4-byte one, and up to 0.3.2 every 1inch Classic quote was refused
+as `policy_refused` ("not a canonical router swap() encoding"), so routes through 1inch Classic were missing on every
+chain. 0.3.3 accepts a tail of exactly 0, 4 or 8 bytes, which the router never reads, and refuses any other length.
+Fusion was not affected. An app that checks quotes from a backend (`oneInchPins`, `oneInchRemotePins`) needs 0.3.3 on
+both sides: an older app refuses the newer backend's 1inch quotes.
+
 ## 2026-12-11: Relay's own answers are no longer safety refusals
 
 `@anywalletkit/protocol-swap2-relay` 0.1.16. Nothing to change in your app. Nothing new is signed; three refusals

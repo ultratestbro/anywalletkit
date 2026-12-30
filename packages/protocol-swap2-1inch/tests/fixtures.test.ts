@@ -45,6 +45,11 @@ function replay(r: Recording, asked: {path: string; query: Record<string, string
 const provider = (r: Recording) => oneInchProvider({apiKey: "recorded", rpcUrls: {[r.request.chainId]: ["https://rpc.test"]}});
 
 describe("real 1inch answers (fixtures/quotes)", () => {
+  it("has real answers with both tags: 8 bytes (2026-12-14) and 4 (earlier)", () => {
+    expect(RECORDINGS.filter((r) => r.name.startsWith("tag8-")).map((r) => r.name)).toEqual(["tag8-base-usdc-eth", "tag8-ethereum-eth-usdc"]);
+    expect(RECORDINGS.filter((r) => !r.name.startsWith("tag8-")).length).toBeGreaterThan(20);
+  });
+
   it("has recordings on every pinned chain (fifteen)", () => {
     expect([...new Set(RECORDINGS.map((r) => r.request.chainId))].sort((a, b) => a - b)).toEqual([1, 10, 56, 100, 130, 137, 143, 146, 999, 4663, 5042, 8453, 42161, 43114, 59144]);
     expect(new Set(RECORDINGS.map((r) => r.request.chainId))).toEqual(new Set(Object.keys(ONEINCH_CHAINS).map(Number)));
@@ -68,7 +73,8 @@ describe("real 1inch answers (fixtures/quotes)", () => {
         expect(r.swap.tx.to.toLowerCase()).toBe(oneInchRouter(r.request.chainId)!.toLowerCase());
         // 1inch's minimum is exactly floor(dstAmount × (1 − slippage)).
         expect(decoded.minReturnAmount).toBe((BigInt(r.swap.dstAmount) * BigInt(10_000 - r.request.slippageBps)) / 10_000n);
-        expect(decoded.tag).toMatch(/^0x[0-9a-f]{8}$/);
+        // The API's tag: 4 bytes until 2026-12-08, 8 since (the tag8-* recordings of 2026-12-14).
+        expect(decoded.tag).toMatch(r.name.startsWith("tag8-") ? /^0x[0-9a-f]{16}$/ : /^0x[0-9a-f]{8}$/);
       });
 
       it("quotes it dry and for execution, fee itemized, and the app's own check agrees", async () => {

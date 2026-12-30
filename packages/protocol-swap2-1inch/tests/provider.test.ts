@@ -144,9 +144,11 @@ describe("oneInchProvider.getQuote — dry", () => {
     expect((await quote({}, {tamper: (a) => ({...a, minReturnAmount: OUT + 1n})})).why).toMatch(/above the quoted output/);
   });
 
-  it("accepts calldata with or without the API's 4-byte tag, and nothing longer", async () => {
+  it("accepts calldata with the API's 8-byte tag, its old 4-byte one or none, and no other tail", async () => {
+    expect((await quote({})).q).not.toBeNull();
+    expect((await quote({}, {tag: "c6d1a0e9"})).q).not.toBeNull();
     expect((await quote({}, {tag: ""})).q).not.toBeNull();
-    expect((await quote({}, {tag: "c6d1a0e900"})).why).toMatch(/canonical/);
+    for (const tag of ["c6", "c6d1a0e900", "3f45db47798ae8bc00", `3f45db47798ae8bc${"00".repeat(4)}`, "00".repeat(32)]) expect((await quote({}, {tag})).why).toMatch(/canonical/);
   });
 
   it("itemizes 1inch's fee from /quote: protocol, in the input token, already out of the output", async () => {

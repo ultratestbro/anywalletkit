@@ -1,5 +1,12 @@
 # @anywalletkit/protocol-swap2-usdt0
 
+## 0.5.14
+
+### Patch Changes
+
+- Updated dependencies [3545261]
+  - @anywalletkit/protocol-swap2-core@0.22.0
+
 ## 0.5.13
 
 ### Patch Changes
