@@ -1,0 +1,542 @@
+{
+ "date": "2026-12-31",
+ "counts": {
+  "ok": 35,
+  "warn": 12,
+  "fail": 16
+ },
+ "transitions": [
+  {
+   "id": "liquid-near",
+   "module": "liquid-near",
+   "from": "timeout",
+   "to": "fail",
+   "note": " unstake all: lst.rhealab.near: unstake_all({}, 30 Tgas, 0.000000 NEAR); fee ≤ 0.003834 NEAR; warnings unlock-may-be-later; earliest epoch 5136 | claim: refused nothing-to-claim: 59583199fc8d2b7207ad71f5213b3e7c917cbf07579d0e63fe1d7cebd9a2cd00 has no unstaked NEAR in lst.rhealab.near. | stake 0.1 NE"
+  }
+ ],
+ "failing": [
+  {
+   "id": "morpho:1",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:8453",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:42161",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:10",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:137",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:130",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:999",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:747474",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:143",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:4663",
+   "status": "fail",
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "curve:100",
+   "status": "fail",
+   "note": "FAIL 100 Gnosis: router 1.1.0 ng5 code 0x38dc1cc4… weth ok | preflight pool check 2/2 | pools 2 | ok Curve.fi wxDAI/USDC/USDT [Curve.fi wxDAI/USDC/USDT] in 1000000000000000000 → out 999995, min 989995, simulated 999996, impact 0 bps | FAIL simulate USDCe/EURe: execution reverted: !balance | blockNum"
+  },
+  {
+   "id": "lido-lend",
+   "status": "fail",
+   "note": " at process.processTicksAndRejections (node:internal/process/task_queues:103:5) | at async world.refusalOf (file:///home/runner/work/anywalletkit/anywalletkit/packages/protocol-lending-lido-evm/scripts/verify-live.mjs:254:17) | at async file:///home/runner/work/anywalletkit/anywalletkit/packages/pro"
+  },
+  {
+   "id": "cow:8453",
+   "status": "fail",
+   "note": "ok 8453 native buy: USDC → native coin dry quote — 25000000 → 15223938597862506 (min 15147818904873194), verified=true | FAIL 8453 eth-flow: native → USDC quote — cow: rate limited (HTTP 429) | ok 8453 status: a real fulfilled order reads as completed with its settlement hash; nothing to cancel — ui"
+  },
+  {
+   "id": "cow:1",
+   "status": "fail",
+   "note": "ok 1 native buy: USDC → native coin dry quote — 25000000 → 15177909083614620 (min 15102019538196547), verified=true | FAIL 1 eth-flow: native → USDC quote — cow: rate limited (HTTP 429) | ok 1 status: a real fulfilled order reads as completed with its settlement hash; nothing to cancel — uid 0x0dbbd"
+  },
+  {
+   "id": "native-near",
+   "status": "fail",
+   "note": "FAIL quoteClaimWithdrawals for astrostakers.near (withdraw_all) — query: HTTP 429 | FAIL quoteRequestWithdrawal 1 NEAR for astrostakers.near → [withdraw_all, unstake] — query: HTTP 429 | 391 RPC requests | 4 failure(s)"
+  },
+  {
+   "id": "liquid-near",
+   "status": "fail",
+   "note": " unstake all: lst.rhealab.near: unstake_all({}, 30 Tgas, 0.000000 NEAR); fee ≤ 0.003834 NEAR; warnings unlock-may-be-later; earliest epoch 5136 | claim: refused nothing-to-claim: 59583199fc8d2b7207ad71f5213b3e7c917cbf07579d0e63fe1d7cebd9a2cd00 has no unstaked NEAR in lst.rhealab.near. | stake 0.1 NE"
+  }
+ ],
+ "results": [
+  {
+   "id": "ssv",
+   "module": "ssv",
+   "status": "ok",
+   "ms": 1088,
+   "note": ""
+  },
+  {
+   "id": "jito",
+   "module": "spl-stake-pool",
+   "status": "ok",
+   "ms": 2239,
+   "note": ""
+  },
+  {
+   "id": "lido",
+   "module": "lido",
+   "status": "ok",
+   "ms": 2366,
+   "note": ""
+  },
+  {
+   "id": "native-stake",
+   "module": "native-stake",
+   "status": "ok",
+   "ms": 1963,
+   "note": ""
+  },
+  {
+   "id": "tonstakers",
+   "module": "tonstakers",
+   "status": "ok",
+   "ms": 3853,
+   "note": ""
+  },
+  {
+   "id": "mellow:lido-earn-eth",
+   "module": "mellow",
+   "status": "ok",
+   "ms": 2640,
+   "note": ""
+  },
+  {
+   "id": "mellow:lido-earn-usd",
+   "module": "mellow",
+   "status": "ok",
+   "ms": 2000,
+   "note": ""
+  },
+  {
+   "id": "aave:1:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 2223,
+   "note": ""
+  },
+  {
+   "id": "aave:1:lido",
+   "module": "aave",
+   "status": "ok",
+   "ms": 979,
+   "note": ""
+  },
+  {
+   "id": "aave:1:etherfi",
+   "module": "aave",
+   "status": "warn",
+   "ms": 961,
+   "note": "quoteSupply → AaveError weETH: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:10:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 670,
+   "note": "quoteSupply → AaveError DAI: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:56:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 690,
+   "note": "quoteSupply → AaveError Cake: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:100:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 3897,
+   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:137:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 783,
+   "note": ""
+  },
+  {
+   "id": "aave:146:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1165,
+   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:324:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1731,
+   "note": "quoteSupply → AaveError USDC: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:1088:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1145,
+   "note": "quoteSupply → AaveError m.DAI: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:1868:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1395,
+   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "native-monad",
+   "module": "native-monad",
+   "status": "ok",
+   "ms": 22512,
+   "note": ""
+  },
+  {
+   "id": "aave:8453:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 727,
+   "note": ""
+  },
+  {
+   "id": "aave:5000:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1733,
+   "note": ""
+  },
+  {
+   "id": "aave:42161:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 766,
+   "note": "quoteSupply → AaveError DAI: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "aave:9745:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1731,
+   "note": ""
+  },
+  {
+   "id": "aave:42220:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1960,
+   "note": ""
+  },
+  {
+   "id": "aave:43114:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1794,
+   "note": "quoteSupply → AaveError DAI.e: supply cap reached (0 base units left)."
+  },
+  {
+   "id": "aave:57073:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1798,
+   "note": ""
+  },
+  {
+   "id": "aave:59144:core",
+   "module": "aave",
+   "status": "ok",
+   "ms": 1566,
+   "note": ""
+  },
+  {
+   "id": "aave:534352:core",
+   "module": "aave",
+   "status": "warn",
+   "ms": 1521,
+   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only)."
+  },
+  {
+   "id": "morpho:1",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 784,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:8453",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 1763,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:42161",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 1045,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:10",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 755,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:137",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 713,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:130",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 755,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:999",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 673,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:747474",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 1152,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "morpho:143",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 687,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "approvals:1",
+   "module": "approvals",
+   "status": "ok",
+   "ms": 1445,
+   "note": ""
+  },
+  {
+   "id": "morpho:4663",
+   "module": "morpho",
+   "status": "fail",
+   "ms": 1031,
+   "note": "Error: Morpho API 400"
+  },
+  {
+   "id": "approvals:8453",
+   "module": "approvals",
+   "status": "ok",
+   "ms": 805,
+   "note": ""
+  },
+  {
+   "id": "approvals:42161",
+   "module": "approvals",
+   "status": "ok",
+   "ms": 716,
+   "note": ""
+  },
+  {
+   "id": "kamino",
+   "module": "kamino",
+   "status": "ok",
+   "ms": 3850,
+   "note": ""
+  },
+  {
+   "id": "curve:10",
+   "module": "curve",
+   "status": "ok",
+   "ms": 1508,
+   "note": ""
+  },
+  {
+   "id": "curve:1",
+   "module": "curve",
+   "status": "ok",
+   "ms": 12365,
+   "note": ""
+  },
+  {
+   "id": "curve:143",
+   "module": "curve",
+   "status": "ok",
+   "ms": 6268,
+   "note": ""
+  },
+  {
+   "id": "curve:196",
+   "module": "curve",
+   "status": "ok",
+   "ms": 3937,
+   "note": ""
+  },
+  {
+   "id": "curve:8453",
+   "module": "curve",
+   "status": "ok",
+   "ms": 4891,
+   "note": ""
+  },
+  {
+   "id": "curve:9745",
+   "module": "curve",
+   "status": "ok",
+   "ms": 4685,
+   "note": ""
+  },
+  {
+   "id": "curve:100",
+   "module": "curve",
+   "status": "fail",
+   "ms": 8974,
+   "note": "FAIL 100 Gnosis: router 1.1.0 ng5 code 0x38dc1cc4… weth ok | preflight pool check 2/2 | pools 2 | ok Curve.fi wxDAI/USDC/USDT [Curve.fi wxDAI/USDC/USDT] in 1000000000000000000 → out 999995, min 989995, simulated 999996, impact 0 bps | FAIL simulate USDCe/EURe: execution reverted: !balance | blockNum"
+  },
+  {
+   "id": "scrvusd",
+   "module": "scrvusd",
+   "status": "ok",
+   "ms": 2116,
+   "note": ""
+  },
+  {
+   "id": "curve:42161",
+   "module": "curve",
+   "status": "ok",
+   "ms": 20130,
+   "note": ""
+  },
+  {
+   "id": "trueo",
+   "module": "trueo",
+   "status": "ok",
+   "ms": 27926,
+   "note": ""
+  },
+  {
+   "id": "relay",
+   "module": "relay",
+   "status": "ok",
+   "ms": 7629,
+   "note": ""
+  },
+  {
+   "id": "zeroex",
+   "module": "zeroex",
+   "status": "ok",
+   "ms": 1753,
+   "note": ""
+  },
+  {
+   "id": "across",
+   "module": "across",
+   "status": "ok",
+   "ms": 14687,
+   "note": ""
+  },
+  {
+   "id": "lido-lend",
+   "module": "lido-lend",
+   "status": "fail",
+   "ms": 16214,
+   "note": " at process.processTicksAndRejections (node:internal/process/task_queues:103:5) | at async world.refusalOf (file:///home/runner/work/anywalletkit/anywalletkit/packages/protocol-lending-lido-evm/scripts/verify-live.mjs:254:17) | at async file:///home/runner/work/anywalletkit/anywalletkit/packages/pro"
+  },
+  {
+   "id": "cow:8453",
+   "module": "cow",
+   "status": "fail",
+   "ms": 5633,
+   "note": "ok 8453 native buy: USDC → native coin dry quote — 25000000 → 15223938597862506 (min 15147818904873194), verified=true | FAIL 8453 eth-flow: native → USDC quote — cow: rate limited (HTTP 429) | ok 8453 status: a real fulfilled order reads as completed with its settlement hash; nothing to cancel — ui"
+  },
+  {
+   "id": "cow:1",
+   "module": "cow",
+   "status": "fail",
+   "ms": 7668,
+   "note": "ok 1 native buy: USDC → native coin dry quote — 25000000 → 15177909083614620 (min 15102019538196547), verified=true | FAIL 1 eth-flow: native → USDC quote — cow: rate limited (HTTP 429) | ok 1 status: a real fulfilled order reads as completed with its settlement hash; nothing to cancel — uid 0x0dbbd"
+  },
+  {
+   "id": "cow:42161",
+   "module": "cow",
+   "status": "ok",
+   "ms": 18400,
+   "note": ""
+  },
+  {
+   "id": "kyberswap",
+   "module": "kyberswap",
+   "status": "ok",
+   "ms": 57373,
+   "note": ""
+  },
+  {
+   "id": "native-near",
+   "module": "native-near",
+   "status": "fail",
+   "ms": 307690,
+   "note": "FAIL quoteClaimWithdrawals for astrostakers.near (withdraw_all) — query: HTTP 429 | FAIL quoteRequestWithdrawal 1 NEAR for astrostakers.near → [withdraw_all, unstake] — query: HTTP 429 | 391 RPC requests | 4 failure(s)"
+  },
+  {
+   "id": "nordstern",
+   "module": "nordstern",
+   "status": "warn",
+   "ms": 108017,
+   "note": " WARN Ethereum: executor 0x939E398d2c31b0757d009222de99c6e461d3de15 not found in the list observed on 2026-12-09 (0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88): the API named a new one (not pinned; record it in src/pins.ts) | WARN Ethereum: executor 0x939E398d2c31b0757d009222de99c6e461d3de15 not found"
+  },
+  {
+   "id": "liquid-near",
+   "module": "liquid-near",
+   "status": "fail",
+   "ms": 414600,
+   "note": " unstake all: lst.rhealab.near: unstake_all({}, 30 Tgas, 0.000000 NEAR); fee ≤ 0.003834 NEAR; warnings unlock-may-be-later; earliest epoch 5136 | claim: refused nothing-to-claim: 59583199fc8d2b7207ad71f5213b3e7c917cbf07579d0e63fe1d7cebd9a2cd00 has no unstaked NEAR in lst.rhealab.near. | stake 0.1 NE"
+  }
+ ]
+}
