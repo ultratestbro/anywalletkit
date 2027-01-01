@@ -12,7 +12,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:07.754Z",
+   "seenAt": "2027-01-01T14:58:06.103Z",
    "changedAt": "2026-11-26T16:52:57.960Z"
   },
   "router-ethereum": {
@@ -26,7 +26,7 @@
     "codeHash": "d724a173bff4ca91",
     "bytes": 18652
    },
-   "seenAt": "2026-12-31T14:30:07.757Z",
+   "seenAt": "2027-01-01T14:58:06.107Z",
    "changedAt": "2026-11-26T16:52:57.962Z"
   },
   "router-owner-ethereum": {
@@ -42,7 +42,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:07.799Z",
+   "seenAt": "2027-01-01T14:58:06.157Z",
    "changedAt": "2026-11-26T16:52:57.966Z"
   },
   "router-base": {
@@ -56,7 +56,7 @@
     "codeHash": "55d1e58d8ff08aa8",
     "bytes": 18312
    },
-   "seenAt": "2026-12-31T14:30:07.788Z",
+   "seenAt": "2027-01-01T14:58:06.152Z",
    "changedAt": "2026-11-26T16:52:57.972Z"
   },
   "executor-base": {
@@ -70,7 +70,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:07.820Z",
+   "seenAt": "2027-01-01T14:58:06.192Z",
    "changedAt": "2026-11-26T16:52:57.976Z"
   },
   "router-owner-base": {
@@ -86,7 +86,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:07.829Z",
+   "seenAt": "2027-01-01T14:58:06.191Z",
    "changedAt": "2026-11-26T16:52:57.981Z"
   },
   "router-bnb-smart-chain": {
@@ -100,7 +100,7 @@
     "codeHash": "cc6767f5395713e1",
     "bytes": 18652
    },
-   "seenAt": "2026-12-31T14:30:07.847Z",
+   "seenAt": "2027-01-01T14:58:06.243Z",
    "changedAt": "2026-11-26T16:52:57.987Z"
   },
   "router-owner-bnb-smart-chain": {
@@ -116,7 +116,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:07.919Z",
+   "seenAt": "2027-01-01T14:58:06.355Z",
    "changedAt": "2026-11-26T16:52:57.997Z"
   },
   "router-arbitrum": {
@@ -130,7 +130,7 @@
     "codeHash": "223a1b85808c305e",
     "bytes": 18652
    },
-   "seenAt": "2026-12-31T14:30:07.891Z",
+   "seenAt": "2027-01-01T14:58:06.291Z",
    "changedAt": "2026-11-26T16:52:58.011Z"
   },
   "executor-arbitrum": {
@@ -144,7 +144,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:07.931Z",
+   "seenAt": "2027-01-01T14:58:06.333Z",
    "changedAt": "2026-11-26T16:52:58.025Z"
   },
   "router-owner-arbitrum": {
@@ -160,7 +160,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:07.950Z",
+   "seenAt": "2027-01-01T14:58:06.354Z",
    "changedAt": "2026-11-26T16:52:58.037Z"
   },
   "router-optimism": {
@@ -174,7 +174,7 @@
     "codeHash": "a5e1b42971d51dd2",
     "bytes": 18652
    },
-   "seenAt": "2026-12-31T14:30:07.956Z",
+   "seenAt": "2027-01-01T14:58:06.364Z",
    "changedAt": "2026-11-26T16:52:58.051Z"
   },
   "executor-bnb-smart-chain": {
@@ -188,7 +188,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:07.912Z",
+   "seenAt": "2027-01-01T14:58:06.332Z",
    "changedAt": "2026-11-26T16:52:58.055Z"
   },
   "executor-optimism": {
@@ -202,7 +202,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.029Z",
+   "seenAt": "2027-01-01T14:58:06.434Z",
    "changedAt": "2026-11-26T16:52:58.065Z"
   },
   "router-polygon": {
@@ -216,7 +216,7 @@
     "codeHash": "fb967cdc0b1da4df",
     "bytes": 18652
    },
-   "seenAt": "2026-12-31T14:30:07.991Z",
+   "seenAt": "2027-01-01T14:58:06.388Z",
    "changedAt": "2026-11-26T16:52:58.079Z"
   },
   "executor-polygon": {
@@ -230,7 +230,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.024Z",
+   "seenAt": "2027-01-01T14:58:06.451Z",
    "changedAt": "2026-11-26T16:52:58.092Z"
   },
   "router-owner-optimism": {
@@ -246,7 +246,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:08.048Z",
+   "seenAt": "2027-01-01T14:58:06.438Z",
    "changedAt": "2026-11-26T16:52:58.097Z"
   },
   "router-owner-polygon": {
@@ -262,7 +262,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:08.054Z",
+   "seenAt": "2027-01-01T14:58:06.469Z",
    "changedAt": "2026-11-26T16:52:58.104Z"
   },
   "docs-rate-limits": {
@@ -275,7 +275,7 @@
     "hash": "b82fe015395fe637",
     "chars": 3390
    },
-   "seenAt": "2026-12-31T14:30:07.809Z",
+   "seenAt": "2027-01-01T14:58:06.220Z",
    "changedAt": "2026-12-30T14:17:05.330Z"
   },
   "docs-contracts": {
@@ -288,7 +288,7 @@
     "hash": "e35f485b9a7e9cb9",
     "chars": 16217
    },
-   "seenAt": "2026-12-31T14:30:08.035Z",
+   "seenAt": "2027-01-01T14:58:06.334Z",
    "changedAt": "2026-12-24T13:50:14.628Z"
   },
   "router-avalanche": {
@@ -302,7 +302,7 @@
     "codeHash": "950c4ebc45bcd4a2",
     "bytes": 18652
    },
-   "seenAt": "2026-12-31T14:30:08.239Z",
+   "seenAt": "2027-01-01T14:58:06.473Z",
    "changedAt": "2026-11-26T16:52:58.244Z"
   },
   "executor-avalanche": {
@@ -316,7 +316,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.250Z",
+   "seenAt": "2027-01-01T14:58:06.526Z",
    "changedAt": "2026-11-26T16:52:58.281Z"
   },
   "router-owner-avalanche": {
@@ -332,7 +332,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:08.183Z",
+   "seenAt": "2027-01-01T14:58:06.526Z",
    "changedAt": "2026-11-26T16:52:58.342Z"
   },
   "router-linea": {
@@ -346,7 +346,7 @@
     "codeHash": "e0e4172d5f3a354e",
     "bytes": 18652
    },
-   "seenAt": "2026-12-31T14:30:08.300Z",
+   "seenAt": "2027-01-01T14:58:06.556Z",
    "changedAt": "2026-11-26T16:52:58.355Z"
   },
   "executor-linea": {
@@ -360,7 +360,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.381Z",
+   "seenAt": "2027-01-01T14:58:06.576Z",
    "changedAt": "2026-11-26T16:52:58.373Z"
   },
   "router-owner-linea": {
@@ -376,7 +376,7 @@
     "call": "owner()",
     "result": "0x2475039bf2ecdce2ee4c82954e64be9674f43546"
    },
-   "seenAt": "2026-12-31T14:30:08.430Z",
+   "seenAt": "2027-01-01T14:58:06.562Z",
    "changedAt": "2026-11-26T16:52:58.408Z"
   },
   "router-sonic": {
@@ -390,7 +390,7 @@
     "codeHash": "187bad37b64a1702",
     "bytes": 13724
    },
-   "seenAt": "2026-12-31T14:30:08.323Z",
+   "seenAt": "2027-01-01T14:58:06.560Z",
    "changedAt": "2026-11-26T16:52:58.506Z"
   },
   "supported-chains": {
@@ -435,7 +435,7 @@
      "99901"
     ]
    },
-   "seenAt": "2026-12-31T14:30:08.542Z",
+   "seenAt": "2027-01-01T14:58:07.054Z",
    "changedAt": "2026-12-23T13:44:53.188Z"
   },
   "router-berachain": {
@@ -449,7 +449,7 @@
     "codeHash": "5a0e7a8e4ded0a69",
     "bytes": 13724
    },
-   "seenAt": "2026-12-31T14:30:08.543Z",
+   "seenAt": "2027-01-01T14:58:06.701Z",
    "changedAt": "2026-11-26T16:52:58.654Z"
   },
   "executor-berachain": {
@@ -463,7 +463,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.585Z",
+   "seenAt": "2027-01-01T14:58:06.729Z",
    "changedAt": "2026-11-26T16:52:58.711Z"
   },
   "router-owner-berachain": {
@@ -479,7 +479,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:08.612Z",
+   "seenAt": "2027-01-01T14:58:06.734Z",
    "changedAt": "2026-11-26T16:52:58.793Z"
   },
   "router-unichain": {
@@ -493,7 +493,7 @@
     "codeHash": "2ce4983ff00e2dfe",
     "bytes": 13724
    },
-   "seenAt": "2026-12-31T14:30:08.501Z",
+   "seenAt": "2027-01-01T14:58:06.655Z",
    "changedAt": "2026-11-26T16:52:58.810Z"
   },
   "executor-sonic": {
@@ -507,7 +507,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.407Z",
+   "seenAt": "2027-01-01T14:58:06.622Z",
    "changedAt": "2026-11-26T16:52:58.855Z"
   },
   "executor-unichain": {
@@ -521,7 +521,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.655Z",
+   "seenAt": "2027-01-01T14:58:06.686Z",
    "changedAt": "2026-11-26T16:52:58.894Z"
   },
   "docs-evm-swaps": {
@@ -534,7 +534,7 @@
     "hash": "5607f0df3edb968a",
     "chars": 2365
    },
-   "seenAt": "2026-12-31T14:30:08.136Z",
+   "seenAt": "2027-01-01T14:58:06.321Z",
    "changedAt": "2026-11-26T16:52:58.898Z"
   },
   "router-owner-sonic": {
@@ -550,7 +550,7 @@
     "call": "owner()",
     "result": "0x1874028262f1f4b2dd1f2700a72ee8b9b7c69090"
    },
-   "seenAt": "2026-12-31T14:30:08.454Z",
+   "seenAt": "2027-01-01T14:58:06.699Z",
    "changedAt": "2026-11-26T16:52:58.904Z"
   },
   "router-owner-unichain": {
@@ -566,7 +566,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:08.578Z",
+   "seenAt": "2027-01-01T14:58:06.714Z",
    "changedAt": "2026-11-26T16:52:58.914Z"
   },
   "router-plasma": {
@@ -580,7 +580,7 @@
     "codeHash": "ee4c9ff068fcb67f",
     "bytes": 13724
    },
-   "seenAt": "2026-12-31T14:30:08.678Z",
+   "seenAt": "2027-01-01T14:58:06.767Z",
    "changedAt": "2026-11-26T16:52:58.961Z"
   },
   "router-owner-hyperevm": {
@@ -596,7 +596,7 @@
     "call": "owner()",
     "result": "0x1874028262f1f4b2dd1f2700a72ee8b9b7c69090"
    },
-   "seenAt": "2026-12-31T14:30:08.780Z",
+   "seenAt": "2027-01-01T14:58:06.853Z",
    "changedAt": "2026-11-26T16:52:59.022Z"
   },
   "router-hyperevm": {
@@ -610,7 +610,7 @@
     "codeHash": "49c49c4ed704c058",
     "bytes": 13724
    },
-   "seenAt": "2026-12-31T14:30:08.654Z",
+   "seenAt": "2027-01-01T14:58:06.743Z",
    "changedAt": "2026-11-26T16:52:59.041Z"
   },
   "executor-plasma": {
@@ -624,7 +624,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.706Z",
+   "seenAt": "2027-01-01T14:58:06.833Z",
    "changedAt": "2026-11-26T16:52:59.073Z"
   },
   "router-monad": {
@@ -638,7 +638,7 @@
     "codeHash": "9beab122fde56d87",
     "bytes": 13724
    },
-   "seenAt": "2026-12-31T14:30:08.696Z",
+   "seenAt": "2027-01-01T14:58:06.825Z",
    "changedAt": "2026-11-26T16:52:59.074Z"
   },
   "router-owner-plasma": {
@@ -654,7 +654,7 @@
     "call": "owner()",
     "result": "0x1874028262f1f4b2dd1f2700a72ee8b9b7c69090"
    },
-   "seenAt": "2026-12-31T14:30:08.740Z",
+   "seenAt": "2027-01-01T14:58:06.835Z",
    "changedAt": "2026-11-26T16:52:59.089Z"
   },
   "executor-hyperevm": {
@@ -668,7 +668,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.746Z",
+   "seenAt": "2027-01-01T14:58:06.830Z",
    "changedAt": "2026-11-26T16:52:59.103Z"
   },
   "executor-monad": {
@@ -682,7 +682,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.784Z",
+   "seenAt": "2027-01-01T14:58:06.875Z",
    "changedAt": "2026-11-26T16:52:59.144Z"
   },
   "router-megaeth": {
@@ -696,7 +696,7 @@
     "codeHash": "b199d7cfec7508a6",
     "bytes": 13724
    },
-   "seenAt": "2026-12-31T14:30:08.903Z",
+   "seenAt": "2027-01-01T14:58:06.968Z",
    "changedAt": "2026-11-26T16:52:59.168Z"
   },
   "executor-megaeth": {
@@ -710,7 +710,7 @@
     "codeHash": "80559ccced6d0bcf",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.925Z",
+   "seenAt": "2027-01-01T14:58:06.967Z",
    "changedAt": "2026-11-26T16:52:59.169Z"
   },
   "router-owner-monad": {
@@ -726,7 +726,7 @@
     "call": "owner()",
     "result": "0x1874028262f1f4b2dd1f2700a72ee8b9b7c69090"
    },
-   "seenAt": "2026-12-31T14:30:08.728Z",
+   "seenAt": "2027-01-01T14:58:06.935Z",
    "changedAt": "2026-11-26T16:52:59.175Z"
   },
   "router-owner-megaeth": {
@@ -742,7 +742,7 @@
     "call": "owner()",
     "result": "0x1874028262f1f4b2dd1f2700a72ee8b9b7c69090"
    },
-   "seenAt": "2026-12-31T14:30:08.943Z",
+   "seenAt": "2027-01-01T14:58:06.985Z",
    "changedAt": "2026-11-26T16:52:59.176Z"
   },
   "router-owner-arc": {
@@ -758,7 +758,7 @@
     "call": "owner()",
     "result": "0x1874028262f1f4b2dd1f2700a72ee8b9b7c69090"
    },
-   "seenAt": "2026-12-31T14:30:08.823Z",
+   "seenAt": "2027-01-01T14:58:07.025Z",
    "changedAt": "2026-11-26T16:52:59.247Z"
   },
   "router-arc": {
@@ -772,7 +772,7 @@
     "codeHash": "75dabe46ce09c1f0",
     "bytes": 13724
    },
-   "seenAt": "2026-12-31T14:30:08.821Z",
+   "seenAt": "2027-01-01T14:58:07.011Z",
    "changedAt": "2026-11-26T16:52:59.249Z"
   },
   "executor-arc": {
@@ -786,7 +786,7 @@
     "codeHash": "eaaf3008b150896b",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.821Z",
+   "seenAt": "2027-01-01T14:58:07.026Z",
    "changedAt": "2026-11-26T16:52:59.249Z"
   },
   "router-owner-robinhood-chain": {
@@ -802,7 +802,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:08.779Z",
+   "seenAt": "2027-01-01T14:58:07.046Z",
    "changedAt": "2026-11-26T16:52:59.274Z"
   },
   "router-owner-elysium": {
@@ -818,7 +818,7 @@
     "call": "owner()",
     "result": "0xbe2f0354d970265bfc36d383af77f72736b81b54"
    },
-   "seenAt": "2026-12-31T14:30:09.015Z",
+   "seenAt": "2027-01-01T14:58:07.315Z",
    "changedAt": "2026-11-26T16:52:59.591Z"
   },
   "executor-robinhood-chain": {
@@ -832,7 +832,7 @@
     "codeHash": "c92db371a41fcdcd",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:08.768Z",
+   "seenAt": "2027-01-01T14:58:06.948Z",
    "changedAt": "2026-11-26T16:52:59.737Z"
   },
   "executor-elysium": {
@@ -846,7 +846,7 @@
     "codeHash": "4d8b16d283341d06",
     "bytes": 13529
    },
-   "seenAt": "2026-12-31T14:30:09.123Z",
+   "seenAt": "2027-01-01T14:58:07.463Z",
    "changedAt": "2026-11-26T16:52:59.772Z"
   },
   "router-elysium": {
@@ -860,7 +860,7 @@
     "codeHash": "b4aeffeb9179060c",
     "bytes": 13724
    },
-   "seenAt": "2026-12-31T14:30:09.119Z",
+   "seenAt": "2027-01-01T14:58:07.463Z",
    "changedAt": "2026-11-26T16:52:59.781Z"
   },
   "router-robinhood-chain": {
@@ -874,7 +874,7 @@
     "codeHash": "caa94cf05c60a941",
     "bytes": 13724
    },
-   "seenAt": "2026-12-31T14:30:08.757Z",
+   "seenAt": "2027-01-01T14:58:06.912Z",
    "changedAt": "2026-11-26T16:52:59.805Z"
   }
  }

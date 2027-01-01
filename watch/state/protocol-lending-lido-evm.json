@@ -12,7 +12,7 @@
     "codeHash": "9d2ec0d5eefabec4",
     "bytes": 20548
    },
-   "seenAt": "2026-12-31T14:29:46.275Z",
+   "seenAt": "2027-01-01T14:57:48.843Z",
    "changedAt": "2026-12-09T20:52:47.112Z"
   },
   "core-proxy": {
@@ -29,7 +29,7 @@
     "beacon": null,
     "implCodeHash": "9d2ec0d5eefabec4"
    },
-   "seenAt": "2026-12-31T14:29:46.330Z",
+   "seenAt": "2027-01-01T14:57:48.901Z",
    "changedAt": "2026-12-09T20:52:47.176Z"
   },
   "vault-implementation": {
@@ -43,7 +43,7 @@
     "codeHash": "d4e59a7e39ed9aa4",
     "bytes": 13311
    },
-   "seenAt": "2026-12-31T14:29:46.377Z",
+   "seenAt": "2027-01-01T14:57:48.841Z",
    "changedAt": "2026-12-09T20:52:47.205Z"
   },
   "oracle-proxy": {
@@ -60,7 +60,7 @@
     "beacon": null,
     "implCodeHash": "2bbf2b57aa5ce5ce"
    },
-   "seenAt": "2026-12-31T14:29:46.374Z",
+   "seenAt": "2027-01-01T14:57:48.948Z",
    "changedAt": "2026-12-09T20:52:47.216Z"
   },
   "oracle-implementation": {
@@ -74,7 +74,7 @@
     "codeHash": "2bbf2b57aa5ce5ce",
     "bytes": 338
    },
-   "seenAt": "2026-12-31T14:29:46.375Z",
+   "seenAt": "2027-01-01T14:57:48.898Z",
    "changedAt": "2026-12-09T20:52:47.218Z"
   },
   "controller-implementation": {
@@ -88,7 +88,7 @@
     "codeHash": "fc03fd4aa9967aba",
     "bytes": 24482
    },
-   "seenAt": "2026-12-31T14:29:46.367Z",
+   "seenAt": "2027-01-01T14:57:48.843Z",
    "changedAt": "2026-12-09T20:52:47.221Z"
   },
   "vault-proxy": {
@@ -105,7 +105,7 @@
     "beacon": null,
     "implCodeHash": "d4e59a7e39ed9aa4"
    },
-   "seenAt": "2026-12-31T14:29:46.420Z",
+   "seenAt": "2027-01-01T14:57:48.897Z",
    "changedAt": "2026-12-09T20:52:47.243Z"
   },
   "irm-router-implementation": {
@@ -119,7 +119,7 @@
     "codeHash": "d76b2b04dc63ecf7",
     "bytes": 3764
    },
-   "seenAt": "2026-12-31T14:29:46.418Z",
+   "seenAt": "2027-01-01T14:57:48.952Z",
    "changedAt": "2026-12-09T20:52:47.257Z"
   },
   "controller-proxy": {
@@ -136,7 +136,7 @@
     "beacon": null,
     "implCodeHash": "fc03fd4aa9967aba"
    },
-   "seenAt": "2026-12-31T14:29:46.423Z",
+   "seenAt": "2027-01-01T14:57:48.903Z",
    "changedAt": "2026-12-09T20:52:47.265Z"
   },
   "guardian-signals-implementation": {
@@ -150,7 +150,7 @@
     "codeHash": "b8aa6c6ae34289c2",
     "bytes": 12526
    },
-   "seenAt": "2026-12-31T14:29:46.425Z",
+   "seenAt": "2027-01-01T14:57:48.961Z",
    "changedAt": "2026-12-09T20:52:47.265Z"
   },
   "rate-model": {
@@ -164,7 +164,7 @@
     "codeHash": "55e0881054aa8a56",
     "bytes": 3627
    },
-   "seenAt": "2026-12-31T14:29:46.466Z",
+   "seenAt": "2027-01-01T14:57:48.959Z",
    "changedAt": "2026-12-09T20:52:47.285Z"
   },
   "irm-router-proxy": {
@@ -181,7 +181,7 @@
     "beacon": null,
     "implCodeHash": "d76b2b04dc63ecf7"
    },
-   "seenAt": "2026-12-31T14:29:46.457Z",
+   "seenAt": "2027-01-01T14:57:48.955Z",
    "changedAt": "2026-12-09T20:52:47.287Z"
   },
   "guardian-signals-proxy": {
@@ -198,7 +198,7 @@
     "beacon": null,
     "implCodeHash": "b8aa6c6ae34289c2"
    },
-   "seenAt": "2026-12-31T14:29:46.471Z",
+   "seenAt": "2027-01-01T14:57:49.015Z",
    "changedAt": "2026-12-09T20:52:47.305Z"
   },
   "weth": {
@@ -212,7 +212,7 @@
     "codeHash": "a9817472fdcc178e",
     "bytes": 3124
    },
-   "seenAt": "2026-12-31T14:29:46.468Z",
+   "seenAt": "2027-01-01T14:57:49.005Z",
    "changedAt": "2026-12-09T20:52:47.305Z"
   },
   "wsteth": {
@@ -226,7 +226,7 @@
     "codeHash": "c361abf8e258e4f5",
     "bytes": 6492
    },
-   "seenAt": "2026-12-31T14:29:46.471Z",
+   "seenAt": "2027-01-01T14:57:49.011Z",
    "changedAt": "2026-12-09T20:52:47.307Z"
   },
   "multicall3": {
@@ -240,7 +240,7 @@
     "codeHash": "0fb6a9dbcc4e1709",
     "bytes": 3808
    },
-   "seenAt": "2026-12-31T14:29:46.502Z",
+   "seenAt": "2027-01-01T14:57:49.013Z",
    "changedAt": "2026-12-09T20:52:47.326Z"
   },
   "bundler3": {
@@ -254,7 +254,7 @@
     "codeHash": "f46eccaecffd9a70",
     "bytes": 1365
    },
-   "seenAt": "2026-12-31T14:29:46.510Z",
+   "seenAt": "2027-01-01T14:57:49.017Z",
    "changedAt": "2026-12-09T20:52:47.329Z"
   },
   "vault-adapter": {
@@ -268,7 +268,7 @@
     "codeHash": "3f74551e90e8d3ae",
     "bytes": 2179
    },
-   "seenAt": "2026-12-31T14:29:46.516Z",
+   "seenAt": "2027-01-01T14:57:49.066Z",
    "changedAt": "2026-12-09T20:52:47.346Z"
   },
   "core-market-params": {
@@ -293,7 +293,7 @@
      "980000000000000000"
     ]
    },
-   "seenAt": "2026-12-31T14:29:46.517Z",
+   "seenAt": "2027-01-01T14:57:49.068Z",
    "changedAt": "2026-12-09T20:52:47.351Z"
   },
   "general-adapter": {
@@ -307,7 +307,7 @@
     "codeHash": "40171394d87f3e30",
     "bytes": 13148
    },
-   "seenAt": "2026-12-31T14:29:46.518Z",
+   "seenAt": "2027-01-01T14:57:49.063Z",
    "changedAt": "2026-12-09T20:52:47.353Z"
   },
   "core-market-controller": {
@@ -326,7 +326,7 @@
     "call": "marketController(bytes32) [0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29]",
     "result": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88"
    },
-   "seenAt": "2026-12-31T14:29:46.546Z",
+   "seenAt": "2027-01-01T14:57:49.069Z",
    "changedAt": "2026-12-09T20:52:47.368Z"
   },
   "core-settlement-enabled": {
@@ -346,7 +346,9 @@
     "result": true
    },
    "seenAt": "2026-12-31T14:29:46.554Z",
-   "changedAt": "2026-12-09T20:52:47.370Z"
+   "changedAt": "2026-12-09T20:52:47.370Z",
+   "error": "HTTP 429",
+   "errorAt": "2027-01-01T14:57:49.070Z"
   },
   "dao-agent": {
    "type": "evm-proxy",
@@ -364,7 +366,7 @@
     "implVia": "implementation()",
     "implCodeHash": "aa7eb2889a013319"
    },
-   "seenAt": "2026-12-31T14:29:46.560Z",
+   "seenAt": "2027-01-01T14:57:49.120Z",
    "changedAt": "2026-12-09T20:52:47.386Z"
   },
   "core-owner": {
@@ -380,7 +382,7 @@
     "call": "owner()",
     "result": "0x85378a1073e8f338e11a97e090e47e2f0fdd3d5a"
    },
-   "seenAt": "2026-12-31T14:29:46.563Z",
+   "seenAt": "2027-01-01T14:57:49.116Z",
    "changedAt": "2026-12-09T20:52:47.387Z"
   },
   "core-fee-recipient": {
@@ -396,7 +398,7 @@
     "call": "feeRecipient()",
     "result": "0x3e40d73eb977dc6a537af587d48316fee66e9c8c"
    },
-   "seenAt": "2026-12-31T14:29:46.563Z",
+   "seenAt": "2027-01-01T14:57:49.121Z",
    "changedAt": "2026-12-09T20:52:47.391Z"
   },
   "vault-core": {
@@ -412,7 +414,7 @@
     "call": "LIDO_LEND()",
     "result": "0x026a770badc7126c7252ef8d407e5b9c56147491"
    },
-   "seenAt": "2026-12-31T14:29:46.562Z",
+   "seenAt": "2027-01-01T14:57:49.124Z",
    "changedAt": "2026-12-09T20:52:47.394Z"
   },
   "vault-market-id": {
@@ -428,7 +430,7 @@
     "call": "marketId()",
     "result": "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
    },
-   "seenAt": "2026-12-31T14:29:46.591Z",
+   "seenAt": "2027-01-01T14:57:49.123Z",
    "changedAt": "2026-12-09T20:52:47.409Z"
   },
   "vault-controller": {
@@ -444,7 +446,7 @@
     "call": "controller()",
     "result": "0xcf1b266d320ca9c0d4e13ef2c46465962f040e88"
    },
-   "seenAt": "2026-12-31T14:29:46.598Z",
+   "seenAt": "2027-01-01T14:57:49.125Z",
    "changedAt": "2026-12-09T20:52:47.410Z"
   },
   "vault-asset": {
@@ -460,7 +462,7 @@
     "call": "asset()",
     "result": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
    },
-   "seenAt": "2026-12-31T14:29:46.604Z",
+   "seenAt": "2027-01-01T14:57:49.171Z",
    "changedAt": "2026-12-09T20:52:47.426Z"
   },
   "controller-core": {
@@ -476,7 +478,7 @@
     "call": "LIDO_LEND()",
     "result": "0x026a770badc7126c7252ef8d407e5b9c56147491"
    },
-   "seenAt": "2026-12-31T14:29:46.606Z",
+   "seenAt": "2027-01-01T14:57:49.174Z",
    "changedAt": "2026-12-09T20:52:47.427Z"
   },
   "controller-market-id": {
@@ -492,7 +494,7 @@
     "call": "marketId()",
     "result": "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
    },
-   "seenAt": "2026-12-31T14:29:46.608Z",
+   "seenAt": "2027-01-01T14:57:49.173Z",
    "changedAt": "2026-12-09T20:52:47.430Z"
   },
   "controller-guardian-signals": {
@@ -508,7 +510,7 @@
     "call": "guardianSignals()",
     "result": "0xc8a8cbbf4c55980f85332fd8470df0fc52d690ac"
    },
-   "seenAt": "2026-12-31T14:29:46.610Z",
+   "seenAt": "2027-01-01T14:57:49.177Z",
    "changedAt": "2026-12-09T20:52:47.437Z"
   },
   "controller-paused": {
@@ -524,7 +526,7 @@
     "call": "isPaused()",
     "result": false
    },
-   "seenAt": "2026-12-31T14:29:46.636Z",
+   "seenAt": "2027-01-01T14:57:49.178Z",
    "changedAt": "2026-12-09T20:52:47.449Z"
   },
   "controller-frozen": {
@@ -540,10 +542,8 @@
     "call": "isFrozen()",
     "result": false
    },
-   "seenAt": "2026-12-24T13:50:03.888Z",
-   "changedAt": "2026-12-09T20:52:47.452Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.642Z"
+   "seenAt": "2027-01-01T14:57:49.179Z",
+   "changedAt": "2026-12-09T20:52:47.452Z"
   },
   "controller-supply-cap": {
    "type": "evm-call",
@@ -558,10 +558,8 @@
     "call": "supplyCap()",
     "result": "5000000000000000000000"
    },
-   "seenAt": "2026-12-25T13:42:36.380Z",
-   "changedAt": "2026-12-09T20:52:47.466Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.647Z"
+   "seenAt": "2027-01-01T14:57:49.228Z",
+   "changedAt": "2026-12-09T20:52:47.466Z"
   },
   "controller-bad-debt": {
    "type": "evm-call",
@@ -576,10 +574,8 @@
     "call": "hasBadDebt()",
     "result": false
    },
-   "seenAt": "2026-12-25T13:42:36.378Z",
-   "changedAt": "2026-12-09T20:52:47.467Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.646Z"
+   "seenAt": "2027-01-01T14:57:49.230Z",
+   "changedAt": "2026-12-09T20:52:47.467Z"
   },
   "controller-activation-config": {
    "type": "evm-call",
@@ -604,10 +600,8 @@
      "43200"
     ]
    },
-   "seenAt": "2026-12-25T13:42:36.384Z",
-   "changedAt": "2026-12-09T20:52:47.470Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.649Z"
+   "seenAt": "2027-01-01T14:57:49.229Z",
+   "changedAt": "2026-12-09T20:52:47.470Z"
   },
   "controller-settlement-config": {
    "type": "evm-call",
@@ -627,10 +621,8 @@
      "100"
     ]
    },
-   "seenAt": "2026-12-25T13:42:36.381Z",
-   "changedAt": "2026-12-09T20:52:47.477Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.652Z"
+   "seenAt": "2027-01-01T14:57:49.231Z",
+   "changedAt": "2026-12-09T20:52:47.477Z"
   },
   "irm-router-core": {
    "type": "evm-call",
@@ -645,10 +637,8 @@
     "call": "MORPHO()",
     "result": "0x026a770badc7126c7252ef8d407e5b9c56147491"
    },
-   "seenAt": "2026-12-25T13:42:36.385Z",
-   "changedAt": "2026-12-09T20:52:47.489Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.678Z"
+   "seenAt": "2027-01-01T14:57:49.232Z",
+   "changedAt": "2026-12-09T20:52:47.489Z"
   },
   "irm-router-market-irm": {
    "type": "evm-call",
@@ -666,10 +656,8 @@
     "call": "marketIrm(bytes32) [0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29]",
     "result": "0xf6f1565f4fd3d29e6bdab86764a50bcde381422f"
    },
-   "seenAt": "2026-12-25T13:42:36.384Z",
-   "changedAt": "2026-12-09T20:52:47.491Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.684Z"
+   "seenAt": "2027-01-01T14:57:49.233Z",
+   "changedAt": "2026-12-09T20:52:47.491Z"
   },
   "rate-model-curve-config": {
    "type": "evm-call",
@@ -687,10 +675,8 @@
     "call": "marketCurveConfig(bytes32) [0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29]",
     "result": "0x6076f89f5cd68c526c73ea1f730d9ce8f05301a6"
    },
-   "seenAt": "2026-12-25T13:42:36.432Z",
-   "changedAt": "2026-12-09T20:52:47.506Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.690Z"
+   "seenAt": "2027-01-01T14:57:49.282Z",
+   "changedAt": "2026-12-09T20:52:47.506Z"
   },
   "oracle-token": {
    "type": "evm-call",
@@ -705,10 +691,8 @@
     "call": "WSTETH()",
     "result": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
    },
-   "seenAt": "2026-12-25T13:42:36.433Z",
-   "changedAt": "2026-12-09T20:52:47.507Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.689Z"
+   "seenAt": "2027-01-01T14:57:49.285Z",
+   "changedAt": "2026-12-09T20:52:47.507Z"
   },
   "guardian-quorum": {
    "type": "evm-call",
@@ -723,10 +707,8 @@
     "call": "getQuorum()",
     "result": "1"
    },
-   "seenAt": "2026-12-25T13:42:36.435Z",
-   "changedAt": "2026-12-09T20:52:47.509Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.691Z"
+   "seenAt": "2027-01-01T14:57:49.286Z",
+   "changedAt": "2026-12-09T20:52:47.509Z"
   },
   "guardian-count": {
    "type": "evm-call",
@@ -741,10 +723,8 @@
     "call": "getGuardianCount()",
     "result": "1"
    },
-   "seenAt": "2026-12-25T13:42:36.438Z",
-   "changedAt": "2026-12-09T20:52:47.517Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.693Z"
+   "seenAt": "2027-01-01T14:57:49.287Z",
+   "changedAt": "2026-12-09T20:52:47.517Z"
   },
   "indexer-markets": {
    "type": "http-json",
@@ -759,7 +739,7 @@
      "0xe4af8961b4e5a779b85d8c461be1007e4b78a7933976e0a5f23121682020de29"
     ]
    },
-   "seenAt": "2026-12-31T14:29:46.851Z",
+   "seenAt": "2027-01-01T14:57:49.663Z",
    "changedAt": "2026-12-09T20:52:47.671Z"
   },
   "docs-deployed-contracts": {
@@ -772,7 +752,7 @@
     "hash": "e02b04658aae5bac",
     "chars": 4545
    },
-   "seenAt": "2026-12-31T14:29:47.061Z",
+   "seenAt": "2027-01-01T14:57:49.761Z",
    "changedAt": "2026-12-19T12:00:43.591Z"
   },
   "docs-market": {
@@ -785,7 +765,7 @@
     "hash": "a90aace093eed15b",
     "chars": 3831
    },
-   "seenAt": "2026-12-31T14:29:47.044Z",
+   "seenAt": "2027-01-01T14:57:49.747Z",
    "changedAt": "2026-12-19T12:00:43.604Z"
   },
   "lend-irm-repo": {
@@ -801,7 +781,7 @@
     "url": "https://github.com/lidofinance/lend-irm/releases/tag/v1.0.1",
     "prerelease": false
    },
-   "seenAt": "2026-12-31T14:29:46.992Z",
+   "seenAt": "2027-01-01T14:57:49.591Z",
    "changedAt": "2026-12-09T20:52:47.844Z"
   },
   "lend-repo": {
@@ -815,7 +795,7 @@
     "url": "https://github.com/lidofinance/lend/releases/tag/v1.0.0",
     "note": "tags only"
    },
-   "seenAt": "2026-12-31T14:29:47.175Z",
+   "seenAt": "2027-01-01T14:57:49.798Z",
    "changedAt": "2026-12-09T20:52:47.963Z"
   },
   "lend-markets-repo": {
@@ -830,7 +810,7 @@
     "url": "https://github.com/lidofinance/lend-markets/commit/cfc464c641e7670794b3cac1aa486c2ec7df03a9",
     "note": "default branch: Merge pull request #38 from lidofinance/develop"
    },
-   "seenAt": "2026-12-31T14:29:47.510Z",
+   "seenAt": "2027-01-01T14:57:49.999Z",
    "changedAt": "2026-12-09T20:52:48.353Z"
   },
   "core-ossified": {
@@ -846,10 +826,8 @@
     "call": "proxy__getIsOssified()",
     "result": false
    },
-   "seenAt": "2026-12-25T13:42:36.437Z",
-   "changedAt": "2026-12-18T12:41:32.828Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.721Z"
+   "seenAt": "2027-01-01T14:57:49.284Z",
+   "changedAt": "2026-12-18T12:41:32.828Z"
   },
   "vault-ossified": {
    "type": "evm-call",
@@ -864,10 +842,8 @@
     "call": "proxy__getIsOssified()",
     "result": false
    },
-   "seenAt": "2026-12-25T13:42:36.439Z",
-   "changedAt": "2026-12-18T12:41:32.829Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.726Z"
+   "seenAt": "2027-01-01T14:57:49.288Z",
+   "changedAt": "2026-12-18T12:41:32.829Z"
   },
   "controller-ossified": {
    "type": "evm-call",
@@ -882,10 +858,8 @@
     "call": "proxy__getIsOssified()",
     "result": false
    },
-   "seenAt": "2026-12-25T13:42:36.486Z",
-   "changedAt": "2026-12-18T12:41:32.834Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.736Z"
+   "seenAt": "2027-01-01T14:57:49.337Z",
+   "changedAt": "2026-12-18T12:41:32.834Z"
   },
   "oracle-ossified": {
    "type": "evm-call",
@@ -900,10 +874,8 @@
     "call": "proxy__getIsOssified()",
     "result": false
    },
-   "seenAt": "2026-12-25T13:42:36.489Z",
-   "changedAt": "2026-12-18T12:41:32.839Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.732Z"
+   "seenAt": "2027-01-01T14:57:49.338Z",
+   "changedAt": "2026-12-18T12:41:32.839Z"
   },
   "irm-router-ossified": {
    "type": "evm-call",
@@ -918,10 +890,8 @@
     "call": "proxy__getIsOssified()",
     "result": false
    },
-   "seenAt": "2026-12-25T13:42:36.488Z",
-   "changedAt": "2026-12-18T12:41:32.842Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.734Z"
+   "seenAt": "2027-01-01T14:57:49.339Z",
+   "changedAt": "2026-12-18T12:41:32.842Z"
   },
   "guardian-signals-ossified": {
    "type": "evm-call",
@@ -936,10 +906,8 @@
     "call": "proxy__getIsOssified()",
     "result": false
    },
-   "seenAt": "2026-12-25T13:42:36.492Z",
-   "changedAt": "2026-12-18T12:41:32.848Z",
-   "error": "HTTP 429",
-   "errorAt": "2026-12-31T14:29:46.735Z"
+   "seenAt": "2027-01-01T14:57:49.340Z",
+   "changedAt": "2026-12-18T12:41:32.848Z"
   }
  }
 }

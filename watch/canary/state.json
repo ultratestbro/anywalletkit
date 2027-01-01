@@ -2,316 +2,316 @@
  "lido": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "ssv": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "jito": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "tonstakers": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:1:core": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:1:lido": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "mellow:lido-earn-eth": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:1:etherfi": {
   "status": "warn",
   "note": "quoteSupply → AaveError weETH: the reserve is frozen (withdraw and repay only).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:10:core": {
   "status": "warn",
   "note": "quoteSupply → AaveError DAI: the reserve is frozen (withdraw and repay only).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:56:core": {
   "status": "warn",
   "note": "quoteSupply → AaveError Cake: the reserve is frozen (withdraw and repay only).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:100:core": {
   "status": "warn",
   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:137:core": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "mellow:lido-earn-usd": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:146:core": {
   "status": "warn",
   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:1868:core": {
   "status": "warn",
   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:324:core": {
   "status": "warn",
   "note": "quoteSupply → AaveError USDC: the reserve is frozen (withdraw and repay only).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:1088:core": {
   "status": "warn",
   "note": "quoteSupply → AaveError m.DAI: the reserve is frozen (withdraw and repay only).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:5000:core": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:8453:core": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:9745:core": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:42161:core": {
   "status": "warn",
   "note": "quoteSupply → AaveError DAI: the reserve is frozen (withdraw and repay only).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:42220:core": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:43114:core": {
   "status": "warn",
   "note": "quoteSupply → AaveError DAI.e: supply cap reached (0 base units left).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:57073:core": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:534352:core": {
   "status": "warn",
   "note": "quoteSupply → AaveError WETH: the reserve is frozen (withdraw and repay only).",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "aave:59144:core": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "morpho:1": {
   "status": "fail",
   "note": "Error: Morpho API 400",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "morpho:8453": {
   "status": "fail",
   "note": "Error: Morpho API 400",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "morpho:42161": {
   "status": "fail",
   "note": "Error: Morpho API 400",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "morpho:10": {
   "status": "fail",
   "note": "Error: Morpho API 400",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "morpho:137": {
   "status": "fail",
   "note": "Error: Morpho API 400",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "morpho:130": {
   "status": "fail",
   "note": "Error: Morpho API 400",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "morpho:4663": {
   "status": "fail",
   "note": "Error: Morpho API 400",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "morpho:999": {
   "status": "fail",
   "note": "Error: Morpho API 400",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "morpho:143": {
   "status": "fail",
   "note": "Error: Morpho API 400",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "morpho:747474": {
   "status": "fail",
   "note": "Error: Morpho API 400",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "approvals:42161": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "approvals:8453": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "approvals:1": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "kamino": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "native-stake": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "native-monad": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.193Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "curve:10": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "curve:1": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "curve:100": {
   "status": "fail",
-  "note": "FAIL 100 Gnosis: router 1.1.0 ng5 code 0x38dc1cc4… weth ok | preflight pool check 2/2 | pools 2 | ok Curve.fi wxDAI/USDC/USDT [Curve.fi wxDAI/USDC/USDT] in 1000000000000000000 → out 999995, min 989995, simulated 999996, impact 0 bps | FAIL simulate USDCe/EURe: execution reverted: !balance | blockNum",
-  "at": "2026-12-31T14:40:58.194Z"
+  "note": "FAIL 100 Gnosis: router 1.1.0 ng5 code 0x38dc1cc4… weth ok | preflight pool check 2/2 | pools 2 | ok Curve.fi wxDAI/USDC/USDT [Curve.fi wxDAI/USDC/USDT] in 1000000000000000000 → out 999928, min 989928, simulated 999929, impact 0 bps | FAIL simulate USDCe/EURe: execution reverted: !balance | blockNum",
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "curve:196": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "curve:9745": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "curve:143": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "scrvusd": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "curve:8453": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "curve:42161": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "liquid-near": {
-  "status": "fail",
-  "note": " unstake all: lst.rhealab.near: unstake_all({}, 30 Tgas, 0.000000 NEAR); fee ≤ 0.003834 NEAR; warnings unlock-may-be-later; earliest epoch 5136 | claim: refused nothing-to-claim: 59583199fc8d2b7207ad71f5213b3e7c917cbf07579d0e63fe1d7cebd9a2cd00 has no unstaked NEAR in lst.rhealab.near. | stake 0.1 NE",
-  "at": "2026-12-31T14:40:58.194Z"
+  "status": "warn",
+  "note": " stake 0.1 NEAR: refused Error: gas_price: still rate limited",
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "native-near": {
-  "status": "fail",
-  "note": "FAIL quoteClaimWithdrawals for astrostakers.near (withdraw_all) — query: HTTP 429 | FAIL quoteRequestWithdrawal 1 NEAR for astrostakers.near → [withdraw_all, unstake] — query: HTTP 429 | 391 RPC requests | 4 failure(s)",
-  "at": "2026-12-31T14:40:58.194Z"
- },
- "relay": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
+ },
+ "relay": {
+  "status": "fail",
+  "note": "BAD quote Linea ETH → Base ETH relay: no quote — CHAIN_DISABLED: Chain Disabled | BAD quote HyperEVM HYPE → Elysium HYPE relay: no quote — CHAIN_DISABLED: Chain Disabled | BAD quote Base ETH → Mantle MNT relay: no quote — CHAIN_DISABLED: Chain Disabled | FAILED (40)",
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "zeroex": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "across": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "cow:42161": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "cow:1": {
-  "status": "fail",
-  "note": "ok 1 native buy: USDC → native coin dry quote — 25000000 → 15177909083614620 (min 15102019538196547), verified=true | FAIL 1 eth-flow: native → USDC quote — cow: rate limited (HTTP 429) | ok 1 status: a real fulfilled order reads as completed with its settlement hash; nothing to cancel — uid 0x0dbbd",
-  "at": "2026-12-31T14:40:58.194Z"
+  "status": "ok",
+  "note": "",
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "cow:8453": {
   "status": "fail",
-  "note": "ok 8453 native buy: USDC → native coin dry quote — 25000000 → 15223938597862506 (min 15147818904873194), verified=true | FAIL 8453 eth-flow: native → USDC quote — cow: rate limited (HTTP 429) | ok 8453 status: a real fulfilled order reads as completed with its settlement hash; nothing to cancel — ui",
-  "at": "2026-12-31T14:40:58.194Z"
+  "note": "ok 8453 native buy: USDC → native coin dry quote — 25000000 → 15515052199526356 (min 15437476938528725), verified=true | FAIL 8453 eth-flow: native → USDC quote — cow: rate limited (HTTP 429) | FAIL 8453 status: a real fulfilled order reads as completed with its settlement hash; nothing to cancel — ",
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "kyberswap": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "trueo": {
   "status": "ok",
   "note": "",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "lido-lend": {
   "status": "fail",
-  "note": " at process.processTicksAndRejections (node:internal/process/task_queues:103:5) | at async world.refusalOf (file:///home/runner/work/anywalletkit/anywalletkit/packages/protocol-lending-lido-evm/scripts/verify-live.mjs:254:17) | at async file:///home/runner/work/anywalletkit/anywalletkit/packages/pro",
-  "at": "2026-12-31T14:40:58.194Z"
+  "note": " at hexToBigInt (file:///home/runner/work/anywalletkit/anywalletkit/node_modules/.pnpm/viem@2.57.16_typescript@5.9.3_zod@4.6.7/node_modules/viem/_esm/utils/encoding/fromHex.js:76:19) | at hexToNumber (file:///home/runner/work/anywalletkit/anywalletkit/node_modules/.pnpm/viem@2.57.16_typescript@5.9.3",
+  "at": "2027-01-01T15:05:26.739Z"
  },
  "nordstern": {
   "status": "warn",
   "note": " WARN Ethereum: executor 0x939E398d2c31b0757d009222de99c6e461d3de15 not found in the list observed on 2026-12-09 (0xe6eeDa550918638529c6CF2EA14f9eA0572d6F88): the API named a new one (not pinned; record it in src/pins.ts) | WARN Ethereum: executor 0x939E398d2c31b0757d009222de99c6e461d3de15 not found",
-  "at": "2026-12-31T14:40:58.194Z"
+  "at": "2027-01-01T15:05:26.739Z"
  }
 }
